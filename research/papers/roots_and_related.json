@@ -1,0 +1,959 @@
+[
+ {
+  "id": "2502.05172v2",
+  "title": "Joint MoE Scaling Laws: Mixture of Experts Can Be Memory Efficient",
+  "published": "2025-02-07",
+  "authors": [
+   "Jan Ludziejewski",
+   "Maciej Pi\u00f3ro",
+   "Jakub Krajewski",
+   "Maciej Stefaniak",
+   "Micha\u0142 Krutul",
+   "Jan Ma\u0142a\u015bnicki",
+   "Marek Cygan",
+   "Piotr Sankowski",
+   "Kamil Adamczewski",
+   "Piotr Mi\u0142o\u015b",
+   "Sebastian Jaszczur"
+  ],
+  "abstract": "Mixture of Experts (MoE) architectures have significantly increased computational efficiency in both research and real-world applications of large-scale machine learning models. However, their scalability and efficiency under memory constraints remain relatively underexplored. In this work, we present joint scaling laws for dense and MoE models, incorporating key factors such as the number of active parameters, dataset size, and the number of experts. Our findings provide a principled framework for selecting the optimal MoE configuration under fixed memory and compute budgets. Surprisingly, we show that MoE models can be more memory-efficient than dense models, contradicting conventional wisdom. To derive and validate the theoretical predictions of our scaling laws, we conduct over 280 experiments with up to 2.7B active parameters and up to 5B total parameters. These results offer actionable insights for designing and deploying MoE models in practical large-scale training scenarios.",
+  "primary": "cs.LG",
+  "comment": "",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2504.03861v1",
+  "title": "Improving World Models using Deep Supervision with Linear Probes",
+  "published": "2025-04-04",
+  "authors": [
+   "Andrii Zahorodnii"
+  ],
+  "abstract": "Developing effective world models is crucial for creating artificial agents that can reason about and navigate complex environments. In this paper, we investigate a deep supervision technique for encouraging the development of a world model in a network trained end-to-end to predict the next observation. While deep supervision has been widely applied for task-specific learning, our focus is on improving the world models. Using an experimental environment based on the Flappy Bird game, where the agent receives only LIDAR measurements as observations, we explore the effect of adding a linear probe component to the network's loss function. This additional term encourages the network to encode a subset of the true underlying world features into its hidden state. Our experiments demonstrate that this supervision technique improves both training and test performance, enhances training stability, and results in more easily decodable world features -- even for those world features which were not included in the training. Furthermore, we observe a reduced distribution drift in networks trained with the linear probe, particularly during high-variability phases of the game (flying between successive pipe encounters). Including the world features loss component roughly corresponded to doubling the model size, suggesting that the linear probe technique is particularly beneficial in compute-limited settings or when aiming to achieve the best performance with smaller models. These findings contribute to our understanding of how to develop more robust and sophisticated world models in artificial agents, paving the way for further advancements in this field.",
+  "primary": "cs.AI",
+  "comment": "ICLR 2025 Workshop on World Models",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2405.12399v2",
+  "title": "Diffusion for World Modeling: Visual Details Matter in Atari",
+  "published": "2024-05-20",
+  "authors": [
+   "Eloi Alonso",
+   "Adam Jelley",
+   "Vincent Micheli",
+   "Anssi Kanervisto",
+   "Amos Storkey",
+   "Tim Pearce",
+   "Fran\u00e7ois Fleuret"
+  ],
+  "abstract": "World models constitute a promising approach for training reinforcement learning agents in a safe and sample-efficient manner. Recent world models predominantly operate on sequences of discrete latent variables to model environment dynamics. However, this compression into a compact discrete representation may ignore visual details that are important for reinforcement learning. Concurrently, diffusion models have become a dominant approach for image generation, challenging well-established methods modeling discrete latents. Motivated by this paradigm shift, we introduce DIAMOND (DIffusion As a Model Of eNvironment Dreams), a reinforcement learning agent trained in a diffusion world model. We analyze the key design choices that are required to make diffusion suitable for world modeling, and demonstrate how improved visual details can lead to improved agent performance. DIAMOND achieves a mean human normalized score of 1.46 on the competitive Atari 100k benchmark; a new best for agents trained entirely within a world model. We further demonstrate that DIAMOND's diffusion world model can stand alone as an interactive neural game engine by training on static Counter-Strike: Global Offensive gameplay. To foster future research on diffusion for world modeling, we release our code, agents, videos and playable world models at https://diamond-wm.github.io.",
+  "primary": "cs.LG",
+  "comment": "NeurIPS 2024 (Spotlight)",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2608.23720v2",
+  "title": "Platonic Representation Hypothesis on World Models",
+  "published": "2026-08-24",
+  "authors": [
+   "Wenhow Li",
+   "Chengwei MA",
+   "Hui Xiong",
+   "Ying-Cong Chen",
+   "Lei Zhang"
+  ],
+  "abstract": "World models have demonstrated significant potential for perceiving and simulating complex environments. Despite their strong performance, the fundamental nature of their learned representations remains poorly understood. In this paper, we investigate the Platonic Representation Hypothesis within this domain by proposing the Predictive Consistency Assumption: we posit that the optimization of a shared state transition objective acts as a selective pressure that encourages heterogeneous models to converge toward a shared latent structure. Through systematic experiments with the DINO World Model (DINO-WM), in which we vary visual encoders to create heterogeneous models, we find that capable world models evolve toward geometrically similar internal structures. Moreover, via model stitching, we show that the internal features of one world model can be mapped to another with limited performance degradation, providing evidence of functional compatibility. Our findings suggest that the pursuit of predictive consistency can promote shared, transition-compatible latent structure across world models.",
+  "primary": "cs.CV",
+  "comment": "18 pages, 10 figures, 2 tables. Wenhow Li and Chengwei MA contributed equally. Project page: https://sellerbubble.github.io/platonic-representation-hypothesis-on-world-models/. Corrected author metadata formatting and updated the project-page link presentation in the abstract; manuscript content and results unchanged",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2609.20800v1",
+  "title": "JEPA-Anything: Learning Predictive Models across Different Worlds",
+  "published": "2026-09-17",
+  "authors": [
+   "Taoyong Cui",
+   "Zhongyao Wang",
+   "Xinyue Xu",
+   "Weiyang Liu",
+   "Zhaochen Yu",
+   "Yuying Zhang",
+   "Qiang Gao",
+   "Mengyue Yang",
+   "Wanli Ouyang",
+   "Pheng Ann Heng",
+   "Yingcheng Wu",
+   "Zhenfei Yin",
+   "Ling Yang"
+  ],
+  "abstract": "World modeling enables intelligence to anticipate consequences, guide interventions, and learn from interaction. Yet predictive models remain domain-specific: can a common learning principle support world modeling across radically different systems? We introduce JEPA-Anything, a domain-agnostic framework based on orthogonal predictive factorization (OPF). Extending joint-embedding predictive architectures, OPF decomposes latent targets into complementary factors, learns them through dedicated pathways, and recombines them within a shared predictive design. We evaluate JEPA-Anything across seven domains: vision, biology, clinical trajectories, control, molecular dynamics, physical fields, and weather. Experiments span representation learning, intervention prediction, out-of-distribution generalization, and long-horizon dynamics, including 10 matched dynamics tasks, forecasting of over 1,000 clinical events, and 100-step molecular rollouts across four systems. Against matched JEPA baselines, JEPA-Anything improves reported metrics on all 10 dynamics tasks and reduces single-intervention prediction error on Interventional Pong by 34.8%. It achieves the lowest one-step and 100-step molecular errors among compared methods in all four systems. Beyond prediction, a factor-nominated biological intervention receives experimental support in cell co-cultures, patient-derived organoids, tumor fragments, and mice; latent orbital modes recover the Keplerian scaling exponent with a fitted slope of -1.4991. These results support a common factorized predictive principle across heterogeneous worlds, connecting world modeling with intervention and experimentally grounded scientific discovery. Code: https://github.com/Gen-Verse/JEPA-Anything",
+  "primary": "cs.CL",
+  "comment": "Code: https://github.com/Gen-Verse/JEPA-Anything",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2607.16274v3",
+  "title": "The JEPA Predictor: A Transferable Operator for Occluded Feature Completion",
+  "published": "2026-07-08",
+  "authors": [
+   "William Nguyen",
+   "Christopher Nguyen"
+  ],
+  "abstract": "Joint-Embedding Predictive Architectures (JEPAs) train a predictor jointly with their encoder, but downstream deployment discards the predictor and reads features from the encoder alone. The predictor is, by construction, a learned operator from visible-context features to features at masked positions, the structure a partial-view classifier needs. We show that this operator is portable across encoder families. We first establish that, at heavy mask, retaining the frozen predictor on a JEPA encoder substantially closes the accuracy gap against the strongest non-JEPA discriminative baselines. We then bolt the frozen predictors of I-JEPA and V-JEPA 2 onto four non-JEPA hosts (CLIP, DINOv3, DINOv2, MAE) through a single linear projection between feature spaces, fit in closed form on 500 ImageNet-1k images. Across both ImageNet-9 and Stanford Dogs and across three mask fractions, the lift over each host's masked-encoder baseline grows monotonically with the mask fraction K in every host-donor pair. CLIP paired with the I-JEPA predictor recovers most of the accuracy that masking removed on ImageNet-9 at heavy occlusion, and lifts fine-grained Stanford Dogs from 15.9% to 52.1% (+36 pp). The mechanism is identifiable: the projection pays a fixed cost on visible patches and the predictor provides a growing benefit on masked patches; the benefit dominates the heavy-occlusion regime. At low K on fine-grained classification the projection cost exceeds the benefit, defining the boundary where the linear bridge breaks down. The frozen JEPA predictor functions as a portable operator for occluded feature completion across encoder families, requiring no retraining of either model while fitting matched linear probes per mask fraction.",
+  "primary": "cs.CV",
+  "comment": "",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2301.04104v2",
+  "title": "Mastering Diverse Domains through World Models",
+  "published": "2023-01-10",
+  "authors": [
+   "Danijar Hafner",
+   "Jurgis Pasukonis",
+   "Jimmy Ba",
+   "Timothy Lillicrap"
+  ],
+  "abstract": "Developing a general algorithm that learns to solve tasks across a wide range of applications has been a fundamental challenge in artificial intelligence. Although current reinforcement learning algorithms can be readily applied to tasks similar to what they have been developed for, configuring them for new application domains requires significant human expertise and experimentation. We present DreamerV3, a general algorithm that outperforms specialized methods across over 150 diverse tasks, with a single configuration. Dreamer learns a model of the environment and improves its behavior by imagining future scenarios. Robustness techniques based on normalization, balancing, and transformations enable stable learning across domains. Applied out of the box, Dreamer is the first algorithm to collect diamonds in Minecraft from scratch without human data or curricula. This achievement has been posed as a significant challenge in artificial intelligence that requires exploring farsighted strategies from pixels and sparse rewards in an open world. Our work allows solving challenging control problems without extensive experimentation, making reinforcement learning broadly applicable.",
+  "primary": "cs.AI",
+  "comment": "Website: https://danijar.com/dreamerv3",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2306.15111v2",
+  "title": "Self-Supervised Image Captioning with CLIP",
+  "published": "2023-06-26",
+  "authors": [
+   "Chuanyang Jin"
+  ],
+  "abstract": "Image captioning, a fundamental task in vision-language understanding, seeks to generate accurate natural language descriptions for provided images. Current image captioning approaches heavily rely on high-quality image-caption pairs, which can be hard to obtain for many domains. To address this, we introduce a self-supervised image captioning method. After learning an initial signal from a small labeled dataset, our method transitions to self-supervised learning on unlabeled data, leveraging the auxiliary task of enhancing the CLIP relevance between images and generated captions. Remarkably, despite utilizing less than 2% of the labeled COCO dataset, our method delivers a performance comparable to state-of-the-art models trained on the complete dataset. Human evaluations further reveal that our method produces captions with greater distinctiveness and informativeness, two attributes inherently challenging to achieve through supervised learning.",
+  "primary": "cs.CV",
+  "comment": "NeurIPS 2023 Self-Supervised Learning Workshop",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2406.09627v1",
+  "title": "RobustSAM: Segment Anything Robustly on Degraded Images",
+  "published": "2024-06-13",
+  "authors": [
+   "Wei-Ting Chen",
+   "Yu-Jiet Vong",
+   "Sy-Yen Kuo",
+   "Sizhuo Ma",
+   "Jian Wang"
+  ],
+  "abstract": "Segment Anything Model (SAM) has emerged as a transformative approach in image segmentation, acclaimed for its robust zero-shot segmentation capabilities and flexible prompting system. Nonetheless, its performance is challenged by images with degraded quality. Addressing this limitation, we propose the Robust Segment Anything Model (RobustSAM), which enhances SAM's performance on low-quality images while preserving its promptability and zero-shot generalization. Our method leverages the pre-trained SAM model with only marginal parameter increments and computational requirements. The additional parameters of RobustSAM can be optimized within 30 hours on eight GPUs, demonstrating its feasibility and practicality for typical research laboratories. We also introduce the Robust-Seg dataset, a collection of 688K image-mask pairs with different degradations designed to train and evaluate our model optimally. Extensive experiments across various segmentation tasks and datasets confirm RobustSAM's superior performance, especially under zero-shot conditions, underscoring its potential for extensive real-world application. Additionally, our method has been shown to effectively improve the performance of SAM-based downstream tasks such as single image dehazing and deblurring.",
+  "primary": "cs.CV",
+  "comment": "Accepted by CVPR2024 (Highlight); Project Page: https://robustsam.github.io/",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2510.27288v1",
+  "title": "Single femtosecond laser pulse-driven ferromagnetic switching",
+  "published": "2025-10-31",
+  "authors": [
+   "Chen Xiao",
+   "Boyu Zhang",
+   "Xiangyu Zheng",
+   "Yuxuan Yao",
+   "Jiaqi Wei",
+   "Dinghao Ma",
+   "Yuting Gong",
+   "Rui Xu",
+   "Xueying Zhang",
+   "Yu He",
+   "Wenlong Cai",
+   "Yan Huang",
+   "Daoqian Zhu",
+   "Shiyang Lu",
+   "Kaihua Cao",
+   "Hongxi Liu",
+   "Pierre Vallobra",
+   "Xianyang Lu",
+   "Youguang Zhang",
+   "Bert Koopmans",
+   "Weisheng Zhao"
+  ],
+  "abstract": "Light pulses offer a faster, more energy-efficient, and direct route to magnetic bit writing, pointing toward a hybrid memory and computing paradigm based on photon transmission and spin retention. Yet progress remains hindered, as deterministic, single-pulse optical toggle switching has so far been achieved only with ferrimagnetic materials, which require too specific a rare-earth composition and temperature conditions for technological use. In mainstream ferromagnet--central to spintronic memory and storage--such bistable switching is considered fundamentally difficult, as laser-induced heating does not inherently break time-reversal symmetry. Here, we report coherent magnetization switching in ferromagnets, driven by thermal anisotropy torque with single laser pulses. The toggle switching behavior is robust over a broad range of pulse durations, from femtoseconds to picoseconds, a prerequisite for practical applications. Furthermore, the phenomenon exhibits reproducibility in CoFeB/MgO-based magnetic tunnel junctions with a high magnetoresistance exceeding 110%, as well as the scalability down to nanoscales with remarkable energy efficiency (17 fJ per 100-nm-sized bit). These results mark a notable step toward integrating opto-spintronics into next-generation memory and storage technologies.",
+  "primary": "cond-mat.mes-hall",
+  "comment": "19 pages, 7 figures",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2601.22714v1",
+  "title": "Vision-Language Models Unlock Task-Centric Latent Actions",
+  "published": "2026-01-30",
+  "authors": [
+   "Alexander Nikulin",
+   "Ilya Zisman",
+   "Albina Klepach",
+   "Denis Tarasov",
+   "Alexander Derevyagin",
+   "Andrei Polubarov",
+   "Lyubaykin Nikita",
+   "Vladislav Kurenkov"
+  ],
+  "abstract": "Latent Action Models (LAMs) have rapidly gained traction as an important component in the pre-training pipelines of leading Vision-Language-Action models. However, they fail when observations contain action-correlated distractors, often encoding noise instead of meaningful latent actions. Humans, on the other hand, can effortlessly distinguish task-relevant motions from irrelevant details in any video given only a brief task description. In this work, we propose to utilize the common-sense reasoning abilities of Vision-Language Models (VLMs) to provide promptable representations, effectively separating controllable changes from the noise in unsupervised way. We use these representations as targets during LAM training and benchmark a wide variety of popular VLMs, revealing substantial variation in the quality of promptable representations as well as their robustness to different prompts and hyperparameters. Interestingly, we find that more recent VLMs may perform worse than older ones. Finally, we show that simply asking VLMs to ignore distractors can substantially improve latent action quality, yielding up to a six-fold increase in downstream success rates on Distracting MetaWorld.",
+  "primary": "cs.LG",
+  "comment": "Preprint",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2511.08544v3",
+  "title": "LeJEPA: Provable and Scalable Self-Supervised Learning Without the Heuristics",
+  "published": "2025-11-11",
+  "authors": [
+   "Randall Balestriero",
+   "Yann LeCun"
+  ],
+  "abstract": "Learning manipulable representations of the world and its dynamics is central to AI. Joint-Embedding Predictive Architectures (JEPAs) offer a promising blueprint, but lack of practical guidance and theory has led to ad-hoc R&D. We present a comprehensive theory of JEPAs and instantiate it in {\\bf LeJEPA}, a lean, scalable, and theoretically grounded training objective. First, we identify the isotropic Gaussian as the optimal distribution that JEPAs' embeddings should follow to minimize downstream prediction risk. Second, we introduce a novel objective--{\\bf Sketched Isotropic Gaussian Regularization} (SIGReg)--to constrain embeddings to reach that ideal distribution. Combining the JEPA predictive loss with SIGReg yields LeJEPA with numerous theoretical and practical benefits: (i) single trade-off hyperparameter, (ii) linear time and memory complexity, (iii) stability across hyper-parameters, architectures (ResNets, ViTs, ConvNets) and domains, (iv) heuristics-free, e.g., no stop-gradient, no teacher-student, no hyper-parameter schedulers, and (v) distributed training-friendly implementation requiring only $\\approx$50 lines of code. Our empirical validation covers 10+ datasets, 60+ architectures, all with varying scales and domains. As an example, using imagenet-1k for pretraining and linear evaluation with frozen backbone, LeJEPA reaches 79\\% with a ViT-H/14. We hope that the simplicity and theory-friendly ecosystem offered by LeJEPA will reestablish self-supervised pre-training as a core pillar of AI research (\\href{https://github.com/rbalestr-lab/lejepa}{GitHub repo}).",
+  "primary": "cs.LG",
+  "comment": "",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2609.33110v1",
+  "title": "D-JEPA: Design-Recoverable JEPA Representation with Swappable Physics Decoders",
+  "published": "2026-09-27",
+  "authors": [
+   "Nitin Nagesh Kulkarni",
+   "Aashwin Anand Mishra",
+   "Yin Yu",
+   "Peter Lyu"
+  ],
+  "abstract": "Joint-Embedding Predictive Architectures (JEPAs) provide a framework for learning compact representations without directly reconstructing high-dimensional observations. However, in parameterized physical systems, learned representations can entangle geometry with operating conditions and task-specific physical responses, limiting their reuse across prediction tasks. We introduce D-JEPA (Design-recoverable JEPA), a geometry-centric JEPA that computes a compact representation from geometry alone and reuses it across operating conditions and physical response spaces through lightweight physics-specific decoders. An explicit design-recoverability objective encourages the geometry latent to preserve information about the underlying design variables, enabling the representation to support design analysis and optimization. We further identify a case-level collapse failure mode in which target representations become nearly invariant across distinct geometries despite low reconstruction error, and mitigate it using case-level variation constraints and auxiliary target reconstruction. Across four 3D aerodynamic, hydrodynamic, and structural benchmarks, D-JEPA maintains or improves full-field prediction accuracy while achieving near-perfect linear recoverability of design parameters. The frozen geometry representation can be reused at held-out operating conditions and transferred to a structural response task with fewer trainable parameters. Finally, the representation supports differentiable design optimization, with designs validated using high-fidelity CFD, preserving the predicted ranking of candidate designs. These results demonstrate that separating a reusable geometry representation from physics-specific prediction provides a practical representation for scientific surrogate modeling and design.",
+  "primary": "cs.LG",
+  "comment": "",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2608.20974v2",
+  "title": "WA-JEPA: Rethinking the Video JEPA Paradigm for World-Action Modeling in Autonomous Driving",
+  "published": "2026-08-21",
+  "authors": [
+   "Xinlin Wang",
+   "Yujiao Xiang",
+   "Yuheng Zhou",
+   "Jingqi Wang",
+   "Minqing Huang",
+   "Jiajie Huang",
+   "Dongxu Wei",
+   "Tingguang Zhou",
+   "Xiyang Wang",
+   "Gong Chen",
+   "Zhi Xu",
+   "Feiyang Tan",
+   "Hangning Zhou",
+   "Mu Yang"
+  ],
+  "abstract": "Video Joint Embedding Predictive Architecture (V-JEPA) learns powerful spatiotemporal representations from video through self-supervised latent feature prediction. However, V-JEPA is built around random-mask completion and deterministic regression, making it fundamentally ill-suited for autonomous driving planning that demands future-directed prediction tightly coupled with action. To address this, we rethink the V-JEPA paradigm and present WA-JEPA, a V-JEPA-native world-action model designed for autonomous driving planning. Instead of random spatiotemporal masking, WA-JEPA employs hybrid future-masked pre-training, where the model infers future latents from observed context. Departing from deterministic regression, we recast future prediction as conditional flow matching over latent futures, which substantially improves the model's ability to generate plausible future latents for downstream planning. Finally, a joint future-action predictor is proposed to denoise future scene tokens and ego trajectories together in a unified spatiotemporal latent space, allowing action supervision to directly shape planning-relevant world representations. Pre-trained on nuPlan videos and fine-tuned on NAVSIM, WA-JEPA reaches 91.7 EPDMS on NAVSIM-v2, surpassing the strongest end-to-end and world-action baselines by 1.6 and 1.3 EPDMS, and, without HUGSIM-specific fine-tuning, attains the best HD-Score of 0.4462 on the closed-loop HUGSIM benchmark under the same evaluation protocol. These results validate V-JEPA-native world-action modeling as a powerful and scalable paradigm for autonomous driving planning. Code is available at https://github.com/AFARI-Research/WA-JEPA.",
+  "primary": "cs.CV",
+  "comment": "",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2611.25415v1",
+  "title": "Stuck in Place: Stall Diagnosis and Remedies for JEPA Planners",
+  "published": "2026-11-19",
+  "authors": [
+   "Junhyeok Lee",
+   "Dongheon Lee",
+   "Kyu Sung Choi"
+  ],
+  "abstract": "Joint-embedding predictive architecture (JEPA) world models plan from pixels with model predictive control, yet often fail on tasks their model should handle. Test-time adaptation attributes such failures to model error under distribution shift and updates the weights on the current episode, without checking this attribution against the planning loop itself. We follow the executed planning loop on pushing tasks. In most settings, with and without distribution shift, nearly all failures (at least 96%) are stalls, where the object stays in place while the model predicts progress. The warm-started gradient-descent (GD) planner then returns nearly the same plan, a fixed point where the agent mostly idles. We propose Unstick, which pairs on-policy fine-tuning before deployment with a fixed-weight loop breaker: a residual memory of the episode's prediction errors or random re-initialization at every replan. With GD, Unstick recovers most of the adaptation gain on pushing tasks with the memory, and with re-initialization most of it on shape shifts but much less on visual shifts. A large part of what limits these planners under GD is thus a fixed point of the planning loop, present with and without distribution shift, which a planner with fixed weights can break. Code is available at https://github.com/jhlee0619/unstick.",
+  "primary": "cs.RO",
+  "comment": "10 pages, 4 figures, 5 tables",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2301.08243v3",
+  "title": "Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture",
+  "published": "2023-01-19",
+  "authors": [
+   "Mahmoud Assran",
+   "Quentin Duval",
+   "Ishan Misra",
+   "Piotr Bojanowski",
+   "Pascal Vincent",
+   "Michael Rabbat",
+   "Yann LeCun",
+   "Nicolas Ballas"
+  ],
+  "abstract": "This paper demonstrates an approach for learning highly semantic image representations without relying on hand-crafted data-augmentations. We introduce the Image-based Joint-Embedding Predictive Architecture (I-JEPA), a non-generative approach for self-supervised learning from images. The idea behind I-JEPA is simple: from a single context block, predict the representations of various target blocks in the same image. A core design choice to guide I-JEPA towards producing semantic representations is the masking strategy; specifically, it is crucial to (a) sample target blocks with sufficiently large scale (semantic), and to (b) use a sufficiently informative (spatially distributed) context block. Empirically, when combined with Vision Transformers, we find I-JEPA to be highly scalable. For instance, we train a ViT-Huge/14 on ImageNet using 16 A100 GPUs in under 72 hours to achieve strong downstream performance across a wide range of tasks, from linear classification to object counting and depth prediction.",
+  "primary": "cs.CV",
+  "comment": "2023 IEEE/CVF International Conference on Computer Vision",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2410.12822v2",
+  "title": "AVID: Adapting Video Diffusion Models to World Models",
+  "published": "2024-10-01",
+  "authors": [
+   "Marc Rigter",
+   "Tarun Gupta",
+   "Agrin Hilmkil",
+   "Chao Ma"
+  ],
+  "abstract": "Large-scale generative models have achieved remarkable success in a number of domains. However, for sequential decision-making problems, such as robotics, action-labelled data is often scarce and therefore scaling-up foundation models for decision-making remains a challenge. A potential solution lies in leveraging widely-available unlabelled videos to train world models that simulate the consequences of actions. If the world model is accurate, it can be used to optimize decision-making in downstream tasks. Image-to-video diffusion models are already capable of generating highly realistic synthetic videos. However, these models are not action-conditioned, and the most powerful models are closed-source which means they cannot be finetuned. In this work, we propose to adapt pretrained video diffusion models to action-conditioned world models, without access to the parameters of the pretrained model. Our approach, AVID, trains an adapter on a small domain-specific dataset of action-labelled videos. AVID uses a learned mask to modify the intermediate outputs of the pretrained model and generate accurate action-conditioned videos. We evaluate AVID on video game and real-world robotics data, and show that it outperforms existing baselines for diffusion model adaptation.1 Our results demonstrate that if utilized correctly, pretrained video models have the potential to be powerful tools for embodied AI.",
+  "primary": "cs.CV",
+  "comment": "Project Webpage: https://sites.google.com/view/avid-world-model-adapters/home",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2404.08471v1",
+  "title": "Revisiting Feature Prediction for Learning Visual Representations from Video",
+  "published": "2024-02-15",
+  "authors": [
+   "Adrien Bardes",
+   "Quentin Garrido",
+   "Jean Ponce",
+   "Xinlei Chen",
+   "Michael Rabbat",
+   "Yann LeCun",
+   "Mahmoud Assran",
+   "Nicolas Ballas"
+  ],
+  "abstract": "This paper explores feature prediction as a stand-alone objective for unsupervised learning from video and introduces V-JEPA, a collection of vision models trained solely using a feature prediction objective, without the use of pretrained image encoders, text, negative examples, reconstruction, or other sources of supervision. The models are trained on 2 million videos collected from public datasets and are evaluated on downstream image and video tasks. Our results show that learning by predicting video features leads to versatile visual representations that perform well on both motion and appearance-based tasks, without adaption of the model's parameters; e.g., using a frozen backbone. Our largest model, a ViT-H/16 trained only on videos, obtains 81.9% on Kinetics-400, 72.2% on Something-Something-v2, and 77.9% on ImageNet1K.",
+  "primary": "cs.CV",
+  "comment": "",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2512.10942v2",
+  "title": "VL-JEPA: Joint Embedding Predictive Architecture for Vision-language",
+  "published": "2025-12-11",
+  "authors": [
+   "Delong Chen",
+   "Mustafa Shukor",
+   "Theo Moutakanni",
+   "Willy Chung",
+   "Jade Yu",
+   "Tejaswi Kasarla",
+   "Yejin Bang",
+   "Allen Bolourchi",
+   "Yann LeCun",
+   "Pascale Fung"
+  ],
+  "abstract": "We introduce VL-JEPA, a vision-language model built on a Joint Embedding Predictive Architecture (JEPA). Instead of autoregressively generating tokens as in classical VLMs, VL-JEPA predicts continuous embeddings of the target texts. By learning in an abstract representation space, the model focuses on task-relevant semantics while abstracting away surface-level linguistic variability. In a strictly controlled comparison against standard token-space VLM training with the same vision encoder and training data, VL-JEPA achieves stronger performance while having 50% fewer trainable parameters. At inference time, a lightweight text decoder is invoked only when needed to translate VL-JEPA predicted embeddings into text. We show that VL-JEPA natively supports selective decoding that reduces the number of decoding operations by 2.85x while maintaining similar performance compared to non-adaptive uniform decoding. Beyond generation, the VL-JEPA's embedding space naturally supports open-vocabulary classification, text-to-video retrieval, and discriminative VQA without any architecture modification. On eight video classification and eight video retrieval datasets, the average performance VL-JEPA surpasses that of CLIP, SigLIP2, and Perception Encoder. At the same time, the model achieves comparable performance as classical VLMs (InstructBLIP, QwenVL) on four VQA datasets: GQA, TallyQA, POPE and POPEv2, despite only having 1.6B parameters.",
+  "primary": "cs.CV",
+  "comment": "",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2605.23993v2",
+  "title": "Nano World Models: A Minimalist Implementation of Future Video Prediction",
+  "published": "2026-05-17",
+  "authors": [
+   "Siqiao Huang",
+   "Partha Kaushik",
+   "Michael Chen",
+   "Hengkai Pan",
+   "Kaiwen Geng",
+   "Omar Chehab",
+   "Fernando Moreno-Pino",
+   "Max Simchowitz"
+  ],
+  "abstract": "World models have become a central paradigm for learning predictive simulators that support generation, planning, and decision-making. Yet, despite rapid progress in industry-scale interactive video generation, the broader research community still lacks compact, reproducible, and easily extensible implementations for studying the design choices underlying modern world models. We introduce Nano World Models, a minimalist codebase for future video prediction centered around diffusion forcing. Nano World Models provides a unified interface for generative objectives, model scales, action-conditioning mechanisms, latent observation spaces, datasets, evaluation protocols, and long-horizon rollout procedures. This design enables controlled studies of world-modeling components that are often entangled across separate implementations. Through experiments across simple control environments, game simulation, and real-robot data, we examine how prediction parameterization, architecture scale, action injection, sampling budget, and domain complexity affect video prediction quality and autoregressive rollout behavior. By releasing code, configurations, evaluation scripts, and pretrained checkpoints, Nano World Models aims to provide a compact yet extensible experimental substrate for open, reproducible, and scientific world-model research.",
+  "primary": "cs.CV",
+  "comment": "Project page: https://simchowitzlabpublic.github.io/nano-world-model/",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2509.12249v2",
+  "title": "Why and How Auxiliary Tasks Improve JEPA Representations",
+  "published": "2025-09-12",
+  "authors": [
+   "Jiacan Yu",
+   "Siyi Chen",
+   "Mingrui Liu",
+   "Nono Horiuchi",
+   "Vladimir Braverman",
+   "Zicheng Xu",
+   "Dan Haramati",
+   "Randall Balestriero"
+  ],
+  "abstract": "Joint-Embedding Predictive Architecture (JEPA) is increasingly used for visual representation learning and as a component in model-based RL, but its behavior remains poorly understood. We provide a theoretical characterization of a simple, practical JEPA variant that has an auxiliary regression head trained jointly with latent dynamics. We prove a No Unhealthy Representation Collapse theorem: in deterministic MDPs, if training drives both the latent-transition consistency loss and the auxiliary regression loss to zero, then any pair of non-equivalent observations, i.e., those that do not have the same transition dynamics or auxiliary value, must map to distinct latent representations. Thus, the auxiliary task anchors which distinctions the representation must preserve. Controlled ablations in a counting environment corroborate the theory and show that training the JEPA model jointly with the auxiliary head generates a richer representation than training them separately. Our work indicates a path to improve JEPA encoders: training them with an auxiliary function that, together with the transition dynamics, encodes the right equivalence relations.",
+  "primary": "cs.LG",
+  "comment": "",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2509.14252v2",
+  "title": "LLM-JEPA: Large Language Models Meet Joint Embedding Predictive Architectures",
+  "published": "2025-09-11",
+  "authors": [
+   "Hai Huang",
+   "Yann LeCun",
+   "Randall Balestriero"
+  ],
+  "abstract": "Large Language Model (LLM) pretraining, finetuning, and evaluation rely on input-space reconstruction and generative capabilities. Yet, it has been observed in vision that embedding-space training objectives, e.g., with Joint Embedding Predictive Architectures (JEPAs), are far superior to their input-space counterpart. That mismatch in how training is achieved between language and vision opens up a natural question: {\\em can language training methods learn a few tricks from the vision ones?} The lack of JEPA-style LLM is a testimony of the challenge in designing such objectives for language. In this work, we propose a first step in that direction where we develop LLM-JEPA, a JEPA based solution for LLMs applicable both to finetuning and pretraining. Thus far, LLM-JEPA is able to outperform the standard LLM training objectives by a significant margin across models, all while being robust to overfiting. Those findings are observed across numerous datasets (NL-RX, GSM8K, Spider, RottenTomatoes) and various models from the Llama3, OpenELM, Gemma2 and Olmo families. Code: https://github.com/rbalestr-lab/llm-jepa.",
+  "primary": "cs.CL",
+  "comment": "",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2511.22904v1",
+  "title": "Language-conditioned world model improves policy generalization by reading environmental descriptions",
+  "published": "2025-11-28",
+  "authors": [
+   "Anh Nguyen",
+   "Stefan Lee"
+  ],
+  "abstract": "To interact effectively with humans in the real world, it is important for agents to understand language that describes the dynamics of the environment--that is, how the environment behaves--rather than just task instructions specifying \"what to do\". Understanding this dynamics-descriptive language is important for human-agent interaction and agent behavior. Recent work address this problem using a model-based approach: language is incorporated into a world model, which is then used to learn a behavior policy. However, these existing methods either do not demonstrate policy generalization to unseen games or rely on limiting assumptions. For instance, assuming that the latency induced by inference-time planning is tolerable for the target task or expert demonstrations are available. Expanding on this line of research, we focus on improving policy generalization from a language-conditioned world model while dropping these assumptions. We propose a model-based reinforcement learning approach, where a language-conditioned world model is trained through interaction with the environment, and a policy is learned from this model--without planning or expert demonstrations. Our method proposes Language-aware Encoder for Dreamer World Model (LED-WM) built on top of DreamerV3. LED-WM features an observation encoder that uses an attention mechanism to explicitly ground language descriptions to entities in the observation. We show that policies trained with LED-WM generalize more effectively to unseen games described by novel dynamics and language compared to other baselines in several settings in two environments: MESSENGER and MESSENGER-WM.To highlight how the policy can leverage the trained world model before real-world deployment, we demonstrate the policy can be improved through fine-tuning on synthetic test trajectories generated by the world model.",
+  "primary": "cs.CL",
+  "comment": "NeuRIPS 2025. Workshop: LAW 2025: Bridging Language, Agent, and World Models",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2502.19645v2",
+  "title": "Fine-Tuning Vision-Language-Action Models: Optimizing Speed and Success",
+  "published": "2025-02-27",
+  "authors": [
+   "Moo Jin Kim",
+   "Chelsea Finn",
+   "Percy Liang"
+  ],
+  "abstract": "Recent vision-language-action models (VLAs) build upon pretrained vision-language models and leverage diverse robot datasets to demonstrate strong task execution, language following ability, and semantic generalization. Despite these successes, VLAs struggle with novel robot setups and require fine-tuning to achieve good performance, yet how to most effectively fine-tune them is unclear given many possible strategies. In this work, we study key VLA adaptation design choices such as different action decoding schemes, action representations, and learning objectives for fine-tuning, using OpenVLA as our representative base model. Our empirical analysis informs an Optimized Fine-Tuning (OFT) recipe that integrates parallel decoding, action chunking, a continuous action representation, and a simple L1 regression-based learning objective to altogether improve inference efficiency, policy performance, and flexibility in the model's input-output specifications. We propose OpenVLA-OFT, an instantiation of this recipe, which sets a new state of the art on the LIBERO simulation benchmark, significantly boosting OpenVLA's average success rate across four task suites from 76.5% to 97.1% while increasing action generation throughput by 26$\\times$. In real-world evaluations, our fine-tuning recipe enables OpenVLA to successfully execute dexterous, high-frequency control tasks on a bimanual ALOHA robot and outperform other VLAs ($\u03c0_0$ and RDT-1B) fine-tuned using their default recipes, as well as strong imitation learning policies trained from scratch (Diffusion Policy and ACT) by up to 15% (absolute) in average success rate. We release code for OFT and pretrained model checkpoints at https://openvla-oft.github.io/.",
+  "primary": "cs.RO",
+  "comment": "Accepted to Robotics: Science and Systems (RSS) 2025. Project website: https://openvla-oft.github.io/",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2605.03245v1",
+  "title": "Text-Conditional JEPA for Learning Semantically Rich Visual Representations",
+  "published": "2026-05-05",
+  "authors": [
+   "Chen Huang",
+   "Xianhang Li",
+   "Vimal Thilak",
+   "Etai Littwin",
+   "Josh Susskind"
+  ],
+  "abstract": "Image-based Joint-Embedding Predictive Architecture (I-JEPA) offers a promising approach to visual self-supervised learning through masked feature prediction. However with the inherent visual uncertainty at masked positions, feature prediction remains challenging and may fail to learn semantic representations. In this work, we propose Text-Conditional JEPA (TC-JEPA) that uses image captions to reduce the prediction uncertainty. Specifically, we modulate the predicted patch features using a fine-grained text conditioner that computes sparse cross-attention over input text tokens. With such conditioning, patch features become predictable as a function of text, thus are more semantically meaningful. We show TC-JEPA improves downstream performance and training stability, with promising scaling properties. TC-JEPA also offers a new vision-language pretraining paradigm based on feature prediction only, outperforming contrastive methods on diverse tasks, especially those requiring fine-grained visual understanding and reasoning.",
+  "primary": "cs.LG",
+  "comment": "ICML 2026",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2601.22032v2",
+  "title": "Drive-JEPA: Video JEPA Meets Multimodal Trajectory Distillation for End-to-End Driving",
+  "published": "2026-01-29",
+  "authors": [
+   "Linhan Wang",
+   "Zichong Yang",
+   "Chen Bai",
+   "Guoxiang Zhang",
+   "Xiaotong Liu",
+   "Xiaoyin Zheng",
+   "Xiao-Xiao Long",
+   "Chang-Tien Lu",
+   "Cheng Lu"
+  ],
+  "abstract": "End-to-end autonomous driving increasingly leverages self-supervised video pretraining to learn transferable planning representations. However, pretraining video world models for scene understanding has so far brought only limited improvements. This limitation is compounded by the inherent ambiguity of driving: each scene typically provides only a single human trajectory, making it difficult to learn multimodal behaviors. In this work, we propose Drive-JEPA, a framework that integrates Video Joint-Embedding Predictive Architecture (V-JEPA) with multimodal trajectory distillation for end-to-end driving. First, we adapt V-JEPA for end-to-end driving, pretraining a ViT encoder on large-scale driving videos to produce predictive representations aligned with trajectory planning. Second, we introduce a proposal-centric planner that distills diverse simulator-generated trajectories alongside human trajectories, with a momentum-aware selection mechanism to promote stable and safe behavior. When evaluated on NAVSIM, the V-JEPA representation combined with a simple transformer-based decoder outperforms prior methods by 3 PDMS in the perception-free setting. The complete Drive-JEPA framework achieves 93.3 PDMS on v1 and 87.8 EPDMS on v2, setting a new state-of-the-art.",
+  "primary": "cs.CV",
+  "comment": "",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2405.12213v2",
+  "title": "Octo: An Open-Source Generalist Robot Policy",
+  "published": "2024-05-20",
+  "authors": [
+   " Octo Model Team",
+   "Dibya Ghosh",
+   "Homer Walke",
+   "Karl Pertsch",
+   "Kevin Black",
+   "Oier Mees",
+   "Sudeep Dasari",
+   "Joey Hejna",
+   "Tobias Kreiman",
+   "Charles Xu",
+   "Jianlan Luo",
+   "You Liang Tan",
+   "Lawrence Yunliang Chen",
+   "Pannag Sanketi",
+   "Quan Vuong",
+   "Ted Xiao",
+   "Dorsa Sadigh",
+   "Chelsea Finn",
+   "Sergey Levine"
+  ],
+  "abstract": "Large policies pretrained on diverse robot datasets have the potential to transform robotic learning: instead of training new policies from scratch, such generalist robot policies may be finetuned with only a little in-domain data, yet generalize broadly. However, to be widely applicable across a range of robotic learning scenarios, environments, and tasks, such policies need to handle diverse sensors and action spaces, accommodate a variety of commonly used robotic platforms, and finetune readily and efficiently to new domains. In this work, we aim to lay the groundwork for developing open-source, widely applicable, generalist policies for robotic manipulation. As a first step, we introduce Octo, a large transformer-based policy trained on 800k trajectories from the Open X-Embodiment dataset, the largest robot manipulation dataset to date. It can be instructed via language commands or goal images and can be effectively finetuned to robot setups with new sensory inputs and action spaces within a few hours on standard consumer GPUs. In experiments across 9 robotic platforms, we demonstrate that Octo serves as a versatile policy initialization that can be effectively finetuned to new observation and action spaces. We also perform detailed ablations of design decisions for the Octo model, from architecture to training data, to guide future research on building generalist robot models.",
+  "primary": "cs.RO",
+  "comment": "Project website: https://octo-models.github.io",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2609.37441v1",
+  "title": "Anisotropic Representations Improve Planning in JEPA World Models",
+  "published": "2026-09-29",
+  "authors": [
+   "Mingu Kang",
+   "Yoori Oh",
+   "Sookyung Kim",
+   "Joonseok Lee"
+  ],
+  "abstract": "Latent world models learn action-conditioned dynamics in representation space and often score candidate actions by Euclidean distance to a goal representation. Joint training typically regularizes the representation to prevent collapse, but the resulting representation geometry also determines how terminal errors are weighted during planning. We show that accurate prediction and noncollapsed representations do not guarantee a task-aligned latent planning cost: isotropic Gaussian regularization can induce a geometry that ranks feasible outcomes differently from the task cost. To address this mismatch, we introduce AnisoWM with $\u039b$Reg, which replaces the fixed isotropic Gaussian target with a learnable diagonal covariance under fixed-trace and anisotropy constraints. The prediction objective, predictor architecture, and Euclidean planner remain unchanged; the target is used only during training. Our analysis characterizes the prediction-driven allocation of target variance, its dependence on the training distribution, and the conditions under which the induced metric reduces planning regret. Across four visual control environments, AnisoWM improves planning success over LeWorldModel in all four. Its latent planning cost also shows better agreement with task outcomes. Project website: https://rkdrn79.github.io/AnisoWM-page/",
+  "primary": "cs.RO",
+  "comment": "",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2606.27014v2",
+  "title": "A Generalization Theory for JEPA-Based World Models",
+  "published": "2026-06-25",
+  "authors": [
+   "Jingyi Cui",
+   "Qi Zhang",
+   "Hongwei Wen",
+   "Letian Cheng",
+   "Yisen Wang"
+  ],
+  "abstract": "Joint Embedding Predictive Architectures (JEPAs) have emerged as a promising paradigm for world modeling by predicting future representations rather than reconstructing observations. Despite their empirical success, the theoretical understanding of JEPA-based world models remains limited. In this paper, we develop the first generalization theory for JEPA-based world models. We formulate JEPA pretraining as a conditional spectral graph learning problem and show that the JEPA objective is equivalent to a low-rank factorization of an action-conditioned co-occurrence matrix. Building on this characterization, we establish a connection between JEPA pretraining error and downstream planning regret, leading to a finite-sample generalization bound for JEPA-based world models. Our analysis reveals an approximation-sample error trade-off governed by latent dimensionality, providing insights into latent- versus input-level prediction. The theoretical trade-off motivates us to investigate a simple Multi-Depth JEPA extension that combines representations from different network depths. In validation experiments, latent-level prediction exhibits greater robustness under unpredictable observations and difficult planning tasks. Multi-depth representations further improve planning success over single-depth representations and a dimensionality-matched control.",
+  "primary": "cs.LG",
+  "comment": "",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2608.16287v3",
+  "title": "Reperesentation Geometry Matters for Planning with JEPA World Models",
+  "published": "2026-08-17",
+  "authors": [
+   "Jiaming Hu",
+   "Yan Zheng",
+   "Shi Bo",
+   "Tian Wang",
+   "Florian Dubost",
+   "Alejandro Mottini",
+   "Junze Liu",
+   "Arvind Srinivasan",
+   "Kai Zhong",
+   "Kun Qian",
+   "Sharon Gao",
+   "Qingjun Cui"
+  ],
+  "abstract": "Joint-embedding predictive world models support planning through latent predictions, but unconstrained joint training can collapse distinct observations to identical embeddings. Two prominent strategies for avoiding collapse are to inherit pretrained features, as in DINO-WM, or to learn representations end-to-end with anti-collapse regularization, as in LeWorldModel (LeWM). Yet avoiding collapse does not ensure that latent distances distinguish outcomes in ways that matter for the task. In object manipulation, for example, success depends on the object's position and orientation relative to the goal. Such task-relevant state information can remain accurately decodable while barely influencing latent distance. The resulting planning cost may fail to reflect how close a predicted outcome is to the task goal. In this paper, we propose SCALE (State-CAlibrated Latent Embeddings), a method that correlates sampled pairwise latent distances with distances in task-relevant state space. Added to LeWM's existing objective, SCALE preserves its architecture, requires privileged state only during training, and adds no planning-time computation. We show that SCALE improves planning success over LeWM across manipulation and navigation tasks with multiple solvers and provide a comprehensive analysis of how SCALE reshapes representation geometry to support planning.",
+  "primary": "cs.LG",
+  "comment": "19 pages, 3 figures",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2611.16182v1",
+  "title": "Same-State Pairs Make One JEPA Proof of the Platonic Representation Hypothesis Vacuous",
+  "published": "2026-11-12",
+  "authors": [
+   "Xin Li"
+  ],
+  "abstract": "In a Joint-Embedding Predictive Architecture (JEPA), the JEPA proof of the Platonic Representation Hypothesis (PRH) assumes that every observation determines the world state and that a spectral gap makes minimizers unique up to rotation. Under the hard-whitening population objective, same-state positive pairs make the induced world kernel the identity: every centered whitened state function is a global minimizer, and, when $d_z-1\\ge 2k$, two minimizers can have best-rotation squared residual $2k$. The uniqueness claim is conditional; for $k<d_z-1$, where $d_z$ is the number of world states, this limit makes its premise unsatisfiable, so the claim has no content there. The experiments that motivate it leave the assumption: a caption sees only part of an image, and the paper states no experiment meets its hypotheses exactly. The theorem does not reach those experiments, and for $k<d_z-1$ its idealized same-state limit is vacuous. One of the paper's four quantitative results survives: a gap-free lower bound. Its bound vanishes only at perfect scene-explained fraction; it bounds alignment error but cannot certify good-view alignment. A canonical frame is determined only up to a rotation and a latent permutation. Paired samples fix the relative frame at effective rank $k$; a global rotation remains. Component semantics fix the relative permutation only up to signs; value anchors fix it once the mixing frame is pinned. A resource--gauge ledger records which resource fixes which gauge.",
+  "primary": "cs.LG",
+  "comment": "",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2503.10370v1",
+  "title": "LUMOS: Language-Conditioned Imitation Learning with World Models",
+  "published": "2025-03-13",
+  "authors": [
+   "Iman Nematollahi",
+   "Branton DeMoss",
+   "Akshay L Chandra",
+   "Nick Hawes",
+   "Wolfram Burgard",
+   "Ingmar Posner"
+  ],
+  "abstract": "We introduce LUMOS, a language-conditioned multi-task imitation learning framework for robotics. LUMOS learns skills by practicing them over many long-horizon rollouts in the latent space of a learned world model and transfers these skills zero-shot to a real robot. By learning on-policy in the latent space of the learned world model, our algorithm mitigates policy-induced distribution shift which most offline imitation learning methods suffer from. LUMOS learns from unstructured play data with fewer than 1% hindsight language annotations but is steerable with language commands at test time. We achieve this coherent long-horizon performance by combining latent planning with both image- and language-based hindsight goal relabeling during training, and by optimizing an intrinsic reward defined in the latent space of the world model over multiple time steps, effectively reducing covariate shift. In experiments on the difficult long-horizon CALVIN benchmark, LUMOS outperforms prior learning-based methods with comparable approaches on chained multi-task evaluations. To the best of our knowledge, we are the first to learn a language-conditioned continuous visuomotor control for a real-world robot within an offline world model. Videos, dataset and code are available at http://lumos.cs.uni-freiburg.de.",
+  "primary": "cs.RO",
+  "comment": "Accepted at the 2025 IEEE International Conference on Robotics and Automation (ICRA)",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2612.18609v1",
+  "title": "Decoding JEPAs in Ultrasound Imaging",
+  "published": "2026-12-11",
+  "authors": [
+   "Marina Crespo-Aguirre",
+   "Simon B\u00f6hi",
+   "Paul Fischer",
+   "Julia E. Vogt",
+   "Thomas M. Sutter",
+   "Ece Ozkan"
+  ],
+  "abstract": "Ultrasound (US) is a routinely acquired imaging modality in clinical practice, due to its low cost, portability and non-invasive nature. However, US-based clinical decision-making relies on fine-grained visual features that can be degraded by speckle and acquisition-dependent artifacts (i.e. depth attenuation, acoustic shadowing, and blur). Masked Autoencoders (MAEs) learn robust representations from only a few image patches, but rely solely on pixel-based reconstruction, learning redundant low-level features and remaining sensitive to pixel-level noise. In contrast, Joint Embedding Predictive Architectures (JEPAs) learn higher-level representations by predicting directly in the latent space, but overlook low-level spatial details, limiting the encoder's ability to capture subtle visual patterns crucial for accurate diagnosis. We propose DecJEPA, a Decoded-JEPA pretraining framework that combines latent-space prediction with pixel-level reconstruction, enhancing attention to fine-grained visual information while retaining the benefits of latent-based learning. Moreover, we extend pretraining with a spectral-masking data augmentation strategy that injects robustness and generalization into the encoder. By aligning the representations of corrupted regions with high-quality target regions, we enhance the encoder's ability to decode structure from noise. On external datasets, our method achieves the strongest overall performance among methods of similar architecture size, and remains competitive with larger state-of-the-art baselines. Under simulated acquisition artifacts, our approach achieves the highest overall performance, with the largest gains under severe corruptions. These findings highlight the potential of combining pixel-level reconstruction and latent-space prediction to improve the discriminative capabilities and corruption robustness of ultrasound image representations.",
+  "primary": "cs.CV",
+  "comment": "",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2506.09985v1",
+  "title": "V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning",
+  "published": "2025-06-11",
+  "authors": [
+   "Mido Assran",
+   "Adrien Bardes",
+   "David Fan",
+   "Quentin Garrido",
+   "Russell Howes",
+   " Mojtaba",
+   " Komeili",
+   "Matthew Muckley",
+   "Ammar Rizvi",
+   "Claire Roberts",
+   "Koustuv Sinha",
+   "Artem Zholus",
+   "Sergio Arnaud",
+   "Abha Gejji",
+   "Ada Martin",
+   "Francois Robert Hogan",
+   "Daniel Dugas",
+   "Piotr Bojanowski",
+   "Vasil Khalidov",
+   "Patrick Labatut",
+   "Francisco Massa",
+   "Marc Szafraniec",
+   "Kapil Krishnakumar",
+   "Yong Li",
+   "Xiaodong Ma",
+   "Sarath Chandar",
+   "Franziska Meier",
+   "Yann LeCun",
+   "Michael Rabbat",
+   "Nicolas Ballas"
+  ],
+  "abstract": "A major challenge for modern AI is to learn to understand the world and learn to act largely by observation. This paper explores a self-supervised approach that combines internet-scale video data with a small amount of interaction data (robot trajectories), to develop models capable of understanding, predicting, and planning in the physical world. We first pre-train an action-free joint-embedding-predictive architecture, V-JEPA 2, on a video and image dataset comprising over 1 million hours of internet video. V-JEPA 2 achieves strong performance on motion understanding (77.3 top-1 accuracy on Something-Something v2) and state-of-the-art performance on human action anticipation (39.7 recall-at-5 on Epic-Kitchens-100) surpassing previous task-specific models. Additionally, after aligning V-JEPA 2 with a large language model, we demonstrate state-of-the-art performance on multiple video question-answering tasks at the 8 billion parameter scale (e.g., 84.0 on PerceptionTest, 76.9 on TempCompass). Finally, we show how self-supervised learning can be applied to robotic planning tasks by post-training a latent action-conditioned world model, V-JEPA 2-AC, using less than 62 hours of unlabeled robot videos from the Droid dataset. We deploy V-JEPA 2-AC zero-shot on Franka arms in two different labs and enable picking and placing of objects using planning with image goals. Notably, this is achieved without collecting any data from the robots in these environments, and without any task-specific training or reward. This work demonstrates how self-supervised learning from web-scale data and a small amount of robot interaction data can yield a world model capable of planning in the physical world.",
+  "primary": "cs.AI",
+  "comment": "48 pages, 19 figures",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2505.04999v2",
+  "title": "CLAM: Continuous Latent Action Models for Robot Learning from Unlabeled Demonstrations",
+  "published": "2025-05-08",
+  "authors": [
+   "Anthony Liang",
+   "Pavel Czempin",
+   "Matthew M. Hong",
+   "Yutai Zhou",
+   "Jingzhen Wang",
+   "Erdem Biyik",
+   "Stephen Tu"
+  ],
+  "abstract": "Learning robot control policies from demonstrations typically requires action-labeled expert data, which is expensive to collect through teleoperation. We study a more practical setting in which expert demonstrations are available only as observation sequences without action labels, and only task-agnostic play data contains actions. We introduce continuous latent action models (CLAM), a framework that infers continuous latent actions between consecutive observations using self-supervised dynamics prediction. To ground these latent actions into executable motor commands, CLAM jointly trains an action decoder using a small amount of task-agnostic play data. We show that continuous latent actions combined with this joint training are essential for high-dimensional continuous control. Across DMControl locomotion, MetaWorld manipulation, and real-world WidowX robot tasks, CLAM improves average task success rates by 2-3x over prior latent-action baselines and approaches behavior cloning trained with privileged expert action labels. Our results demonstrate that effective robot policies can be learned from unlabeled demonstrations and deployed on real hardware without collecting expert action-labeled data. Videos and code are available at clamrobot.github.io.",
+  "primary": "cs.RO",
+  "comment": "Latent Action Models, Self-supervised Pretraining, Learning from Videos",
+  "doi": "",
+  "journal": "IEEE/RSJ International Conference on Intelligent Robots and Systems 2026"
+ },
+ {
+  "id": "2606.01164v1",
+  "title": "Towards Interactive Video World Modeling: Frontiers, Challenges, Benchmarks, and Future Trends",
+  "published": "2026-05-31",
+  "authors": [
+   "Jiuming Liu",
+   "Chaojun Ni",
+   "Mengmeng Liu",
+   "Chensheng Peng",
+   "Fangjinhua Wang",
+   "Sitian Shen",
+   "Marc Pollefeys",
+   "Masayoshi Tomizuka",
+   "Ayush Tewari",
+   "Per Ola Kristensson"
+  ],
+  "abstract": "With rapid development of large language models and diffusion-based content generation, world modeling has attracted increasing research attention, benefiting various downstream domains such as game engines, embodied AI, autonomous driving, etc. Through explicitly incorporating user actions into world state transition, recent literature empowers world modeling with interactivity in an action-conditioned video or 3D generation paradigm, further enhancing controllability over world evolutions and facilitating users to freely traverse, manipulate, navigate, and personalize the state evolution. In this paper, we aim to systematically review recent research trends, technical developments, evaluation benchmarks, and also propose future potential directions in interactive world modeling. Specifically, we first summarize recent efforts and trends in terms of application scenarios, world state evolution, and scene modality. Afterwards, we delve into three crucial technical challenges, including action-conditioned controllability, long-horizon interactions and memory, and action-following responsiveness for real-time interactivity. Furthermore, we also thoroughly compare existing benchmarks and metrics in four specific application fields: open-world exploration, game engine, autonomous driving, and robotics. Finally, we discuss several promising future directions in achieving next-generation interactive world modeling. The corresponding repository is publicly available at: https://github.com/liujiuming123/Awesome-Interactive-World-Model.",
+  "primary": "cs.CV",
+  "comment": "Under review. The GitHub repository is publicly available at: https://github.com/liujiuming123/Awesome-Interactive-World-Model",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2605.17165v1",
+  "title": "Factorized Latent Dynamics for Video JEPA: An Empirical Study of Auxiliary Objectives",
+  "published": "2026-05-16",
+  "authors": [
+   "Santosh Premi"
+  ],
+  "abstract": "Joint-Embedding Predictive Architectures (JEPA) are a promising framework for self-supervised video representation learning, yet the behavior of auxiliary objectives in small-scale Video-JEPA training is not well characterized. We report a small-scale empirical study of 18 auxiliary objective variants for Video-JEPA across two pretraining regimes: single-dataset (UCF-101) and mixed-dataset (UCF-101 + Something-Something V2 + ImageNet-100). We evaluate frozen representations on three complementary benchmarks: Diving-48 (fine-grained motion), SomethingSomething V2 (temporal reasoning), and ImageNet-100 (appearance). Our experiments suggest that many auxiliary objectives exhibit capacity trade-offs: gains on one downstream capability often coincide with degradation on another. We then study FWM-HW-LD (Factorized World-Model with Hard-Region-Weighted Latent Dynamics), a training-time objective that separates the latent representation into appearance and dynamics subspaces and applies hard-region weighting to both JEPA prediction errors and latent dynamics errors. In our mixed-dataset setting, FWM-HW-LD improves ImageNet-100 by +5.92 and SSv2 by +3.21 percentage points relative to the reference baseline, while remaining within 0.30 percentage points on Diving-48. These results indicate that latent factorization is a useful direction for studying auxiliary-objective trade-offs in Video-JEPA.",
+  "primary": "cs.CV",
+  "comment": "",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2608.02713v1",
+  "title": "Quo Vadis, World Modeling?",
+  "published": "2026-08-03",
+  "authors": [
+   "Yu Yang",
+   "Xuemeng Yang",
+   "Licheng Wen",
+   "Lingdong Kong",
+   "Xiaobin Hu",
+   "Dongyue Lu",
+   "Wei Chow",
+   "Xiyan Huang",
+   "Yuxiang Feng",
+   "Yue Liao",
+   "Jianbiao Mei",
+   "Daocheng Fu",
+   "Rong Wu",
+   "Pinlong Cai",
+   "Ran Yi",
+   "Ying Tai",
+   "Jiangning Zhang",
+   "Botian Shi",
+   "Yong Liu",
+   "Shuicheng Yan"
+  ],
+  "abstract": "Continually improving agents require dynamic interaction feedback beyond static supervision, yet direct real-environment interaction is costly, slow, unsafe, and hard to parallelize. World modeling offers a natural intermediate proxy that allows agents to query lower-cost, more controllable feedback before committing to real actions. Classical world models instantiate this proxy primarily through future physical-state prediction, a formulation useful yet narrow for agents that require actionable feedback beyond raw state transitions. In this work, we conceptualize Agent-Centric Interactive World Proxies, shifting the fundamental paradigm from physical state transitions to agent-usable information transitions, such as execution outcomes, retrieved experiences or skills, and verification signals, broadening the scope of world modeling to provide versatile feedback for continually improving agents. To systematically map this design space, we organize world proxies into six functional forms based on their feedback modalities: dynamics, spatial, execution, memory/experience, skill, and reward/verification proxies, which together characterize the primary ways world modeling serves agent improvement. We further analyze how these proxies empower agents across three progressive levels: L.1 Inference-Time Guidance, where proxy outputs enrich in-context information for superior decisions; L.2 Training-Time Optimization, where proxy outputs yield rewards, critiques, or synthetic rollouts for policy learning; and L.3 Agent-Proxy Co-Evolution, where real-environment evidence continuously updates both the proxy and the agent for co-evolution. Ultimately, this work recasts world modeling into an agent-centric paradigm, establishing a roadmap for building world proxies that empower agents to plan better, learn faster, and evolve continually.",
+  "primary": "cs.CV",
+  "comment": "Technical Blog at https://worldbench.github.io/awesome-agentic-world-model GitHub Repo at https://github.com/worldbench/awesome-agentic-world-model",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2609.09630v1",
+  "title": "JEPA Policy: Diffusion-Free Imitation Learning via Paired Action and Future Representation Prediction",
+  "published": "2026-09-09",
+  "authors": [
+   "Jie Xu",
+   "Kangjin Yu",
+   "Ziyi Jin",
+   "Junjie Gao",
+   "Liqing Chen",
+   "Yixian Li",
+   "Shuai Tian",
+   "Zhongpu Xia"
+  ],
+  "abstract": "Standard behavior cloning supervises actions without explicitly constraining the future representation paired with each demonstrated action chunk. We introduce JEPA Policy, a diffusion-free framework that uses the action chunk and its observed future representation as paired training targets. Action and future-representation tokens interact in a shared Transformer and are refined through two forward passes. Future prediction can therefore shape the representation used to generate actions. Dual-branch and gradient-routing controls attribute the gain to this shared topology rather than to an auxiliary prediction head alone. Across nine simulated tasks, JEPA Policy improves mean success over the action-only MIP baseline and outperforms Diffusion Policy under the evaluated configurations, while adding 0.29 ms to MIP's model latency. A five-task, 630-episode physical-robot study produces the same pooled ranking. Further audits find no complete representation collapse under action supervision and identify a task-conditioned failure-ranking signal in future-prediction error. These results support paired future-representation supervision as a practical approach to low-latency visuomotor imitation without iterative generative sampling.",
+  "primary": "cs.RO",
+  "comment": "17 pages. Code: https://github.com/jiejie567/JEPA-Policy . Project page: https://jiejie567.github.io/JEPA-Policy/",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2609.20277v1",
+  "title": "JEPA-WAM: Connecting Generated Visual Instructions to World Action Models through JEPA Latent Representations",
+  "published": "2026-08-04",
+  "authors": [
+   "Tianbin Liu",
+   "Jian Zhu",
+   "Taiyi Su",
+   "Jianjun Zhang",
+   "Chong Ma",
+   "Zitai Huang",
+   "Yi Xu"
+  ],
+  "abstract": "World Action Models (WAMs) have demonstrated strong robotic manipulation capabilities by augmenting pretrained video generative models with action experts. However, current WAMs still show limited instruction-following ability when conditioned solely on text instructions. We argue that this limitation stems in part from a structural imbalance in robot-learning data: rich visual-action trajectories are often paired with sparse and repetitive language annotations, allowing policies to identify tasks from visual context and motion regularities rather than grounding the instruction itself. To address this limitation, we introduce JEPA-WAM, which augments each text instruction with a bank of stochastically generated visual instructions, providing diverse visual cues for instruction following. Specifically, JEPA-WAM uses an off-the-shelf text-to-image generator to sample multiple task-completion images conditioned on the text instruction, without training the generator. Although these generated images may differ from the current visual scene in appearance and layout, they remain semantically aligned with the instruction and serve as visual goal references. To focus on task-level semantics beyond appearance, we encode these references with a frozen V-JEPA 2.1 encoder. The resulting dense goal representations are compressed into compact goal tokens that condition both the video and action experts through cross-attention. We further construct a real-robot instruction-following benchmark covering in-distribution, out-of-distribution scene, and out-of-distribution instruction settings. On this benchmark, JEPA-WAM achieves success rates of 87.3%, 74.5%, and 80.9% in these three settings, outperforming \u03c00 and Fast-WAM by at least 10.0, 27.3, and 14.5 percentage points, respectively.",
+  "primary": "cs.AI",
+  "comment": "11 pages, 4 figures",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2507.07104v2",
+  "title": "Vision-Language-Vision Auto-Encoder: Scalable Knowledge Distillation from Diffusion Models",
+  "published": "2025-07-09",
+  "authors": [
+   "Tiezheng Zhang",
+   "Yitong Li",
+   "Yu-cheng Chou",
+   "Jieneng Chen",
+   "Alan Yuille",
+   "Chen Wei",
+   "Junfei Xiao"
+  ],
+  "abstract": "Building state-of-the-art Vision-Language Models (VLMs) with strong captioning capabilities typically necessitates training on billions of high-quality image-text pairs, requiring millions of GPU hours. This paper introduces the Vision-Language-Vision (VLV) auto-encoder framework, which strategically leverages key pretrained components: a vision encoder, the decoder of a Text-to-Image (T2I) diffusion model, and subsequently, a Large Language Model (LLM). Specifically, we establish an information bottleneck by regularizing the language representation space, achieved through freezing the pretrained T2I diffusion decoder. Our VLV pipeline effectively distills knowledge from the text-conditioned diffusion model using continuous embeddings, demonstrating comprehensive semantic understanding via high-quality reconstructions. Furthermore, by fine-tuning a pretrained LLM to decode the intermediate language representations into detailed descriptions, we construct a state-of-the-art (SoTA) captioner comparable to leading models like GPT-4o and Gemini 2.0 Flash. Our method demonstrates exceptional cost-efficiency and significantly reduces data requirements; by primarily utilizing single-modal images for training and maximizing the utility of existing pretrained models (image encoder, T2I diffusion model, and LLM), it circumvents the need for massive paired image-text datasets, keeping the total training expenditure under $1,000 USD.",
+  "primary": "cs.CV",
+  "comment": "Project Page: https://lambert-x.github.io/Vision-Language-Vision/",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2410.03538v2",
+  "title": "Dreaming User Multimodal Representation Guided by The Platonic Representation Hypothesis for Micro-Video Recommendation",
+  "published": "2024-09-15",
+  "authors": [
+   "Chengzhi Lin",
+   "Hezheng Lin",
+   "Shuchang Liu",
+   "Cangguang Ruan",
+   "LingJing Xu",
+   "Dezhao Yang",
+   "Chuyuan Wang",
+   "Yongqi Liu"
+  ],
+  "abstract": "The proliferation of online micro-video platforms has underscored the necessity for advanced recommender systems to mitigate information overload and deliver tailored content. Despite advancements, accurately and promptly capturing dynamic user interests remains a formidable challenge. Inspired by the Platonic Representation Hypothesis, which posits that different data modalities converge towards a shared statistical model of reality, we introduce DreamUMM (Dreaming User Multi-Modal Representation), a novel approach leveraging user historical behaviors to create real-time user representation in a multimoda space. DreamUMM employs a closed-form solution correlating user video preferences with multimodal similarity, hypothesizing that user interests can be effectively represented in a unified multimodal space. Additionally, we propose Candidate-DreamUMM for scenarios lacking recent user behavior data, inferring interests from candidate videos alone. Extensive online A/B tests demonstrate significant improvements in user engagement metrics, including active days and play count. The successful deployment of DreamUMM in two micro-video platforms with hundreds of millions of daily active users, illustrates its practical efficacy and scalability in personalized micro-video content delivery. Our work contributes to the ongoing exploration of representational convergence by providing empirical evidence supporting the potential for user interest representations to reside in a multimodal space.",
+  "primary": "cs.IR",
+  "comment": "4 Figure; 2 Table",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2607.05966v1",
+  "title": "Imagined Rollouts are Kinematic, Not Dynamic: A Diagnosis of Long-Horizon World-Model Failure",
+  "published": "2026-07-07",
+  "authors": [
+   "Finn Rasmus Sch\u00e4fer",
+   "Korbinian Moller",
+   "Yuan Gao",
+   "Christian Oefinger",
+   "Sebastian Schmidt",
+   "Johannes Betz"
+  ],
+  "abstract": "Long-horizon failure in world models is conventionally attributed to compounding error, a generic framing that does not distinguish what kind of error compounds. We propose a kinematic-vs-dynamic reframing: world models tend to imagine kinematically rather than dynamically. We operationalize this as the imagined Kinematic-Consistency Error, a per-step diagnostic that measures how far a rollout departs from a closed-form kinematic null, paired with a perturbation protocol that tests whether iKCE responds when physical conditions cross a regime boundary. We instantiate the diagnostic on a released DreamerV3 checkpoint trained on DMC walker-walk, where imagined iKCE runs roughly two orders of magnitude above that of matched real-physics rollouts. Across a friction sweep that crosses the gait-collapse boundary, the model's iKCE stays statistically flat even as the trained policy's reward collapses through the same range, providing the kinematic-not-dynamic signature. The diagnostic distinguishes kinematic from dynamic imagination at horizons longer than the embodiment's gait period.",
+  "primary": "cs.RO",
+  "comment": "9 Pages Workshop Paper accepted at RSS Robot World Model Workshop 2026",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2607.23531v1",
+  "title": "The JEPA Paradox in Language: The Geometry of Linguistic Alternatives",
+  "published": "2026-07-26",
+  "authors": [
+   "Anh Trac Duc Dinh",
+   "Khang Nhat Hoang Vo"
+  ],
+  "abstract": "Joint-Embedding Predictive Architectures (JEPAs) are effective for images, video, and audio, yet deterministic JEPA-style latent prediction has not become a standard objective for text encoders. We argue that this gap reflects a mismatch between squared-error latent prediction and the conditional structure of language. The key requirement is conditional concentration: given a context and target location, the target representation should lie near a single meaningful point. Local image prediction often satisfies this through spatial continuity, whereas masked text can admit multiple valid token or span completions whose representations need not share a coherent center. We formalize this mismatch through three conditions---predictability, non-collapse, and low conditional variance---and show how their failure creates centroid degeneracy and collapse pressure in text. Matched I-JEPA and T-JEPA experiments reveal the predicted sequence: mutual-information saturation and elevated target variance precede train--validation instability, effective-rank degeneration, cosine collapse, and poor downstream transfer. The same pattern appears across five independent data seeds, indicating that it is not a sampling artifact. These results do not rule out predictive learning for language; they show that text-compatible JEPA objectives must preserve multiple plausible completions rather than compress them into a single latent point.",
+  "primary": "cs.CL",
+  "comment": "",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2605.15725v1",
+  "title": "DiLA: Disentangled Latent Action World Models",
+  "published": "2026-05-15",
+  "authors": [
+   "Tianqiu Zhang",
+   "Muyang Lyu",
+   "Yufan Zhang",
+   "Fang Fang",
+   "Si Wu"
+  ],
+  "abstract": "Latent Action Models (LAMs) enable the learning of world models from unlabeled video by inferring abstract actions between consecutive frames. However, LAMs face a fundamental trade-off between action abstraction and generation fidelity. Existing methods typically circumvent this issue by using two-stage training with pre-trained world models or by limiting predictions to optical flow. In this paper, we introduce DiLA, a novel Disentangled Latent Action world model that aims to resolve this trade-off via content-structure disentanglement. Our key insight is that disentanglement and latent action learning are co-evolving: the predictive bottleneck inherent in latent action learning serves as a driving force for disentanglement, compelling the model to distill spatial layouts into the structure pathway while offloading visual details to a separate content pathway for generation. This synergy yields a continuous, semantically structured latent action space without compromising generative quality. DiLA achieves superior results in video generation quality, action transfer, visual planning, and manifold interpretability. These findings establish DiLA as a unified framework that simultaneously achieves high-level action abstraction and high-fidelity generation, advancing the frontier of self-supervised world model learning.",
+  "primary": "cs.CV",
+  "comment": "Project Page: http://disentangled-latent-action-world-models.github.io",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2601.17507v1",
+  "title": "MetaWorld: Skill Transfer and Composition in a Hierarchical World Model for Grounding High-Level Instructions",
+  "published": "2026-01-24",
+  "authors": [
+   "Yutong Shen",
+   "Hangxu Liu",
+   "Kailin Pei",
+   "Ruizhe Xia",
+   "Tongtong Feng"
+  ],
+  "abstract": "Humanoid robot loco-manipulation remains constrained by the semantic-physical gap. Current methods face three limitations: Low sample efficiency in reinforcement learning, poor generalization in imitation learning, and physical inconsistency in VLMs. We propose MetaWorld, a hierarchical world model that integrates semantic planning and physical control via expert policy transfer. The framework decouples tasks into a VLM-driven semantic layer and a latent dynamics model operating in a compact state space. Our dynamic expert selection and motion prior fusion mechanism leverages a pre-trained multi-expert policy library as transferable knowledge, enabling efficient online adaptation via a two-stage framework. VLMs serve as semantic interfaces, mapping instructions to executable skills and bypassing symbol grounding. Experiments on Humanoid-Bench show MetaWorld outperforms world model-based RL in task completion and motion coherence. Our code will be found at https://anonymous.4open.science/r/metaworld-2BF4/",
+  "primary": "cs.RO",
+  "comment": "8 pages, 4 figures, Submitted to ICLR 2026 World Model Workshop",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2605.24322v1",
+  "title": "Causal Physics Steering in Video World Models via Concept Activation Vectors",
+  "published": "2026-05-23",
+  "authors": [
+   "Nahid Alam"
+  ],
+  "abstract": "Video world models learn representations of physical dynamics, but controlling their physical expectations at inference time remains an open problem. Recent interpretability work identified a Physics Emergence Zone (PEZ), a group of middle transformer layers in VideoMAE where physical plausibility is represented separately from other visual features. However, it remained unclear whether this structure could be used to directly control the model's physics reasoning. We present physics steering, a training-free method that uses the weight vector of a linear probe at a PEZ layer as a Concept Activation Vector (CAV) and injects it into hidden states during inference. This shifts the model's physical expectations without changing any model weights. On the IntPhys benchmark, this intervention reliably shifts the model's plausibility judgment in either direction, depending on the steering sign. The effect appears only when the intervention is applied within the Physics Emergence Zone, suggesting that the relevant physics representation is localized there. We further find that physics is encoded separately from motion direction, and that different intuitive physics principles occupy distinct directions within this representation space. Together, these results show that physical reasoning in VideoMAE is not only readable, but also directly steerable.",
+  "primary": "cs.CV",
+  "comment": "In proceedings of CVPR 2026 workshop on Video World Model",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2603.26741v2",
+  "title": "Language-Conditioned World Modeling for Visual Navigation",
+  "published": "2026-03-23",
+  "authors": [
+   "Yifei Dong",
+   "Fengyi Wu",
+   "Yilong Dai",
+   "Lingdong Kong",
+   "Guangyu Chen",
+   "Yetong Sha",
+   "Qiyu Hu",
+   "Feng Liu",
+   "Siyu Huang",
+   "Qi Dai",
+   "Zhi-Qi Cheng"
+  ],
+  "abstract": "Goal-conditioned visual navigation has been a long-standing testbed for embodied AI. We study a natural language-conditioned variant, language-conditioned visual navigation (LCVN), in which an embodied agent must follow a natural language instruction given only an initial egocentric observation. Without access to goal images, the agent must rely on language to shape its perception and continuous control. We introduce the LCVN Dataset, a benchmark of 39,016 trajectories and 117,048 human-verified instructions spanning diverse environments and instruction styles. Building on this benchmark, we study two complementary paradigms: (i) latent-imagination policy learning, in which a diffusion-based world model (LCVN-WM) imagines future observations and an actor-critic agent (LCVN-AC) learns its policy entirely within the imagined latent space; and (ii) unified autoregressive prediction, in which a single multimodal backbone (LCVN-Uni) jointly predicts actions and observations in one forward pass over a shared token sequence. Experiments show that two paradigms offer complementary strengths: latent imagination produces more temporally coherent rollouts, whereas unified prediction generalizes better to unseen environments. Targeted ablations further isolate the contributions of language guidance, conditioning signals, and instruction style, clarifying when language grounding versus dynamics modeling is the performance bottleneck. Together, these findings position LCVN as a testbed for studying how language, imagination, and decision-making interact in embodied agents.",
+  "primary": "cs.CV",
+  "comment": "NeurIPS 2026 Oral (0.36% acceptance); code: https://github.com/UWMILab/LCVN",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2609.36952v1",
+  "title": "ER-JEPA: Experience Replay Improves Joint-Embedding Predictive Learning in Language Models",
+  "published": "2026-09-29",
+  "authors": [
+   "Jingnan Pu",
+   "Zi-En Fan",
+   "Feng Lian"
+  ],
+  "abstract": "Large language models (LLMs) excel at token-level generation but may learn undesirable abstract semantics and lack comprehensive perception. LLM-JEPA mitigates this by aligning different views of the same underlying knowledge via a joint-embedding predictive architecture (JEPA). However, strong alignment does not necessarily lead to accurate, stable predictions. To address this, we propose ER-JEPA, which adds an episodic replay path to LLM-JEPA. ER-JEPA stores training pairs in a memory. At each step, it stores and retrieves relevant data to provide additional supervision. This enables learning from both the current batch and stored training pairs, providing additional supervision for token prediction and representation alignment. Experiments across multiple datasets (NL-RX, GSM8K, Spider, and NQ-Open) demonstrate that ER-JEPA consistently outperforms LLM-JEPA.",
+  "primary": "cs.CL",
+  "comment": "20 pages, 15 figures, 6 tables",
+  "doi": "",
+  "journal": ""
+ },
+ {
+  "id": "2609.27252v1",
+  "title": "What Converges in the Platonic Representation Hypothesis? Structure over Geometry",
+  "published": "2026-09-23",
+  "authors": [
+   "Junwon You",
+   "Mihyun Jang",
+   "Sangwoo Mo",
+   "Jae-Hun Jung"
+  ],
+  "abstract": "The Platonic Representation Hypothesis suggests that increasingly capable models converge toward shared representations. Recent work narrows this claim to shared local neighborhood relationships, finding that capacity-dependent trends in several global similarity measures largely disappear after calibration. We challenge this interpretation by showing that prior local-global comparisons confound structural scale (local versus global) with what is compared: relational structure, defined by which samples are related, versus metric geometry, characterized by quantitative relations such as distances, similarities, or correlations. To disentangle these factors, we construct a controlled $2\\times2$ framework that evaluates both relational structure and metric geometry at local and global scales. We introduce $H_0$ skeleton overlap as a global counterpart to mutual $k$-nearest neighbors, together with matched distance-aware variants. Across vision-language models, relational structure exhibits robust representational convergence at both scales after calibration, whereas increasingly stringent distance agreement substantially weakens alignment and progressively flattens the capacity-dependent trend. We further extend the analysis beyond ambient Euclidean geometry by evaluating distance agreement under a Riemannian metric approximation and recover the same structure-geometry pattern. The pattern is also reproduced in video-text representations. Together, these results show that relational convergence extends beyond local neighborhoods to global spanning structure, whereas metric geometry exhibits substantially weaker convergence.",
+  "primary": "cs.LG",
+  "comment": "33 pages, 12 figures, 6 tables",
+  "doi": "",
+  "journal": ""
+ }
+]

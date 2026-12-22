@@ -1,0 +1,18 @@
+JAX version: 0.12.2
+JAX backend: gpu
+JAX devices: [CudaDevice(id=0)]
+Target normalization: True
+EMA schedule: 0.996 -> 1.0
+model dtype: float32
+x: (32, 3, 32, 32), dtype: float32
+z_ema: (32, 256, 64), dtype: float32
+Running linear probe evaluation...
+Probe: extracting train features
+Probe: extracting val features
+Probe: train (49984, 64), val (10000, 64) (concat: (49984, 192))
+Probe: training last
+  last: top1=19.66%, top5=64.51%
+Probe: training last_bn
+  last_bn: top1=29.96%, top5=81.15%
+Probe: training concat
+exit=1

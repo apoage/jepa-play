@@ -1,0 +1,32 @@
+# python
+__pycache__/
+*.pyc
+.venv*/
+.pytest_cache/
+
+# local only: factory, private notes
+/orch/
+/private/
+.claude/
+
+# data, runs, checkpoints
+/data/
+/.data/
+/runs/
+/.logs/
+/.cache/
+/.checkpoints/
+*.err
+
+# other people's work: never commit downloads unless the licence clearly allows it
+/third_party/
+/papers_pdf/
+/transcript/
+*.pdf
+*.pt
+*.ckpt
+*.safetensors
+*.gguf
+*.npz
+*.npy
+*.parquet

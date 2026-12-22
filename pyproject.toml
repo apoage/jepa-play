@@ -1,0 +1,31 @@
+[project]
+name = "jepa-play"
+version = "0.0.0"
+description = "A tiny JEPA-style model as an inner world. A holiday experiment in JAX."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "equinox==0.13.8",
+    "jax==0.12.2",
+    "numpy==2.5.5",
+    "optax==0.2.9",
+    "pillow==13.0.0",
+]
+
+[project.optional-dependencies]
+cuda12 = ["jax[cuda12]==0.12.2"]
+cuda13 = ["jax[cuda13]==0.12.2"]
+
+[dependency-groups]
+dev = ["pytest==9.2.0"]
+
+[tool.uv]
+# Not installed on purpose: a git worktree must test its own code, not the main checkout's.
+package = false
+conflicts = [[{ extra = "cuda12" }, { extra = "cuda13" }]]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
