@@ -9,7 +9,7 @@ The arithmetic is numpy float64 on the CPU, whatever precision the vectors arriv
 """
 import numpy as np
 
-# Scores closer than this are a tie. Rounding alone can make equal vectors differ by about 1e-16.
+# Scores around size 1 that are closer than this are a tie. Rounding alone can make equal vectors differ by about 1e-16.
 TIE = 1e-9
 # Ridge penalties to try, as multiples of the average squared length of a centred training row.
 PENALTIES = 10.0 ** np.arange(-4, 3)
@@ -310,6 +310,7 @@ def transfer_direction(
     text_is_a, text_is_b = text_side_ids == side_a, text_side_ids == side_b
     image_is_a, image_is_b = image_side_ids == side_a, image_side_ids == side_b
 
+    tie = TIE * np.linalg.norm(images, axis=1).max()  # relative, so the length of the image vectors does not matter
     correct = {side_a: [], side_b: []}
     pairs, per_object = [], {}
     for one in np.unique(image_object_ids):
@@ -324,11 +325,11 @@ def transfer_direction(
         direction = direction / length if length > 0 else direction  # no direction: everything ties
         halfway = (train_a.mean(axis=0) + train_b.mean(axis=0)) / 2
         along_a, along_b = (image_a - halfway) @ direction, (image_b - halfway) @ direction
-        right_a, right_b = along_a > TIE, along_b < -TIE
+        right_a, right_b = along_a > tie, along_b < -tie
         correct[side_a].extend(right_a)
         correct[side_b].extend(right_b)
         per_object[one.item()] = float(np.mean([*right_a, *right_b]))
-        pairs.extend((along_a[:, None] > along_b[None, :] + TIE).ravel())
+        pairs.extend((along_a[:, None] > along_b[None, :] + tie).ravel())
     return {
         "accuracy": float(np.mean(correct[side_a] + correct[side_b])),
         "per_side": {side: float(np.mean(hits)) for side, hits in correct.items()},

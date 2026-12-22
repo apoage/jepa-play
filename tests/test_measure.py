@@ -401,3 +401,13 @@ def test_retrieve_names_the_right_side():
     per_side = full_retrieve(text, image)["per_side"]
     assert per_side[LEFT] < 0.2
     assert min(per_side[side] for side in (1, 2, 3)) > 0.95
+
+
+@pytest.mark.parametrize("scale", [1e-10, 1, 1e10])
+def test_transfer_does_not_depend_on_vector_length(scale):
+    text, image = teacher("good", 0)
+    assert transfer(text, scale * image) == transfer(text, image) == (1, 1)
+    same_for_both_sides = scale * teacher("object only", 0)[1]
+    same_for_both_sides[SIDE_IDS == RIGHT] = same_for_both_sides[SIDE_IDS == LEFT]
+    assert transfer(text, same_for_both_sides)[0] < 0.7
+    assert transfer(text, scale * np.ones_like(image)) == (0, 0)  # exact ties stay wrong
