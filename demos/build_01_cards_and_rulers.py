@@ -245,7 +245,7 @@ tbody th { font-weight: 400; }
 <h2 id="game-title" tabindex="-1">Can you spot the bad teacher?</h2>
 <p>Look at a mystery teacher's scores, ask it the extra question, and guess what is wrong with it. (A teacher is a model that
   turns each picture and each caption into a list of numbers. The scores test whether those numbers hold the side.)</p>
-<p><strong>No real teacher has been measured yet.</strong> These five are fakes made from random numbers, each built with a
+<p><strong>No real teacher here;</strong> demo 3 asks one. These five are fakes made from random numbers, each built with a
   known fault or with none.</p>
 <div id="pick" class="row" role="group" aria-label="Mystery teacher"></div>
 <section id="game" class="two" aria-label="Mystery teacher's scores and your guess">

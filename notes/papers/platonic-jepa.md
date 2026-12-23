@@ -57,8 +57,10 @@ leave a reflection open (R Thm 2, p7). With noise the error falls like sqrt(k / 
 **4. What did the good-view experiments really use?** Several observations of the *same* scene, never deliberate links between scenes:
 
 - Flickr: five human captions per image, trimmed and masked (P §3 p7). Without trimming, R@1 fell from .246 to .185 (Table 8, p27).
-- Web: alt-text plus two captions by LLaVA, which sees through CLIP (§4.1 p10, §7 p15). With a text-only paraphrase instead, WIT alignment fell from .107
-  to .060, against .055 for bad views (Table 7, p25). Paraphrases alone bought little there.
+- Web: alt-text plus two captions by LLaVA, which sees through CLIP (§4.1 p10, §7 p15).
+- Web without LLaVA: alt-text plus a paraphrase by a text-only model. Against bad views of the same alt-text, WIT alignment rose only from .055 to .060,
+  but Flickr R@1 rose clearly, from .180 to .233; seed ranges do not overlap. With the LLaVA captions both are much higher, .107 and .339 (Table 7, p25).
+  P concludes that good views help without any image captioner, but adds that a paraphrase keeps the alt-text's own nuisance (§C p25).
 - Video: frames and captions of one clip (§3.3 p9).
 - The image side was mostly frozen DINOv2, a bad-view model by P's own definition (§2.3 p5). Training used SIGReg, not whitening (§3 p7).
 - The 109M model beats the 72B one on WIT, .184 to .154 (Table 3, p12). A fourth seed with another SIGReg weight got .121, and the weight was then
