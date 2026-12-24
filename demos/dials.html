@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two dials · JEPA-play</title>
+<style>
+*{box-sizing:border-box}body{background:#12151d;color:#eef3ed;font:17px/1.5 system-ui;margin:0}
+main{width:min(720px,92%);margin:7vh auto}small{font:13px monospace;letter-spacing:.13em;color:#a6eace}
+h1{font-size:clamp(36px,7vw,62px);letter-spacing:-.05em;margin:10px 0}
+p,footer{color:#bbc3cf}button,select{font:inherit;padding:9px 16px;background:#242a38;color:inherit;border:1px solid #444d61;border-radius:10px;cursor:pointer}
+button:hover,select:hover{border-color:#a6eace}button:disabled{opacity:.45}
+nav,label,article{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{margin:18px 0}#tick{background:#a6eace;color:#101722}#log{max-height:46vh;overflow:auto}
+article{border-top:1px solid #32394a;padding:12px 0;font-variant-numeric:tabular-nums}
+canvas{width:26%;border-radius:8px;aspect-ratio:2}
+strong{font-size:clamp(18px,4vw,27px);margin-left:auto}footer{margin-top:20px;font-size:14px}
+</style>
+<main>
+<small>JEPA-PLAY &nbsp; / &nbsp; STATE PREDICTION</small>
+<h1>Two dials</h1>
+<p>Tick advances the first dial from 0 to 4 and back to 0. Swap exchanges the dials. The model learned single moves and never trained on matching pairs.</p>
+<label>Starting evidence
+<select id="source">
+<option>Both visible · 2 and 2</option><option>Second hidden · read fox = 2</option>
+<option>Second hidden · no memory</option><option>Second hidden · false fox = 3</option>
+</select></label>
+<nav><button id="tick">Tick +1</button><button id="swap">Swap ⇄</button><button id="reset">Reset</button></nav>
+<section id="log" aria-live="polite"></section>
+<footer>Each row is one text segment. A separate worker paints the two halves of its predicted state as color. The colors are a fixed projection. The model only predicts the next state.</footer>
+</main>
+<p id="build">If the demo is empty, run <code>orch-res run gpu -- .venv/bin/python -m experiments.dials</code> from the project root and reload.</p>
+<script src="dials-weights.js"></script>
+<script>
+if(typeof weights !== 'undefined') document.getElementById('build').remove()
+const $ = id => document.getElementById(id)
+function paint(){
+  self.onmessage = ({data:{canvas,z}}) => {
+    const c=canvas.getContext('2d')
+    c.fillStyle='#0a0d19'
+    c.fillRect(0,0,240,120)
+    c.globalCompositeOperation='screen'
+    if(!z) z=Array(10).fill(.18)
+    z.forEach((v,i)=>{
+      const x=45+110*Math.floor(i/5)+30*Math.sin(i*3), y=60+30*Math.cos(i*5)
+      const g=c.createRadialGradient(x,y,0,x,y,98)
+      g.addColorStop(0,'hsla('+i*101+',95%,67%,'+Math.max(0,Math.min(1,v))+')')
+      g.addColorStop(1,'transparent')
+      c.fillStyle=g
+      c.fillRect(0,0,240,120)
+    })
+  }
+}
+const worker=new Worker(URL.createObjectURL(new Blob(['('+paint.toString()+')()'],{type:'text/javascript'})))
+let z,segment
+function read(a){return a.indexOf(Math.max(...a))}
+function say(action){
+  const row=document.createElement('article')
+  row.dataset.segment=segment++
+  const canvas=document.createElement('canvas')
+  canvas.width=240;canvas.height=120
+  canvas.setAttribute('aria-hidden','true')
+  const text=document.createElement('strong')
+  text.textContent=z ? read(z.slice(0,5))+' · '+read(z.slice(5)) : 'Unknown'
+  row.append(canvas,action,text)
+  $('log').prepend(row)
+  const target=canvas.transferControlToOffscreen()
+  worker.postMessage({canvas:target,z},[target])
+}
+function reset(){
+  const mode=$('source').selectedIndex
+  const second=mode===0?2:[{}, {fox:2}, {}, {fox:3}][mode].fox
+  z=second===undefined?null:Array.from({length:10},(_,i)=>Number(i===2||i===5+second))
+  $('tick').disabled=$('swap').disabled=!z
+  $('log').replaceChildren()
+  segment=0
+  say('Start')
+}
+for(const a of ['tick','swap']) $(a).onclick=()=>{
+  z=z.map((_,j)=>z.reduce((v,x,i)=>v+x*weights[a][i][j],0))
+  say(a==='tick'?'Tick':'Swap')
+}
+$('reset').onclick=$('source').onchange=reset
+reset()
+</script></html>

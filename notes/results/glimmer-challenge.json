@@ -1,0 +1,319 @@
+{
+  "vocabulary": 202048,
+  "queries": 38,
+  "same_country_pairs": 21,
+  "wins": 16,
+  "top": {
+    "1": 0,
+    "5": 7,
+    "10": 11,
+    "100": 37
+  },
+  "median_rank": 17.5,
+  "results": {
+    "France": {
+      "capital": "Paris",
+      "rank": 28,
+      "nearest": "France",
+      "alternate": "Lyon",
+      "capital_score": 0.15387073159217834,
+      "other_score": 0.07325316220521927
+    },
+    "Germany": {
+      "capital": "Berlin",
+      "rank": 44,
+      "nearest": "Germany",
+      "alternate": "Munich",
+      "capital_score": 0.14321601390838623,
+      "other_score": 0.13254226744174957
+    },
+    "Italy": {
+      "capital": "Rome",
+      "rank": 28,
+      "nearest": "Italy",
+      "alternate": "Milan",
+      "capital_score": 0.1513216495513916,
+      "other_score": 0.12560418248176575
+    },
+    "Spain": {
+      "capital": "Madrid",
+      "rank": 34,
+      "nearest": "Spain",
+      "alternate": "Barcelona",
+      "capital_score": 0.13967004418373108,
+      "other_score": 0.13408163189888
+    },
+    "Portugal": {
+      "capital": "Lisbon",
+      "rank": 31,
+      "nearest": "Portugal",
+      "alternate": "Porto",
+      "capital_score": 0.11530136317014694,
+      "other_score": 0.07043618708848953
+    },
+    "England": {
+      "capital": "London",
+      "rank": 11,
+      "nearest": "England",
+      "alternate": "Manchester",
+      "capital_score": 0.15982946753501892,
+      "other_score": 0.08037504553794861
+    },
+    "Ireland": {
+      "capital": "Dublin",
+      "rank": 25,
+      "nearest": "reland",
+      "alternate": "Cork",
+      "capital_score": 0.11399542540311813,
+      "other_score": 0.08117178082466125
+    },
+    "Austria": {
+      "capital": "Vienna",
+      "rank": 9,
+      "nearest": "Austria",
+      "alternate": "Salzburg",
+      "capital_score": 0.15099462866783142,
+      "other_score": 0.1148296594619751
+    },
+    "Greece": {
+      "capital": "Athens",
+      "rank": 11,
+      "nearest": "\u0120Grecia",
+      "alternate": "Thessaloniki",
+      "capital_score": 0.1586543321609497,
+      "other_score": null
+    },
+    "Poland": {
+      "capital": "Warsaw",
+      "rank": 28,
+      "nearest": "Poland",
+      "alternate": "Krakow",
+      "capital_score": 0.13868440687656403,
+      "other_score": null
+    },
+    "Hungary": {
+      "capital": "Budapest",
+      "rank": 8,
+      "nearest": "\u0120Hungarian",
+      "alternate": "Debrecen",
+      "capital_score": 0.16681647300720215,
+      "other_score": null
+    },
+    "Denmark": {
+      "capital": "Copenhagen",
+      "rank": 15,
+      "nearest": "Denmark",
+      "alternate": "Aarhus",
+      "capital_score": 0.13031649589538574,
+      "other_score": null
+    },
+    "Sweden": {
+      "capital": "Stockholm",
+      "rank": 17,
+      "nearest": "Sweden",
+      "alternate": "Gothenburg",
+      "capital_score": 0.15364795923233032,
+      "other_score": null
+    },
+    "Norway": {
+      "capital": "Oslo",
+      "rank": 26,
+      "nearest": "\u0120Norwegian",
+      "alternate": "Bergen",
+      "capital_score": 0.12650437653064728,
+      "other_score": 0.05152120813727379
+    },
+    "Finland": {
+      "capital": "Helsinki",
+      "rank": 18,
+      "nearest": "\u0120Finnish",
+      "alternate": "Tampere",
+      "capital_score": 0.13450029492378235,
+      "other_score": null
+    },
+    "Belgium": {
+      "capital": "Brussels",
+      "rank": 14,
+      "nearest": "\u0120Belgian",
+      "alternate": "Antwerp",
+      "capital_score": 0.15035641193389893,
+      "other_score": 0.11566745489835739
+    },
+    "Netherlands": {
+      "capital": "Amsterdam",
+      "rank": 17,
+      "nearest": "Netherlands",
+      "alternate": "Rotterdam",
+      "capital_score": 0.1291852593421936,
+      "other_score": 0.09412890672683716
+    },
+    "Russia": {
+      "capital": "Moscow",
+      "rank": 20,
+      "nearest": "Russia",
+      "alternate": "Sochi",
+      "capital_score": 0.16653960943222046,
+      "other_score": null
+    },
+    "Ukraine": {
+      "capital": "Kyiv",
+      "rank": 14,
+      "nearest": "Ukraine",
+      "alternate": "Odessa",
+      "capital_score": 0.1723039597272873,
+      "other_score": null
+    },
+    "Japan": {
+      "capital": "Tokyo",
+      "rank": 25,
+      "nearest": "Japan",
+      "alternate": "Osaka",
+      "capital_score": 0.14744137227535248,
+      "other_score": 0.1032295674085617
+    },
+    "China": {
+      "capital": "Beijing",
+      "rank": 61,
+      "nearest": "China",
+      "alternate": "Shanghai",
+      "capital_score": 0.14096665382385254,
+      "other_score": 0.15305548906326294
+    },
+    "Thailand": {
+      "capital": "Bangkok",
+      "rank": 5,
+      "nearest": "Thailand",
+      "alternate": "Phuket",
+      "capital_score": 0.17078810930252075,
+      "other_score": 0.1211618036031723
+    },
+    "Egypt": {
+      "capital": "Cairo",
+      "rank": 22,
+      "nearest": "Egypt",
+      "alternate": "Alexandria",
+      "capital_score": 0.12538602948188782,
+      "other_score": 0.10951074212789536
+    },
+    "Canada": {
+      "capital": "Ottawa",
+      "rank": 33,
+      "nearest": "Canada",
+      "alternate": "Toronto",
+      "capital_score": 0.12092500180006027,
+      "other_score": 0.13225877285003662
+    },
+    "Australia": {
+      "capital": "Canberra",
+      "rank": 101,
+      "nearest": "Australia",
+      "alternate": "Sydney",
+      "capital_score": 0.09473852068185806,
+      "other_score": 0.1313304305076599
+    },
+    "Uruguay": {
+      "capital": "Montevideo",
+      "rank": 4,
+      "nearest": "\u0120Urugu",
+      "alternate": "Salto",
+      "capital_score": 0.16815494000911713,
+      "other_score": null
+    },
+    "Cuba": {
+      "capital": "Havana",
+      "rank": 3,
+      "nearest": "\u0120Cuban",
+      "alternate": "Camag\u00fcey",
+      "capital_score": 0.15203994512557983,
+      "other_score": null
+    },
+    "Turkey": {
+      "capital": "Ankara",
+      "rank": 40,
+      "nearest": "Turkey",
+      "alternate": "Istanbul",
+      "capital_score": 0.1177017092704773,
+      "other_score": 0.13059820234775543
+    },
+    "Iran": {
+      "capital": "Tehran",
+      "rank": 15,
+      "nearest": "Iran",
+      "alternate": "Shiraz",
+      "capital_score": 0.1592254787683487,
+      "other_score": null
+    },
+    "Iraq": {
+      "capital": "Baghdad",
+      "rank": 8,
+      "nearest": "\u0120Iraqi",
+      "alternate": "Basra",
+      "capital_score": 0.1595737487077713,
+      "other_score": null
+    },
+    "Pakistan": {
+      "capital": "Islamabad",
+      "rank": 7,
+      "nearest": "Pakistan",
+      "alternate": "Karachi",
+      "capital_score": 0.16475354135036469,
+      "other_score": 0.161248117685318
+    },
+    "Kenya": {
+      "capital": "Nairobi",
+      "rank": 2,
+      "nearest": "\u0120Kenyan",
+      "alternate": "Mombasa",
+      "capital_score": 0.20149601995944977,
+      "other_score": null
+    },
+    "Indonesia": {
+      "capital": "Jakarta",
+      "rank": 77,
+      "nearest": "Indonesia",
+      "alternate": "Surabaya",
+      "capital_score": 0.09495993703603745,
+      "other_score": 0.09590350836515427
+    },
+    "Vietnam": {
+      "capital": "Hanoi",
+      "rank": 4,
+      "nearest": "Vietnam",
+      "alternate": "Saigon",
+      "capital_score": 0.19486285746097565,
+      "other_score": null
+    },
+    "Chile": {
+      "capital": "Santiago",
+      "rank": 38,
+      "nearest": "Chile",
+      "alternate": "Valparaiso",
+      "capital_score": 0.09657654166221619,
+      "other_score": null
+    },
+    "Peru": {
+      "capital": "Lima",
+      "rank": 29,
+      "nearest": "\u0120Per\u00c3\u00ba",
+      "alternate": "Cusco",
+      "capital_score": 0.09725020825862885,
+      "other_score": null
+    },
+    "Romania": {
+      "capital": "Bucharest",
+      "rank": 4,
+      "nearest": "\u0120Rom\u00c3\u00a2nia",
+      "alternate": "Cluj",
+      "capital_score": 0.1800224632024765,
+      "other_score": 0.09907980263233185
+    },
+    "Serbia": {
+      "capital": "Belgrade",
+      "rank": 3,
+      "nearest": "\u0120Serbian",
+      "alternate": "Ni\u0161",
+      "capital_score": 0.18040072917938232,
+      "other_score": null
+    }
+  }
+}

@@ -1,0 +1,471 @@
+{
+  "independent": {
+    "capital": {
+      "eligible": 22,
+      "city_pairs": 6,
+      "scores": {
+        "additive": {
+          "correct": 15,
+          "beats_other_city": 4
+        },
+        "raw": {
+          "correct": 9,
+          "beats_other_city": 4
+        },
+        "routed": {
+          "correct": 20,
+          "beats_other_city": 4
+        },
+        "status": {
+          "correct": 18,
+          "beats_other_city": 4
+        }
+      }
+    },
+    "adjective": {
+      "eligible": 23,
+      "city_pairs": 0,
+      "scores": {
+        "additive": {
+          "correct": 23,
+          "beats_other_city": null
+        },
+        "raw": {
+          "correct": 23,
+          "beats_other_city": null
+        },
+        "routed": {
+          "correct": 23,
+          "beats_other_city": null
+        },
+        "status": {
+          "correct": 23,
+          "beats_other_city": null
+        }
+      }
+    }
+  },
+  "seed": null,
+  "gain": 0.5,
+  "fit_groups": 36,
+  "fit_city_pairs": 21,
+  "test_groups": 55,
+  "eligible": [
+    [
+      "Switzerland",
+      "Bern",
+      "Swiss",
+      "Zurich"
+    ],
+    [
+      "Slovakia",
+      "Bratislava",
+      "Slovak",
+      "Košice"
+    ],
+    [
+      "Croatia",
+      "Zagreb",
+      "Croatian",
+      "Split"
+    ],
+    [
+      "Bulgaria",
+      "Sofia",
+      "Bulgarian",
+      "Varna"
+    ],
+    [
+      "Georgia",
+      "Tbilisi",
+      "Georgian",
+      "Batumi"
+    ],
+    [
+      "Scotland",
+      "Edinburgh",
+      "Scottish",
+      "Glasgow"
+    ],
+    [
+      "Wales",
+      "Cardiff",
+      "Welsh",
+      "Swansea"
+    ],
+    [
+      "Lebanon",
+      "Beirut",
+      "Lebanese",
+      "Sidon"
+    ],
+    [
+      "Afghanistan",
+      "Kabul",
+      "Afghan",
+      "Kandahar"
+    ],
+    [
+      "Bangladesh",
+      "Dhaka",
+      "Bangladeshi",
+      "Chittagong"
+    ],
+    [
+      "Philippines",
+      "Manila",
+      "Filipino",
+      "Cebu"
+    ],
+    [
+      "Taiwan",
+      "Taipei",
+      "Taiwanese",
+      "Kaohsiung"
+    ],
+    [
+      "Jamaica",
+      "Kingston",
+      "Jamaican",
+      "-"
+    ]
+  ],
+  "candidates": [
+    "Afghan",
+    "Albanian",
+    "Armenian",
+    "Baku",
+    "Bangladeshi",
+    "Beirut",
+    "Bern",
+    "Bratislava",
+    "Brest",
+    "Bulgarian",
+    "Caracas",
+    "Cardiff",
+    "Casablanca",
+    "Croatian",
+    "Dakar",
+    "Dhaka",
+    "Doha",
+    "Edinburgh",
+    "Filipino",
+    "Georgian",
+    "Glasgow",
+    "Icelandic",
+    "Jamaican",
+    "Kabul",
+    "Kazakh",
+    "Kingston",
+    "Lagos",
+    "Lebanese",
+    "Manila",
+    "Minsk",
+    "Moroccan",
+    "Nigerian",
+    "Quito",
+    "Riga",
+    "Rwandan",
+    "Scottish",
+    "Slovak",
+    "Sofia",
+    "Split",
+    "Sudanese",
+    "Swansea",
+    "Swiss",
+    "Syrian",
+    "Taipei",
+    "Taiwanese",
+    "Tallinn",
+    "Tbilisi",
+    "Tunis",
+    "Uzbek",
+    "Valencia",
+    "Welsh",
+    "Zagreb",
+    "Zurich"
+  ],
+  "predicted_city": [
+    "Baku",
+    "Beirut",
+    "Bern",
+    "Bratislava",
+    "Brest",
+    "Caracas",
+    "Cardiff",
+    "Casablanca",
+    "Dakar",
+    "Dhaka",
+    "Doha",
+    "Edinburgh",
+    "Glasgow",
+    "Kabul",
+    "Kingston",
+    "Lagos",
+    "Manila",
+    "Minsk",
+    "Quito",
+    "Riga",
+    "Sofia",
+    "Split",
+    "Swansea",
+    "Taipei",
+    "Tallinn",
+    "Tbilisi",
+    "Tunis",
+    "Valencia",
+    "Zagreb",
+    "Zurich"
+  ],
+  "passed": true,
+  "results": {
+    "additive": {
+      "correct": 19,
+      "both": 6,
+      "capital": 6,
+      "adjective": 13,
+      "beats_other_city": 2,
+      "city_pairs": 4,
+      "answers": {
+        "Switzerland": [
+          "Zurich",
+          "Swiss"
+        ],
+        "Slovakia": [
+          "Bratislava",
+          "Slovak"
+        ],
+        "Croatia": [
+          "Zagreb",
+          "Croatian"
+        ],
+        "Bulgaria": [
+          "Bulgarian",
+          "Bulgarian"
+        ],
+        "Georgia": [
+          "Tbilisi",
+          "Georgian"
+        ],
+        "Scotland": [
+          "Scottish",
+          "Scottish"
+        ],
+        "Wales": [
+          "Edinburgh",
+          "Welsh"
+        ],
+        "Lebanon": [
+          "Beirut",
+          "Lebanese"
+        ],
+        "Afghanistan": [
+          "Afghan",
+          "Afghan"
+        ],
+        "Bangladesh": [
+          "Bangladeshi",
+          "Bangladeshi"
+        ],
+        "Philippines": [
+          "Manila",
+          "Filipino"
+        ],
+        "Taiwan": [
+          "Taipei",
+          "Taiwanese"
+        ],
+        "Jamaica": [
+          "Jamaican",
+          "Jamaican"
+        ]
+      }
+    },
+    "raw": {
+      "correct": 13,
+      "both": 0,
+      "capital": 0,
+      "adjective": 13,
+      "beats_other_city": 2,
+      "city_pairs": 4,
+      "answers": {
+        "Switzerland": [
+          "Swiss",
+          "Swiss"
+        ],
+        "Slovakia": [
+          "Slovak",
+          "Slovak"
+        ],
+        "Croatia": [
+          "Croatian",
+          "Croatian"
+        ],
+        "Bulgaria": [
+          "Bulgarian",
+          "Bulgarian"
+        ],
+        "Georgia": [
+          "Georgian",
+          "Georgian"
+        ],
+        "Scotland": [
+          "Scottish",
+          "Scottish"
+        ],
+        "Wales": [
+          "Welsh",
+          "Welsh"
+        ],
+        "Lebanon": [
+          "Lebanese",
+          "Lebanese"
+        ],
+        "Afghanistan": [
+          "Afghan",
+          "Afghan"
+        ],
+        "Bangladesh": [
+          "Bangladeshi",
+          "Bangladeshi"
+        ],
+        "Philippines": [
+          "Filipino",
+          "Filipino"
+        ],
+        "Taiwan": [
+          "Taiwanese",
+          "Taiwanese"
+        ],
+        "Jamaica": [
+          "Jamaican",
+          "Jamaican"
+        ]
+      }
+    },
+    "routed": {
+      "correct": 24,
+      "both": 11,
+      "capital": 11,
+      "adjective": 13,
+      "beats_other_city": 2,
+      "city_pairs": 4,
+      "answers": {
+        "Switzerland": [
+          "Zurich",
+          "Swiss"
+        ],
+        "Slovakia": [
+          "Bratislava",
+          "Slovak"
+        ],
+        "Croatia": [
+          "Zagreb",
+          "Croatian"
+        ],
+        "Bulgaria": [
+          "Sofia",
+          "Bulgarian"
+        ],
+        "Georgia": [
+          "Tbilisi",
+          "Georgian"
+        ],
+        "Scotland": [
+          "Glasgow",
+          "Scottish"
+        ],
+        "Wales": [
+          "Cardiff",
+          "Welsh"
+        ],
+        "Lebanon": [
+          "Beirut",
+          "Lebanese"
+        ],
+        "Afghanistan": [
+          "Kabul",
+          "Afghan"
+        ],
+        "Bangladesh": [
+          "Dhaka",
+          "Bangladeshi"
+        ],
+        "Philippines": [
+          "Manila",
+          "Filipino"
+        ],
+        "Taiwan": [
+          "Taipei",
+          "Taiwanese"
+        ],
+        "Jamaica": [
+          "Kingston",
+          "Jamaican"
+        ]
+      }
+    },
+    "status": {
+      "correct": 22,
+      "both": 9,
+      "capital": 9,
+      "adjective": 13,
+      "beats_other_city": 2,
+      "city_pairs": 4,
+      "answers": {
+        "Switzerland": [
+          "Zurich",
+          "Swiss"
+        ],
+        "Slovakia": [
+          "Bratislava",
+          "Slovak"
+        ],
+        "Croatia": [
+          "Zagreb",
+          "Croatian"
+        ],
+        "Bulgaria": [
+          "Sofia",
+          "Bulgarian"
+        ],
+        "Georgia": [
+          "Tbilisi",
+          "Georgian"
+        ],
+        "Scotland": [
+          "Glasgow",
+          "Scottish"
+        ],
+        "Wales": [
+          "Edinburgh",
+          "Welsh"
+        ],
+        "Lebanon": [
+          "Beirut",
+          "Lebanese"
+        ],
+        "Afghanistan": [
+          "Kabul",
+          "Afghan"
+        ],
+        "Bangladesh": [
+          "Dhaka",
+          "Bangladeshi"
+        ],
+        "Philippines": [
+          "Manila",
+          "Filipino"
+        ],
+        "Taiwan": [
+          "Taipei",
+          "Taiwanese"
+        ],
+        "Jamaica": [
+          "Lagos",
+          "Jamaican"
+        ]
+      }
+    }
+  }
+}

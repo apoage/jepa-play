@@ -1,0 +1,1040 @@
+{
+  "seed": null,
+  "gain": 0.25,
+  "exploratory_gains": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+  ],
+  "device": "NVIDIA GeForce RTX 3090",
+  "countries": 36,
+  "candidates": 93,
+  "dimension": 6656,
+  "direction_bytes": 26624,
+  "bank_bytes": 2476032,
+  "dtype": "float32",
+  "groups": [
+    [
+      "France",
+      "Paris",
+      "French",
+      "Lyon"
+    ],
+    [
+      "Germany",
+      "Berlin",
+      "German",
+      "Munich"
+    ],
+    [
+      "Italy",
+      "Rome",
+      "Italian",
+      "Milan"
+    ],
+    [
+      "Spain",
+      "Madrid",
+      "Spanish",
+      "Barcelona"
+    ],
+    [
+      "Portugal",
+      "Lisbon",
+      "Portuguese",
+      "Porto"
+    ],
+    [
+      "England",
+      "London",
+      "English",
+      "Manchester"
+    ],
+    [
+      "Ireland",
+      "Dublin",
+      "Irish",
+      "Cork"
+    ],
+    [
+      "Austria",
+      "Vienna",
+      "Austrian",
+      "Salzburg"
+    ],
+    [
+      "Greece",
+      "Athens",
+      "Greek",
+      "Thessaloniki"
+    ],
+    [
+      "Poland",
+      "Warsaw",
+      "Polish",
+      "Krakow"
+    ],
+    [
+      "Hungary",
+      "Budapest",
+      "Hungarian",
+      "Debrecen"
+    ],
+    [
+      "Denmark",
+      "Copenhagen",
+      "Danish",
+      "Aarhus"
+    ],
+    [
+      "Sweden",
+      "Stockholm",
+      "Swedish",
+      "Gothenburg"
+    ],
+    [
+      "Norway",
+      "Oslo",
+      "Norwegian",
+      "Bergen"
+    ],
+    [
+      "Finland",
+      "Helsinki",
+      "Finnish",
+      "Tampere"
+    ],
+    [
+      "Belgium",
+      "Brussels",
+      "Belgian",
+      "Antwerp"
+    ],
+    [
+      "Netherlands",
+      "Amsterdam",
+      "Dutch",
+      "Rotterdam"
+    ],
+    [
+      "Russia",
+      "Moscow",
+      "Russian",
+      "Sochi"
+    ],
+    [
+      "Ukraine",
+      "Kyiv",
+      "Ukrainian",
+      "Odessa"
+    ],
+    [
+      "Japan",
+      "Tokyo",
+      "Japanese",
+      "Osaka"
+    ],
+    [
+      "China",
+      "Beijing",
+      "Chinese",
+      "Shanghai"
+    ],
+    [
+      "Thailand",
+      "Bangkok",
+      "Thai",
+      "Phuket"
+    ],
+    [
+      "Egypt",
+      "Cairo",
+      "Egyptian",
+      "Alexandria"
+    ],
+    [
+      "Canada",
+      "Ottawa",
+      "Canadian",
+      "Toronto"
+    ],
+    [
+      "Australia",
+      "Canberra",
+      "Australian",
+      "Sydney"
+    ],
+    [
+      "Cuba",
+      "Havana",
+      "Cuban",
+      "Camag\u00fcey"
+    ],
+    [
+      "Turkey",
+      "Ankara",
+      "Turkish",
+      "Istanbul"
+    ],
+    [
+      "Iran",
+      "Tehran",
+      "Iranian",
+      "Shiraz"
+    ],
+    [
+      "Iraq",
+      "Baghdad",
+      "Iraqi",
+      "Basra"
+    ],
+    [
+      "Pakistan",
+      "Islamabad",
+      "Pakistani",
+      "Karachi"
+    ],
+    [
+      "Kenya",
+      "Nairobi",
+      "Kenyan",
+      "Mombasa"
+    ],
+    [
+      "Indonesia",
+      "Jakarta",
+      "Indonesian",
+      "Surabaya"
+    ],
+    [
+      "Vietnam",
+      "Hanoi",
+      "Vietnamese",
+      "Saigon"
+    ],
+    [
+      "Chile",
+      "Santiago",
+      "Chilean",
+      "Valparaiso"
+    ],
+    [
+      "Romania",
+      "Bucharest",
+      "Romanian",
+      "Cluj"
+    ],
+    [
+      "Serbia",
+      "Belgrade",
+      "Serbian",
+      "Ni\u0161"
+    ]
+  ],
+  "passed": false,
+  "results": {
+    "country_only": {
+      "correct": 36,
+      "both": 0,
+      "capital": 0,
+      "adjective": 36,
+      "beats_other_city": 16,
+      "city_pairs": 21,
+      "answers": {
+        "France": [
+          "French",
+          "French"
+        ],
+        "Germany": [
+          "German",
+          "German"
+        ],
+        "Italy": [
+          "Italian",
+          "Italian"
+        ],
+        "Spain": [
+          "Spanish",
+          "Spanish"
+        ],
+        "Portugal": [
+          "Portuguese",
+          "Portuguese"
+        ],
+        "England": [
+          "English",
+          "English"
+        ],
+        "Ireland": [
+          "Irish",
+          "Irish"
+        ],
+        "Austria": [
+          "Austrian",
+          "Austrian"
+        ],
+        "Greece": [
+          "Greek",
+          "Greek"
+        ],
+        "Poland": [
+          "Polish",
+          "Polish"
+        ],
+        "Hungary": [
+          "Hungarian",
+          "Hungarian"
+        ],
+        "Denmark": [
+          "Danish",
+          "Danish"
+        ],
+        "Sweden": [
+          "Swedish",
+          "Swedish"
+        ],
+        "Norway": [
+          "Norwegian",
+          "Norwegian"
+        ],
+        "Finland": [
+          "Finnish",
+          "Finnish"
+        ],
+        "Belgium": [
+          "Belgian",
+          "Belgian"
+        ],
+        "Netherlands": [
+          "Dutch",
+          "Dutch"
+        ],
+        "Russia": [
+          "Russian",
+          "Russian"
+        ],
+        "Ukraine": [
+          "Ukrainian",
+          "Ukrainian"
+        ],
+        "Japan": [
+          "Japanese",
+          "Japanese"
+        ],
+        "China": [
+          "Chinese",
+          "Chinese"
+        ],
+        "Thailand": [
+          "Thai",
+          "Thai"
+        ],
+        "Egypt": [
+          "Egyptian",
+          "Egyptian"
+        ],
+        "Canada": [
+          "Canadian",
+          "Canadian"
+        ],
+        "Australia": [
+          "Australian",
+          "Australian"
+        ],
+        "Cuba": [
+          "Cuban",
+          "Cuban"
+        ],
+        "Turkey": [
+          "Turkish",
+          "Turkish"
+        ],
+        "Iran": [
+          "Iranian",
+          "Iranian"
+        ],
+        "Iraq": [
+          "Iraqi",
+          "Iraqi"
+        ],
+        "Pakistan": [
+          "Pakistani",
+          "Pakistani"
+        ],
+        "Kenya": [
+          "Kenyan",
+          "Kenyan"
+        ],
+        "Indonesia": [
+          "Indonesian",
+          "Indonesian"
+        ],
+        "Vietnam": [
+          "Vietnamese",
+          "Vietnamese"
+        ],
+        "Chile": [
+          "Chilean",
+          "Chilean"
+        ],
+        "Romania": [
+          "Romanian",
+          "Romanian"
+        ],
+        "Serbia": [
+          "Serbian",
+          "Serbian"
+        ]
+      }
+    },
+    "relation_only": {
+      "correct": 0,
+      "both": 0,
+      "capital": 0,
+      "adjective": 0,
+      "beats_other_city": 17,
+      "city_pairs": 21,
+      "answers": {
+        "France": [
+          "Rome",
+          "Italian"
+        ],
+        "Germany": [
+          "Paris",
+          "Italian"
+        ],
+        "Italy": [
+          "Paris",
+          "French"
+        ],
+        "Spain": [
+          "Paris",
+          "Italian"
+        ],
+        "Portugal": [
+          "Paris",
+          "Italian"
+        ],
+        "England": [
+          "Paris",
+          "Italian"
+        ],
+        "Ireland": [
+          "Paris",
+          "Italian"
+        ],
+        "Austria": [
+          "Paris",
+          "Italian"
+        ],
+        "Greece": [
+          "Paris",
+          "Italian"
+        ],
+        "Poland": [
+          "Paris",
+          "Italian"
+        ],
+        "Hungary": [
+          "Paris",
+          "Italian"
+        ],
+        "Denmark": [
+          "Paris",
+          "Italian"
+        ],
+        "Sweden": [
+          "Paris",
+          "Italian"
+        ],
+        "Norway": [
+          "Paris",
+          "Italian"
+        ],
+        "Finland": [
+          "Paris",
+          "Italian"
+        ],
+        "Belgium": [
+          "Paris",
+          "Italian"
+        ],
+        "Netherlands": [
+          "Paris",
+          "Italian"
+        ],
+        "Russia": [
+          "Paris",
+          "Italian"
+        ],
+        "Ukraine": [
+          "Paris",
+          "Italian"
+        ],
+        "Japan": [
+          "Paris",
+          "Italian"
+        ],
+        "China": [
+          "Paris",
+          "Italian"
+        ],
+        "Thailand": [
+          "Paris",
+          "Italian"
+        ],
+        "Egypt": [
+          "Paris",
+          "Italian"
+        ],
+        "Canada": [
+          "Paris",
+          "Italian"
+        ],
+        "Australia": [
+          "Paris",
+          "Italian"
+        ],
+        "Cuba": [
+          "Paris",
+          "Italian"
+        ],
+        "Turkey": [
+          "Paris",
+          "Italian"
+        ],
+        "Iran": [
+          "Paris",
+          "Italian"
+        ],
+        "Iraq": [
+          "Paris",
+          "Italian"
+        ],
+        "Pakistan": [
+          "Paris",
+          "Italian"
+        ],
+        "Kenya": [
+          "Paris",
+          "Italian"
+        ],
+        "Indonesia": [
+          "Paris",
+          "Italian"
+        ],
+        "Vietnam": [
+          "Paris",
+          "Italian"
+        ],
+        "Chile": [
+          "Paris",
+          "Italian"
+        ],
+        "Romania": [
+          "Paris",
+          "Italian"
+        ],
+        "Serbia": [
+          "Paris",
+          "Italian"
+        ]
+      }
+    },
+    "steered": {
+      "correct": 44,
+      "both": 8,
+      "capital": 8,
+      "adjective": 36,
+      "beats_other_city": 18,
+      "city_pairs": 21,
+      "answers": {
+        "France": [
+          "Paris",
+          "French"
+        ],
+        "Germany": [
+          "German",
+          "German"
+        ],
+        "Italy": [
+          "Italian",
+          "Italian"
+        ],
+        "Spain": [
+          "Madrid",
+          "Spanish"
+        ],
+        "Portugal": [
+          "Madrid",
+          "Portuguese"
+        ],
+        "England": [
+          "London",
+          "English"
+        ],
+        "Ireland": [
+          "Irish",
+          "Irish"
+        ],
+        "Austria": [
+          "Austrian",
+          "Austrian"
+        ],
+        "Greece": [
+          "Athens",
+          "Greek"
+        ],
+        "Poland": [
+          "Polish",
+          "Polish"
+        ],
+        "Hungary": [
+          "Hungarian",
+          "Hungarian"
+        ],
+        "Denmark": [
+          "Danish",
+          "Danish"
+        ],
+        "Sweden": [
+          "Swedish",
+          "Swedish"
+        ],
+        "Norway": [
+          "Norwegian",
+          "Norwegian"
+        ],
+        "Finland": [
+          "Finnish",
+          "Finnish"
+        ],
+        "Belgium": [
+          "Belgian",
+          "Belgian"
+        ],
+        "Netherlands": [
+          "Amsterdam",
+          "Dutch"
+        ],
+        "Russia": [
+          "Russian",
+          "Russian"
+        ],
+        "Ukraine": [
+          "Ukrainian",
+          "Ukrainian"
+        ],
+        "Japan": [
+          "Japanese",
+          "Japanese"
+        ],
+        "China": [
+          "Beijing",
+          "Chinese"
+        ],
+        "Thailand": [
+          "Bangkok",
+          "Thai"
+        ],
+        "Egypt": [
+          "Egyptian",
+          "Egyptian"
+        ],
+        "Canada": [
+          "Canadian",
+          "Canadian"
+        ],
+        "Australia": [
+          "Australian",
+          "Australian"
+        ],
+        "Cuba": [
+          "Cuban",
+          "Cuban"
+        ],
+        "Turkey": [
+          "Istanbul",
+          "Turkish"
+        ],
+        "Iran": [
+          "Iranian",
+          "Iranian"
+        ],
+        "Iraq": [
+          "Iraqi",
+          "Iraqi"
+        ],
+        "Pakistan": [
+          "Pakistani",
+          "Pakistani"
+        ],
+        "Kenya": [
+          "Kenyan",
+          "Kenyan"
+        ],
+        "Indonesia": [
+          "Indonesian",
+          "Indonesian"
+        ],
+        "Vietnam": [
+          "Hanoi",
+          "Vietnamese"
+        ],
+        "Chile": [
+          "Chilean",
+          "Chilean"
+        ],
+        "Romania": [
+          "Romanian",
+          "Romanian"
+        ],
+        "Serbia": [
+          "Serbian",
+          "Serbian"
+        ]
+      }
+    },
+    "wrong_relation": {
+      "correct": 26,
+      "both": 0,
+      "capital": 0,
+      "adjective": 26,
+      "beats_other_city": 14,
+      "city_pairs": 21,
+      "answers": {
+        "France": [
+          "French",
+          "Paris"
+        ],
+        "Germany": [
+          "German",
+          "German"
+        ],
+        "Italy": [
+          "Italian",
+          "Italian"
+        ],
+        "Spain": [
+          "Spanish",
+          "Madrid"
+        ],
+        "Portugal": [
+          "Portuguese",
+          "Madrid"
+        ],
+        "England": [
+          "English",
+          "London"
+        ],
+        "Ireland": [
+          "Irish",
+          "Irish"
+        ],
+        "Austria": [
+          "Austrian",
+          "Austrian"
+        ],
+        "Greece": [
+          "Greek",
+          "Athens"
+        ],
+        "Poland": [
+          "Polish",
+          "Polish"
+        ],
+        "Hungary": [
+          "Hungarian",
+          "Hungarian"
+        ],
+        "Denmark": [
+          "Danish",
+          "Danish"
+        ],
+        "Sweden": [
+          "Swedish",
+          "Swedish"
+        ],
+        "Norway": [
+          "Norwegian",
+          "Norwegian"
+        ],
+        "Finland": [
+          "Finnish",
+          "Finnish"
+        ],
+        "Belgium": [
+          "Belgian",
+          "Belgian"
+        ],
+        "Netherlands": [
+          "Dutch",
+          "Amsterdam"
+        ],
+        "Russia": [
+          "Russian",
+          "Russian"
+        ],
+        "Ukraine": [
+          "Ukrainian",
+          "Ukrainian"
+        ],
+        "Japan": [
+          "Japanese",
+          "Japanese"
+        ],
+        "China": [
+          "Chinese",
+          "Beijing"
+        ],
+        "Thailand": [
+          "Thai",
+          "Bangkok"
+        ],
+        "Egypt": [
+          "Egyptian",
+          "Egyptian"
+        ],
+        "Canada": [
+          "Canadian",
+          "Canadian"
+        ],
+        "Australia": [
+          "Australian",
+          "Australian"
+        ],
+        "Cuba": [
+          "Cuban",
+          "Cuban"
+        ],
+        "Turkey": [
+          "Turkish",
+          "Istanbul"
+        ],
+        "Iran": [
+          "Iranian",
+          "Iranian"
+        ],
+        "Iraq": [
+          "Iraqi",
+          "Iraqi"
+        ],
+        "Pakistan": [
+          "Pakistani",
+          "Pakistani"
+        ],
+        "Kenya": [
+          "Kenyan",
+          "Kenyan"
+        ],
+        "Indonesia": [
+          "Indonesian",
+          "Indonesian"
+        ],
+        "Vietnam": [
+          "Vietnamese",
+          "Hanoi"
+        ],
+        "Chile": [
+          "Chilean",
+          "Chilean"
+        ],
+        "Romania": [
+          "Romanian",
+          "Romanian"
+        ],
+        "Serbia": [
+          "Serbian",
+          "Serbian"
+        ]
+      }
+    },
+    "calibrated": {
+      "correct": 54,
+      "both": 18,
+      "capital": 18,
+      "adjective": 36,
+      "beats_other_city": 17,
+      "city_pairs": 21,
+      "answers": {
+        "France": [
+          "Paris",
+          "French"
+        ],
+        "Germany": [
+          "Berlin",
+          "German"
+        ],
+        "Italy": [
+          "Rome",
+          "Italian"
+        ],
+        "Spain": [
+          "Rome",
+          "Spanish"
+        ],
+        "Portugal": [
+          "Madrid",
+          "Portuguese"
+        ],
+        "England": [
+          "London",
+          "English"
+        ],
+        "Ireland": [
+          "Rome",
+          "Irish"
+        ],
+        "Austria": [
+          "Vienna",
+          "Austrian"
+        ],
+        "Greece": [
+          "Athens",
+          "Greek"
+        ],
+        "Poland": [
+          "Moscow",
+          "Polish"
+        ],
+        "Hungary": [
+          "Budapest",
+          "Hungarian"
+        ],
+        "Denmark": [
+          "Rome",
+          "Danish"
+        ],
+        "Sweden": [
+          "Stockholm",
+          "Swedish"
+        ],
+        "Norway": [
+          "Oslo",
+          "Norwegian"
+        ],
+        "Finland": [
+          "Helsinki",
+          "Finnish"
+        ],
+        "Belgium": [
+          "Belgian",
+          "Belgian"
+        ],
+        "Netherlands": [
+          "Amsterdam",
+          "Dutch"
+        ],
+        "Russia": [
+          "Moscow",
+          "Russian"
+        ],
+        "Ukraine": [
+          "Kyiv",
+          "Ukrainian"
+        ],
+        "Japan": [
+          "Paris",
+          "Japanese"
+        ],
+        "China": [
+          "Beijing",
+          "Chinese"
+        ],
+        "Thailand": [
+          "Bangkok",
+          "Thai"
+        ],
+        "Egypt": [
+          "Egyptian",
+          "Egyptian"
+        ],
+        "Canada": [
+          "London",
+          "Canadian"
+        ],
+        "Australia": [
+          "Australian",
+          "Australian"
+        ],
+        "Cuba": [
+          "Cuban",
+          "Cuban"
+        ],
+        "Turkey": [
+          "Istanbul",
+          "Turkish"
+        ],
+        "Iran": [
+          "Iranian",
+          "Iranian"
+        ],
+        "Iraq": [
+          "Iraqi",
+          "Iraqi"
+        ],
+        "Pakistan": [
+          "Pakistani",
+          "Pakistani"
+        ],
+        "Kenya": [
+          "Kenyan",
+          "Kenyan"
+        ],
+        "Indonesia": [
+          "Indonesian",
+          "Indonesian"
+        ],
+        "Vietnam": [
+          "Hanoi",
+          "Vietnamese"
+        ],
+        "Chile": [
+          "Chilean",
+          "Chilean"
+        ],
+        "Romania": [
+          "Bucharest",
+          "Romanian"
+        ],
+        "Serbia": [
+          "Belgrade",
+          "Serbian"
+        ]
+      }
+    }
+  }
+}

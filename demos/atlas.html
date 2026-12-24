@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Offline atlas · JEPA-play</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f7f5eb;--dim:#b3b4ba;--line:#34393e;--mint:#b4edc8}
+body{margin:0;color:var(--ink);background:#101416;font:16px/1.55 system-ui,sans-serif}
+main{width:min(1040px,91vw);margin:4vh auto}
+header,form,.line{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.line{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:18px}
+small,.step,header{font:12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--mint)}
+h1{font:normal clamp(48px,7vw,80px)/1.07 Georgia,serif;letter-spacing:-.05em;margin:28px 0 10px}
+p{color:var(--dim);margin:8px 0 24px;max-width:76ch}
+input{accent-color:var(--mint);vertical-align:middle}
+label{cursor:pointer}form label{display:grid;gap:5px;flex:1;min-width:170px;color:var(--dim);font-size:14px}
+select,button{padding:12px;background:#1a2024;border:1px solid #444b50;color:var(--ink);font:16px system-ui;border-radius:8px;cursor:pointer}
+select:hover,button:hover{border-color:var(--mint)}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:14px;margin:12px 0 22px}
+article{border:1px solid var(--line);background:#191f22;border-radius:14px;overflow:hidden}
+article:last-child{border-color:#729581}
+canvas{display:block;width:100%;aspect-ratio:16/9}
+article div{padding:16px 18px}
+strong{font:normal clamp(26px,3vw,34px)/1.3 Georgia,serif;display:block;margin:4px 0;overflow-wrap:anywhere}
+.line{margin:25px 0 0}.line label{font-size:14px}
+#reply{color:var(--ink);font-size:20px}
+footer{padding-top:15px;border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+</style>
+<main>
+<header><span>JEPA-play / 02</span><span>Local data · No server</span></header>
+<h1>Offline atlas</h1>
+<p>Choose a starting name and what you want to find. A small predictor plans a route between types of names. Each step reads one saved fact.</p>
+<form onsubmit="return false">
+<label>Start with<select id="source"><option value="1">Capital</option><option value="0">Country</option><option value="2">Nationality adjective</option></select></label>
+<label>Name<select id="entity"></select></label>
+<label>Find<select id="goal"></select></label>
+</form>
+<div class="line"><small id="count"></small><label><input id="memory" type="checkbox" checked> Use saved facts</label></div>
+<section id="trace"></section>
+<p id="reply" aria-live="polite"></p>
+<footer>Glimmer supplied the facts offline. Its answers may be wrong. Turning off memory keeps the route predictor and the list of starting names. This view omits the separate familiar-name model. Color combines the predicted state and a fixed code for each name. The text is a template.</footer>
+</main>
+<p id="build">If the demo is empty, run <code>orch-res run gpu -- .venv/bin/python -m experiments.harvest --saved</code> from the project root and reload.</p>
+<script src="atlas-data.js"></script>
+<script>
+if(typeof atlas !== 'undefined') document.getElementById('build').remove()
+const $=id=>document.getElementById(id)
+const labels=['Country','Capital','Nationality adjective']
+const edges=[[0,1],[1,0],[0,2],[2,0]]
+const key=s=>s.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu,'')
+const move=(z,a)=>z.map((_,j)=>z.reduce((v,x,i)=>v+x*atlas.maps[a][i][j],0))
+function plan(s,g){
+  let queue=[{z:atlas.codes[s],path:[]}]
+  while(queue.length){
+    const {z,path}=queue.shift()
+    if(Math.hypot(...z.map((v,i)=>v-atlas.codes[g][i]))<.1)return path
+    if(path.length<2)edges.forEach((_,a)=>queue.push({z:move(z,a),path:[...path,a]}))
+  }
+  return null
+}
+function paint(){
+  self.onmessage=({data:{target,z}})=>{
+    const ctx=target.getContext('2d')
+    ctx.fillStyle='#07111c';ctx.fillRect(0,0,640,360)
+    ctx.globalCompositeOperation='screen'
+    z.forEach((v,i)=>{
+      const x=320+220*Math.sin(i*3.4+v),y=180+128*Math.cos(i*1.7)
+      const g=ctx.createRadialGradient(x,y,0,x,y,100+240*Math.abs(v))
+      const h=(148+i*71+(v<0?150:0))%360
+      g.addColorStop(0,'hsla('+h+',97%,65%,'+Math.min(.95,Math.abs(v)*1.6)+')')
+      g.addColorStop(.4,'hsla('+h+',88%,54%,'+Math.abs(v)*.65+')')
+      g.addColorStop(1,'transparent')
+      ctx.fillStyle=g;ctx.fillRect(0,0,640,360)
+    })
+  }
+}
+const worker=new Worker(URL.createObjectURL(new Blob(['('+paint.toString()+')()'],{type:'text/javascript'})))
+function segment(i,role,value,z){
+  const node=document.createElement('article')
+  node.dataset.segment=i
+  const canvas=document.createElement('canvas')
+  canvas.width=640;canvas.height=360;canvas.setAttribute('aria-hidden','true')
+  const box=document.createElement('div'), tag=document.createElement('small'), name=document.createElement('strong')
+  tag.textContent=(i?'Read '+i:'Input')+' / '+labels[role]
+  name.textContent=value||'Unknown'
+  box.append(tag,name);node.append(canvas,box);$('trace').append(node)
+  const target=canvas.transferControlToOffscreen()
+  const image=value?z.map((v,j)=>.72*v+.55*atlas.features[value][j]):z
+  worker.postMessage({target,z:image},[target])
+}
+function show(){
+  const s=+$('source').value,g=+$('goal').value,path=plan(s,g)
+  $('trace').replaceChildren()
+  if(!path){$('reply').textContent='No route found.';return}
+  $('count').textContent=path.length+' planned '+(path.length===1?'read':'reads')
+  let z=atlas.codes[s],value=$('entity').value,step=0
+  segment(step,s,value,z)
+  for(const a of path){
+    const [src,dst]=edges[a]
+    const hits=new Map()
+    if($('memory').checked)for(const fact of atlas.facts){
+      if(fact[src]&&fact[dst]&&key(fact[src])===key(value))hits.set(key(fact[dst]),fact[dst])
+    }
+    value=hits.size===1?[...hits.values()][0]:null
+    z=move(z,a)
+    segment(++step,dst,value,value?z:atlas.codes[3])
+    if(!value)break
+  }
+  $('reply').textContent=value?labels[g]+' → '+value:($('memory').checked?'Missing or conflicting fact.':'Memory is disconnected. The plan alone cannot supply a name.')
+}
+function choices(){
+  const s=+$('source').value,g=+$('goal').value
+  const names=[...new Set(atlas.facts.map(f=>f[s]).filter(Boolean))].sort()
+  $('entity').replaceChildren(...names.map(w=>new Option(w,w)))
+  $('goal').replaceChildren(...labels.flatMap((w,i)=>i===s?[]:[new Option(w,i)]))
+  $('goal').value=s===1?'2':s===g?'0':String(g)
+  show()
+}
+$('source').onchange=choices
+for(const id of ['entity','goal','memory'])$(id).onchange=show
+choices()
+</script></html>

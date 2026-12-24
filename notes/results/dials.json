@@ -1,0 +1,25 @@
+{
+  "all_starts_cases": 6400,
+  "diagonal_cases": 1280,
+  "all_starts": {
+    "standalone": 6400,
+    "retrieved": 6400,
+    "false_fact": 0,
+    "missing_abstentions": 6400
+  },
+  "diagonal": {
+    "held_out": 1280,
+    "reversed_order": 710,
+    "joint_code": 0,
+    "unchanged": 65
+  },
+  "ridge": 0.0001,
+  "steps": 8,
+  "dial_size": 5,
+  "seed": null,
+  "training_pairs": {
+    "tick": 15,
+    "swap": 20
+  },
+  "goal": "tick advances first modulo N, swap exchanges dials, apply in supplied order"
+}

@@ -2,13 +2,34 @@
 
 A holiday side project, purely experimental. Build the smallest thing that answers one question, on the hardware that is here.
 
-**The idea.** A very small JEPA-style model as an inner world: it reads text and looks at simple pictures, predicts the *meaning* of the
-answer, and a small mouth says it and draws it at the same time. Show it a ball on the left, or tell it "ball left", and it answers with both.
-It learns whatever world it is trained on.
+## Goal
+
+Build a small JEPA-style world model that can reason and plan on its own. It should work with the large teacher offline and the external knowledge store disconnected. When it lacks a fact, it should recognize the gap.
+
+A large local LLM can teach the core during training. We also want to extract knowledge from it offline into a searchable store of facts and relationships. With that store connected, the core decides what to retrieve and how to use it. Neither mode runs the large LLM at query time.
+
+**Every response has a visual stream.** Associate each text segment (one token or a block of tokens) with a visual expression of its latent state. A colorful smudge is a valid result. A lightweight renderer can display it while the model speaks. Reasoning and text generation must never wait for rendering. More elaborate rendering, including diffusion, is optional.
+
+Later, use the same segment boundaries to synchronize text-to-speech playback with the visuals. Show each segment's visual while its words are being read aloud.
+
+**How we'll tell.** Test the same core with retrieval off and on. Measure what it can solve independently, what retrieval adds, and whether it recognizes missing information. Check that every segment has a corresponding visual and measure the impact on text latency and throughput. Recognizable images are optional.
 
 **The question.** Can it climb from associations to relations to deduction, and does thinking longer ever beat answering straight away?
 
 ## Start here
+
+After a fresh checkout, build the local demo files on Terminus. Fitted parameters stay out of Git.
+
+```bash
+XLA_PYTHON_CLIENT_PREALLOCATE=false orch-res run gpu -- .venv/bin/python -m experiments.harvest --saved
+XLA_PYTHON_CLIENT_PREALLOCATE=false orch-res run gpu -- .venv/bin/python -m experiments.dials
+```
+
+Open the [offline atlas](demos/atlas.html) locally to follow a two-step lookup through saved Glimmer facts. The [results](notes/results/harvest.md) cover familiar facts, disconnected memory and deliberately incorrect evidence.
+
+For direct access to frozen weights, see the [Glimmer benchmark](notes/results/glimmer.md), [relation tests](notes/results/relations.md) and [multi-token follow-up](notes/results/multitoken.md).
+
+Try [Two dials](demos/dials.html) locally to see the text and visual stream together. The [experiment report](notes/results/dials.md) compares a supplied state representation with a learned encoder.
 
 1. [`ideas/07-left-or-right.md`](ideas/07-left-or-right.md): the first experiment. No training. Does the teacher know left from right?
 2. [`ideas/06-ladder.md`](ideas/06-ladder.md): the plan. Generated cards, four levels, tests.
@@ -20,19 +41,14 @@ It learns whatever world it is trained on.
 |---|---|---|
 | `07-left-or-right` | test the teacher's embeddings | **first experiment** |
 | `06-ladder` | association, relation, deduction, transfer on generated cards | **current plan** |
-| `08-map-and-giant` | Pirate JEPA: tiny navigator, ignorance map, hallucination fee, knowledge on disk | its test 1 is the no-training baseline for 06; rest from new year 2027 |
+| `08-map-and-giant` | Pirate JEPA: tiny navigator, ignorance map, hallucination fee, knowledge on disk | early retrieval experiments and the offline atlas |
 | `05-toddler-school` | Python as physics, LLM as playmate, reward for the mouth only | later |
 | `04-inner-world` | the full system: ears, eyes, thinking core, mouth | the big picture |
 | `01`, `02`, `03` | distil, speak, imagine | the original three-part plan, folded into 04 and 06 |
 
 ## Status
 
-2026-12-22: ideas, reading list, scout reports and the coding skeleton are done. **No toddler exists yet.** The only training so far is a two-epoch smoke test
-of someone else's code (`notes/2026-12-21_jepax-smoke.md`), which shows that the JAX stack runs and nothing about learning.
-
-Open decisions:
-- 07 needs about ten reference vectors from the official EmbeddingGemma 2, whose own example uses PyTorch. Allow a throwaway environment
-  once, or mark the results "port not verified"?
+The [first trained text core](notes/results/tiny-core.md) handles familiar question forms better than unfamiliar ones. [Answer search](notes/results/08-2-answer-search.md) has yet to show a benefit over a plain classifier. The full system above remains a research goal.
 
 ## Rules
 
@@ -69,7 +85,7 @@ older `.venv` that holds extra packages: it removes whatever is not in the lock 
 ## Layout
 
 ```
-jepa_play/     the code (empty so far)
+jepa_play/     model, data generation and evaluation code
 tests/         pytest, runs on CPU
 ideas/         one file per idea: question, smallest test, metric, what would falsify it
 notes/         dated notes on things read and run

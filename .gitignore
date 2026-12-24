@@ -30,3 +30,7 @@ __pycache__/
 *.npz
 *.npy
 *.parquet
+
+# Local demo exports contain fitted parameters. Rebuild under the GPU lease.
+/demos/dials-weights.js
+/demos/atlas-data.js

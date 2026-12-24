@@ -2,15 +2,21 @@
 
 ## Research direction
 
-The goal is a small predictive world model that handles reasoning and planning.
-Explore learning from a larger local LLM and retrieving knowledge when needed.
-A small language decoder and a visual generator (potentially diffusion) would
-express the core's decisions. These are research goals. Predicting an answer
-embedding alone does not demonstrate that the student learned reasoning.
+Follow the [project goal](README.md#goal). The small JEPA core should reason
+and plan independently, including with external memory disconnected. A large
+local LLM may teach it and supply knowledge offline. Neither standalone nor
+retrieval-assisted inference should run the large LLM. Compare the same core
+with retrieval off and on, including cases with missing information.
+
+Every response must include a visual stream tied to the latent state of each
+text segment (one token or a block). Abstract color smudges count. Keep rendering
+asynchronous so reasoning and text generation never wait for it. Preserve segment
+order and identity for future synchronization with TTS playback. Test segment
+coverage and text latency. Neither diffusion nor recognizable objects are required.
 
 - Read [Inner world](ideas/04-inner-world.md) and [Map and giant](ideas/08-map-and-giant.md) for the architecture.
 - See [Ladder](ideas/06-ladder.md) for the synthetic tasks and [Things that fooled us](notes/scout/things-that-fooled-us.md) for evaluation pitfalls.
-- Check [results](notes/results/), experiment scripts and recent commits for current progress. The README status and layout lag the code.
+- Check [results](notes/results/), experiment scripts and recent commits for current progress.
 - Reusable code lives in `jepa_play/`, run scripts in `experiments/`, tests in `tests/` and demo builders in `demos/`.
 
 ## Experiment rules

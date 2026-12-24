@@ -1,0 +1,3036 @@
+{
+  "seed": null,
+  "gain": 0.5,
+  "training": 40,
+  "groups": 55,
+  "names": [
+    "Abuja",
+    "Accra",
+    "Afghan",
+    "Akureyri",
+    "Albanian",
+    "Aleppo",
+    "Algerian",
+    "Algiers",
+    "Almaty",
+    "Amman",
+    "Angolan",
+    "Antananarivo",
+    "Aqaba",
+    "Armenian",
+    "Arusha",
+    "Astana",
+    "Asunción",
+    "Azerbaijani",
+    "Baku",
+    "Bangladeshi",
+    "Batumi",
+    "Beirut",
+    "Belarusian",
+    "Benghazi",
+    "Benguela",
+    "Bern",
+    "Bratislava",
+    "Brest",
+    "Bulawayo",
+    "Bulgarian",
+    "Butare",
+    "Bălți",
+    "Caracas",
+    "Cardiff",
+    "Casablanca",
+    "Cebu",
+    "Chisinau",
+    "Chittagong",
+    "Croatian",
+    "Cypriot",
+    "Dakar",
+    "Damascus",
+    "Dhaka",
+    "Dodoma",
+    "Doha",
+    "Durrës",
+    "Ecuadorian",
+    "Edinburgh",
+    "Entebbe",
+    "Estonian",
+    "Filipino",
+    "Ganja",
+    "Georgian",
+    "Ghanaian",
+    "Glasgow",
+    "Guayaquil",
+    "Gyumri",
+    "Harare",
+    "Honduran",
+    "Icelandic",
+    "Jamaican",
+    "Jordanian",
+    "Kabul",
+    "Kampala",
+    "Kandahar",
+    "Kaohsiung",
+    "Kathmandu",
+    "Kaunas",
+    "Kazakh",
+    "Khartoum",
+    "Kigali",
+    "Kingston",
+    "Kitwe",
+    "Košice",
+    "Kumasi",
+    "Lagos",
+    "Laotian",
+    "Latvian",
+    "Lebanese",
+    "León",
+    "Libyan",
+    "Liepāja",
+    "Limassol",
+    "Lithuanian",
+    "Ljubljana",
+    "Luanda",
+    "Lusaka",
+    "Malagasy",
+    "Maltese",
+    "Managua",
+    "Manila",
+    "Maribor",
+    "Minsk",
+    "Moldovan",
+    "Mongolian",
+    "Moroccan",
+    "Muscat",
+    "Namibian",
+    "Nepalese",
+    "Nicaraguan",
+    "Nicosia",
+    "Nigerian",
+    "Omani",
+    "Omdurman",
+    "Oran",
+    "Paraguayan",
+    "Pokhara",
+    "Qatari",
+    "Quito",
+    "Rabat",
+    "Reykjavik",
+    "Riga",
+    "Rwandan",
+    "Salalah",
+    "Samarkand",
+    "Scottish",
+    "Senegalese",
+    "Sfax",
+    "Sidon",
+    "Slovak",
+    "Slovenian",
+    "Sofia",
+    "Split",
+    "Sudanese",
+    "Swansea",
+    "Swiss",
+    "Syrian",
+    "Taipei",
+    "Taiwanese",
+    "Tallinn",
+    "Tanzanian",
+    "Tartu",
+    "Tashkent",
+    "Tbilisi",
+    "Tegucigalpa",
+    "Tirana",
+    "Touba",
+    "Tripoli",
+    "Tunis",
+    "Tunisian",
+    "Ugandan",
+    "Ulaanbaatar",
+    "Uzbek",
+    "Valencia",
+    "Valletta",
+    "Varna",
+    "Venezuelan",
+    "Vientiane",
+    "Vilnius",
+    "Welsh",
+    "Windhoek",
+    "Yerevan",
+    "Zagreb",
+    "Zambian",
+    "Zimbabwean",
+    "Zurich"
+  ],
+  "lengths": {
+    "Aarhus": 2,
+    "Abuja": 2,
+    "Accra": 2,
+    "Afghan": 1,
+    "Afghanistan": 1,
+    "Akureyri": 4,
+    "Albania": 1,
+    "Albanian": 1,
+    "Aleppo": 2,
+    "Alexandria": 1,
+    "Algeria": 1,
+    "Algerian": 2,
+    "Algiers": 3,
+    "Almaty": 3,
+    "Amman": 2,
+    "Amsterdam": 1,
+    "Angola": 1,
+    "Angolan": 2,
+    "Ankara": 1,
+    "Antananarivo": 4,
+    "Antwerp": 1,
+    "Aqaba": 2,
+    "Armenia": 1,
+    "Armenian": 1,
+    "Arusha": 2,
+    "Astana": 2,
+    "Asunción": 2,
+    "Athens": 1,
+    "Australia": 1,
+    "Australian": 1,
+    "Austria": 1,
+    "Austrian": 1,
+    "Azerbaijan": 1,
+    "Azerbaijani": 2,
+    "Baghdad": 1,
+    "Baku": 1,
+    "Bangkok": 1,
+    "Bangladesh": 1,
+    "Bangladeshi": 1,
+    "Barcelona": 1,
+    "Basra": 2,
+    "Batumi": 2,
+    "Beijing": 1,
+    "Beirut": 1,
+    "Belarus": 1,
+    "Belarusian": 2,
+    "Belgian": 1,
+    "Belgium": 1,
+    "Belgrade": 1,
+    "Benghazi": 3,
+    "Benguela": 2,
+    "Bergen": 1,
+    "Berlin": 1,
+    "Bern": 1,
+    "Bogotá": 1,
+    "Brasília": 1,
+    "Bratislava": 1,
+    "Brazil": 1,
+    "Brazilian": 1,
+    "Brest": 1,
+    "Brussels": 1,
+    "Bucharest": 1,
+    "Budapest": 1,
+    "Bulawayo": 3,
+    "Bulgaria": 1,
+    "Bulgarian": 1,
+    "Butare": 2,
+    "Bălți": 3,
+    "Cairo": 1,
+    "Camagüey": 4,
+    "Canada": 1,
+    "Canadian": 1,
+    "Canberra": 1,
+    "Caracas": 1,
+    "Cardiff": 1,
+    "Casablanca": 1,
+    "Cebu": 2,
+    "Chile": 1,
+    "Chilean": 1,
+    "China": 1,
+    "Chinese": 1,
+    "Chisinau": 3,
+    "Chittagong": 4,
+    "Cluj": 1,
+    "Colombia": 1,
+    "Colombian": 1,
+    "Copenhagen": 1,
+    "Cork": 1,
+    "Croatia": 1,
+    "Croatian": 1,
+    "Cuba": 1,
+    "Cuban": 1,
+    "Cusco": 2,
+    "Cypriot": 2,
+    "Cyprus": 1,
+    "Dakar": 1,
+    "Damascus": 2,
+    "Danish": 1,
+    "Debrecen": 3,
+    "Denmark": 1,
+    "Dhaka": 1,
+    "Dodoma": 2,
+    "Doha": 1,
+    "Dublin": 1,
+    "Durrës": 3,
+    "Dutch": 1,
+    "Ecuador": 1,
+    "Ecuadorian": 2,
+    "Edinburgh": 1,
+    "Egypt": 1,
+    "Egyptian": 1,
+    "England": 1,
+    "English": 1,
+    "Entebbe": 3,
+    "Estonia": 1,
+    "Estonian": 2,
+    "Filipino": 1,
+    "Finland": 1,
+    "Finnish": 1,
+    "France": 1,
+    "French": 1,
+    "Ganja": 2,
+    "Georgia": 1,
+    "Georgian": 1,
+    "German": 1,
+    "Germany": 1,
+    "Ghana": 1,
+    "Ghanaian": 2,
+    "Glasgow": 1,
+    "Gothenburg": 2,
+    "Greece": 1,
+    "Greek": 1,
+    "Guayaquil": 3,
+    "Gyumri": 3,
+    "Hanoi": 1,
+    "Harare": 2,
+    "Havana": 1,
+    "Helsinki": 1,
+    "Honduran": 2,
+    "Honduras": 1,
+    "Hungarian": 1,
+    "Hungary": 1,
+    "Iceland": 1,
+    "Icelandic": 1,
+    "Indonesia": 1,
+    "Indonesian": 1,
+    "Iran": 1,
+    "Iranian": 1,
+    "Iraq": 1,
+    "Iraqi": 1,
+    "Ireland": 1,
+    "Irish": 1,
+    "Islamabad": 1,
+    "Istanbul": 1,
+    "Italian": 1,
+    "Italy": 1,
+    "Jakarta": 1,
+    "Jamaica": 1,
+    "Jamaican": 1,
+    "Japan": 1,
+    "Japanese": 1,
+    "Jordan": 1,
+    "Jordanian": 2,
+    "Kabul": 1,
+    "Kampala": 2,
+    "Kandahar": 2,
+    "Kaohsiung": 4,
+    "Karachi": 1,
+    "Kathmandu": 2,
+    "Kaunas": 2,
+    "Kazakh": 1,
+    "Kazakhstan": 1,
+    "Kenya": 1,
+    "Kenyan": 1,
+    "Khartoum": 3,
+    "Kigali": 3,
+    "Kingston": 1,
+    "Kitwe": 2,
+    "Košice": 3,
+    "Krakow": 2,
+    "Kumasi": 2,
+    "Kyiv": 1,
+    "Lagos": 1,
+    "Laos": 1,
+    "Laotian": 3,
+    "Latvia": 1,
+    "Latvian": 2,
+    "Lebanese": 1,
+    "Lebanon": 1,
+    "León": 1,
+    "Libya": 1,
+    "Libyan": 2,
+    "Liepāja": 3,
+    "Lima": 1,
+    "Limassol": 3,
+    "Lisbon": 1,
+    "Lithuania": 1,
+    "Lithuanian": 3,
+    "Ljubljana": 2,
+    "London": 1,
+    "Luanda": 2,
+    "Lusaka": 2,
+    "Lyon": 1,
+    "Madagascar": 1,
+    "Madrid": 1,
+    "Malagasy": 3,
+    "Malta": 1,
+    "Maltese": 2,
+    "Managua": 2,
+    "Manchester": 1,
+    "Manila": 1,
+    "Maribor": 2,
+    "Medellin": 2,
+    "Milan": 1,
+    "Minsk": 1,
+    "Moldova": 1,
+    "Moldovan": 2,
+    "Mombasa": 3,
+    "Mongolia": 1,
+    "Mongolian": 2,
+    "Montevideo": 1,
+    "Moroccan": 1,
+    "Morocco": 1,
+    "Moscow": 1,
+    "Munich": 1,
+    "Muscat": 2,
+    "Nairobi": 1,
+    "Namibia": 1,
+    "Namibian": 3,
+    "Nepal": 1,
+    "Nepalese": 2,
+    "Netherlands": 1,
+    "Nicaragua": 1,
+    "Nicaraguan": 3,
+    "Nicosia": 3,
+    "Nigeria": 1,
+    "Nigerian": 1,
+    "Niš": 2,
+    "Norway": 1,
+    "Norwegian": 1,
+    "Odessa": 2,
+    "Oman": 1,
+    "Omani": 2,
+    "Omdurman": 4,
+    "Oran": 2,
+    "Osaka": 1,
+    "Oslo": 1,
+    "Ottawa": 1,
+    "Pakistan": 1,
+    "Pakistani": 1,
+    "Paraguay": 1,
+    "Paraguayan": 2,
+    "Paris": 1,
+    "Peru": 1,
+    "Peruvian": 2,
+    "Philippines": 1,
+    "Phuket": 1,
+    "Pokhara": 2,
+    "Poland": 1,
+    "Polish": 1,
+    "Porto": 1,
+    "Portugal": 1,
+    "Portuguese": 1,
+    "Qatar": 1,
+    "Qatari": 2,
+    "Quito": 1,
+    "Rabat": 2,
+    "Reykjavik": 3,
+    "Riga": 1,
+    "Romania": 1,
+    "Romanian": 1,
+    "Rome": 1,
+    "Rotterdam": 1,
+    "Russia": 1,
+    "Russian": 1,
+    "Rwanda": 1,
+    "Rwandan": 1,
+    "Saigon": 2,
+    "Salalah": 2,
+    "Salto": 2,
+    "Salvador": 1,
+    "Salzburg": 1,
+    "Samarkand": 3,
+    "Santiago": 1,
+    "Scotland": 1,
+    "Scottish": 1,
+    "Senegal": 1,
+    "Senegalese": 2,
+    "Serbia": 1,
+    "Serbian": 1,
+    "Sfax": 2,
+    "Shanghai": 1,
+    "Shiraz": 2,
+    "Sidon": 2,
+    "Slovak": 1,
+    "Slovakia": 1,
+    "Slovenia": 1,
+    "Slovenian": 2,
+    "Sochi": 2,
+    "Sofia": 1,
+    "Spain": 1,
+    "Spanish": 1,
+    "Split": 1,
+    "Stockholm": 1,
+    "Sudan": 1,
+    "Sudanese": 1,
+    "Surabaya": 1,
+    "Swansea": 1,
+    "Sweden": 1,
+    "Swedish": 1,
+    "Swiss": 1,
+    "Switzerland": 1,
+    "Sydney": 1,
+    "Syria": 1,
+    "Syrian": 1,
+    "Taipei": 1,
+    "Taiwan": 1,
+    "Taiwanese": 1,
+    "Tallinn": 1,
+    "Tampere": 2,
+    "Tanzania": 1,
+    "Tanzanian": 2,
+    "Tartu": 2,
+    "Tashkent": 2,
+    "Tbilisi": 1,
+    "Tegucigalpa": 4,
+    "Tehran": 1,
+    "Thai": 1,
+    "Thailand": 1,
+    "Thessaloniki": 3,
+    "Tirana": 2,
+    "Tokyo": 1,
+    "Toronto": 1,
+    "Touba": 2,
+    "Tripoli": 2,
+    "Tunis": 1,
+    "Tunisia": 1,
+    "Tunisian": 2,
+    "Turkey": 1,
+    "Turkish": 1,
+    "Uganda": 1,
+    "Ugandan": 2,
+    "Ukraine": 1,
+    "Ukrainian": 1,
+    "Ulaanbaatar": 4,
+    "Uruguay": 1,
+    "Uruguayan": 2,
+    "Uzbek": 1,
+    "Uzbekistan": 1,
+    "Valencia": 1,
+    "Valletta": 2,
+    "Valparaiso": 4,
+    "Varna": 2,
+    "Venezuela": 1,
+    "Venezuelan": 2,
+    "Vienna": 1,
+    "Vientiane": 3,
+    "Vietnam": 1,
+    "Vietnamese": 1,
+    "Vilnius": 2,
+    "Wales": 1,
+    "Warsaw": 1,
+    "Welsh": 1,
+    "Windhoek": 2,
+    "Yerevan": 3,
+    "Zagreb": 1,
+    "Zambia": 1,
+    "Zambian": 2,
+    "Zimbabwe": 1,
+    "Zimbabwean": 2,
+    "Zurich": 1
+  },
+  "device": "NVIDIA GeForce RTX 3090",
+  "standard": {
+    "results": {
+      "additive": {
+        "correct": 54,
+        "both": 10,
+        "capital": 12,
+        "adjective": 42,
+        "beats_other_city": 36,
+        "city_pairs": 46,
+        "answers": {
+          "Iceland": [
+            "Icelandic",
+            "Icelandic"
+          ],
+          "Switzerland": [
+            "Zurich",
+            "Swiss"
+          ],
+          "Slovakia": [
+            "Bratislava",
+            "Slovak"
+          ],
+          "Slovenia": [
+            "Ljubljana",
+            "Slovenian"
+          ],
+          "Croatia": [
+            "Zagreb",
+            "Croatian"
+          ],
+          "Bulgaria": [
+            "Bulgarian",
+            "Bulgarian"
+          ],
+          "Estonia": [
+            "Tallinn",
+            "Estonian"
+          ],
+          "Latvia": [
+            "Riga",
+            "Latvian"
+          ],
+          "Lithuania": [
+            "Riga",
+            "Lithuanian"
+          ],
+          "Albania": [
+            "Albanian",
+            "Albanian"
+          ],
+          "Belarus": [
+            "Belarusian",
+            "Belarusian"
+          ],
+          "Moldova": [
+            "Tbilisi",
+            "Belarusian"
+          ],
+          "Georgia": [
+            "Tbilisi",
+            "Georgian"
+          ],
+          "Armenia": [
+            "Armenian",
+            "Armenian"
+          ],
+          "Azerbaijan": [
+            "Baku",
+            "Azerbaijani"
+          ],
+          "Cyprus": [
+            "Beirut",
+            "Croatian"
+          ],
+          "Malta": [
+            "Beirut",
+            "Icelandic"
+          ],
+          "Scotland": [
+            "Scottish",
+            "Scottish"
+          ],
+          "Wales": [
+            "Edinburgh",
+            "Welsh"
+          ],
+          "Morocco": [
+            "Moroccan",
+            "Moroccan"
+          ],
+          "Algeria": [
+            "Dakar",
+            "Moroccan"
+          ],
+          "Tunisia": [
+            "Tunis",
+            "Moroccan"
+          ],
+          "Libya": [
+            "Kabul",
+            "Syrian"
+          ],
+          "Sudan": [
+            "Sudanese",
+            "Sudanese"
+          ],
+          "Senegal": [
+            "Senegalese",
+            "Senegalese"
+          ],
+          "Ghana": [
+            "Ghanaian",
+            "Ghanaian"
+          ],
+          "Nigeria": [
+            "Nigerian",
+            "Nigerian"
+          ],
+          "Uganda": [
+            "Manila",
+            "Nigerian"
+          ],
+          "Tanzania": [
+            "Tanzanian",
+            "Tanzanian"
+          ],
+          "Rwanda": [
+            "Rwandan",
+            "Rwandan"
+          ],
+          "Zambia": [
+            "Lagos",
+            "Zambian"
+          ],
+          "Zimbabwe": [
+            "Zimbabwean",
+            "Zimbabwean"
+          ],
+          "Angola": [
+            "Manila",
+            "Bulgarian"
+          ],
+          "Namibia": [
+            "Quito",
+            "Ghanaian"
+          ],
+          "Madagascar": [
+            "Dakar",
+            "Moroccan"
+          ],
+          "Syria": [
+            "Syrian",
+            "Syrian"
+          ],
+          "Lebanon": [
+            "Beirut",
+            "Lebanese"
+          ],
+          "Jordan": [
+            "Jordanian",
+            "Jordanian"
+          ],
+          "Qatar": [
+            "Doha",
+            "Lebanese"
+          ],
+          "Oman": [
+            "Doha",
+            "Moroccan"
+          ],
+          "Afghanistan": [
+            "Afghan",
+            "Afghan"
+          ],
+          "Nepal": [
+            "Nepalese",
+            "Nepalese"
+          ],
+          "Bangladesh": [
+            "Bangladeshi",
+            "Bangladeshi"
+          ],
+          "Mongolia": [
+            "Mongolian",
+            "Mongolian"
+          ],
+          "Kazakhstan": [
+            "Kazakh",
+            "Kazakh"
+          ],
+          "Uzbekistan": [
+            "Uzbek",
+            "Uzbek"
+          ],
+          "Philippines": [
+            "Manila",
+            "Filipino"
+          ],
+          "Taiwan": [
+            "Taipei",
+            "Taiwanese"
+          ],
+          "Laos": [
+            "Beirut",
+            "Croatian"
+          ],
+          "Jamaica": [
+            "Jamaican",
+            "Jamaican"
+          ],
+          "Venezuela": [
+            "Venezuelan",
+            "Venezuelan"
+          ],
+          "Ecuador": [
+            "Ecuadorian",
+            "Ecuadorian"
+          ],
+          "Paraguay": [
+            "Paraguayan",
+            "Paraguayan"
+          ],
+          "Honduras": [
+            "Caracas",
+            "Honduran"
+          ],
+          "Nicaragua": [
+            "Nicaraguan",
+            "Nicaraguan"
+          ]
+        },
+        "by_length": {
+          "capital_single": [
+            11,
+            22
+          ],
+          "capital_multiple": [
+            1,
+            33
+          ],
+          "adjective_single": [
+            23,
+            23
+          ],
+          "adjective_multiple": [
+            19,
+            32
+          ]
+        }
+      },
+      "raw": {
+        "correct": 47,
+        "both": 0,
+        "capital": 3,
+        "adjective": 44,
+        "beats_other_city": 36,
+        "city_pairs": 46,
+        "answers": {
+          "Iceland": [
+            "Icelandic",
+            "Icelandic"
+          ],
+          "Switzerland": [
+            "Swiss",
+            "Swiss"
+          ],
+          "Slovakia": [
+            "Slovak",
+            "Slovak"
+          ],
+          "Slovenia": [
+            "Slovenian",
+            "Slovenian"
+          ],
+          "Croatia": [
+            "Croatian",
+            "Croatian"
+          ],
+          "Bulgaria": [
+            "Bulgarian",
+            "Bulgarian"
+          ],
+          "Estonia": [
+            "Tallinn",
+            "Tallinn"
+          ],
+          "Latvia": [
+            "Latvian",
+            "Latvian"
+          ],
+          "Lithuania": [
+            "Lithuanian",
+            "Lithuanian"
+          ],
+          "Albania": [
+            "Albanian",
+            "Albanian"
+          ],
+          "Belarus": [
+            "Belarusian",
+            "Belarusian"
+          ],
+          "Moldova": [
+            "Moldovan",
+            "Moldovan"
+          ],
+          "Georgia": [
+            "Georgian",
+            "Georgian"
+          ],
+          "Armenia": [
+            "Armenian",
+            "Armenian"
+          ],
+          "Azerbaijan": [
+            "Azerbaijani",
+            "Azerbaijani"
+          ],
+          "Cyprus": [
+            "Cypriot",
+            "Cypriot"
+          ],
+          "Malta": [
+            "Valencia",
+            "Valencia"
+          ],
+          "Scotland": [
+            "Scottish",
+            "Scottish"
+          ],
+          "Wales": [
+            "Welsh",
+            "Welsh"
+          ],
+          "Morocco": [
+            "Moroccan",
+            "Moroccan"
+          ],
+          "Algeria": [
+            "Moroccan",
+            "Moroccan"
+          ],
+          "Tunisia": [
+            "Tunis",
+            "Tunis"
+          ],
+          "Libya": [
+            "Syrian",
+            "Syrian"
+          ],
+          "Sudan": [
+            "Sudanese",
+            "Sudanese"
+          ],
+          "Senegal": [
+            "Senegalese",
+            "Senegalese"
+          ],
+          "Ghana": [
+            "Ghanaian",
+            "Ghanaian"
+          ],
+          "Nigeria": [
+            "Nigerian",
+            "Nigerian"
+          ],
+          "Uganda": [
+            "Ugandan",
+            "Ugandan"
+          ],
+          "Tanzania": [
+            "Tanzanian",
+            "Tanzanian"
+          ],
+          "Rwanda": [
+            "Rwandan",
+            "Rwandan"
+          ],
+          "Zambia": [
+            "Zambian",
+            "Zambian"
+          ],
+          "Zimbabwe": [
+            "Zimbabwean",
+            "Zimbabwean"
+          ],
+          "Angola": [
+            "Senegalese",
+            "Senegalese"
+          ],
+          "Namibia": [
+            "Ghanaian",
+            "Ghanaian"
+          ],
+          "Madagascar": [
+            "Moroccan",
+            "Moroccan"
+          ],
+          "Syria": [
+            "Syrian",
+            "Syrian"
+          ],
+          "Lebanon": [
+            "Lebanese",
+            "Lebanese"
+          ],
+          "Jordan": [
+            "Jordanian",
+            "Jordanian"
+          ],
+          "Qatar": [
+            "Doha",
+            "Doha"
+          ],
+          "Oman": [
+            "Doha",
+            "Doha"
+          ],
+          "Afghanistan": [
+            "Afghan",
+            "Afghan"
+          ],
+          "Nepal": [
+            "Nepalese",
+            "Nepalese"
+          ],
+          "Bangladesh": [
+            "Bangladeshi",
+            "Bangladeshi"
+          ],
+          "Mongolia": [
+            "Mongolian",
+            "Mongolian"
+          ],
+          "Kazakhstan": [
+            "Kazakh",
+            "Kazakh"
+          ],
+          "Uzbekistan": [
+            "Uzbek",
+            "Uzbek"
+          ],
+          "Philippines": [
+            "Filipino",
+            "Filipino"
+          ],
+          "Taiwan": [
+            "Taiwanese",
+            "Taiwanese"
+          ],
+          "Laos": [
+            "Beirut",
+            "Beirut"
+          ],
+          "Jamaica": [
+            "Jamaican",
+            "Jamaican"
+          ],
+          "Venezuela": [
+            "Venezuelan",
+            "Venezuelan"
+          ],
+          "Ecuador": [
+            "Ecuadorian",
+            "Ecuadorian"
+          ],
+          "Paraguay": [
+            "Paraguayan",
+            "Paraguayan"
+          ],
+          "Honduras": [
+            "Honduran",
+            "Honduran"
+          ],
+          "Nicaragua": [
+            "Nicaraguan",
+            "Nicaraguan"
+          ]
+        },
+        "by_length": {
+          "capital_single": [
+            3,
+            22
+          ],
+          "capital_multiple": [
+            0,
+            33
+          ],
+          "adjective_single": [
+            23,
+            23
+          ],
+          "adjective_multiple": [
+            21,
+            32
+          ]
+        }
+      },
+      "routed": {
+        "correct": 71,
+        "both": 24,
+        "capital": 25,
+        "adjective": 46,
+        "beats_other_city": 32,
+        "city_pairs": 46,
+        "answers": {
+          "Iceland": [
+            "Reykjavik",
+            "Icelandic"
+          ],
+          "Switzerland": [
+            "Zurich",
+            "Swiss"
+          ],
+          "Slovakia": [
+            "Bratislava",
+            "Slovak"
+          ],
+          "Slovenia": [
+            "Ljubljana",
+            "Slovenian"
+          ],
+          "Croatia": [
+            "Zagreb",
+            "Croatian"
+          ],
+          "Bulgaria": [
+            "Sofia",
+            "Bulgarian"
+          ],
+          "Estonia": [
+            "Tallinn",
+            "Estonian"
+          ],
+          "Latvia": [
+            "Riga",
+            "Latvian"
+          ],
+          "Lithuania": [
+            "Vilnius",
+            "Lithuanian"
+          ],
+          "Albania": [
+            "Tallinn",
+            "Albanian"
+          ],
+          "Belarus": [
+            "Minsk",
+            "Belarusian"
+          ],
+          "Moldova": [
+            "Tbilisi",
+            "Moldovan"
+          ],
+          "Georgia": [
+            "Tbilisi",
+            "Georgian"
+          ],
+          "Armenia": [
+            "Tbilisi",
+            "Armenian"
+          ],
+          "Azerbaijan": [
+            "Baku",
+            "Azerbaijani"
+          ],
+          "Cyprus": [
+            "Beirut",
+            "Cypriot"
+          ],
+          "Malta": [
+            "Valencia",
+            "Icelandic"
+          ],
+          "Scotland": [
+            "Glasgow",
+            "Scottish"
+          ],
+          "Wales": [
+            "Cardiff",
+            "Welsh"
+          ],
+          "Morocco": [
+            "Casablanca",
+            "Moroccan"
+          ],
+          "Algeria": [
+            "Dakar",
+            "Moroccan"
+          ],
+          "Tunisia": [
+            "Tunis",
+            "Moroccan"
+          ],
+          "Libya": [
+            "Kabul",
+            "Syrian"
+          ],
+          "Sudan": [
+            "Lagos",
+            "Sudanese"
+          ],
+          "Senegal": [
+            "Dakar",
+            "Senegalese"
+          ],
+          "Ghana": [
+            "Lagos",
+            "Ghanaian"
+          ],
+          "Nigeria": [
+            "Lagos",
+            "Nigerian"
+          ],
+          "Uganda": [
+            "Lagos",
+            "Ugandan"
+          ],
+          "Tanzania": [
+            "Bratislava",
+            "Tanzanian"
+          ],
+          "Rwanda": [
+            "Minsk",
+            "Rwandan"
+          ],
+          "Zambia": [
+            "Lagos",
+            "Zambian"
+          ],
+          "Zimbabwe": [
+            "Tbilisi",
+            "Zimbabwean"
+          ],
+          "Angola": [
+            "Manila",
+            "Senegalese"
+          ],
+          "Namibia": [
+            "Riga",
+            "Ghanaian"
+          ],
+          "Madagascar": [
+            "Dakar",
+            "Moroccan"
+          ],
+          "Syria": [
+            "Beirut",
+            "Syrian"
+          ],
+          "Lebanon": [
+            "Beirut",
+            "Lebanese"
+          ],
+          "Jordan": [
+            "Damascus",
+            "Jordanian"
+          ],
+          "Qatar": [
+            "Doha",
+            "Qatari"
+          ],
+          "Oman": [
+            "Doha",
+            "Zimbabwean"
+          ],
+          "Afghanistan": [
+            "Kabul",
+            "Afghan"
+          ],
+          "Nepal": [
+            "Kathmandu",
+            "Nepalese"
+          ],
+          "Bangladesh": [
+            "Dhaka",
+            "Bangladeshi"
+          ],
+          "Mongolia": [
+            "Tallinn",
+            "Mongolian"
+          ],
+          "Kazakhstan": [
+            "Tbilisi",
+            "Kazakh"
+          ],
+          "Uzbekistan": [
+            "Tashkent",
+            "Uzbek"
+          ],
+          "Philippines": [
+            "Manila",
+            "Filipino"
+          ],
+          "Taiwan": [
+            "Taipei",
+            "Taiwanese"
+          ],
+          "Laos": [
+            "Beirut",
+            "Nepalese"
+          ],
+          "Jamaica": [
+            "Kingston",
+            "Jamaican"
+          ],
+          "Venezuela": [
+            "Caracas",
+            "Venezuelan"
+          ],
+          "Ecuador": [
+            "Quito",
+            "Ecuadorian"
+          ],
+          "Paraguay": [
+            "Caracas",
+            "Paraguayan"
+          ],
+          "Honduras": [
+            "Caracas",
+            "Honduran"
+          ],
+          "Nicaragua": [
+            "Quito",
+            "Nicaraguan"
+          ]
+        },
+        "by_length": {
+          "capital_single": [
+            20,
+            22
+          ],
+          "capital_multiple": [
+            5,
+            33
+          ],
+          "adjective_single": [
+            23,
+            23
+          ],
+          "adjective_multiple": [
+            23,
+            32
+          ]
+        }
+      },
+      "status": {
+        "correct": 66,
+        "both": 19,
+        "capital": 20,
+        "adjective": 46,
+        "beats_other_city": 31,
+        "city_pairs": 46,
+        "answers": {
+          "Iceland": [
+            "Bratislava",
+            "Icelandic"
+          ],
+          "Switzerland": [
+            "Zurich",
+            "Swiss"
+          ],
+          "Slovakia": [
+            "Bratislava",
+            "Slovak"
+          ],
+          "Slovenia": [
+            "Ljubljana",
+            "Slovenian"
+          ],
+          "Croatia": [
+            "Zagreb",
+            "Croatian"
+          ],
+          "Bulgaria": [
+            "Sofia",
+            "Bulgarian"
+          ],
+          "Estonia": [
+            "Tallinn",
+            "Estonian"
+          ],
+          "Latvia": [
+            "Riga",
+            "Latvian"
+          ],
+          "Lithuania": [
+            "Tbilisi",
+            "Lithuanian"
+          ],
+          "Albania": [
+            "Tallinn",
+            "Albanian"
+          ],
+          "Belarus": [
+            "Minsk",
+            "Belarusian"
+          ],
+          "Moldova": [
+            "Tbilisi",
+            "Moldovan"
+          ],
+          "Georgia": [
+            "Tbilisi",
+            "Georgian"
+          ],
+          "Armenia": [
+            "Tbilisi",
+            "Armenian"
+          ],
+          "Azerbaijan": [
+            "Baku",
+            "Azerbaijani"
+          ],
+          "Cyprus": [
+            "Beirut",
+            "Cypriot"
+          ],
+          "Malta": [
+            "Tallinn",
+            "Icelandic"
+          ],
+          "Scotland": [
+            "Glasgow",
+            "Scottish"
+          ],
+          "Wales": [
+            "Tallinn",
+            "Welsh"
+          ],
+          "Morocco": [
+            "Beirut",
+            "Moroccan"
+          ],
+          "Algeria": [
+            "Dakar",
+            "Moroccan"
+          ],
+          "Tunisia": [
+            "Tunis",
+            "Moroccan"
+          ],
+          "Libya": [
+            "Kabul",
+            "Syrian"
+          ],
+          "Sudan": [
+            "Manila",
+            "Sudanese"
+          ],
+          "Senegal": [
+            "Dakar",
+            "Senegalese"
+          ],
+          "Ghana": [
+            "Dhaka",
+            "Ghanaian"
+          ],
+          "Nigeria": [
+            "Lagos",
+            "Nigerian"
+          ],
+          "Uganda": [
+            "Manila",
+            "Ugandan"
+          ],
+          "Tanzania": [
+            "Bratislava",
+            "Tanzanian"
+          ],
+          "Rwanda": [
+            "Minsk",
+            "Rwandan"
+          ],
+          "Zambia": [
+            "Tbilisi",
+            "Zambian"
+          ],
+          "Zimbabwe": [
+            "Tbilisi",
+            "Zimbabwean"
+          ],
+          "Angola": [
+            "Manila",
+            "Senegalese"
+          ],
+          "Namibia": [
+            "Quito",
+            "Ghanaian"
+          ],
+          "Madagascar": [
+            "Dakar",
+            "Moroccan"
+          ],
+          "Syria": [
+            "Beirut",
+            "Syrian"
+          ],
+          "Lebanon": [
+            "Beirut",
+            "Lebanese"
+          ],
+          "Jordan": [
+            "Beirut",
+            "Jordanian"
+          ],
+          "Qatar": [
+            "Doha",
+            "Qatari"
+          ],
+          "Oman": [
+            "Doha",
+            "Zimbabwean"
+          ],
+          "Afghanistan": [
+            "Kabul",
+            "Afghan"
+          ],
+          "Nepal": [
+            "Kathmandu",
+            "Nepalese"
+          ],
+          "Bangladesh": [
+            "Dhaka",
+            "Bangladeshi"
+          ],
+          "Mongolia": [
+            "Tallinn",
+            "Mongolian"
+          ],
+          "Kazakhstan": [
+            "Tbilisi",
+            "Kazakh"
+          ],
+          "Uzbekistan": [
+            "Tbilisi",
+            "Uzbek"
+          ],
+          "Philippines": [
+            "Manila",
+            "Filipino"
+          ],
+          "Taiwan": [
+            "Taipei",
+            "Taiwanese"
+          ],
+          "Laos": [
+            "Beirut",
+            "Nepalese"
+          ],
+          "Jamaica": [
+            "Caracas",
+            "Jamaican"
+          ],
+          "Venezuela": [
+            "Caracas",
+            "Venezuelan"
+          ],
+          "Ecuador": [
+            "Quito",
+            "Ecuadorian"
+          ],
+          "Paraguay": [
+            "Caracas",
+            "Paraguayan"
+          ],
+          "Honduras": [
+            "Caracas",
+            "Honduran"
+          ],
+          "Nicaragua": [
+            "Quito",
+            "Nicaraguan"
+          ]
+        },
+        "by_length": {
+          "capital_single": [
+            18,
+            22
+          ],
+          "capital_multiple": [
+            2,
+            33
+          ],
+          "adjective_single": [
+            23,
+            23
+          ],
+          "adjective_multiple": [
+            23,
+            32
+          ]
+        }
+      },
+      "oracle_type": {
+        "correct": 73,
+        "both": 25,
+        "capital": 27,
+        "adjective": 46,
+        "beats_other_city": 36,
+        "city_pairs": 46,
+        "answers": {
+          "Iceland": [
+            "Reykjavik",
+            "Icelandic"
+          ],
+          "Switzerland": [
+            "Zurich",
+            "Swiss"
+          ],
+          "Slovakia": [
+            "Bratislava",
+            "Slovak"
+          ],
+          "Slovenia": [
+            "Ljubljana",
+            "Slovenian"
+          ],
+          "Croatia": [
+            "Zagreb",
+            "Croatian"
+          ],
+          "Bulgaria": [
+            "Sofia",
+            "Bulgarian"
+          ],
+          "Estonia": [
+            "Tallinn",
+            "Estonian"
+          ],
+          "Latvia": [
+            "Riga",
+            "Latvian"
+          ],
+          "Lithuania": [
+            "Vilnius",
+            "Lithuanian"
+          ],
+          "Albania": [
+            "Tallinn",
+            "Albanian"
+          ],
+          "Belarus": [
+            "Minsk",
+            "Belarusian"
+          ],
+          "Moldova": [
+            "Tbilisi",
+            "Moldovan"
+          ],
+          "Georgia": [
+            "Tbilisi",
+            "Georgian"
+          ],
+          "Armenia": [
+            "Tbilisi",
+            "Armenian"
+          ],
+          "Azerbaijan": [
+            "Baku",
+            "Azerbaijani"
+          ],
+          "Cyprus": [
+            "Beirut",
+            "Cypriot"
+          ],
+          "Malta": [
+            "Valencia",
+            "Icelandic"
+          ],
+          "Scotland": [
+            "Glasgow",
+            "Scottish"
+          ],
+          "Wales": [
+            "Cardiff",
+            "Welsh"
+          ],
+          "Morocco": [
+            "Casablanca",
+            "Moroccan"
+          ],
+          "Algeria": [
+            "Dakar",
+            "Moroccan"
+          ],
+          "Tunisia": [
+            "Tunis",
+            "Moroccan"
+          ],
+          "Libya": [
+            "Kabul",
+            "Syrian"
+          ],
+          "Sudan": [
+            "Lagos",
+            "Sudanese"
+          ],
+          "Senegal": [
+            "Dakar",
+            "Senegalese"
+          ],
+          "Ghana": [
+            "Lagos",
+            "Ghanaian"
+          ],
+          "Nigeria": [
+            "Lagos",
+            "Nigerian"
+          ],
+          "Uganda": [
+            "Lagos",
+            "Ugandan"
+          ],
+          "Tanzania": [
+            "Bratislava",
+            "Tanzanian"
+          ],
+          "Rwanda": [
+            "Minsk",
+            "Rwandan"
+          ],
+          "Zambia": [
+            "Lagos",
+            "Zambian"
+          ],
+          "Zimbabwe": [
+            "Tbilisi",
+            "Zimbabwean"
+          ],
+          "Angola": [
+            "Manila",
+            "Senegalese"
+          ],
+          "Namibia": [
+            "Windhoek",
+            "Ghanaian"
+          ],
+          "Madagascar": [
+            "Dakar",
+            "Moroccan"
+          ],
+          "Syria": [
+            "Beirut",
+            "Syrian"
+          ],
+          "Lebanon": [
+            "Beirut",
+            "Lebanese"
+          ],
+          "Jordan": [
+            "Samarkand",
+            "Jordanian"
+          ],
+          "Qatar": [
+            "Doha",
+            "Qatari"
+          ],
+          "Oman": [
+            "Doha",
+            "Zimbabwean"
+          ],
+          "Afghanistan": [
+            "Kabul",
+            "Afghan"
+          ],
+          "Nepal": [
+            "Kathmandu",
+            "Nepalese"
+          ],
+          "Bangladesh": [
+            "Dhaka",
+            "Bangladeshi"
+          ],
+          "Mongolia": [
+            "Tallinn",
+            "Mongolian"
+          ],
+          "Kazakhstan": [
+            "Tbilisi",
+            "Kazakh"
+          ],
+          "Uzbekistan": [
+            "Tashkent",
+            "Uzbek"
+          ],
+          "Philippines": [
+            "Manila",
+            "Filipino"
+          ],
+          "Taiwan": [
+            "Taipei",
+            "Taiwanese"
+          ],
+          "Laos": [
+            "Beirut",
+            "Nepalese"
+          ],
+          "Jamaica": [
+            "Kingston",
+            "Jamaican"
+          ],
+          "Venezuela": [
+            "Caracas",
+            "Venezuelan"
+          ],
+          "Ecuador": [
+            "Quito",
+            "Ecuadorian"
+          ],
+          "Paraguay": [
+            "Asunción",
+            "Paraguayan"
+          ],
+          "Honduras": [
+            "Caracas",
+            "Honduran"
+          ],
+          "Nicaragua": [
+            "Quito",
+            "Nicaraguan"
+          ]
+        },
+        "by_length": {
+          "capital_single": [
+            20,
+            22
+          ],
+          "capital_multiple": [
+            7,
+            33
+          ],
+          "adjective_single": [
+            23,
+            23
+          ],
+          "adjective_multiple": [
+            23,
+            32
+          ]
+        }
+      }
+    },
+    "passed": {
+      "retrieval": false,
+      "capital_status": false
+    },
+    "type_correct": 116
+  },
+  "forms": {
+    "results": {
+      "additive": {
+        "correct": 42,
+        "both": 1,
+        "capital": 1,
+        "adjective": 41,
+        "beats_other_city": 24,
+        "city_pairs": 46,
+        "answers": {
+          "Iceland": [
+            "Icelandic",
+            "Icelandic"
+          ],
+          "Switzerland": [
+            "Swiss",
+            "Swiss"
+          ],
+          "Slovakia": [
+            "Slovak",
+            "Slovak"
+          ],
+          "Slovenia": [
+            "Slovenian",
+            "Slovenian"
+          ],
+          "Croatia": [
+            "Croatian",
+            "Croatian"
+          ],
+          "Bulgaria": [
+            "Akureyri",
+            "Bulgarian"
+          ],
+          "Estonia": [
+            "Brest",
+            "Estonian"
+          ],
+          "Latvia": [
+            "Latvian",
+            "Latvian"
+          ],
+          "Lithuania": [
+            "Lithuanian",
+            "Lithuanian"
+          ],
+          "Albania": [
+            "Kampala",
+            "Filipino"
+          ],
+          "Belarus": [
+            "Belarusian",
+            "Belarusian"
+          ],
+          "Moldova": [
+            "Omdurman",
+            "Algerian"
+          ],
+          "Georgia": [
+            "Nicosia",
+            "Georgian"
+          ],
+          "Armenia": [
+            "Nicosia",
+            "Armenian"
+          ],
+          "Azerbaijan": [
+            "Azerbaijani",
+            "Azerbaijani"
+          ],
+          "Cyprus": [
+            "Beirut",
+            "Georgian"
+          ],
+          "Malta": [
+            "Malagasy",
+            "Algerian"
+          ],
+          "Scotland": [
+            "Scottish",
+            "Scottish"
+          ],
+          "Wales": [
+            "Akureyri",
+            "Latvian"
+          ],
+          "Morocco": [
+            "Moroccan",
+            "Moroccan"
+          ],
+          "Algeria": [
+            "Algerian",
+            "Algerian"
+          ],
+          "Tunisia": [
+            "Tunis",
+            "Tunisian"
+          ],
+          "Libya": [
+            "Akureyri",
+            "Algerian"
+          ],
+          "Sudan": [
+            "Akureyri",
+            "Latvian"
+          ],
+          "Senegal": [
+            "Senegalese",
+            "Senegalese"
+          ],
+          "Ghana": [
+            "Ghanaian",
+            "Ghanaian"
+          ],
+          "Nigeria": [
+            "Nicosia",
+            "Nigerian"
+          ],
+          "Uganda": [
+            "Luanda",
+            "Luanda"
+          ],
+          "Tanzania": [
+            "Tanzanian",
+            "Tanzanian"
+          ],
+          "Rwanda": [
+            "Luanda",
+            "Luanda"
+          ],
+          "Zambia": [
+            "Zimbabwean",
+            "Zambian"
+          ],
+          "Zimbabwe": [
+            "Zimbabwean",
+            "Zimbabwean"
+          ],
+          "Angola": [
+            "Chittagong",
+            "Algerian"
+          ],
+          "Namibia": [
+            "Namibian",
+            "Namibian"
+          ],
+          "Madagascar": [
+            "Casablanca",
+            "Slovenian"
+          ],
+          "Syria": [
+            "Syrian",
+            "Syrian"
+          ],
+          "Lebanon": [
+            "León",
+            "Lebanese"
+          ],
+          "Jordan": [
+            "Jordanian",
+            "Jordanian"
+          ],
+          "Qatar": [
+            "Ulaanbaatar",
+            "Ulaanbaatar"
+          ],
+          "Oman": [
+            "Amman",
+            "Amman"
+          ],
+          "Afghanistan": [
+            "Afghan",
+            "Afghan"
+          ],
+          "Nepal": [
+            "Nepalese",
+            "Nepalese"
+          ],
+          "Bangladesh": [
+            "Bangladeshi",
+            "Bangladeshi"
+          ],
+          "Mongolia": [
+            "Mongolian",
+            "Mongolian"
+          ],
+          "Kazakhstan": [
+            "Kazakh",
+            "Kazakh"
+          ],
+          "Uzbekistan": [
+            "Uzbek",
+            "Uzbek"
+          ],
+          "Philippines": [
+            "Akureyri",
+            "Algerian"
+          ],
+          "Taiwan": [
+            "Taiwanese",
+            "Taiwanese"
+          ],
+          "Laos": [
+            "Akureyri",
+            "Laotian"
+          ],
+          "Jamaica": [
+            "Jamaican",
+            "Jamaican"
+          ],
+          "Venezuela": [
+            "Benguela",
+            "Venezuelan"
+          ],
+          "Ecuador": [
+            "Ecuadorian",
+            "Ecuadorian"
+          ],
+          "Paraguay": [
+            "Paraguayan",
+            "Paraguayan"
+          ],
+          "Honduras": [
+            "Honduran",
+            "Honduran"
+          ],
+          "Nicaragua": [
+            "Nicaraguan",
+            "Nicaraguan"
+          ]
+        },
+        "by_length": {
+          "capital_single": [
+            1,
+            22
+          ],
+          "capital_multiple": [
+            0,
+            33
+          ],
+          "adjective_single": [
+            18,
+            23
+          ],
+          "adjective_multiple": [
+            23,
+            32
+          ]
+        }
+      },
+      "raw": {
+        "correct": 42,
+        "both": 0,
+        "capital": 0,
+        "adjective": 42,
+        "beats_other_city": 23,
+        "city_pairs": 46,
+        "answers": {
+          "Iceland": [
+            "Icelandic",
+            "Icelandic"
+          ],
+          "Switzerland": [
+            "Swiss",
+            "Swiss"
+          ],
+          "Slovakia": [
+            "Slovak",
+            "Slovak"
+          ],
+          "Slovenia": [
+            "Slovenian",
+            "Slovenian"
+          ],
+          "Croatia": [
+            "Croatian",
+            "Croatian"
+          ],
+          "Bulgaria": [
+            "Bulgarian",
+            "Bulgarian"
+          ],
+          "Estonia": [
+            "Estonian",
+            "Estonian"
+          ],
+          "Latvia": [
+            "Latvian",
+            "Latvian"
+          ],
+          "Lithuania": [
+            "Lithuanian",
+            "Lithuanian"
+          ],
+          "Albania": [
+            "Filipino",
+            "Filipino"
+          ],
+          "Belarus": [
+            "Belarusian",
+            "Belarusian"
+          ],
+          "Moldova": [
+            "Omdurman",
+            "Omdurman"
+          ],
+          "Georgia": [
+            "Georgian",
+            "Georgian"
+          ],
+          "Armenia": [
+            "Armenian",
+            "Armenian"
+          ],
+          "Azerbaijan": [
+            "Azerbaijani",
+            "Azerbaijani"
+          ],
+          "Cyprus": [
+            "Cypriot",
+            "Cypriot"
+          ],
+          "Malta": [
+            "Malagasy",
+            "Malagasy"
+          ],
+          "Scotland": [
+            "Scottish",
+            "Scottish"
+          ],
+          "Wales": [
+            "Akureyri",
+            "Akureyri"
+          ],
+          "Morocco": [
+            "Moroccan",
+            "Moroccan"
+          ],
+          "Algeria": [
+            "Algerian",
+            "Algerian"
+          ],
+          "Tunisia": [
+            "Tunisian",
+            "Tunisian"
+          ],
+          "Libya": [
+            "Akureyri",
+            "Akureyri"
+          ],
+          "Sudan": [
+            "Zimbabwean",
+            "Zimbabwean"
+          ],
+          "Senegal": [
+            "Senegalese",
+            "Senegalese"
+          ],
+          "Ghana": [
+            "Ghanaian",
+            "Ghanaian"
+          ],
+          "Nigeria": [
+            "Nigerian",
+            "Nigerian"
+          ],
+          "Uganda": [
+            "Luanda",
+            "Luanda"
+          ],
+          "Tanzania": [
+            "Tanzanian",
+            "Tanzanian"
+          ],
+          "Rwanda": [
+            "Luanda",
+            "Luanda"
+          ],
+          "Zambia": [
+            "Zambian",
+            "Zambian"
+          ],
+          "Zimbabwe": [
+            "Zimbabwean",
+            "Zimbabwean"
+          ],
+          "Angola": [
+            "Chittagong",
+            "Chittagong"
+          ],
+          "Namibia": [
+            "Namibian",
+            "Namibian"
+          ],
+          "Madagascar": [
+            "Moroccan",
+            "Moroccan"
+          ],
+          "Syria": [
+            "Syrian",
+            "Syrian"
+          ],
+          "Lebanon": [
+            "Lebanese",
+            "Lebanese"
+          ],
+          "Jordan": [
+            "Jordanian",
+            "Jordanian"
+          ],
+          "Qatar": [
+            "Ulaanbaatar",
+            "Ulaanbaatar"
+          ],
+          "Oman": [
+            "Amman",
+            "Amman"
+          ],
+          "Afghanistan": [
+            "Afghan",
+            "Afghan"
+          ],
+          "Nepal": [
+            "Nepalese",
+            "Nepalese"
+          ],
+          "Bangladesh": [
+            "Bangladeshi",
+            "Bangladeshi"
+          ],
+          "Mongolia": [
+            "Mongolian",
+            "Mongolian"
+          ],
+          "Kazakhstan": [
+            "Kazakh",
+            "Kazakh"
+          ],
+          "Uzbekistan": [
+            "Uzbek",
+            "Uzbek"
+          ],
+          "Philippines": [
+            "Akureyri",
+            "Akureyri"
+          ],
+          "Taiwan": [
+            "Taiwanese",
+            "Taiwanese"
+          ],
+          "Laos": [
+            "Laotian",
+            "Laotian"
+          ],
+          "Jamaica": [
+            "Jamaican",
+            "Jamaican"
+          ],
+          "Venezuela": [
+            "Venezuelan",
+            "Venezuelan"
+          ],
+          "Ecuador": [
+            "Ecuadorian",
+            "Ecuadorian"
+          ],
+          "Paraguay": [
+            "Paraguayan",
+            "Paraguayan"
+          ],
+          "Honduras": [
+            "Honduran",
+            "Honduran"
+          ],
+          "Nicaragua": [
+            "Nicaraguan",
+            "Nicaraguan"
+          ]
+        },
+        "by_length": {
+          "capital_single": [
+            0,
+            22
+          ],
+          "capital_multiple": [
+            0,
+            33
+          ],
+          "adjective_single": [
+            18,
+            23
+          ],
+          "adjective_multiple": [
+            24,
+            32
+          ]
+        }
+      },
+      "routed": {
+        "correct": 37,
+        "both": 2,
+        "capital": 2,
+        "adjective": 35,
+        "beats_other_city": 23,
+        "city_pairs": 46,
+        "answers": {
+          "Iceland": [
+            "Icelandic",
+            "Latvian"
+          ],
+          "Switzerland": [
+            "Zurich",
+            "Swiss"
+          ],
+          "Slovakia": [
+            "Slovak",
+            "Slovenian"
+          ],
+          "Slovenia": [
+            "Slovak",
+            "Slovenian"
+          ],
+          "Croatia": [
+            "Arusha",
+            "Croatian"
+          ],
+          "Bulgaria": [
+            "Akureyri",
+            "Bulgarian"
+          ],
+          "Estonia": [
+            "Akureyri",
+            "Estonian"
+          ],
+          "Latvia": [
+            "Accra",
+            "Latvian"
+          ],
+          "Lithuania": [
+            "Akureyri",
+            "Lithuanian"
+          ],
+          "Albania": [
+            "Filipino",
+            "Namibian"
+          ],
+          "Belarus": [
+            "Arusha",
+            "Belarusian"
+          ],
+          "Moldova": [
+            "Omdurman",
+            "Algerian"
+          ],
+          "Georgia": [
+            "Nicosia",
+            "Georgian"
+          ],
+          "Armenia": [
+            "Nicosia",
+            "Armenian"
+          ],
+          "Azerbaijan": [
+            "Akureyri",
+            "Azerbaijani"
+          ],
+          "Cyprus": [
+            "Cypriot",
+            "Syrian"
+          ],
+          "Malta": [
+            "Malagasy",
+            "Algerian"
+          ],
+          "Scotland": [
+            "Icelandic",
+            "Scottish"
+          ],
+          "Wales": [
+            "Akureyri",
+            "Latvian"
+          ],
+          "Morocco": [
+            "Maribor",
+            "Moroccan"
+          ],
+          "Algeria": [
+            "Nicosia",
+            "Algerian"
+          ],
+          "Tunisia": [
+            "Tunis",
+            "Tunisian"
+          ],
+          "Libya": [
+            "Akureyri",
+            "Algerian"
+          ],
+          "Sudan": [
+            "Zimbabwean",
+            "Latvian"
+          ],
+          "Senegal": [
+            "Tegucigalpa",
+            "Senegalese"
+          ],
+          "Ghana": [
+            "Astana",
+            "Ghanaian"
+          ],
+          "Nigeria": [
+            "Nicosia",
+            "Nigerian"
+          ],
+          "Uganda": [
+            "Luanda",
+            "Ugandan"
+          ],
+          "Tanzania": [
+            "Laotian",
+            "Tanzanian"
+          ],
+          "Rwanda": [
+            "Luanda",
+            "Ghanaian"
+          ],
+          "Zambia": [
+            "Zimbabwean",
+            "Zambian"
+          ],
+          "Zimbabwe": [
+            "Zimbabwean",
+            "Zambian"
+          ],
+          "Angola": [
+            "Chittagong",
+            "Algerian"
+          ],
+          "Namibia": [
+            "Managua",
+            "Namibian"
+          ],
+          "Madagascar": [
+            "Malagasy",
+            "Moroccan"
+          ],
+          "Syria": [
+            "Akureyri",
+            "Syrian"
+          ],
+          "Lebanon": [
+            "León",
+            "Lebanese"
+          ],
+          "Jordan": [
+            "Laotian",
+            "Jordanian"
+          ],
+          "Qatar": [
+            "Ulaanbaatar",
+            "Namibian"
+          ],
+          "Oman": [
+            "Amman",
+            "Algerian"
+          ],
+          "Afghanistan": [
+            "Omdurman",
+            "Afghan"
+          ],
+          "Nepal": [
+            "Akureyri",
+            "Nepalese"
+          ],
+          "Bangladesh": [
+            "Bangladeshi",
+            "Latvian"
+          ],
+          "Mongolia": [
+            "Chittagong",
+            "Mongolian"
+          ],
+          "Kazakhstan": [
+            "Khartoum",
+            "Kazakh"
+          ],
+          "Uzbekistan": [
+            "Zimbabwean",
+            "Uzbek"
+          ],
+          "Philippines": [
+            "Akureyri",
+            "Ghanaian"
+          ],
+          "Taiwan": [
+            "Taipei",
+            "Taiwanese"
+          ],
+          "Laos": [
+            "Laotian",
+            "Latvian"
+          ],
+          "Jamaica": [
+            "Jamaican",
+            "Ghanaian"
+          ],
+          "Venezuela": [
+            "Benguela",
+            "Venezuelan"
+          ],
+          "Ecuador": [
+            "Cebu",
+            "Ecuadorian"
+          ],
+          "Paraguay": [
+            "Akureyri",
+            "Paraguayan"
+          ],
+          "Honduras": [
+            "Akureyri",
+            "Honduran"
+          ],
+          "Nicaragua": [
+            "Nicaraguan",
+            "Ecuadorian"
+          ]
+        },
+        "by_length": {
+          "capital_single": [
+            2,
+            22
+          ],
+          "capital_multiple": [
+            0,
+            33
+          ],
+          "adjective_single": [
+            14,
+            23
+          ],
+          "adjective_multiple": [
+            21,
+            32
+          ]
+        }
+      },
+      "status": {
+        "correct": 38,
+        "both": 3,
+        "capital": 3,
+        "adjective": 35,
+        "beats_other_city": 26,
+        "city_pairs": 46,
+        "answers": {
+          "Iceland": [
+            "Icelandic",
+            "Latvian"
+          ],
+          "Switzerland": [
+            "Bern",
+            "Swiss"
+          ],
+          "Slovakia": [
+            "Slovak",
+            "Slovenian"
+          ],
+          "Slovenia": [
+            "Slovak",
+            "Slovenian"
+          ],
+          "Croatia": [
+            "Filipino",
+            "Croatian"
+          ],
+          "Bulgaria": [
+            "Laotian",
+            "Bulgarian"
+          ],
+          "Estonia": [
+            "Brest",
+            "Estonian"
+          ],
+          "Latvia": [
+            "Bratislava",
+            "Latvian"
+          ],
+          "Lithuania": [
+            "Laotian",
+            "Lithuanian"
+          ],
+          "Albania": [
+            "Filipino",
+            "Namibian"
+          ],
+          "Belarus": [
+            "Arusha",
+            "Belarusian"
+          ],
+          "Moldova": [
+            "Moldovan",
+            "Algerian"
+          ],
+          "Georgia": [
+            "Nicosia",
+            "Georgian"
+          ],
+          "Armenia": [
+            "Nicosia",
+            "Armenian"
+          ],
+          "Azerbaijan": [
+            "Akureyri",
+            "Azerbaijani"
+          ],
+          "Cyprus": [
+            "Filipino",
+            "Syrian"
+          ],
+          "Malta": [
+            "Malagasy",
+            "Algerian"
+          ],
+          "Scotland": [
+            "Glasgow",
+            "Scottish"
+          ],
+          "Wales": [
+            "Laotian",
+            "Latvian"
+          ],
+          "Morocco": [
+            "Filipino",
+            "Moroccan"
+          ],
+          "Algeria": [
+            "Nicosia",
+            "Algerian"
+          ],
+          "Tunisia": [
+            "Tunis",
+            "Tunisian"
+          ],
+          "Libya": [
+            "Akureyri",
+            "Algerian"
+          ],
+          "Sudan": [
+            "Zimbabwean",
+            "Latvian"
+          ],
+          "Senegal": [
+            "Bern",
+            "Senegalese"
+          ],
+          "Ghana": [
+            "Astana",
+            "Ghanaian"
+          ],
+          "Nigeria": [
+            "Nicosia",
+            "Nigerian"
+          ],
+          "Uganda": [
+            "Luanda",
+            "Ugandan"
+          ],
+          "Tanzania": [
+            "Laotian",
+            "Tanzanian"
+          ],
+          "Rwanda": [
+            "Luanda",
+            "Ghanaian"
+          ],
+          "Zambia": [
+            "Zimbabwean",
+            "Zambian"
+          ],
+          "Zimbabwe": [
+            "Zimbabwean",
+            "Zambian"
+          ],
+          "Angola": [
+            "Chittagong",
+            "Algerian"
+          ],
+          "Namibia": [
+            "Filipino",
+            "Namibian"
+          ],
+          "Madagascar": [
+            "Bratislava",
+            "Moroccan"
+          ],
+          "Syria": [
+            "Sofia",
+            "Syrian"
+          ],
+          "Lebanon": [
+            "León",
+            "Lebanese"
+          ],
+          "Jordan": [
+            "Filipino",
+            "Jordanian"
+          ],
+          "Qatar": [
+            "Qatari",
+            "Namibian"
+          ],
+          "Oman": [
+            "Amman",
+            "Algerian"
+          ],
+          "Afghanistan": [
+            "Zimbabwean",
+            "Afghan"
+          ],
+          "Nepal": [
+            "Zimbabwean",
+            "Nepalese"
+          ],
+          "Bangladesh": [
+            "Bangladeshi",
+            "Latvian"
+          ],
+          "Mongolia": [
+            "Sofia",
+            "Mongolian"
+          ],
+          "Kazakhstan": [
+            "Filipino",
+            "Kazakh"
+          ],
+          "Uzbekistan": [
+            "Tbilisi",
+            "Uzbek"
+          ],
+          "Philippines": [
+            "Nicosia",
+            "Ghanaian"
+          ],
+          "Taiwan": [
+            "Taipei",
+            "Taiwanese"
+          ],
+          "Laos": [
+            "Laotian",
+            "Latvian"
+          ],
+          "Jamaica": [
+            "Jamaican",
+            "Ghanaian"
+          ],
+          "Venezuela": [
+            "Benguela",
+            "Venezuelan"
+          ],
+          "Ecuador": [
+            "Laotian",
+            "Ecuadorian"
+          ],
+          "Paraguay": [
+            "Laotian",
+            "Paraguayan"
+          ],
+          "Honduras": [
+            "Akureyri",
+            "Honduran"
+          ],
+          "Nicaragua": [
+            "Nicaraguan",
+            "Ecuadorian"
+          ]
+        },
+        "by_length": {
+          "capital_single": [
+            3,
+            22
+          ],
+          "capital_multiple": [
+            0,
+            33
+          ],
+          "adjective_single": [
+            14,
+            23
+          ],
+          "adjective_multiple": [
+            21,
+            32
+          ]
+        }
+      },
+      "oracle_type": {
+        "correct": 49,
+        "both": 2,
+        "capital": 2,
+        "adjective": 47,
+        "beats_other_city": 23,
+        "city_pairs": 46,
+        "answers": {
+          "Iceland": [
+            "Akureyri",
+            "Icelandic"
+          ],
+          "Switzerland": [
+            "Swansea",
+            "Swiss"
+          ],
+          "Slovakia": [
+            "Akureyri",
+            "Slovak"
+          ],
+          "Slovenia": [
+            "Nicosia",
+            "Slovenian"
+          ],
+          "Croatia": [
+            "Arusha",
+            "Croatian"
+          ],
+          "Bulgaria": [
+            "Akureyri",
+            "Bulgarian"
+          ],
+          "Estonia": [
+            "Akureyri",
+            "Estonian"
+          ],
+          "Latvia": [
+            "Accra",
+            "Latvian"
+          ],
+          "Lithuania": [
+            "Akureyri",
+            "Lithuanian"
+          ],
+          "Albania": [
+            "Kampala",
+            "Filipino"
+          ],
+          "Belarus": [
+            "Arusha",
+            "Belarusian"
+          ],
+          "Moldova": [
+            "Omdurman",
+            "Moldovan"
+          ],
+          "Georgia": [
+            "Nicosia",
+            "Georgian"
+          ],
+          "Armenia": [
+            "Nicosia",
+            "Armenian"
+          ],
+          "Azerbaijan": [
+            "Akureyri",
+            "Azerbaijani"
+          ],
+          "Cyprus": [
+            "Gyumri",
+            "Cypriot"
+          ],
+          "Malta": [
+            "Akureyri",
+            "Malagasy"
+          ],
+          "Scotland": [
+            "Algiers",
+            "Scottish"
+          ],
+          "Wales": [
+            "Akureyri",
+            "Laotian"
+          ],
+          "Morocco": [
+            "Maribor",
+            "Moroccan"
+          ],
+          "Algeria": [
+            "Nicosia",
+            "Algerian"
+          ],
+          "Tunisia": [
+            "Tunis",
+            "Tunisian"
+          ],
+          "Libya": [
+            "Akureyri",
+            "Algerian"
+          ],
+          "Sudan": [
+            "Akureyri",
+            "Zimbabwean"
+          ],
+          "Senegal": [
+            "Tegucigalpa",
+            "Senegalese"
+          ],
+          "Ghana": [
+            "Astana",
+            "Ghanaian"
+          ],
+          "Nigeria": [
+            "Nicosia",
+            "Nigerian"
+          ],
+          "Uganda": [
+            "Luanda",
+            "Ugandan"
+          ],
+          "Tanzania": [
+            "Kigali",
+            "Tanzanian"
+          ],
+          "Rwanda": [
+            "Luanda",
+            "Rwandan"
+          ],
+          "Zambia": [
+            "Akureyri",
+            "Zambian"
+          ],
+          "Zimbabwe": [
+            "Akureyri",
+            "Zimbabwean"
+          ],
+          "Angola": [
+            "Chittagong",
+            "Algerian"
+          ],
+          "Namibia": [
+            "Managua",
+            "Namibian"
+          ],
+          "Madagascar": [
+            "Dakar",
+            "Moroccan"
+          ],
+          "Syria": [
+            "Akureyri",
+            "Syrian"
+          ],
+          "Lebanon": [
+            "León",
+            "Lebanese"
+          ],
+          "Jordan": [
+            "Kigali",
+            "Jordanian"
+          ],
+          "Qatar": [
+            "Ulaanbaatar",
+            "Qatari"
+          ],
+          "Oman": [
+            "Amman",
+            "Omani"
+          ],
+          "Afghanistan": [
+            "Omdurman",
+            "Afghan"
+          ],
+          "Nepal": [
+            "Akureyri",
+            "Nepalese"
+          ],
+          "Bangladesh": [
+            "Akureyri",
+            "Bangladeshi"
+          ],
+          "Mongolia": [
+            "Chittagong",
+            "Mongolian"
+          ],
+          "Kazakhstan": [
+            "Khartoum",
+            "Kazakh"
+          ],
+          "Uzbekistan": [
+            "Omdurman",
+            "Uzbek"
+          ],
+          "Philippines": [
+            "Akureyri",
+            "Ghanaian"
+          ],
+          "Taiwan": [
+            "Taipei",
+            "Taiwanese"
+          ],
+          "Laos": [
+            "Akureyri",
+            "Laotian"
+          ],
+          "Jamaica": [
+            "Akureyri",
+            "Jamaican"
+          ],
+          "Venezuela": [
+            "Benguela",
+            "Venezuelan"
+          ],
+          "Ecuador": [
+            "Cebu",
+            "Ecuadorian"
+          ],
+          "Paraguay": [
+            "Akureyri",
+            "Paraguayan"
+          ],
+          "Honduras": [
+            "Akureyri",
+            "Honduran"
+          ],
+          "Nicaragua": [
+            "Nicosia",
+            "Nicaraguan"
+          ]
+        },
+        "by_length": {
+          "capital_single": [
+            2,
+            22
+          ],
+          "capital_multiple": [
+            0,
+            33
+          ],
+          "adjective_single": [
+            19,
+            23
+          ],
+          "adjective_multiple": [
+            28,
+            32
+          ]
+        }
+      }
+    },
+    "passed": {
+      "retrieval": false,
+      "capital_status": false
+    },
+    "type_correct": 138
+  }
+}

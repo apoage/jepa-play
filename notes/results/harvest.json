@@ -1,0 +1,313 @@
+{
+  "seed": 14,
+  "width": 16,
+  "ridge": 0.0001,
+  "fit_triples": 40,
+  "distinct_training_transitions": 16,
+  "weights": 1024,
+  "associative_weights": 262144,
+  "name_width": 256,
+  "minimum_score": 0.75,
+  "goal": "shortest predicted path to requested role within 0.1, max depth two",
+  "plans": {
+    "0->1": [
+      0
+    ],
+    "0->2": [
+      2
+    ],
+    "1->2": [
+      1,
+      2
+    ],
+    "2->1": [
+      3,
+      0
+    ]
+  },
+  "results": {
+    "standalone_seen": {
+      "total": 160,
+      "strict": 160,
+      "folded": 160,
+      "missing": 0,
+      "errors": []
+    },
+    "standalone_new": {
+      "total": 220,
+      "strict": 0,
+      "folded": 0,
+      "missing": 220,
+      "errors": [
+        [
+          "Iceland",
+          "Reykjavik",
+          null
+        ],
+        [
+          "Iceland",
+          "Icelandic",
+          null
+        ],
+        [
+          "Reykjavik",
+          "Icelandic",
+          null
+        ],
+        [
+          "Icelandic",
+          "Reykjavik",
+          null
+        ],
+        [
+          "Switzerland",
+          "Bern",
+          null
+        ],
+        [
+          "Switzerland",
+          "Swiss",
+          null
+        ],
+        [
+          "Bern",
+          "Swiss",
+          null
+        ],
+        [
+          "Swiss",
+          "Bern",
+          null
+        ],
+        [
+          "Slovakia",
+          "Bratislava",
+          null
+        ],
+        [
+          "Slovakia",
+          "Slovak",
+          null
+        ]
+      ]
+    },
+    "connected_seen": {
+      "total": 160,
+      "strict": 160,
+      "folded": 160,
+      "missing": 0,
+      "errors": []
+    },
+    "connected_new": {
+      "total": 220,
+      "strict": 220,
+      "folded": 220,
+      "missing": 0,
+      "errors": []
+    },
+    "direct": {
+      "total": 110,
+      "strict": 110,
+      "folded": 110,
+      "missing": 0,
+      "errors": []
+    },
+    "two_hop": {
+      "total": 110,
+      "strict": 110,
+      "folded": 110,
+      "missing": 0,
+      "errors": []
+    },
+    "symbolic": {
+      "total": 110,
+      "strict": 110,
+      "folded": 110,
+      "missing": 0,
+      "errors": []
+    },
+    "one_step": {
+      "total": 110,
+      "strict": 0,
+      "folded": 0,
+      "missing": 110,
+      "errors": [
+        [
+          "Reykjavik",
+          "Icelandic",
+          null
+        ],
+        [
+          "Icelandic",
+          "Reykjavik",
+          null
+        ],
+        [
+          "Bern",
+          "Swiss",
+          null
+        ],
+        [
+          "Swiss",
+          "Bern",
+          null
+        ],
+        [
+          "Bratislava",
+          "Slovak",
+          null
+        ],
+        [
+          "Slovak",
+          "Bratislava",
+          null
+        ],
+        [
+          "Ljubljana",
+          "Slovenian",
+          null
+        ],
+        [
+          "Slovenian",
+          "Ljubljana",
+          null
+        ],
+        [
+          "Zagreb",
+          "Croatian",
+          null
+        ],
+        [
+          "Croatian",
+          "Zagreb",
+          null
+        ]
+      ]
+    },
+    "disconnected": {
+      "total": 220,
+      "strict": 0,
+      "folded": 0,
+      "missing": 220,
+      "errors": [
+        [
+          "Iceland",
+          "Reykjavik",
+          null
+        ],
+        [
+          "Iceland",
+          "Icelandic",
+          null
+        ],
+        [
+          "Reykjavik",
+          "Icelandic",
+          null
+        ],
+        [
+          "Icelandic",
+          "Reykjavik",
+          null
+        ],
+        [
+          "Switzerland",
+          "Bern",
+          null
+        ],
+        [
+          "Switzerland",
+          "Swiss",
+          null
+        ],
+        [
+          "Bern",
+          "Swiss",
+          null
+        ],
+        [
+          "Swiss",
+          "Bern",
+          null
+        ],
+        [
+          "Slovakia",
+          "Bratislava",
+          null
+        ],
+        [
+          "Slovakia",
+          "Slovak",
+          null
+        ]
+      ]
+    },
+    "shuffled": {
+      "total": 110,
+      "strict": 0,
+      "folded": 0,
+      "missing": 0,
+      "errors": [
+        [
+          "Reykjavik",
+          "Icelandic",
+          "Jamaican"
+        ],
+        [
+          "Icelandic",
+          "Reykjavik",
+          "Tegucigalpa"
+        ],
+        [
+          "Bern",
+          "Swiss",
+          "Syrian"
+        ],
+        [
+          "Swiss",
+          "Bern",
+          "Khartoum"
+        ],
+        [
+          "Bratislava",
+          "Slovak",
+          "Slovenian"
+        ],
+        [
+          "Slovak",
+          "Bratislava",
+          "Dakar"
+        ],
+        [
+          "Ljubljana",
+          "Slovenian",
+          "Sudanese"
+        ],
+        [
+          "Slovenian",
+          "Ljubljana",
+          "Bratislava"
+        ],
+        [
+          "Zagreb",
+          "Croatian",
+          "Cypriot"
+        ],
+        [
+          "Croatian",
+          "Zagreb",
+          "Sofia"
+        ]
+      ]
+    },
+    "familiar": {
+      "total": 80,
+      "strict": 80,
+      "folded": 80,
+      "missing": 0,
+      "errors": []
+    }
+  },
+  "direct_pass": true,
+  "two_hop_pass": true
+}

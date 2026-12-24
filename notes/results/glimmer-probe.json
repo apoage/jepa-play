@@ -1,0 +1,171 @@
+{
+  "prefix": "\u0120",
+  "eligible": 38,
+  "total": 40,
+  "seed": 14,
+  "skipped": [
+    "Brazil",
+    "Colombia"
+  ],
+  "correct": 38,
+  "chance": 0.02631578947368421,
+  "p": 9.999000099990002e-05,
+  "passed": true,
+  "answers": {
+    "France": {
+      "expected": "Paris",
+      "predicted": "Paris"
+    },
+    "Germany": {
+      "expected": "Berlin",
+      "predicted": "Berlin"
+    },
+    "Italy": {
+      "expected": "Rome",
+      "predicted": "Rome"
+    },
+    "Spain": {
+      "expected": "Madrid",
+      "predicted": "Madrid"
+    },
+    "Portugal": {
+      "expected": "Lisbon",
+      "predicted": "Lisbon"
+    },
+    "England": {
+      "expected": "London",
+      "predicted": "London"
+    },
+    "Ireland": {
+      "expected": "Dublin",
+      "predicted": "Dublin"
+    },
+    "Austria": {
+      "expected": "Vienna",
+      "predicted": "Vienna"
+    },
+    "Greece": {
+      "expected": "Athens",
+      "predicted": "Athens"
+    },
+    "Poland": {
+      "expected": "Warsaw",
+      "predicted": "Warsaw"
+    },
+    "Hungary": {
+      "expected": "Budapest",
+      "predicted": "Budapest"
+    },
+    "Denmark": {
+      "expected": "Copenhagen",
+      "predicted": "Copenhagen"
+    },
+    "Sweden": {
+      "expected": "Stockholm",
+      "predicted": "Stockholm"
+    },
+    "Norway": {
+      "expected": "Oslo",
+      "predicted": "Oslo"
+    },
+    "Finland": {
+      "expected": "Helsinki",
+      "predicted": "Helsinki"
+    },
+    "Belgium": {
+      "expected": "Brussels",
+      "predicted": "Brussels"
+    },
+    "Netherlands": {
+      "expected": "Amsterdam",
+      "predicted": "Amsterdam"
+    },
+    "Russia": {
+      "expected": "Moscow",
+      "predicted": "Moscow"
+    },
+    "Ukraine": {
+      "expected": "Kyiv",
+      "predicted": "Kyiv"
+    },
+    "Japan": {
+      "expected": "Tokyo",
+      "predicted": "Tokyo"
+    },
+    "China": {
+      "expected": "Beijing",
+      "predicted": "Beijing"
+    },
+    "Thailand": {
+      "expected": "Bangkok",
+      "predicted": "Bangkok"
+    },
+    "Egypt": {
+      "expected": "Cairo",
+      "predicted": "Cairo"
+    },
+    "Canada": {
+      "expected": "Ottawa",
+      "predicted": "Ottawa"
+    },
+    "Australia": {
+      "expected": "Canberra",
+      "predicted": "Canberra"
+    },
+    "Uruguay": {
+      "expected": "Montevideo",
+      "predicted": "Montevideo"
+    },
+    "Cuba": {
+      "expected": "Havana",
+      "predicted": "Havana"
+    },
+    "Turkey": {
+      "expected": "Ankara",
+      "predicted": "Ankara"
+    },
+    "Iran": {
+      "expected": "Tehran",
+      "predicted": "Tehran"
+    },
+    "Iraq": {
+      "expected": "Baghdad",
+      "predicted": "Baghdad"
+    },
+    "Pakistan": {
+      "expected": "Islamabad",
+      "predicted": "Islamabad"
+    },
+    "Kenya": {
+      "expected": "Nairobi",
+      "predicted": "Nairobi"
+    },
+    "Indonesia": {
+      "expected": "Jakarta",
+      "predicted": "Jakarta"
+    },
+    "Vietnam": {
+      "expected": "Hanoi",
+      "predicted": "Hanoi"
+    },
+    "Chile": {
+      "expected": "Santiago",
+      "predicted": "Santiago"
+    },
+    "Peru": {
+      "expected": "Lima",
+      "predicted": "Lima"
+    },
+    "Romania": {
+      "expected": "Bucharest",
+      "predicted": "Bucharest"
+    },
+    "Serbia": {
+      "expected": "Belgrade",
+      "predicted": "Belgrade"
+    }
+  },
+  "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+  "tensor": "token_embd.weight",
+  "quant": "Q4_K"
+}
