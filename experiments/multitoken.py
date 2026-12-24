@@ -11,7 +11,7 @@ import numpy as np
 from experiments.relations import ROOT, summarize
 from experiments.transfer import load, score
 
-DATA = ROOT / ".data/glimmer-tokens"
+DATA = ROOT / ".data"
 
 
 def pool(pieces, vectors, multi):
@@ -26,13 +26,14 @@ def pool(pieces, vectors, multi):
     return result
 
 
-def data():
-    pieces = json.loads((DATA / "pieces.json").read_text())
-    with np.load(DATA / "pieces.npz") as f:
+def data(data_root=DATA):
+    tokens = data_root / "glimmer-tokens"
+    pieces = json.loads((tokens / "pieces.json").read_text())
+    with np.load(tokens / "pieces.npz") as f:
         vectors = dict(zip(f["ids"], f["vectors"], strict=True))
     groups = []
     for folder in ("relations", "relations-fresh"):
-        original, rows = load(folder)
+        original, rows = load(folder, data_root)
         for word, v in original.items():
             seq = pieces[word][0]
             if len(seq) == 1:

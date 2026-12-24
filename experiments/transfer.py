@@ -12,8 +12,8 @@ import numpy as np
 from experiments.relations import ROOT, normalize, summarize
 
 
-def load(folder):
-    with np.load(ROOT / ".data" / folder / "rows.npz") as f:
+def load(folder, data_root=ROOT / ".data"):
+    with np.load(data_root / folder / "rows.npz") as f:
         return dict(zip(f["names"].tolist(), f["vectors"], strict=True)), f["groups"].tolist()
 
 
