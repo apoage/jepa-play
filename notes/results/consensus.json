@@ -1,0 +1,1162 @@
+{
+  "seed": null,
+  "gain": 0.5,
+  "temperature": 0.05,
+  "deterministic": true,
+  "planning": false,
+  "training": 40,
+  "groups": 55,
+  "candidates": 156,
+  "shared_subwords": 7,
+  "changed_weights": 122,
+  "total_names": 371,
+  "device": "NVIDIA GeForce RTX 3090",
+  "gates": {
+    "passed": false,
+    "checks": {
+      "capital_multiple_at_least_9": false,
+      "beats_reversed_by_2": false,
+      "retains_capital_single_19": true,
+      "retains_adjective_44": false
+    }
+  },
+  "paired_vs_uniform": {
+    "consensus": {
+      "capital_multiple": {
+        "gains": 0,
+        "losses": 3,
+        "discordances": 3,
+        "sign_test_p": 0.25
+      },
+      "capital_single": {
+        "gains": 0,
+        "losses": 0,
+        "discordances": 0,
+        "sign_test_p": 1.0
+      },
+      "capital_all": {
+        "gains": 0,
+        "losses": 3,
+        "discordances": 3,
+        "sign_test_p": 0.25
+      },
+      "adjective_all": {
+        "gains": 0,
+        "losses": 11,
+        "discordances": 11,
+        "sign_test_p": 0.0009765625
+      }
+    },
+    "reversed": {
+      "capital_multiple": {
+        "gains": 0,
+        "losses": 4,
+        "discordances": 4,
+        "sign_test_p": 0.125
+      },
+      "capital_single": {
+        "gains": 0,
+        "losses": 0,
+        "discordances": 0,
+        "sign_test_p": 1.0
+      },
+      "capital_all": {
+        "gains": 0,
+        "losses": 4,
+        "discordances": 4,
+        "sign_test_p": 0.125
+      },
+      "adjective_all": {
+        "gains": 1,
+        "losses": 9,
+        "discordances": 10,
+        "sign_test_p": 0.021484375
+      }
+    }
+  },
+  "arms": {
+    "uniform": {
+      "routed_answers": {
+        "Iceland": [
+          "Reykjavik",
+          "Icelandic"
+        ],
+        "Switzerland": [
+          "Zurich",
+          "Swiss"
+        ],
+        "Slovakia": [
+          "Bratislava",
+          "Slovak"
+        ],
+        "Slovenia": [
+          "Ljubljana",
+          "Slovenian"
+        ],
+        "Croatia": [
+          "Zagreb",
+          "Croatian"
+        ],
+        "Bulgaria": [
+          "Sofia",
+          "Bulgarian"
+        ],
+        "Estonia": [
+          "Tallinn",
+          "Estonian"
+        ],
+        "Latvia": [
+          "Riga",
+          "Latvian"
+        ],
+        "Lithuania": [
+          "Vilnius",
+          "Lithuanian"
+        ],
+        "Albania": [
+          "Tallinn",
+          "Albanian"
+        ],
+        "Belarus": [
+          "Minsk",
+          "Belarusian"
+        ],
+        "Moldova": [
+          "Tbilisi",
+          "Moldovan"
+        ],
+        "Georgia": [
+          "Tbilisi",
+          "Georgian"
+        ],
+        "Armenia": [
+          "Tbilisi",
+          "Armenian"
+        ],
+        "Azerbaijan": [
+          "Baku",
+          "Azerbaijani"
+        ],
+        "Cyprus": [
+          "Beirut",
+          "Cypriot"
+        ],
+        "Malta": [
+          "Valencia",
+          "Icelandic"
+        ],
+        "Scotland": [
+          "Glasgow",
+          "Scottish"
+        ],
+        "Wales": [
+          "Cardiff",
+          "Welsh"
+        ],
+        "Morocco": [
+          "Casablanca",
+          "Moroccan"
+        ],
+        "Algeria": [
+          "Dakar",
+          "Moroccan"
+        ],
+        "Tunisia": [
+          "Tunis",
+          "Moroccan"
+        ],
+        "Libya": [
+          "Kabul",
+          "Syrian"
+        ],
+        "Sudan": [
+          "Lagos",
+          "Sudanese"
+        ],
+        "Senegal": [
+          "Dakar",
+          "Senegalese"
+        ],
+        "Ghana": [
+          "Lagos",
+          "Ghanaian"
+        ],
+        "Nigeria": [
+          "Lagos",
+          "Nigerian"
+        ],
+        "Uganda": [
+          "Lagos",
+          "Ugandan"
+        ],
+        "Tanzania": [
+          "Bratislava",
+          "Tanzanian"
+        ],
+        "Rwanda": [
+          "Minsk",
+          "Rwandan"
+        ],
+        "Zambia": [
+          "Lagos",
+          "Zambian"
+        ],
+        "Zimbabwe": [
+          "Tbilisi",
+          "Zimbabwean"
+        ],
+        "Angola": [
+          "Manila",
+          "Senegalese"
+        ],
+        "Namibia": [
+          "Riga",
+          "Ghanaian"
+        ],
+        "Madagascar": [
+          "Dakar",
+          "Moroccan"
+        ],
+        "Syria": [
+          "Beirut",
+          "Syrian"
+        ],
+        "Lebanon": [
+          "Beirut",
+          "Lebanese"
+        ],
+        "Jordan": [
+          "Damascus",
+          "Jordanian"
+        ],
+        "Qatar": [
+          "Doha",
+          "Qatari"
+        ],
+        "Oman": [
+          "Doha",
+          "Zimbabwean"
+        ],
+        "Afghanistan": [
+          "Kabul",
+          "Afghan"
+        ],
+        "Nepal": [
+          "Kathmandu",
+          "Nepalese"
+        ],
+        "Bangladesh": [
+          "Dhaka",
+          "Bangladeshi"
+        ],
+        "Mongolia": [
+          "Tallinn",
+          "Mongolian"
+        ],
+        "Kazakhstan": [
+          "Tbilisi",
+          "Kazakh"
+        ],
+        "Uzbekistan": [
+          "Tashkent",
+          "Uzbek"
+        ],
+        "Philippines": [
+          "Manila",
+          "Filipino"
+        ],
+        "Taiwan": [
+          "Taipei",
+          "Taiwanese"
+        ],
+        "Laos": [
+          "Beirut",
+          "Nepalese"
+        ],
+        "Jamaica": [
+          "Kingston",
+          "Jamaican"
+        ],
+        "Venezuela": [
+          "Caracas",
+          "Venezuelan"
+        ],
+        "Ecuador": [
+          "Quito",
+          "Ecuadorian"
+        ],
+        "Paraguay": [
+          "Caracas",
+          "Paraguayan"
+        ],
+        "Honduras": [
+          "Caracas",
+          "Honduran"
+        ],
+        "Nicaragua": [
+          "Quito",
+          "Nicaraguan"
+        ]
+      },
+      "type_correct": 116,
+      "passed_multitoken": {
+        "retrieval": false,
+        "capital_status": false
+      },
+      "results": {
+        "additive": {
+          "correct": 54,
+          "both": 10,
+          "capital": 12,
+          "adjective": 42,
+          "beats_other_city": 36,
+          "city_pairs": 46,
+          "by_length": {
+            "capital_single": [
+              11,
+              22
+            ],
+            "capital_multiple": [
+              1,
+              33
+            ],
+            "adjective_single": [
+              23,
+              23
+            ],
+            "adjective_multiple": [
+              19,
+              32
+            ]
+          }
+        },
+        "raw": {
+          "correct": 47,
+          "both": 0,
+          "capital": 3,
+          "adjective": 44,
+          "beats_other_city": 36,
+          "city_pairs": 46,
+          "by_length": {
+            "capital_single": [
+              3,
+              22
+            ],
+            "capital_multiple": [
+              0,
+              33
+            ],
+            "adjective_single": [
+              23,
+              23
+            ],
+            "adjective_multiple": [
+              21,
+              32
+            ]
+          }
+        },
+        "routed": {
+          "correct": 71,
+          "both": 24,
+          "capital": 25,
+          "adjective": 46,
+          "beats_other_city": 32,
+          "city_pairs": 46,
+          "by_length": {
+            "capital_single": [
+              20,
+              22
+            ],
+            "capital_multiple": [
+              5,
+              33
+            ],
+            "adjective_single": [
+              23,
+              23
+            ],
+            "adjective_multiple": [
+              23,
+              32
+            ]
+          }
+        },
+        "status": {
+          "correct": 66,
+          "both": 19,
+          "capital": 20,
+          "adjective": 46,
+          "beats_other_city": 31,
+          "city_pairs": 46,
+          "by_length": {
+            "capital_single": [
+              18,
+              22
+            ],
+            "capital_multiple": [
+              2,
+              33
+            ],
+            "adjective_single": [
+              23,
+              23
+            ],
+            "adjective_multiple": [
+              23,
+              32
+            ]
+          }
+        },
+        "oracle_type": {
+          "correct": 73,
+          "both": 25,
+          "capital": 27,
+          "adjective": 46,
+          "beats_other_city": 36,
+          "city_pairs": 46,
+          "by_length": {
+            "capital_single": [
+              20,
+              22
+            ],
+            "capital_multiple": [
+              7,
+              33
+            ],
+            "adjective_single": [
+              23,
+              23
+            ],
+            "adjective_multiple": [
+              23,
+              32
+            ]
+          }
+        }
+      }
+    },
+    "consensus": {
+      "routed_answers": {
+        "Iceland": [
+          "Reykjavik",
+          "Icelandic"
+        ],
+        "Switzerland": [
+          "Zurich",
+          "Swiss"
+        ],
+        "Slovakia": [
+          "Bratislava",
+          "Slovak"
+        ],
+        "Slovenia": [
+          "Ljubljana",
+          "Croatian"
+        ],
+        "Croatia": [
+          "Zagreb",
+          "Croatian"
+        ],
+        "Bulgaria": [
+          "Sofia",
+          "Bulgarian"
+        ],
+        "Estonia": [
+          "Tallinn",
+          "Estonian"
+        ],
+        "Latvia": [
+          "Riga",
+          "Bulgarian"
+        ],
+        "Lithuania": [
+          "Riga",
+          "Belarusian"
+        ],
+        "Albania": [
+          "Tallinn",
+          "Albanian"
+        ],
+        "Belarus": [
+          "Minsk",
+          "Belarusian"
+        ],
+        "Moldova": [
+          "Tbilisi",
+          "Moldovan"
+        ],
+        "Georgia": [
+          "Tbilisi",
+          "Georgian"
+        ],
+        "Armenia": [
+          "Tbilisi",
+          "Armenian"
+        ],
+        "Azerbaijan": [
+          "Baku",
+          "Azerbaijani"
+        ],
+        "Cyprus": [
+          "Beirut",
+          "Cypriot"
+        ],
+        "Malta": [
+          "Valencia",
+          "Icelandic"
+        ],
+        "Scotland": [
+          "Glasgow",
+          "Scottish"
+        ],
+        "Wales": [
+          "Cardiff",
+          "Welsh"
+        ],
+        "Morocco": [
+          "Casablanca",
+          "Moroccan"
+        ],
+        "Algeria": [
+          "Dakar",
+          "Moroccan"
+        ],
+        "Tunisia": [
+          "Tunis",
+          "Moroccan"
+        ],
+        "Libya": [
+          "Kabul",
+          "Syrian"
+        ],
+        "Sudan": [
+          "Lagos",
+          "Sudanese"
+        ],
+        "Senegal": [
+          "Dakar",
+          "Senegalese"
+        ],
+        "Ghana": [
+          "Lagos",
+          "Nigerian"
+        ],
+        "Nigeria": [
+          "Lagos",
+          "Nigerian"
+        ],
+        "Uganda": [
+          "Lagos",
+          "Rwandan"
+        ],
+        "Tanzania": [
+          "Bratislava",
+          "Tanzanian"
+        ],
+        "Rwanda": [
+          "Minsk",
+          "Rwandan"
+        ],
+        "Zambia": [
+          "Lagos",
+          "Rwandan"
+        ],
+        "Zimbabwe": [
+          "Tbilisi",
+          "Belarusian"
+        ],
+        "Angola": [
+          "Manila",
+          "Senegalese"
+        ],
+        "Namibia": [
+          "Riga",
+          "Rwandan"
+        ],
+        "Madagascar": [
+          "Dakar",
+          "Moroccan"
+        ],
+        "Syria": [
+          "Beirut",
+          "Syrian"
+        ],
+        "Lebanon": [
+          "Beirut",
+          "Lebanese"
+        ],
+        "Jordan": [
+          "Damascus",
+          "Jordanian"
+        ],
+        "Qatar": [
+          "Doha",
+          "Lebanese"
+        ],
+        "Oman": [
+          "Doha",
+          "Amman"
+        ],
+        "Afghanistan": [
+          "Kabul",
+          "Afghan"
+        ],
+        "Nepal": [
+          "Dhaka",
+          "Bangladeshi"
+        ],
+        "Bangladesh": [
+          "Dhaka",
+          "Bangladeshi"
+        ],
+        "Mongolia": [
+          "Tallinn",
+          "Mongolian"
+        ],
+        "Kazakhstan": [
+          "Tbilisi",
+          "Kazakh"
+        ],
+        "Uzbekistan": [
+          "Tbilisi",
+          "Uzbek"
+        ],
+        "Philippines": [
+          "Manila",
+          "Filipino"
+        ],
+        "Taiwan": [
+          "Taipei",
+          "Taiwanese"
+        ],
+        "Laos": [
+          "Beirut",
+          "Belarusian"
+        ],
+        "Jamaica": [
+          "Kingston",
+          "Jamaican"
+        ],
+        "Venezuela": [
+          "Caracas",
+          "Venezuelan"
+        ],
+        "Ecuador": [
+          "Quito",
+          "Senegalese"
+        ],
+        "Paraguay": [
+          "Caracas",
+          "Paraguayan"
+        ],
+        "Honduras": [
+          "Caracas",
+          "Honduran"
+        ],
+        "Nicaragua": [
+          "Quito",
+          "Afghan"
+        ]
+      },
+      "type_correct": 110,
+      "passed_multitoken": {
+        "retrieval": false,
+        "capital_status": false
+      },
+      "results": {
+        "additive": {
+          "correct": 46,
+          "both": 7,
+          "capital": 13,
+          "adjective": 33,
+          "beats_other_city": 37,
+          "city_pairs": 46,
+          "by_length": {
+            "capital_single": [
+              12,
+              22
+            ],
+            "capital_multiple": [
+              1,
+              33
+            ],
+            "adjective_single": [
+              23,
+              23
+            ],
+            "adjective_multiple": [
+              10,
+              32
+            ]
+          }
+        },
+        "raw": {
+          "correct": 40,
+          "both": 0,
+          "capital": 6,
+          "adjective": 34,
+          "beats_other_city": 37,
+          "city_pairs": 46,
+          "by_length": {
+            "capital_single": [
+              5,
+              22
+            ],
+            "capital_multiple": [
+              1,
+              33
+            ],
+            "adjective_single": [
+              23,
+              23
+            ],
+            "adjective_multiple": [
+              11,
+              32
+            ]
+          }
+        },
+        "routed": {
+          "correct": 57,
+          "both": 17,
+          "capital": 22,
+          "adjective": 35,
+          "beats_other_city": 34,
+          "city_pairs": 46,
+          "by_length": {
+            "capital_single": [
+              20,
+              22
+            ],
+            "capital_multiple": [
+              2,
+              33
+            ],
+            "adjective_single": [
+              23,
+              23
+            ],
+            "adjective_multiple": [
+              12,
+              32
+            ]
+          }
+        },
+        "status": {
+          "correct": 54,
+          "both": 14,
+          "capital": 19,
+          "adjective": 35,
+          "beats_other_city": 34,
+          "city_pairs": 46,
+          "by_length": {
+            "capital_single": [
+              18,
+              22
+            ],
+            "capital_multiple": [
+              1,
+              33
+            ],
+            "adjective_single": [
+              23,
+              23
+            ],
+            "adjective_multiple": [
+              12,
+              32
+            ]
+          }
+        },
+        "oracle_type": {
+          "correct": 57,
+          "both": 17,
+          "capital": 22,
+          "adjective": 35,
+          "beats_other_city": 37,
+          "city_pairs": 46,
+          "by_length": {
+            "capital_single": [
+              20,
+              22
+            ],
+            "capital_multiple": [
+              2,
+              33
+            ],
+            "adjective_single": [
+              23,
+              23
+            ],
+            "adjective_multiple": [
+              12,
+              32
+            ]
+          }
+        }
+      }
+    },
+    "reversed": {
+      "routed_answers": {
+        "Iceland": [
+          "Nepalese",
+          "Icelandic"
+        ],
+        "Switzerland": [
+          "Zurich",
+          "Swiss"
+        ],
+        "Slovakia": [
+          "Bratislava",
+          "Slovak"
+        ],
+        "Slovenia": [
+          "Zagreb",
+          "Slovenian"
+        ],
+        "Croatia": [
+          "Zagreb",
+          "Croatian"
+        ],
+        "Bulgaria": [
+          "Sofia",
+          "Bulgarian"
+        ],
+        "Estonia": [
+          "Tallinn",
+          "Estonian"
+        ],
+        "Latvia": [
+          "Riga",
+          "Latvian"
+        ],
+        "Lithuania": [
+          "Riga",
+          "Lithuanian"
+        ],
+        "Albania": [
+          "Tallinn",
+          "Albanian"
+        ],
+        "Belarus": [
+          "Minsk",
+          "Belarusian"
+        ],
+        "Moldova": [
+          "Tbilisi",
+          "Uzbek"
+        ],
+        "Georgia": [
+          "Tbilisi",
+          "Georgian"
+        ],
+        "Armenia": [
+          "Tbilisi",
+          "Armenian"
+        ],
+        "Azerbaijan": [
+          "Baku",
+          "Uzbek"
+        ],
+        "Cyprus": [
+          "Zimbabwean",
+          "Armenian"
+        ],
+        "Malta": [
+          "Valencia",
+          "Ghanaian"
+        ],
+        "Scotland": [
+          "Glasgow",
+          "Scottish"
+        ],
+        "Wales": [
+          "Cardiff",
+          "Welsh"
+        ],
+        "Morocco": [
+          "Casablanca",
+          "Moroccan"
+        ],
+        "Algeria": [
+          "Algerian",
+          "Moroccan"
+        ],
+        "Tunisia": [
+          "Tunis",
+          "Moroccan"
+        ],
+        "Libya": [
+          "Kabul",
+          "Syrian"
+        ],
+        "Sudan": [
+          "Nepalese",
+          "Sudanese"
+        ],
+        "Senegal": [
+          "Dakar",
+          "Senegalese"
+        ],
+        "Ghana": [
+          "Zimbabwean",
+          "Ghanaian"
+        ],
+        "Nigeria": [
+          "Lagos",
+          "Nigerian"
+        ],
+        "Uganda": [
+          "Zimbabwean",
+          "Ghanaian"
+        ],
+        "Tanzania": [
+          "Zimbabwean",
+          "Ghanaian"
+        ],
+        "Rwanda": [
+          "Zimbabwean",
+          "Rwandan"
+        ],
+        "Zambia": [
+          "Zimbabwean",
+          "Zambian"
+        ],
+        "Zimbabwe": [
+          "Zimbabwean",
+          "Ghanaian"
+        ],
+        "Angola": [
+          "Manila",
+          "Senegalese"
+        ],
+        "Namibia": [
+          "Zimbabwean",
+          "Ghanaian"
+        ],
+        "Madagascar": [
+          "Dakar",
+          "Moroccan"
+        ],
+        "Syria": [
+          "Beirut",
+          "Syrian"
+        ],
+        "Lebanon": [
+          "Beirut",
+          "Lebanese"
+        ],
+        "Jordan": [
+          "Damascus",
+          "Jordanian"
+        ],
+        "Qatar": [
+          "Doha",
+          "Qatari"
+        ],
+        "Oman": [
+          "Nepalese",
+          "Omani"
+        ],
+        "Afghanistan": [
+          "Kabul",
+          "Afghan"
+        ],
+        "Nepal": [
+          "Nepalese",
+          "Ecuadorian"
+        ],
+        "Bangladesh": [
+          "Dhaka",
+          "Bangladeshi"
+        ],
+        "Mongolia": [
+          "Nepalese",
+          "Mongolian"
+        ],
+        "Kazakhstan": [
+          "Tbilisi",
+          "Kazakh"
+        ],
+        "Uzbekistan": [
+          "Tashkent",
+          "Uzbek"
+        ],
+        "Philippines": [
+          "Manila",
+          "Filipino"
+        ],
+        "Taiwan": [
+          "Taipei",
+          "Taiwanese"
+        ],
+        "Laos": [
+          "Nepalese",
+          "Ecuadorian"
+        ],
+        "Jamaica": [
+          "Kingston",
+          "Jamaican"
+        ],
+        "Venezuela": [
+          "Caracas",
+          "Venezuelan"
+        ],
+        "Ecuador": [
+          "Quito",
+          "Ecuadorian"
+        ],
+        "Paraguay": [
+          "Zimbabwean",
+          "Paraguayan"
+        ],
+        "Honduras": [
+          "Caracas",
+          "Ecuadorian"
+        ],
+        "Nicaragua": [
+          "Quito",
+          "Ecuadorian"
+        ]
+      },
+      "type_correct": 122,
+      "passed_multitoken": {
+        "retrieval": false,
+        "capital_status": false
+      },
+      "results": {
+        "additive": {
+          "correct": 50,
+          "both": 8,
+          "capital": 11,
+          "adjective": 39,
+          "beats_other_city": 33,
+          "city_pairs": 46,
+          "by_length": {
+            "capital_single": [
+              11,
+              22
+            ],
+            "capital_multiple": [
+              0,
+              33
+            ],
+            "adjective_single": [
+              23,
+              23
+            ],
+            "adjective_multiple": [
+              16,
+              32
+            ]
+          }
+        },
+        "raw": {
+          "correct": 42,
+          "both": 0,
+          "capital": 4,
+          "adjective": 38,
+          "beats_other_city": 34,
+          "city_pairs": 46,
+          "by_length": {
+            "capital_single": [
+              4,
+              22
+            ],
+            "capital_multiple": [
+              0,
+              33
+            ],
+            "adjective_single": [
+              23,
+              23
+            ],
+            "adjective_multiple": [
+              15,
+              32
+            ]
+          }
+        },
+        "routed": {
+          "correct": 59,
+          "both": 19,
+          "capital": 21,
+          "adjective": 38,
+          "beats_other_city": 32,
+          "city_pairs": 46,
+          "by_length": {
+            "capital_single": [
+              20,
+              22
+            ],
+            "capital_multiple": [
+              1,
+              33
+            ],
+            "adjective_single": [
+              23,
+              23
+            ],
+            "adjective_multiple": [
+              15,
+              32
+            ]
+          }
+        },
+        "status": {
+          "correct": 56,
+          "both": 16,
+          "capital": 18,
+          "adjective": 38,
+          "beats_other_city": 29,
+          "city_pairs": 46,
+          "by_length": {
+            "capital_single": [
+              18,
+              22
+            ],
+            "capital_multiple": [
+              0,
+              33
+            ],
+            "adjective_single": [
+              23,
+              23
+            ],
+            "adjective_multiple": [
+              15,
+              32
+            ]
+          }
+        },
+        "oracle_type": {
+          "correct": 64,
+          "both": 22,
+          "capital": 24,
+          "adjective": 40,
+          "beats_other_city": 34,
+          "city_pairs": 46,
+          "by_length": {
+            "capital_single": [
+              20,
+              22
+            ],
+            "capital_multiple": [
+              4,
+              33
+            ],
+            "adjective_single": [
+              23,
+              23
+            ],
+            "adjective_multiple": [
+              17,
+              32
+            ]
+          }
+        }
+      }
+    }
+  }
+}
