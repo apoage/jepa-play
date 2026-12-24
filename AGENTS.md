@@ -1,0 +1,85 @@
+# JEPA-play
+
+## Research direction
+
+The goal is a small predictive world model that handles reasoning and planning.
+Explore learning from a larger local LLM and retrieving knowledge when needed.
+A small language decoder and a visual generator (potentially diffusion) would
+express the core's decisions. These are research goals. Predicting an answer
+embedding alone does not demonstrate that the student learned reasoning.
+
+- Read [Inner world](ideas/04-inner-world.md) and [Map and giant](ideas/08-map-and-giant.md) for the architecture.
+- See [Ladder](ideas/06-ladder.md) for the synthetic tasks and [Things that fooled us](notes/scout/things-that-fooled-us.md) for evaluation pitfalls.
+- Check [results](notes/results/), experiment scripts and recent commits for current progress. The README status and layout lag the code.
+- Reusable code lives in `jepa_play/`, run scripts in `experiments/`, tests in `tests/` and demo builders in `demos/`.
+
+## Experiment rules
+
+- Use JAX, no PyTorch. Use local open models. Reward trains the mouth only. Keep decoder gradients out of the core.
+- Start with the smallest test that can answer the question. Check for leakage, compare with simple controls and state the success criterion before scoring held-out data.
+- Record config, seed and, for planning, the goal rule. Report negative results and distinguish inconclusive comparisons from evidence of equivalence.
+- Get paper metadata through `research/search/parse_arxiv.py ids <ids>` and `build_index.py`. Label papers `metadata only - not read` until there is a reading note in `notes/`.
+- Keep weights, datasets, caches, checkpoints and third-party downloads out of Git. Respect licenses.
+
+## Local development on terminus
+
+The checkout is normally `~/jepa-play`. Run from the checkout root. Check
+`git status --short --branch` first and preserve existing work, including untracked experiments.
+
+Run the CPU suite with the existing environment.
+
+```bash
+JAX_PLATFORMS=cpu .venv/bin/python -m pytest -q
+```
+
+For a fresh checkout use a separate environment. Plain `uv sync` can remove
+extra packages from an existing environment.
+
+```bash
+UV_PROJECT_ENVIRONMENT=.venv-dev uv sync --locked
+JAX_PLATFORMS=cpu .venv-dev/bin/python -m pytest -q
+```
+
+The shared RTX 3090 has 24 GiB. Run local training under the GPU lease and
+disable JAX preallocation. This example checks device discovery under the lease.
+
+```bash
+XLA_PYTHON_CLIENT_PREALLOCATE=false orch-res run gpu -- .venv/bin/python -c 'import jax; print(jax.devices())'
+```
+
+Keep the working CUDA 12 environment separate from `.venv-cuda13`. Check
+[CUDA smoke tests](notes/cuda13-smoke.md) before upgrading JAX. For teacher
+inference see [teacher GPU settings](notes/teacher-gpu.md) and `.venv-teacher-gpu`.
+
+## Remote training on RO02
+
+Use `~/bin/orch-ro02` (source `~/orch-kit/ro02.sh` on terminus). The wrapper's
+`HOST` identifies the SSH destination. Read the remote `~/HOUSE-RULES.md`
+before running jobs. It is authoritative for scheduling, services and storage.
+
+- Prague time, weekday evenings from 18:00 and all weekend. Experiments are stopped at 07:20 every weekday. The wrapper targets 07:10. Save results and checkpoints ahead of the cutoff.
+- Use the `ro02` lease and remote `exp` for all experiments. The wrapper handles both. The machine has 64 cores and 503 GiB RAM. Experiments share a cap of 32 cores and 256 GiB.
+- Never interrupt VirtualBox, bitcoin-core or access their data. Leave production services alone.
+- Verify devices with remote `nvidia-smi -L` before selecting a GPU. On 2026-12-24 one CMP 170HX (64 GiB) and two RTX 3090s (24 GiB each) were visible. The server notes list a third 3090. Do not assume fixed indices or pooled VRAM.
+- Set `CUDA_DEVICE_ORDER=PCI_BUS_ID` and explicitly select `CUDA_VISIBLE_DEVICES` in the remote command. Prefer BF16 for mixed precision. Verify remote Python, JAX and device compatibility before training.
+- Check `df -h /media/docker` and leave at least 15% free. Use `/media/docker/work/jepa-play/<run>/` for jobs. The project README starts with owner, purpose and deletion conditions. Reuse existing models, keep latest and best checkpoints only, and clean up scratch. No snapshots.
+
+Wrapper syntax, with paths and command supplied for the specific job.
+
+```bash
+orch-ro02 jepa-play "$staging_dir" -o "$local_results" -- "$remote_command"
+```
+
+**Stage only required code and inputs.** The wrapper copies the source directory
+including most hidden files. Never pass the whole checkout. Keep credentials,
+private files and local environments out of staging. Only `./out/` comes back.
+The wrapper removes remote scratch on exit, even if retrieval fails. Plan
+separate durable storage under the project directory for irreplaceable checkpoints.
+
+## Local orchestration
+
+When present, read `orch/PROFILE.md` for project restrictions and
+`orch/ORCH.md` and `orch/DISPATCH.md` for dispatched work. These are local,
+gitignored files. Dispatched workers stay in their worktree and designated
+hand-back, leave commits and pushes to the lead, and avoid unrequested installs.
+Never print secrets or include them in logs or reports.
