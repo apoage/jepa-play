@@ -85,17 +85,17 @@ def status_pair_truth(s1, s2):
     return CLASS_TO_ID["unknown"]
 
 
-def generate_queries(seed):
-    """Generate 360 shuffled two-route queries (180 per length pair) for one seed.
+def generate_queries(seed, length_pairs=LENGTH_PAIRS, rng_seed_offset=RNG_SEED_OFFSET):
+    """Generate shuffled two-route queries (180 per length pair) for one seed.
 
-    Uses np.random.default_rng(seed + 16000).
+    Uses np.random.default_rng(seed + rng_seed_offset).
     """
-    rng = np.random.default_rng(seed + RNG_SEED_OFFSET)
+    rng = np.random.default_rng(seed + rng_seed_offset)
     _, _, ask_where = WORDINGS_3[0]
     queries = []
     graph_id = 0
 
-    for l1, l2 in LENGTH_PAIRS:
+    for l1, l2 in length_pairs:
         n_nodes = 2 + (l1 - 1) + (l2 - 1)
         assert n_nodes <= MAX_NODES
         for s1, s2 in STATUS_PAIRS:
@@ -162,14 +162,14 @@ def generate_queries(seed):
     return shuffled
 
 
-def check_queries_integrity(queries):
+def check_queries_integrity(queries, length_pairs=LENGTH_PAIRS):
     """Verify distinct names, clause counts, and exact per-length-pair status/class balance."""
     all_distinct = all(q["distinct_names_ok"] for q in queries)
     all_clause_counts = all(q["clause_count_ok"] for q in queries)
     by_pair = {}
-    balance_ok = len(queries) == len(LENGTH_PAIRS) * len(STATUS_PAIRS) * EXAMPLES_PER_CELL
+    balance_ok = len(queries) == len(length_pairs) * len(STATUS_PAIRS) * EXAMPLES_PER_CELL
 
-    for pair in LENGTH_PAIRS:
+    for pair in length_pairs:
         pk = pair_key(pair)
         rows = [q for q in queries if tuple(q["lengths"]) == pair]
         scounts = {f"{a}{b}": 0 for a, b in STATUS_PAIRS}
