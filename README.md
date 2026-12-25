@@ -34,6 +34,23 @@ plans, unknown names and corrupted adjective links. The [live benchmark](notes/r
 checks text and tile coverage and measures producer latency. Colors express
 the predicted state, so two names that play the same role can look alike.
 
+### Run with compact evidence
+
+Build the evidence file once on Terminus. The demo then needs the file and
+the presented atlas facts. It fits the local core at startup and can run
+without the large Glimmer exports. Both lookup directions must agree before
+the evidence check can allow a capital or adjective link.
+
+```bash
+OPENBLAS_NUM_THREADS=1 orch-res run gpu -- .venv/bin/python -m experiments.compact_evidence --build .data/checked-evidence.json
+OPENBLAS_NUM_THREADS=1 orch-res run gpu -- .venv/bin/python -m experiments.compact_evidence --demo Reykjavik German --evidence .data/checked-evidence.json --output-dir /tmp/jepa-checked
+```
+
+The [compact evidence benchmark](notes/results/compact-evidence.md) covers
+55 countries. The file records predicted name states and approved pairs for
+that vocabulary. It carries relation information and can veto a lookup.
+Deleting a fact still leaves the navigator unable to retrieve it.
+
 ## Browser demos
 
 After a fresh checkout, build the local demo files on Terminus. Fitted parameters stay out of Git.
