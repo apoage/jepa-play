@@ -30,3 +30,19 @@ def test_each_request_contains_only_one_name_and_an_identical_prefix():
 def test_bad_row_refused(rows):
     with pytest.raises(ValueError):
         embed(Stub(rows), "http://localhost", "City")
+
+
+def test_relation_cue_manifest_does_not_depend_on_positive_city_order():
+    from tools.ro02_harvest.cues import manifest, wrong_countries
+
+    train = [["A","B","C","D"], ["E","F","G","H"]]
+    test = [["I","J","K","L"], ["M","N","O","P"], ["Q","R","S","-"]]
+    rows = manifest(train, test)
+    assert rows == manifest(train[::-1], [[a, d, b, c] for a, c, b, d in test[:2]])
+    assert len(rows) == 24 and rows == sorted(set(rows))
+    assert wrong_countries(test) == {"I":"M", "M":"I"}
+    client = Stub([[1, 0]])
+    for text in rows:
+        embed(client, "http://localhost", text, mode="pairs")
+    assert [b["input"] for b in client.bodies] == rows
+    assert all(text.endswith("\nAnswer:") for text in rows)

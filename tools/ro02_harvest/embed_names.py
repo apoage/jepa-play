@@ -14,8 +14,8 @@ from urllib.request import build_opener, ProxyHandler, Request
 import numpy as np
 
 
-def embed(client, url, name):
-    text = "Name: " + name + "\n"
+def embed(client, url, name, mode="names"):
+    text = "Name: " + name + "\n" if mode == "names" else name
     body = json.dumps(dict(input=text, model="glimmer", encoding_format="float")).encode()
     req = Request(url + "/v1/embeddings", body, {"Content-Type": "application/json"})
     with client.open(req, timeout=90) as response:
@@ -28,10 +28,16 @@ def embed(client, url, name):
     return vector
 
 
-def main(model):
-    names = json.loads(Path("names.json").read_text())
-    if names != sorted(set(names)) or len(names) != 371 or not all(n.isalpha() for n in names):
+def main(model, mode="names"):
+    if mode not in ("names", "pairs"):
+        raise ValueError(mode)
+    names = json.loads(Path(mode+".json").read_text())
+    if names != sorted(set(names)):
+        raise ValueError("expected sorted unique inputs")
+    if mode == "names" and (len(names) != 371 or not all(n.isalpha() for n in names)):
         raise ValueError("expected exactly 371 unique single names")
+    if mode == "pairs" and (len(names) != 516 or not all(n.endswith("\nAnswer:") for n in names)):
+        raise ValueError("expected 516 unanswered prompts")
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
@@ -55,13 +61,13 @@ def main(model):
                 time.sleep(1)
             else:
                 raise TimeoutError("local server startup")
-            rows = np.stack([embed(client, url, name) for name in names])
-            repeat = embed(client, url, names[0])
+            rows = np.stack([embed(client, url, name, mode) for name in names])
+            repeat = embed(client, url, names[0], mode)
             similarity = np.dot(rows[0], repeat) / (np.linalg.norm(rows[0])*np.linalg.norm(repeat))
             if similarity < .999 or len(np.unique(rows, axis=0)) != len(names):
                 raise ValueError("unstable or duplicate rows")
-            np.savez("out/names.npz", names=names, vectors=rows)
-            print("isolated names", rows.shape, "first row replay cosine", similarity)
+            np.savez("out/"+mode+".npz", names=names, vectors=rows)
+            print(mode, rows.shape, "first row replay cosine", similarity)
         finally:
             if proc.poll() is None:
                 proc.terminate()
@@ -69,4 +75,4 @@ def main(model):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:])

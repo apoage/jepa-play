@@ -1,0 +1,2167 @@
+{
+  "seed": 20,
+  "goal_rule": "none",
+  "deterministic": true,
+  "planning": false,
+  "train_unique_names": 160,
+  "eval_unique_names": 211,
+  "shared_subwords": 7,
+  "n_prompts": 516,
+  "export_file_sha256": "3e66730716bf9fa239201d12103f5a08c0593af8d710d8b98828c30f0369c9b2",
+  "device": "NVIDIA GeForce RTX 3090",
+  "n_train_pairs": 40,
+  "n_eval_pairs": 46,
+  "subgroups": {
+    "equal_token_count": 19,
+    "unequal_token_count": 27
+  },
+  "totals": {
+    "primary": 46,
+    "association": 41,
+    "wrong_country": 7,
+    "shuffled": 0,
+    "j19_s_only": 36,
+    "j19_primary": 39
+  },
+  "equal_token_totals": {
+    "primary": 19,
+    "association": 18,
+    "wrong_country": 3,
+    "shuffled": 0,
+    "j19_s_only": 13,
+    "j19_primary": 15
+  },
+  "unequal_token_totals": {
+    "primary": 27,
+    "association": 23,
+    "wrong_country": 4,
+    "shuffled": 0,
+    "j19_s_only": 23,
+    "j19_primary": 24
+  },
+  "paired_primary_vs": {
+    "association": {
+      "gains": 5,
+      "losses": 0,
+      "net": 5,
+      "discordances": 5,
+      "sign_test_p": 0.0625
+    },
+    "wrong_country": {
+      "gains": 39,
+      "losses": 0,
+      "net": 39,
+      "discordances": 39,
+      "sign_test_p": 3.637978807091713e-12
+    },
+    "shuffled": {
+      "gains": 46,
+      "losses": 0,
+      "net": 46,
+      "discordances": 46,
+      "sign_test_p": 2.842170943040401e-14
+    },
+    "j19_s_only": {
+      "gains": 10,
+      "losses": 0,
+      "net": 10,
+      "discordances": 10,
+      "sign_test_p": 0.001953125
+    },
+    "j19_primary": {
+      "gains": 7,
+      "losses": 0,
+      "net": 7,
+      "discordances": 7,
+      "sign_test_p": 0.015625
+    }
+  },
+  "j19_s_only_wrong": {
+    "correct": 10,
+    "total": 10
+  },
+  "gates": {
+    "passed": true,
+    "checks": {
+      "primary_at_least_42": true,
+      "beats_association_by_3": true,
+      "beats_wrong_country_by_3": true,
+      "beats_shuffled_by_3": true,
+      "beats_j19_s_only_by_3": true,
+      "beats_j19_primary_by_3": true,
+      "fixes_7_of_10_j19_s_only_wrong": true
+    }
+  },
+  "predictions": [
+    {
+      "country": "Iceland",
+      "capital": "Reykjavik",
+      "other": "Akureyri",
+      "wrong_country_name": "Jordan",
+      "candidates": [
+        "Akureyri",
+        "Reykjavik"
+      ],
+      "token_counts": {
+        "Reykjavik": 3,
+        "Akureyri": 4
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Akureyri": {
+          "primary": -0.17783600091934204,
+          "association": -0.0013329244684427977,
+          "wrong_country": -0.1592046022415161,
+          "shuffled": 0.07900895178318024
+        },
+        "Reykjavik": {
+          "primary": 0.2710997760295868,
+          "association": 0.07669742405414581,
+          "wrong_country": -0.175886332988739,
+          "shuffled": -0.11747616529464722
+        }
+      },
+      "picks": {
+        "primary": "Reykjavik",
+        "association": "Reykjavik",
+        "wrong_country": "Akureyri",
+        "shuffled": "Akureyri",
+        "j19_s_only": "Reykjavik",
+        "j19_primary": "Reykjavik"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Switzerland",
+      "capital": "Bern",
+      "other": "Zurich",
+      "wrong_country_name": "Syria",
+      "candidates": [
+        "Bern",
+        "Zurich"
+      ],
+      "token_counts": {
+        "Bern": 1,
+        "Zurich": 1
+      },
+      "equal_token_count": true,
+      "scores": {
+        "Bern": {
+          "primary": 0.09535451233386993,
+          "association": 0.027709253132343292,
+          "wrong_country": -0.17117604613304138,
+          "shuffled": -0.02642141841351986
+        },
+        "Zurich": {
+          "primary": -0.15296365320682526,
+          "association": 0.08202341943979263,
+          "wrong_country": -0.16426697373390198,
+          "shuffled": 0.04848062992095947
+        }
+      },
+      "picks": {
+        "primary": "Bern",
+        "association": "Zurich",
+        "wrong_country": "Zurich",
+        "shuffled": "Zurich",
+        "j19_s_only": "Zurich",
+        "j19_primary": "Zurich"
+      },
+      "correct": {
+        "primary": true,
+        "association": false,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": false,
+        "j19_primary": false
+      }
+    },
+    {
+      "country": "Slovakia",
+      "capital": "Bratislava",
+      "other": "Košice",
+      "wrong_country_name": "Slovenia",
+      "candidates": [
+        "Bratislava",
+        "Košice"
+      ],
+      "token_counts": {
+        "Bratislava": 1,
+        "Košice": 3
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Bratislava": {
+          "primary": 0.287855327129364,
+          "association": 0.10133680701255798,
+          "wrong_country": -0.18170598149299622,
+          "shuffled": -0.13885296881198883
+        },
+        "Košice": {
+          "primary": -0.16824570298194885,
+          "association": -0.030604012310504913,
+          "wrong_country": -0.16400548815727234,
+          "shuffled": 0.05137821286916733
+        }
+      },
+      "picks": {
+        "primary": "Bratislava",
+        "association": "Bratislava",
+        "wrong_country": "Košice",
+        "shuffled": "Košice",
+        "j19_s_only": "Bratislava",
+        "j19_primary": "Bratislava"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Slovenia",
+      "capital": "Ljubljana",
+      "other": "Maribor",
+      "wrong_country_name": "Sudan",
+      "candidates": [
+        "Ljubljana",
+        "Maribor"
+      ],
+      "token_counts": {
+        "Ljubljana": 2,
+        "Maribor": 2
+      },
+      "equal_token_count": true,
+      "scores": {
+        "Ljubljana": {
+          "primary": 0.2894771695137024,
+          "association": 0.06222943961620331,
+          "wrong_country": -0.16480332612991333,
+          "shuffled": -0.13902519643306732
+        },
+        "Maribor": {
+          "primary": -0.1796717792749405,
+          "association": -0.02593771554529667,
+          "wrong_country": -0.16046899557113647,
+          "shuffled": 0.06033603474497795
+        }
+      },
+      "picks": {
+        "primary": "Ljubljana",
+        "association": "Ljubljana",
+        "wrong_country": "Maribor",
+        "shuffled": "Maribor",
+        "j19_s_only": "Ljubljana",
+        "j19_primary": "Ljubljana"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Croatia",
+      "capital": "Zagreb",
+      "other": "Split",
+      "wrong_country_name": "Cyprus",
+      "candidates": [
+        "Split",
+        "Zagreb"
+      ],
+      "token_counts": {
+        "Zagreb": 1,
+        "Split": 1
+      },
+      "equal_token_count": true,
+      "scores": {
+        "Split": {
+          "primary": 0.03969033062458038,
+          "association": -0.04493505135178566,
+          "wrong_country": -0.1572112739086151,
+          "shuffled": -0.02068071812391281
+        },
+        "Zagreb": {
+          "primary": 0.2710815668106079,
+          "association": 0.0764302909374237,
+          "wrong_country": -0.16941574215888977,
+          "shuffled": -0.13450321555137634
+        }
+      },
+      "picks": {
+        "primary": "Zagreb",
+        "association": "Zagreb",
+        "wrong_country": "Split",
+        "shuffled": "Split",
+        "j19_s_only": "Zagreb",
+        "j19_primary": "Zagreb"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Bulgaria",
+      "capital": "Sofia",
+      "other": "Varna",
+      "wrong_country_name": "Croatia",
+      "candidates": [
+        "Sofia",
+        "Varna"
+      ],
+      "token_counts": {
+        "Sofia": 1,
+        "Varna": 2
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Sofia": {
+          "primary": 0.27955514192581177,
+          "association": 0.03097369521856308,
+          "wrong_country": -0.1968632936477661,
+          "shuffled": -0.1324240118265152
+        },
+        "Varna": {
+          "primary": -0.1868520826101303,
+          "association": 0.01174063328653574,
+          "wrong_country": -0.17983081936836243,
+          "shuffled": 0.06099017709493637
+        }
+      },
+      "picks": {
+        "primary": "Sofia",
+        "association": "Sofia",
+        "wrong_country": "Varna",
+        "shuffled": "Varna",
+        "j19_s_only": "Sofia",
+        "j19_primary": "Sofia"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Estonia",
+      "capital": "Tallinn",
+      "other": "Tartu",
+      "wrong_country_name": "Georgia",
+      "candidates": [
+        "Tallinn",
+        "Tartu"
+      ],
+      "token_counts": {
+        "Tallinn": 1,
+        "Tartu": 2
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Tallinn": {
+          "primary": 0.2857578992843628,
+          "association": 0.10315528512001038,
+          "wrong_country": -0.17871448397636414,
+          "shuffled": -0.1375470757484436
+        },
+        "Tartu": {
+          "primary": -0.18160904943943024,
+          "association": 0.01967710256576538,
+          "wrong_country": -0.1811785101890564,
+          "shuffled": 0.0610508918762207
+        }
+      },
+      "picks": {
+        "primary": "Tallinn",
+        "association": "Tallinn",
+        "wrong_country": "Tallinn",
+        "shuffled": "Tartu",
+        "j19_s_only": "Tallinn",
+        "j19_primary": "Tallinn"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": true,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Latvia",
+      "capital": "Riga",
+      "other": "Liepāja",
+      "wrong_country_name": "Lebanon",
+      "candidates": [
+        "Liepāja",
+        "Riga"
+      ],
+      "token_counts": {
+        "Riga": 1,
+        "Liepāja": 3
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Liepāja": {
+          "primary": -0.17829716205596924,
+          "association": -0.003227541223168373,
+          "wrong_country": -0.14187303185462952,
+          "shuffled": 0.029836494475603104
+        },
+        "Riga": {
+          "primary": 0.28566300868988037,
+          "association": 0.11658736318349838,
+          "wrong_country": -0.1490798443555832,
+          "shuffled": -0.144025981426239
+        }
+      },
+      "picks": {
+        "primary": "Riga",
+        "association": "Riga",
+        "wrong_country": "Liepāja",
+        "shuffled": "Liepāja",
+        "j19_s_only": "Riga",
+        "j19_primary": "Riga"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Lithuania",
+      "capital": "Vilnius",
+      "other": "Kaunas",
+      "wrong_country_name": "Moldova",
+      "candidates": [
+        "Kaunas",
+        "Vilnius"
+      ],
+      "token_counts": {
+        "Vilnius": 2,
+        "Kaunas": 2
+      },
+      "equal_token_count": true,
+      "scores": {
+        "Kaunas": {
+          "primary": -0.16601887345314026,
+          "association": 0.026384135708212852,
+          "wrong_country": -0.15986180305480957,
+          "shuffled": 0.05732645094394684
+        },
+        "Vilnius": {
+          "primary": 0.2841113209724426,
+          "association": 0.08083763718605042,
+          "wrong_country": -0.1793157458305359,
+          "shuffled": -0.12696579098701477
+        }
+      },
+      "picks": {
+        "primary": "Vilnius",
+        "association": "Vilnius",
+        "wrong_country": "Kaunas",
+        "shuffled": "Kaunas",
+        "j19_s_only": "Vilnius",
+        "j19_primary": "Vilnius"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Albania",
+      "capital": "Tirana",
+      "other": "Durrës",
+      "wrong_country_name": "Algeria",
+      "candidates": [
+        "Durrës",
+        "Tirana"
+      ],
+      "token_counts": {
+        "Tirana": 2,
+        "Durrës": 3
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Durrës": {
+          "primary": -0.16895076632499695,
+          "association": -0.013661847449839115,
+          "wrong_country": -0.16485123336315155,
+          "shuffled": 0.03060413897037506
+        },
+        "Tirana": {
+          "primary": 0.28595203161239624,
+          "association": 0.0685674399137497,
+          "wrong_country": -0.18774768710136414,
+          "shuffled": -0.15447312593460083
+        }
+      },
+      "picks": {
+        "primary": "Tirana",
+        "association": "Tirana",
+        "wrong_country": "Durrës",
+        "shuffled": "Durrës",
+        "j19_s_only": "Tirana",
+        "j19_primary": "Tirana"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Belarus",
+      "capital": "Minsk",
+      "other": "Brest",
+      "wrong_country_name": "Bulgaria",
+      "candidates": [
+        "Brest",
+        "Minsk"
+      ],
+      "token_counts": {
+        "Minsk": 1,
+        "Brest": 1
+      },
+      "equal_token_count": true,
+      "scores": {
+        "Brest": {
+          "primary": -0.16405004262924194,
+          "association": -0.023418262600898743,
+          "wrong_country": -0.17027699947357178,
+          "shuffled": 0.05974283441901207
+        },
+        "Minsk": {
+          "primary": 0.28294438123703003,
+          "association": 0.11623515188694,
+          "wrong_country": -0.1865542232990265,
+          "shuffled": -0.1189861074090004
+        }
+      },
+      "picks": {
+        "primary": "Minsk",
+        "association": "Minsk",
+        "wrong_country": "Brest",
+        "shuffled": "Brest",
+        "j19_s_only": "Minsk",
+        "j19_primary": "Minsk"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Moldova",
+      "capital": "Chisinau",
+      "other": "Bălți",
+      "wrong_country_name": "Morocco",
+      "candidates": [
+        "Bălți",
+        "Chisinau"
+      ],
+      "token_counts": {
+        "Chisinau": 3,
+        "Bălți": 3
+      },
+      "equal_token_count": true,
+      "scores": {
+        "Bălți": {
+          "primary": -0.14437776803970337,
+          "association": -0.019649159163236618,
+          "wrong_country": -0.16741032898426056,
+          "shuffled": 0.04567945376038551
+        },
+        "Chisinau": {
+          "primary": 0.2705810070037842,
+          "association": 0.031073374673724174,
+          "wrong_country": -0.1774757355451584,
+          "shuffled": -0.13422644138336182
+        }
+      },
+      "picks": {
+        "primary": "Chisinau",
+        "association": "Chisinau",
+        "wrong_country": "Bălți",
+        "shuffled": "Bălți",
+        "j19_s_only": "Bălți",
+        "j19_primary": "Chisinau"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": false,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Georgia",
+      "capital": "Tbilisi",
+      "other": "Batumi",
+      "wrong_country_name": "Ghana",
+      "candidates": [
+        "Batumi",
+        "Tbilisi"
+      ],
+      "token_counts": {
+        "Tbilisi": 1,
+        "Batumi": 2
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Batumi": {
+          "primary": -0.18286585807800293,
+          "association": 0.03656972572207451,
+          "wrong_country": -0.15663129091262817,
+          "shuffled": 0.037633802741765976
+        },
+        "Tbilisi": {
+          "primary": 0.29882824420928955,
+          "association": 0.13466770946979523,
+          "wrong_country": -0.16420817375183105,
+          "shuffled": -0.135992631316185
+        }
+      },
+      "picks": {
+        "primary": "Tbilisi",
+        "association": "Tbilisi",
+        "wrong_country": "Batumi",
+        "shuffled": "Batumi",
+        "j19_s_only": "Tbilisi",
+        "j19_primary": "Tbilisi"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Armenia",
+      "capital": "Yerevan",
+      "other": "Gyumri",
+      "wrong_country_name": "Azerbaijan",
+      "candidates": [
+        "Gyumri",
+        "Yerevan"
+      ],
+      "token_counts": {
+        "Yerevan": 3,
+        "Gyumri": 3
+      },
+      "equal_token_count": true,
+      "scores": {
+        "Gyumri": {
+          "primary": -0.1758982092142105,
+          "association": -0.010937965475022793,
+          "wrong_country": -0.16428029537200928,
+          "shuffled": 0.036889418959617615
+        },
+        "Yerevan": {
+          "primary": 0.30469170212745667,
+          "association": 0.07696324586868286,
+          "wrong_country": -0.16452376544475555,
+          "shuffled": -0.14875388145446777
+        }
+      },
+      "picks": {
+        "primary": "Yerevan",
+        "association": "Yerevan",
+        "wrong_country": "Gyumri",
+        "shuffled": "Gyumri",
+        "j19_s_only": "Gyumri",
+        "j19_primary": "Yerevan"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": false,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Azerbaijan",
+      "capital": "Baku",
+      "other": "Ganja",
+      "wrong_country_name": "Bangladesh",
+      "candidates": [
+        "Baku",
+        "Ganja"
+      ],
+      "token_counts": {
+        "Baku": 1,
+        "Ganja": 2
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Baku": {
+          "primary": 0.2839324474334717,
+          "association": 0.10329723358154297,
+          "wrong_country": -0.17973387241363525,
+          "shuffled": -0.12521527707576752
+        },
+        "Ganja": {
+          "primary": -0.1404237598180771,
+          "association": -0.0756460428237915,
+          "wrong_country": -0.14382225275039673,
+          "shuffled": 0.054511114954948425
+        }
+      },
+      "picks": {
+        "primary": "Baku",
+        "association": "Baku",
+        "wrong_country": "Ganja",
+        "shuffled": "Ganja",
+        "j19_s_only": "Baku",
+        "j19_primary": "Baku"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Cyprus",
+      "capital": "Nicosia",
+      "other": "Limassol",
+      "wrong_country_name": "Ecuador",
+      "candidates": [
+        "Limassol",
+        "Nicosia"
+      ],
+      "token_counts": {
+        "Nicosia": 3,
+        "Limassol": 3
+      },
+      "equal_token_count": true,
+      "scores": {
+        "Limassol": {
+          "primary": -0.17339491844177246,
+          "association": 0.029447494074702263,
+          "wrong_country": -0.16801679134368896,
+          "shuffled": 0.02611180953681469
+        },
+        "Nicosia": {
+          "primary": 0.26423677802085876,
+          "association": 0.07034003734588623,
+          "wrong_country": -0.17453353106975555,
+          "shuffled": -0.14405229687690735
+        }
+      },
+      "picks": {
+        "primary": "Nicosia",
+        "association": "Nicosia",
+        "wrong_country": "Limassol",
+        "shuffled": "Limassol",
+        "j19_s_only": "Nicosia",
+        "j19_primary": "Nicosia"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Scotland",
+      "capital": "Edinburgh",
+      "other": "Glasgow",
+      "wrong_country_name": "Senegal",
+      "candidates": [
+        "Edinburgh",
+        "Glasgow"
+      ],
+      "token_counts": {
+        "Edinburgh": 1,
+        "Glasgow": 1
+      },
+      "equal_token_count": true,
+      "scores": {
+        "Edinburgh": {
+          "primary": 0.29685065150260925,
+          "association": 0.10665151476860046,
+          "wrong_country": -0.15710604190826416,
+          "shuffled": -0.14142245054244995
+        },
+        "Glasgow": {
+          "primary": -0.15601041913032532,
+          "association": 0.10492395609617233,
+          "wrong_country": -0.15817800164222717,
+          "shuffled": 0.07399290800094604
+        }
+      },
+      "picks": {
+        "primary": "Edinburgh",
+        "association": "Edinburgh",
+        "wrong_country": "Edinburgh",
+        "shuffled": "Glasgow",
+        "j19_s_only": "Glasgow",
+        "j19_primary": "Glasgow"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": true,
+        "shuffled": false,
+        "j19_s_only": false,
+        "j19_primary": false
+      }
+    },
+    {
+      "country": "Wales",
+      "capital": "Cardiff",
+      "other": "Swansea",
+      "wrong_country_name": "Zambia",
+      "candidates": [
+        "Cardiff",
+        "Swansea"
+      ],
+      "token_counts": {
+        "Cardiff": 1,
+        "Swansea": 1
+      },
+      "equal_token_count": true,
+      "scores": {
+        "Cardiff": {
+          "primary": 0.28548920154571533,
+          "association": 0.09387493133544922,
+          "wrong_country": -0.16953599452972412,
+          "shuffled": -0.15530990064144135
+        },
+        "Swansea": {
+          "primary": -0.1767697036266327,
+          "association": 0.058079104870557785,
+          "wrong_country": -0.16517195105552673,
+          "shuffled": 0.027904583141207695
+        }
+      },
+      "picks": {
+        "primary": "Cardiff",
+        "association": "Cardiff",
+        "wrong_country": "Swansea",
+        "shuffled": "Swansea",
+        "j19_s_only": "Cardiff",
+        "j19_primary": "Cardiff"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Morocco",
+      "capital": "Rabat",
+      "other": "Casablanca",
+      "wrong_country_name": "Nepal",
+      "candidates": [
+        "Casablanca",
+        "Rabat"
+      ],
+      "token_counts": {
+        "Rabat": 2,
+        "Casablanca": 1
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Casablanca": {
+          "primary": -0.11210884898900986,
+          "association": 0.08086010068655014,
+          "wrong_country": -0.15432754158973694,
+          "shuffled": 0.04283333942294121
+        },
+        "Rabat": {
+          "primary": 0.2628439962863922,
+          "association": 0.05023541674017906,
+          "wrong_country": -0.16601687669754028,
+          "shuffled": -0.13526906073093414
+        }
+      },
+      "picks": {
+        "primary": "Rabat",
+        "association": "Casablanca",
+        "wrong_country": "Casablanca",
+        "shuffled": "Casablanca",
+        "j19_s_only": "Casablanca",
+        "j19_primary": "Casablanca"
+      },
+      "correct": {
+        "primary": true,
+        "association": false,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": false,
+        "j19_primary": false
+      }
+    },
+    {
+      "country": "Algeria",
+      "capital": "Algiers",
+      "other": "Oran",
+      "wrong_country_name": "Angola",
+      "candidates": [
+        "Algiers",
+        "Oran"
+      ],
+      "token_counts": {
+        "Algiers": 3,
+        "Oran": 2
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Algiers": {
+          "primary": 0.2910754084587097,
+          "association": 0.06609563529491425,
+          "wrong_country": -0.1637384444475174,
+          "shuffled": -0.16369092464447021
+        },
+        "Oran": {
+          "primary": -0.17376267910003662,
+          "association": -0.01850077323615551,
+          "wrong_country": -0.18045476078987122,
+          "shuffled": 0.014247456565499306
+        }
+      },
+      "picks": {
+        "primary": "Algiers",
+        "association": "Algiers",
+        "wrong_country": "Algiers",
+        "shuffled": "Oran",
+        "j19_s_only": "Oran",
+        "j19_primary": "Algiers"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": true,
+        "shuffled": false,
+        "j19_s_only": false,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Tunisia",
+      "capital": "Tunis",
+      "other": "Sfax",
+      "wrong_country_name": "Uganda",
+      "candidates": [
+        "Sfax",
+        "Tunis"
+      ],
+      "token_counts": {
+        "Tunis": 1,
+        "Sfax": 2
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Sfax": {
+          "primary": -0.1661297231912613,
+          "association": -0.03946232050657272,
+          "wrong_country": -0.16199257969856262,
+          "shuffled": 0.002139633521437645
+        },
+        "Tunis": {
+          "primary": 0.2667723298072815,
+          "association": 0.07391832768917084,
+          "wrong_country": -0.1583053022623062,
+          "shuffled": -0.1286645531654358
+        }
+      },
+      "picks": {
+        "primary": "Tunis",
+        "association": "Tunis",
+        "wrong_country": "Tunis",
+        "shuffled": "Sfax",
+        "j19_s_only": "Tunis",
+        "j19_primary": "Tunis"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": true,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Libya",
+      "capital": "Tripoli",
+      "other": "Benghazi",
+      "wrong_country_name": "Lithuania",
+      "candidates": [
+        "Benghazi",
+        "Tripoli"
+      ],
+      "token_counts": {
+        "Tripoli": 2,
+        "Benghazi": 3
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Benghazi": {
+          "primary": 0.17873959243297577,
+          "association": 0.08803877979516983,
+          "wrong_country": -0.14987818896770477,
+          "shuffled": -0.05358627438545227
+        },
+        "Tripoli": {
+          "primary": 0.27546340227127075,
+          "association": 0.08472764492034912,
+          "wrong_country": -0.15904341638088226,
+          "shuffled": -0.14360792934894562
+        }
+      },
+      "picks": {
+        "primary": "Tripoli",
+        "association": "Benghazi",
+        "wrong_country": "Benghazi",
+        "shuffled": "Benghazi",
+        "j19_s_only": "Tripoli",
+        "j19_primary": "Tripoli"
+      },
+      "correct": {
+        "primary": true,
+        "association": false,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Sudan",
+      "capital": "Khartoum",
+      "other": "Omdurman",
+      "wrong_country_name": "Switzerland",
+      "candidates": [
+        "Khartoum",
+        "Omdurman"
+      ],
+      "token_counts": {
+        "Khartoum": 3,
+        "Omdurman": 4
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Khartoum": {
+          "primary": 0.266384094953537,
+          "association": 0.052568014711141586,
+          "wrong_country": -0.1672745645046234,
+          "shuffled": -0.1404256522655487
+        },
+        "Omdurman": {
+          "primary": -0.14503084123134613,
+          "association": 3.7044286727905273e-05,
+          "wrong_country": -0.1602540761232376,
+          "shuffled": 0.02020891383290291
+        }
+      },
+      "picks": {
+        "primary": "Khartoum",
+        "association": "Khartoum",
+        "wrong_country": "Omdurman",
+        "shuffled": "Omdurman",
+        "j19_s_only": "Khartoum",
+        "j19_primary": "Khartoum"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Senegal",
+      "capital": "Dakar",
+      "other": "Touba",
+      "wrong_country_name": "Slovakia",
+      "candidates": [
+        "Dakar",
+        "Touba"
+      ],
+      "token_counts": {
+        "Dakar": 1,
+        "Touba": 2
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Dakar": {
+          "primary": 0.26614218950271606,
+          "association": 0.07159078121185303,
+          "wrong_country": -0.1562838852405548,
+          "shuffled": -0.11748846620321274
+        },
+        "Touba": {
+          "primary": -0.1723901629447937,
+          "association": -0.021375315263867378,
+          "wrong_country": -0.14766594767570496,
+          "shuffled": 0.041721779853105545
+        }
+      },
+      "picks": {
+        "primary": "Dakar",
+        "association": "Dakar",
+        "wrong_country": "Touba",
+        "shuffled": "Touba",
+        "j19_s_only": "Dakar",
+        "j19_primary": "Dakar"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Ghana",
+      "capital": "Accra",
+      "other": "Kumasi",
+      "wrong_country_name": "Iceland",
+      "candidates": [
+        "Accra",
+        "Kumasi"
+      ],
+      "token_counts": {
+        "Accra": 2,
+        "Kumasi": 2
+      },
+      "equal_token_count": true,
+      "scores": {
+        "Accra": {
+          "primary": 0.294350802898407,
+          "association": 0.07513007521629333,
+          "wrong_country": -0.17773360013961792,
+          "shuffled": -0.14713776111602783
+        },
+        "Kumasi": {
+          "primary": -0.18229195475578308,
+          "association": 0.0349523201584816,
+          "wrong_country": -0.17684926092624664,
+          "shuffled": 0.07235239446163177
+        }
+      },
+      "picks": {
+        "primary": "Accra",
+        "association": "Accra",
+        "wrong_country": "Kumasi",
+        "shuffled": "Kumasi",
+        "j19_s_only": "Kumasi",
+        "j19_primary": "Accra"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": false,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Nigeria",
+      "capital": "Abuja",
+      "other": "Lagos",
+      "wrong_country_name": "Oman",
+      "candidates": [
+        "Abuja",
+        "Lagos"
+      ],
+      "token_counts": {
+        "Abuja": 2,
+        "Lagos": 1
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Abuja": {
+          "primary": 0.2811892628669739,
+          "association": 0.08080699294805527,
+          "wrong_country": -0.16607579588890076,
+          "shuffled": -0.13832136988639832
+        },
+        "Lagos": {
+          "primary": -0.17105108499526978,
+          "association": 0.08528971672058105,
+          "wrong_country": -0.1511603593826294,
+          "shuffled": 0.05761740356683731
+        }
+      },
+      "picks": {
+        "primary": "Abuja",
+        "association": "Lagos",
+        "wrong_country": "Lagos",
+        "shuffled": "Lagos",
+        "j19_s_only": "Lagos",
+        "j19_primary": "Lagos"
+      },
+      "correct": {
+        "primary": true,
+        "association": false,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": false,
+        "j19_primary": false
+      }
+    },
+    {
+      "country": "Uganda",
+      "capital": "Kampala",
+      "other": "Entebbe",
+      "wrong_country_name": "Uzbekistan",
+      "candidates": [
+        "Entebbe",
+        "Kampala"
+      ],
+      "token_counts": {
+        "Kampala": 2,
+        "Entebbe": 3
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Entebbe": {
+          "primary": -0.15488553047180176,
+          "association": 0.044963035732507706,
+          "wrong_country": -0.16445839405059814,
+          "shuffled": 0.026641923934221268
+        },
+        "Kampala": {
+          "primary": 0.27967163920402527,
+          "association": 0.06102576479315758,
+          "wrong_country": -0.17935553193092346,
+          "shuffled": -0.1562117338180542
+        }
+      },
+      "picks": {
+        "primary": "Kampala",
+        "association": "Kampala",
+        "wrong_country": "Entebbe",
+        "shuffled": "Entebbe",
+        "j19_s_only": "Kampala",
+        "j19_primary": "Kampala"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Tanzania",
+      "capital": "Dodoma",
+      "other": "Arusha",
+      "wrong_country_name": "Tunisia",
+      "candidates": [
+        "Arusha",
+        "Dodoma"
+      ],
+      "token_counts": {
+        "Dodoma": 2,
+        "Arusha": 2
+      },
+      "equal_token_count": true,
+      "scores": {
+        "Arusha": {
+          "primary": -0.1677534282207489,
+          "association": 0.038552068173885345,
+          "wrong_country": -0.165024071931839,
+          "shuffled": 0.06021266430616379
+        },
+        "Dodoma": {
+          "primary": 0.19913238286972046,
+          "association": 0.04942630976438522,
+          "wrong_country": -0.16274583339691162,
+          "shuffled": -0.0652957409620285
+        }
+      },
+      "picks": {
+        "primary": "Dodoma",
+        "association": "Dodoma",
+        "wrong_country": "Dodoma",
+        "shuffled": "Arusha",
+        "j19_s_only": "Arusha",
+        "j19_primary": "Dodoma"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": true,
+        "shuffled": false,
+        "j19_s_only": false,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Rwanda",
+      "capital": "Kigali",
+      "other": "Butare",
+      "wrong_country_name": "Scotland",
+      "candidates": [
+        "Butare",
+        "Kigali"
+      ],
+      "token_counts": {
+        "Kigali": 3,
+        "Butare": 2
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Butare": {
+          "primary": -0.15141847729682922,
+          "association": -0.011432488448917866,
+          "wrong_country": -0.1587115079164505,
+          "shuffled": 0.025052735581994057
+        },
+        "Kigali": {
+          "primary": 0.27763426303863525,
+          "association": 0.06897436082363129,
+          "wrong_country": -0.16357964277267456,
+          "shuffled": -0.1459970921278
+        }
+      },
+      "picks": {
+        "primary": "Kigali",
+        "association": "Kigali",
+        "wrong_country": "Butare",
+        "shuffled": "Butare",
+        "j19_s_only": "Kigali",
+        "j19_primary": "Kigali"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Zambia",
+      "capital": "Lusaka",
+      "other": "Kitwe",
+      "wrong_country_name": "Zimbabwe",
+      "candidates": [
+        "Kitwe",
+        "Lusaka"
+      ],
+      "token_counts": {
+        "Lusaka": 2,
+        "Kitwe": 2
+      },
+      "equal_token_count": true,
+      "scores": {
+        "Kitwe": {
+          "primary": -0.1719709187746048,
+          "association": 0.014788120053708553,
+          "wrong_country": -0.17530950903892517,
+          "shuffled": 0.016355762258172035
+        },
+        "Lusaka": {
+          "primary": 0.27225950360298157,
+          "association": 0.07817685604095459,
+          "wrong_country": -0.18843981623649597,
+          "shuffled": -0.1423271894454956
+        }
+      },
+      "picks": {
+        "primary": "Lusaka",
+        "association": "Lusaka",
+        "wrong_country": "Kitwe",
+        "shuffled": "Kitwe",
+        "j19_s_only": "Lusaka",
+        "j19_primary": "Lusaka"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Zimbabwe",
+      "capital": "Harare",
+      "other": "Bulawayo",
+      "wrong_country_name": "Afghanistan",
+      "candidates": [
+        "Bulawayo",
+        "Harare"
+      ],
+      "token_counts": {
+        "Harare": 2,
+        "Bulawayo": 3
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Bulawayo": {
+          "primary": -0.18315798044204712,
+          "association": 0.05162622034549713,
+          "wrong_country": -0.16193968057632446,
+          "shuffled": 0.04650647193193436
+        },
+        "Harare": {
+          "primary": 0.2814446985721588,
+          "association": 0.07862739264965057,
+          "wrong_country": -0.16605636477470398,
+          "shuffled": -0.1508726179599762
+        }
+      },
+      "picks": {
+        "primary": "Harare",
+        "association": "Harare",
+        "wrong_country": "Bulawayo",
+        "shuffled": "Bulawayo",
+        "j19_s_only": "Harare",
+        "j19_primary": "Harare"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Angola",
+      "capital": "Luanda",
+      "other": "Benguela",
+      "wrong_country_name": "Armenia",
+      "candidates": [
+        "Benguela",
+        "Luanda"
+      ],
+      "token_counts": {
+        "Luanda": 2,
+        "Benguela": 2
+      },
+      "equal_token_count": true,
+      "scores": {
+        "Benguela": {
+          "primary": -0.15934301912784576,
+          "association": 0.01695946604013443,
+          "wrong_country": -0.1520853340625763,
+          "shuffled": 0.046952392905950546
+        },
+        "Luanda": {
+          "primary": 0.2737324833869934,
+          "association": 0.06357479095458984,
+          "wrong_country": -0.15593303740024567,
+          "shuffled": -0.1562739610671997
+        }
+      },
+      "picks": {
+        "primary": "Luanda",
+        "association": "Luanda",
+        "wrong_country": "Benguela",
+        "shuffled": "Benguela",
+        "j19_s_only": "Luanda",
+        "j19_primary": "Benguela"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": false
+      }
+    },
+    {
+      "country": "Syria",
+      "capital": "Damascus",
+      "other": "Aleppo",
+      "wrong_country_name": "Taiwan",
+      "candidates": [
+        "Aleppo",
+        "Damascus"
+      ],
+      "token_counts": {
+        "Damascus": 2,
+        "Aleppo": 2
+      },
+      "equal_token_count": true,
+      "scores": {
+        "Aleppo": {
+          "primary": -0.15042531490325928,
+          "association": 0.03648748621344566,
+          "wrong_country": -0.14406049251556396,
+          "shuffled": 0.03156527876853943
+        },
+        "Damascus": {
+          "primary": 0.2627176344394684,
+          "association": 0.0598442517220974,
+          "wrong_country": -0.15805256366729736,
+          "shuffled": -0.13891762495040894
+        }
+      },
+      "picks": {
+        "primary": "Damascus",
+        "association": "Damascus",
+        "wrong_country": "Aleppo",
+        "shuffled": "Aleppo",
+        "j19_s_only": "Damascus",
+        "j19_primary": "Aleppo"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": false
+      }
+    },
+    {
+      "country": "Lebanon",
+      "capital": "Beirut",
+      "other": "Sidon",
+      "wrong_country_name": "Libya",
+      "candidates": [
+        "Beirut",
+        "Sidon"
+      ],
+      "token_counts": {
+        "Beirut": 1,
+        "Sidon": 2
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Beirut": {
+          "primary": 0.27491506934165955,
+          "association": 0.11307300627231598,
+          "wrong_country": -0.1683768630027771,
+          "shuffled": -0.11300893127918243
+        },
+        "Sidon": {
+          "primary": -0.13439074158668518,
+          "association": -0.07934756577014923,
+          "wrong_country": -0.12863196432590485,
+          "shuffled": 0.021322762593626976
+        }
+      },
+      "picks": {
+        "primary": "Beirut",
+        "association": "Beirut",
+        "wrong_country": "Sidon",
+        "shuffled": "Sidon",
+        "j19_s_only": "Beirut",
+        "j19_primary": "Beirut"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Jordan",
+      "capital": "Amman",
+      "other": "Aqaba",
+      "wrong_country_name": "Kazakhstan",
+      "candidates": [
+        "Amman",
+        "Aqaba"
+      ],
+      "token_counts": {
+        "Amman": 2,
+        "Aqaba": 2
+      },
+      "equal_token_count": true,
+      "scores": {
+        "Amman": {
+          "primary": 0.2807272672653198,
+          "association": 0.054776631295681,
+          "wrong_country": -0.17217759788036346,
+          "shuffled": -0.1336078643798828
+        },
+        "Aqaba": {
+          "primary": -0.17151445150375366,
+          "association": 0.03925854712724686,
+          "wrong_country": -0.16131144762039185,
+          "shuffled": 0.043240029364824295
+        }
+      },
+      "picks": {
+        "primary": "Amman",
+        "association": "Amman",
+        "wrong_country": "Aqaba",
+        "shuffled": "Aqaba",
+        "j19_s_only": "Amman",
+        "j19_primary": "Amman"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Oman",
+      "capital": "Muscat",
+      "other": "Salalah",
+      "wrong_country_name": "Philippines",
+      "candidates": [
+        "Muscat",
+        "Salalah"
+      ],
+      "token_counts": {
+        "Muscat": 2,
+        "Salalah": 2
+      },
+      "equal_token_count": true,
+      "scores": {
+        "Muscat": {
+          "primary": 0.2333068996667862,
+          "association": 0.038969140499830246,
+          "wrong_country": -0.15709367394447327,
+          "shuffled": -0.09580051898956299
+        },
+        "Salalah": {
+          "primary": -0.15388116240501404,
+          "association": 0.002099311212077737,
+          "wrong_country": -0.15825599431991577,
+          "shuffled": -0.0011433577165007591
+        }
+      },
+      "picks": {
+        "primary": "Muscat",
+        "association": "Muscat",
+        "wrong_country": "Muscat",
+        "shuffled": "Salalah",
+        "j19_s_only": "Muscat",
+        "j19_primary": "Muscat"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": true,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Afghanistan",
+      "capital": "Kabul",
+      "other": "Kandahar",
+      "wrong_country_name": "Albania",
+      "candidates": [
+        "Kabul",
+        "Kandahar"
+      ],
+      "token_counts": {
+        "Kabul": 1,
+        "Kandahar": 2
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Kabul": {
+          "primary": 0.2831032872200012,
+          "association": 0.14101926982402802,
+          "wrong_country": -0.18853327631950378,
+          "shuffled": -0.11024407297372818
+        },
+        "Kandahar": {
+          "primary": -0.1783723533153534,
+          "association": 0.06284182518720627,
+          "wrong_country": -0.16592098772525787,
+          "shuffled": 0.060450367629528046
+        }
+      },
+      "picks": {
+        "primary": "Kabul",
+        "association": "Kabul",
+        "wrong_country": "Kandahar",
+        "shuffled": "Kandahar",
+        "j19_s_only": "Kabul",
+        "j19_primary": "Kabul"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Nepal",
+      "capital": "Kathmandu",
+      "other": "Pokhara",
+      "wrong_country_name": "Nicaragua",
+      "candidates": [
+        "Kathmandu",
+        "Pokhara"
+      ],
+      "token_counts": {
+        "Kathmandu": 2,
+        "Pokhara": 2
+      },
+      "equal_token_count": true,
+      "scores": {
+        "Kathmandu": {
+          "primary": 0.28774553537368774,
+          "association": 0.12887124717235565,
+          "wrong_country": -0.17739880084991455,
+          "shuffled": -0.12653213739395142
+        },
+        "Pokhara": {
+          "primary": -0.18676181137561798,
+          "association": 0.06535012274980545,
+          "wrong_country": -0.16852183640003204,
+          "shuffled": 0.026607003062963486
+        }
+      },
+      "picks": {
+        "primary": "Kathmandu",
+        "association": "Kathmandu",
+        "wrong_country": "Pokhara",
+        "shuffled": "Pokhara",
+        "j19_s_only": "Kathmandu",
+        "j19_primary": "Kathmandu"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Bangladesh",
+      "capital": "Dhaka",
+      "other": "Chittagong",
+      "wrong_country_name": "Belarus",
+      "candidates": [
+        "Chittagong",
+        "Dhaka"
+      ],
+      "token_counts": {
+        "Dhaka": 1,
+        "Chittagong": 4
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Chittagong": {
+          "primary": -0.18829607963562012,
+          "association": 0.060470886528491974,
+          "wrong_country": -0.1533772051334381,
+          "shuffled": 0.023057173937559128
+        },
+        "Dhaka": {
+          "primary": 0.31254956126213074,
+          "association": 0.1485082358121872,
+          "wrong_country": -0.15741947293281555,
+          "shuffled": -0.15423843264579773
+        }
+      },
+      "picks": {
+        "primary": "Dhaka",
+        "association": "Dhaka",
+        "wrong_country": "Chittagong",
+        "shuffled": "Chittagong",
+        "j19_s_only": "Dhaka",
+        "j19_primary": "Dhaka"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Kazakhstan",
+      "capital": "Astana",
+      "other": "Almaty",
+      "wrong_country_name": "Latvia",
+      "candidates": [
+        "Almaty",
+        "Astana"
+      ],
+      "token_counts": {
+        "Astana": 2,
+        "Almaty": 3
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Almaty": {
+          "primary": -0.13027286529541016,
+          "association": 0.06601493060588837,
+          "wrong_country": -0.1675347238779068,
+          "shuffled": 0.05835123360157013
+        },
+        "Astana": {
+          "primary": 0.2529544532299042,
+          "association": 0.0482015460729599,
+          "wrong_country": -0.1779508888721466,
+          "shuffled": -0.10040970146656036
+        }
+      },
+      "picks": {
+        "primary": "Astana",
+        "association": "Almaty",
+        "wrong_country": "Almaty",
+        "shuffled": "Almaty",
+        "j19_s_only": "Astana",
+        "j19_primary": "Almaty"
+      },
+      "correct": {
+        "primary": true,
+        "association": false,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": false
+      }
+    },
+    {
+      "country": "Uzbekistan",
+      "capital": "Tashkent",
+      "other": "Samarkand",
+      "wrong_country_name": "Venezuela",
+      "candidates": [
+        "Samarkand",
+        "Tashkent"
+      ],
+      "token_counts": {
+        "Tashkent": 2,
+        "Samarkand": 3
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Samarkand": {
+          "primary": -0.18609867990016937,
+          "association": 0.04671625792980194,
+          "wrong_country": -0.178640678524971,
+          "shuffled": 0.03552032262086868
+        },
+        "Tashkent": {
+          "primary": 0.2821969985961914,
+          "association": 0.11161398887634277,
+          "wrong_country": -0.17715434730052948,
+          "shuffled": -0.13776323199272156
+        }
+      },
+      "picks": {
+        "primary": "Tashkent",
+        "association": "Tashkent",
+        "wrong_country": "Tashkent",
+        "shuffled": "Samarkand",
+        "j19_s_only": "Tashkent",
+        "j19_primary": "Tashkent"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": true,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Philippines",
+      "capital": "Manila",
+      "other": "Cebu",
+      "wrong_country_name": "Rwanda",
+      "candidates": [
+        "Cebu",
+        "Manila"
+      ],
+      "token_counts": {
+        "Manila": 1,
+        "Cebu": 2
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Cebu": {
+          "primary": -0.19453880190849304,
+          "association": 0.043001241981983185,
+          "wrong_country": -0.15507759153842926,
+          "shuffled": 0.03448770195245743
+        },
+        "Manila": {
+          "primary": 0.2646174430847168,
+          "association": 0.10492266714572906,
+          "wrong_country": -0.1644749641418457,
+          "shuffled": -0.10628420859575272
+        }
+      },
+      "picks": {
+        "primary": "Manila",
+        "association": "Manila",
+        "wrong_country": "Cebu",
+        "shuffled": "Cebu",
+        "j19_s_only": "Manila",
+        "j19_primary": "Manila"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Taiwan",
+      "capital": "Taipei",
+      "other": "Kaohsiung",
+      "wrong_country_name": "Tanzania",
+      "candidates": [
+        "Kaohsiung",
+        "Taipei"
+      ],
+      "token_counts": {
+        "Taipei": 1,
+        "Kaohsiung": 4
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Kaohsiung": {
+          "primary": -0.1720387190580368,
+          "association": 0.0033855480141937733,
+          "wrong_country": -0.1493941694498062,
+          "shuffled": 0.01450293231755495
+        },
+        "Taipei": {
+          "primary": 0.11648384481668472,
+          "association": 0.09565561264753342,
+          "wrong_country": -0.155612975358963,
+          "shuffled": -0.032019685953855515
+        }
+      },
+      "picks": {
+        "primary": "Taipei",
+        "association": "Taipei",
+        "wrong_country": "Kaohsiung",
+        "shuffled": "Kaohsiung",
+        "j19_s_only": "Taipei",
+        "j19_primary": "Taipei"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Venezuela",
+      "capital": "Caracas",
+      "other": "Valencia",
+      "wrong_country_name": "Wales",
+      "candidates": [
+        "Caracas",
+        "Valencia"
+      ],
+      "token_counts": {
+        "Caracas": 1,
+        "Valencia": 1
+      },
+      "equal_token_count": true,
+      "scores": {
+        "Caracas": {
+          "primary": 0.2865396738052368,
+          "association": 0.11509775370359421,
+          "wrong_country": -0.17513063549995422,
+          "shuffled": -0.13533397018909454
+        },
+        "Valencia": {
+          "primary": -0.1560094803571701,
+          "association": -0.02955545112490654,
+          "wrong_country": -0.1544269472360611,
+          "shuffled": 0.0402442142367363
+        }
+      },
+      "picks": {
+        "primary": "Caracas",
+        "association": "Caracas",
+        "wrong_country": "Valencia",
+        "shuffled": "Valencia",
+        "j19_s_only": "Caracas",
+        "j19_primary": "Caracas"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Ecuador",
+      "capital": "Quito",
+      "other": "Guayaquil",
+      "wrong_country_name": "Estonia",
+      "candidates": [
+        "Guayaquil",
+        "Quito"
+      ],
+      "token_counts": {
+        "Quito": 1,
+        "Guayaquil": 3
+      },
+      "equal_token_count": false,
+      "scores": {
+        "Guayaquil": {
+          "primary": -0.19680249691009521,
+          "association": 0.0029164240695536137,
+          "wrong_country": -0.1674165427684784,
+          "shuffled": 0.04144565016031265
+        },
+        "Quito": {
+          "primary": 0.2732386589050293,
+          "association": 0.09805230051279068,
+          "wrong_country": -0.17920267581939697,
+          "shuffled": -0.1351081132888794
+        }
+      },
+      "picks": {
+        "primary": "Quito",
+        "association": "Quito",
+        "wrong_country": "Guayaquil",
+        "shuffled": "Guayaquil",
+        "j19_s_only": "Quito",
+        "j19_primary": "Quito"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": true,
+        "j19_primary": true
+      }
+    },
+    {
+      "country": "Nicaragua",
+      "capital": "Managua",
+      "other": "León",
+      "wrong_country_name": "Nigeria",
+      "candidates": [
+        "León",
+        "Managua"
+      ],
+      "token_counts": {
+        "Managua": 2,
+        "León": 1
+      },
+      "equal_token_count": false,
+      "scores": {
+        "León": {
+          "primary": -0.1250707358121872,
+          "association": -0.055470407009124756,
+          "wrong_country": -0.15719753503799438,
+          "shuffled": 0.05331498384475708
+        },
+        "Managua": {
+          "primary": 0.2143392413854599,
+          "association": 0.013636963441967964,
+          "wrong_country": -0.20037683844566345,
+          "shuffled": -0.056704211980104446
+        }
+      },
+      "picks": {
+        "primary": "Managua",
+        "association": "Managua",
+        "wrong_country": "León",
+        "shuffled": "León",
+        "j19_s_only": "León",
+        "j19_primary": "Managua"
+      },
+      "correct": {
+        "primary": true,
+        "association": true,
+        "wrong_country": false,
+        "shuffled": false,
+        "j19_s_only": false,
+        "j19_primary": true
+      }
+    }
+  ]
+}
