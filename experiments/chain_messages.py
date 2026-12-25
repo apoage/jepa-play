@@ -93,6 +93,26 @@ def count_params(params):
     return int(sum(int(np.prod(v.shape)) for v in params.values()))
 
 
+def endpoint_state(params, A, x_idx, y_idx, num_steps):
+    """Run message passing for exactly num_steps on one graph [N, N] and return H[y_idx].
+
+    H0 is zeros except H0[x_idx, 0] = 1.0.
+    Hnext = tanh((A.T @ H) @ Wf + (A @ H) @ Wr).
+    """
+    import jax
+    import jax.numpy as jnp
+
+    N = A.shape[0]
+    H0 = jnp.zeros((N, CHANNELS), dtype=jnp.float32).at[x_idx, 0].set(1.0)
+    Wf, Wr = params["Wf"], params["Wr"]
+
+    def body(_, H):
+        return jnp.tanh((A.T @ H) @ Wf + (A @ H) @ Wr)
+
+    H = jax.lax.fori_loop(0, num_steps, body, H0)
+    return H[y_idx]
+
+
 def forward_one(params, A, x_idx, y_idx, num_steps):
     """Run message passing for exactly num_steps on one graph [N, N].
 
@@ -100,18 +120,8 @@ def forward_one(params, A, x_idx, y_idx, num_steps):
     Hnext = tanh((A.T @ H) @ Wf + (A @ H) @ Wr).
     Returns logits [3] = H[y_idx] @ V + b.
     """
-    import jax
-    import jax.numpy as jnp
-
-    N = A.shape[0]
-    H0 = jnp.zeros((N, CHANNELS), dtype=jnp.float32).at[x_idx, 0].set(1.0)
-    Wf, Wr, V, b = params["Wf"], params["Wr"], params["V"], params["b"]
-
-    def body(_, H):
-        return jnp.tanh((A.T @ H) @ Wf + (A @ H) @ Wr)
-
-    H = jax.lax.fori_loop(0, num_steps, body, H0)
-    return H[y_idx] @ V + b
+    h_y = endpoint_state(params, A, x_idx, y_idx, num_steps)
+    return h_y @ params["V"] + params["b"]
 
 
 def predict_from_logits(logits):
@@ -272,7 +282,7 @@ def load_j44_reference(path=J44_RESULT_JSON):
         return json.load(f)
 
 
-def evaluate_seed(seed, data_root, checkpoint_root, j44_ref=None):
+def evaluate_seed(seed, data_root, checkpoint_root, j44_ref=None, *, trainer=None):
     import equinox as eqx
     import jax
     import jax.numpy as jnp
@@ -280,7 +290,8 @@ def evaluate_seed(seed, data_root, checkpoint_root, j44_ref=None):
     t0 = time.perf_counter()
 
     # 1. Train tiny message-passing network BEFORE test inference.
-    net_params, train_info = train_message_net(seed)
+    train_fn = train_message_net if trainer is None else trainer
+    net_params, train_info = train_fn(seed)
     n_params = count_params(net_params)
 
     # 2. Load frozen J08 InfoNCE checkpoint and data (same local files as J44).
