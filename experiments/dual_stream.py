@@ -65,6 +65,7 @@ CLEAN_TOTAL_CALL_BUDGET = 2800
 GOAL_CONFLICT_TEXT = c120.CONFLICT_TEXT
 SOURCE_CONFLICT_TEXT = "I cannot answer: conflicting evidence for source."
 MIDDLE_CONFLICT_TEXT = "I cannot answer: conflicting evidence for intermediate."
+ANSWER_CONFLICT_TEXT = "I cannot answer: conflicting evidence for answer."
 
 
 def run_dual_stream_request(
@@ -85,6 +86,18 @@ def run_dual_stream_request(
     emit_text: Callable[[expr.TextSegment], None] | None = None,
     middle_guard: Callable[
         [str, int | None, int | None, list[Any], Callable[[int, str], str | None]],
+        dict[str, Any] | None,
+    ] | None = None,
+    answer_guard: Callable[
+        [
+            str,
+            int | None,
+            int | None,
+            list[Any],
+            bg.GoalRequestLookupCache,
+            cr.InverseCheckedLookup,
+            Callable[[int, str], str | None],
+        ],
         dict[str, Any] | None,
     ] | None = None,
 ) -> tuple[
@@ -299,7 +312,7 @@ def run_dual_stream_request(
                 segment_index=0,
                 text=MIDDLE_CONFLICT_TEXT,
                 action=None,
-                key=str(middle_info.get("intermediate") or source_name),
+                key=source_name,
                 returned=None,
                 is_unknown=True,
             )
@@ -329,6 +342,58 @@ def run_dual_stream_request(
                 "followup_base_calls": 0,
                 "followup_verify_calls": 0,
                 "middle_info": middle_info,
+            }
+            return None, [seg], cache, checker, inferred_source, inferred_goal, stage_info
+
+    # Optional default-off final-answer conflict guard immediately before query_live.
+    answer_info: dict[str, Any] | None = None
+    if answer_guard is not None:
+        answer_info = answer_guard(
+            source_name,
+            inferred_source,
+            inferred_goal,
+            source_trace,
+            cache,
+            checker,
+            base_lookup,
+        )
+        if answer_info is not None and answer_info.get("allow") is not True:
+            seg = expr.TextSegment(
+                query_id=query_id,
+                segment_index=0,
+                text=ANSWER_CONFLICT_TEXT,
+                action=None,
+                key=source_name,
+                returned=None,
+                is_unknown=True,
+            )
+            if emit_text is not None:
+                emit_text(seg)
+            if stream is not None:
+                missing_code = np.asarray(system.navigator.codes[system.missing_state], dtype=np.float32)
+                stream.submit(query_id, 0, missing_code)
+            stage_info = {
+                "conflict_stage": "answer",
+                "goal_status": goal_status,
+                "goal_owners": g_owners,
+                "goal_hit_count": g_hit_count,
+                "goal_skipped": g_skipped,
+                "goal_order": goal_order,
+                "goal_trace": goal_trace,
+                "source_status": source_status,
+                "source_owner": source_owner,
+                "source_owners": source_owners,
+                "source_skipped": source_skipped,
+                "source_order": source_full_order,
+                "source_trace": source_trace,
+                "goal_base_calls": goal_base_calls,
+                "goal_verify_calls": goal_verify_calls,
+                "source_base_calls": source_base_calls,
+                "source_verify_calls": source_verify_calls,
+                "followup_base_calls": 0,
+                "followup_verify_calls": 0,
+                "middle_info": middle_info,
+                "answer_info": answer_info,
             }
             return None, [seg], cache, checker, inferred_source, inferred_goal, stage_info
 
@@ -379,6 +444,8 @@ def run_dual_stream_request(
     }
     if middle_info is not None:
         stage_info["middle_info"] = middle_info
+    if answer_info is not None:
+        stage_info["answer_info"] = answer_info
     return ans, segs, cache, checker, inferred_source, inferred_goal, stage_info
 
 
