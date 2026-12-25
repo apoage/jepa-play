@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stage with countries.json containing just the names, no labels.
+# Stage countries.json for facts mode or names.json for names mode. Supply no labels.
 set -euo pipefail
 export CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES="${1:?170HX UUID required}"
 nvidia-smi -i "$1" --query-gpu=name --format=csv,noheader | grep '170HX'
@@ -14,4 +14,8 @@ git -C engine fetch -q --depth=1 https://github.com/ggml-org/llama.cpp "$rev"
 git -C engine checkout -q FETCH_HEAD
 cmake -S engine -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=80 -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DLLAMA_BUILD_UI=OFF
 cmake --build build --target llama-server -j16 >build.log || { tail build.log; exit 1; }
-python3 harvest.py "$model"
+case "${2:-facts}" in
+  facts) python3 harvest.py "$model" ;;
+  names) python3 embed_names.py "$model" ;;
+  *) exit 2 ;;
+esac
