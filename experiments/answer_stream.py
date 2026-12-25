@@ -402,7 +402,7 @@ def run_benchmark(
     missing_state = system.missing_state
     n_states = int(codes.shape[0])
     n_actions = int(maps.shape[0])
-    perm = np.asarray(system.perm, dtype=np.int32)
+    perm = np.asarray(full_evidence["perm"], dtype=np.int32)  # scorer only
     perm_inv = {int(perm[i]): int(i) for i in range(len(perm))}
 
     action_candidates, _cand_rec = sp.derive_action_source_candidates(
