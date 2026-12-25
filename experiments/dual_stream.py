@@ -100,6 +100,7 @@ def run_dual_stream_request(
         ],
         dict[str, Any] | None,
     ] | None = None,
+    goal_base_lookup: Callable[[int, str], str | None] | None = None,
 ) -> tuple[
     str | None,
     list[expr.TextSegment],
@@ -112,6 +113,12 @@ def run_dual_stream_request(
     """Run one cold external request with J119 goal stopping and J121 source stopping."""
     checker = cr.InverseCheckedLookup(base_lookup, inverse_map)
     cache = bg.GoalRequestLookupCache(checker)
+    if goal_base_lookup is None:
+        goal_checker = checker
+        goal_cache = cache
+    else:
+        goal_checker = cr.InverseCheckedLookup(goal_base_lookup, inverse_map)
+        goal_cache = bg.GoalRequestLookupCache(goal_checker)
 
     # 1. Goal stage (no source input ever passed here).
     goal_order, _goal_scores = go.order_goal_actions(
@@ -121,8 +128,8 @@ def run_dual_stream_request(
         n_actions=n_actions,
         use_scores=True,
     )
-    cache.phase = "goal"
-    g_base0, g_ver0 = checker.base_calls, checker.verify_calls
+    goal_cache.phase = "goal"
+    g_base0, g_ver0 = goal_checker.base_calls, goal_checker.verify_calls
 
     g_owners_seen: list[int] = []
     g_owners_set: set[int] = set()
@@ -136,7 +143,7 @@ def run_dual_stream_request(
             g_skipped.append(a)
             continue
 
-        res = cache(a, exemplar_name)
+        res = goal_cache(a, exemplar_name)
         if res is None:
             continue
 
@@ -147,9 +154,9 @@ def run_dual_stream_request(
             if len(g_owners_set) >= 2:
                 break
 
-    goal_base_calls = checker.base_calls - g_base0
-    goal_verify_calls = checker.verify_calls - g_ver0
-    goal_trace = list(checker.trace)
+    goal_base_calls = goal_checker.base_calls - g_base0
+    goal_verify_calls = goal_checker.verify_calls - g_ver0
+    goal_trace = list(goal_checker.trace)
     g_owners = sorted(g_owners_seen)
 
     if len(g_owners) >= 2:
