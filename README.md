@@ -52,6 +52,26 @@ Albanian but lacks evidence for Algiers. Enter `Luanda` as another example
 of a capital to see the two steps through Albania to Tirana. Press Enter
 without typing to decline. Add `--plain` for text-only terminals.
 
+### Live two-option menu demo (J134)
+
+```bash
+JAX_PLATFORMS=cpu .venv/bin/python -m experiments.menu_demo --plain France Berlin
+JAX_PLATFORMS=cpu .venv/bin/python -m experiments.menu_demo --plain Albania Algerian --connected
+```
+
+The first command loads only `.data/j91/navigator.npz` and answers Paris.
+Offline mode declines requests about unfamiliar entities.
+
+The second command uses the local evidence store and asks you to choose
+between Amsterdam and Australian. Enter `1` for the nationality example to
+get Albanian. Enter `0` for the capital example and the demo withholds the
+answer because it cannot verify the evidence. Any other input ends the
+exchange. Remove `--plain` for color tiles.
+
+The menu appears when the navigator can verify the source and offer two
+familiar examples for an unknown goal. Your choice supplies the goal.
+This demo uses a fixed set of relationships and prefiltered evidence.
+
 ### Run with compact evidence
 
 Build the evidence file once on Terminus. The demo then needs the file and

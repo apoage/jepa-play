@@ -144,6 +144,239 @@ def _validate_selection(idx: Any, menu_len: int) -> int | None:
     return idx
 
 
+def run_example_menu_exchange(
+    system: le.LiveSystem,
+    source_name: str,
+    exemplar_name: str,
+    *,
+    stream_id: int,
+    retry_stream_id: int,
+    tombstone_table: dict[tuple[int, str], tuple[str | None, bool]],
+    goal_lookup_raw: Callable[[int, str], str | None],
+    local_goal_lookup_raw: Callable[[int, str], str | None],
+    local_reps: dict[int, str],
+    clarify: Callable[[tuple[str, ...]], int | None],
+    inverse_map: dict[int, int],
+    base_plans_by_goal: dict[int, list[tuple[int, tuple[int, ...], int]]],
+    action_candidates: dict[int, frozenset[int]],
+    suffix_index: dict[int, dict[str, Any]],
+    basis: np.ndarray,
+    n_actions: int,
+    mid_guard: Any,
+    ans_guard: Any,
+    missing_code: np.ndarray,
+    stream: Any,
+    on_question: Callable[[expr.TextSegment, expr.RenderedTile], None] | None = None,
+    on_text: Callable[[expr.TextSegment], None] | None = None,
+    depth: int = DEPTH,
+) -> dict[str, Any]:
+    """Run one unscored request with J131 first attempt, witness probe, local menu, and at most one retry."""
+    fact_lookup = r131.TombstoneLookup(tombstone_table)
+    goal_lookup = r131._SpyLookup(goal_lookup_raw)
+    local_goal_lookup = r131._SpyLookup(local_goal_lookup_raw)
+    buf1 = r131._BufferingStream()
+
+    ans1, segs1, _cache1, checker1, inf_src1, inf_goal1, info1 = ds.run_dual_stream_request(
+        system,
+        source_name,
+        exemplar_name,
+        query_id=stream_id,
+        base_lookup=fact_lookup,
+        goal_base_lookup=goal_lookup,
+        inverse_map=inverse_map,
+        base_plans_by_goal=base_plans_by_goal,
+        action_candidates=action_candidates,
+        suffix_index=suffix_index,
+        basis=basis,
+        n_actions=n_actions,
+        depth=depth,
+        stream=buf1,
+        middle_guard=mid_guard,
+        answer_guard=ans_guard,
+    )
+
+    source_trace1 = list(info1.get("source_trace") or [])
+    followup_trace1 = list(checker1.trace[len(source_trace1):])
+    diag1 = v130.diagnose_missing_evidence(
+        source_name=source_name,
+        answer=ans1,
+        conflict_stage=info1["conflict_stage"],
+        inferred_goal=inf_goal1,
+        inferred_source=inf_src1,
+        source_trace=source_trace1,
+        followup_trace=followup_trace1,
+        base_plans_by_goal=base_plans_by_goal,
+        presence_fn=fact_lookup.was_withheld,
+    )
+    reason1 = str(diag1["reason"])
+
+    emitted_segs: list[expr.TextSegment] = []
+
+    def emit_text(segment: expr.TextSegment) -> None:
+        emitted_segs.append(segment)
+        if on_text is not None:
+            on_text(segment)
+
+    witness_probed = False
+    witness_hit = False
+    witness_action: int | None = None
+    witness_trace: list[list[Any]] = []
+    witness_base_calls = 0
+    witness_verify_calls = 0
+    source_owner: int | None = None
+    menu: list[str] = []
+
+    callback_asked = False
+    selected_idx: int | None = None
+    callback_exemplar: str | None = None
+    retried = False
+    retry_reason: str | None = None
+    final_ans = ans1
+    final_reason = reason1
+    final_conflict_stage = info1["conflict_stage"]
+    final_inferred_goal = inf_goal1
+    final_inferred_source = inf_src1
+
+    if reason1 != "unknown_goal":
+        r131.emit_decision(stream_id, reason1, segs1, buf1, missing_code, stream, emit_text)
+    else:
+        witness_probed = True
+        w_checker = cr.InverseCheckedLookup(fact_lookup, inverse_map)
+        for act in range(n_actions):
+            res = w_checker(act, source_name)
+            if res is not None:
+                witness_hit = True
+                witness_action = act
+                break
+        witness_trace = w_checker.trace
+        witness_base_calls = int(w_checker.base_calls)
+        witness_verify_calls = int(w_checker.verify_calls)
+
+        if witness_hit and witness_action is not None:
+            owners = action_candidates.get(int(witness_action), frozenset())
+            if len(owners) == 1:
+                source_owner = int(next(iter(owners)))
+                menu = build_menu_for_source_owner(source_owner, base_plans_by_goal, local_reps)
+
+        if len(menu) != 2:
+            any_withheld = any(
+                fact_lookup.was_withheld(int(tr[0]), str(tr[1])) for tr in witness_trace
+            )
+            final_reason = "evidence_withheld" if any_withheld else "ordinary_missing"
+            r131.emit_decision(
+                stream_id, final_reason, [], r131._BufferingStream(), missing_code, stream, emit_text
+            )
+        else:
+            q_text = format_menu_question(menu)
+            seg = expr.TextSegment(stream_id, 0, q_text, None, None, None, True)
+            emit_text(seg)
+            stream.submit(stream_id, 0, missing_code)
+            tile = stream.drain()[-1]
+            if (tile.query_id, tile.segment_index) != (stream_id, 0):
+                raise RuntimeError("Question tile out of order")
+            if on_question is not None:
+                on_question(seg, tile)
+
+            callback_asked = True
+            raw_choice = clarify(tuple(menu))
+            selected_idx = _validate_selection(raw_choice, len(menu))
+            if selected_idx is not None:
+                callback_exemplar = menu[selected_idx]
+                retried = True
+                buf2 = r131._BufferingStream()
+                ans2, segs2, _cache2, checker2, inf_src2, inf_goal2, info2 = ds.run_dual_stream_request(
+                    system,
+                    source_name,
+                    callback_exemplar,
+                    query_id=retry_stream_id,
+                    base_lookup=fact_lookup,
+                    goal_base_lookup=local_goal_lookup,
+                    inverse_map=inverse_map,
+                    base_plans_by_goal=base_plans_by_goal,
+                    action_candidates=action_candidates,
+                    suffix_index=suffix_index,
+                    basis=basis,
+                    n_actions=n_actions,
+                    depth=depth,
+                    stream=buf2,
+                    middle_guard=mid_guard,
+                    answer_guard=ans_guard,
+                )
+                source_trace2 = list(info2.get("source_trace") or [])
+                followup_trace2 = list(checker2.trace[len(source_trace2):])
+                diag2 = v130.diagnose_missing_evidence(
+                    source_name=source_name,
+                    answer=ans2,
+                    conflict_stage=info2["conflict_stage"],
+                    inferred_goal=inf_goal2,
+                    inferred_source=inf_src2,
+                    source_trace=source_trace2,
+                    followup_trace=followup_trace2,
+                    base_plans_by_goal=base_plans_by_goal,
+                    presence_fn=fact_lookup.was_withheld,
+                )
+                retry_reason = str(diag2["reason"])
+                emitted_retry_reason = (
+                    "ordinary_missing" if retry_reason == "unknown_goal" else retry_reason
+                )
+                r131.emit_decision(
+                    retry_stream_id,
+                    emitted_retry_reason,
+                    segs2,
+                    buf2,
+                    missing_code,
+                    stream,
+                    emit_text,
+                )
+                final_ans = ans2
+                final_reason = emitted_retry_reason
+                final_conflict_stage = info2["conflict_stage"]
+                final_inferred_goal = inf_goal2
+                final_inferred_source = inf_src2
+
+    seg_ids = [(s.query_id, s.segment_index) for s in emitted_segs]
+    seg_texts = [s.text for s in emitted_segs]
+    spy_local_goal_calls = int(local_goal_lookup.spy_calls)
+    spy_goal_calls = int(goal_lookup.spy_calls) + spy_local_goal_calls
+    spy_factual_calls = int(fact_lookup.spy_calls)
+
+    return {
+        "stream_id": stream_id,
+        "retry_stream_id": retry_stream_id if retried else None,
+        "source": source_name,
+        "exemplar": exemplar_name,
+        "initial_reason": reason1,
+        "final_reason": final_reason,
+        "retry_reason": retry_reason,
+        "conflict_stage": final_conflict_stage,
+        "inferred_source": final_inferred_source,
+        "inferred_goal": final_inferred_goal,
+        "answer": final_ans,
+        "emitted_segs": emitted_segs,
+        "witness_probed": witness_probed,
+        "witness_hit": witness_hit,
+        "witness_action": witness_action,
+        "source_owner": source_owner,
+        "menu": menu,
+        "selected_idx": selected_idx,
+        "witness_base_calls": witness_base_calls,
+        "witness_verify_calls": witness_verify_calls,
+        "witness_calls": witness_base_calls + witness_verify_calls,
+        "witness_trace": witness_trace,
+        "callback_asked": callback_asked,
+        "callback_exemplar": callback_exemplar,
+        "retried": retried,
+        "segment_count": len(emitted_segs),
+        "seg_ids": seg_ids,
+        "seg_texts": seg_texts,
+        "text_digest": cr._digest_list(seg_texts),
+        "spy_goal_calls": spy_goal_calls,
+        "spy_local_goal_calls": spy_local_goal_calls,
+        "spy_factual_calls": spy_factual_calls,
+        "spy_total_calls": spy_goal_calls + spy_factual_calls,
+    }
+
+
 def run_example_menu_request(
     system: le.LiveSystem,
     q: dict[str, Any],
@@ -171,209 +404,71 @@ def run_example_menu_request(
     depth: int = DEPTH,
 ) -> dict[str, Any]:
     """Run one cold request with J131 first attempt, witness probe, local menu, and at most one retry."""
-    fact_lookup = r131.TombstoneLookup(tombstone_table)
-    goal_lookup = r131._SpyLookup(goal_lookup_raw)
-    local_goal_lookup = r131._SpyLookup(local_goal_lookup_raw)
-    buf1 = r131._BufferingStream()
-
-    ans1, segs1, _cache1, checker1, inf_src1, inf_goal1, info1 = ds.run_dual_stream_request(
+    rec = run_example_menu_exchange(
         system,
         q["source"],
         q["exemplar"],
-        query_id=stream_id,
-        base_lookup=fact_lookup,
-        goal_base_lookup=goal_lookup,
+        stream_id=stream_id,
+        retry_stream_id=retry_stream_id,
+        tombstone_table=tombstone_table,
+        goal_lookup_raw=goal_lookup_raw,
+        local_goal_lookup_raw=local_goal_lookup_raw,
+        local_reps=local_reps,
+        clarify=clarify,
         inverse_map=inverse_map,
         base_plans_by_goal=base_plans_by_goal,
         action_candidates=action_candidates,
         suffix_index=suffix_index,
         basis=basis,
         n_actions=n_actions,
+        mid_guard=mid_guard,
+        ans_guard=ans_guard,
+        missing_code=missing_code,
+        stream=stream,
+        on_question=on_question,
         depth=depth,
-        stream=buf1,
-        middle_guard=mid_guard,
-        answer_guard=ans_guard,
     )
-
-    source_trace1 = list(info1.get("source_trace") or [])
-    followup_trace1 = list(checker1.trace[len(source_trace1):])
-    diag1 = v130.diagnose_missing_evidence(
-        source_name=q["source"],
-        answer=ans1,
-        conflict_stage=info1["conflict_stage"],
-        inferred_goal=inf_goal1,
-        inferred_source=inf_src1,
-        source_trace=source_trace1,
-        followup_trace=followup_trace1,
-        base_plans_by_goal=base_plans_by_goal,
-        presence_fn=fact_lookup.was_withheld,
-    )
-    reason1 = str(diag1["reason"])
-
-    emitted_segs: list[expr.TextSegment] = []
-    witness_probed = False
-    witness_hit = False
-    witness_action: int | None = None
-    witness_trace: list[list[Any]] = []
-    witness_base_calls = 0
-    witness_verify_calls = 0
-    source_owner: int | None = None
-    menu: list[str] = []
-
-    callback_asked = False
-    selected_idx: int | None = None
-    callback_exemplar: str | None = None
-    retried = False
-    retry_reason: str | None = None
-    final_ans = ans1
-    final_reason = reason1
-    final_conflict_stage = info1["conflict_stage"]
-    final_inferred_goal = inf_goal1
-    final_inferred_source = inf_src1
-
-    if reason1 != "unknown_goal":
-        r131.emit_decision(stream_id, reason1, segs1, buf1, missing_code, stream, emitted_segs.append)
-    else:
-        witness_probed = True
-        w_checker = cr.InverseCheckedLookup(fact_lookup, inverse_map)
-        for act in range(n_actions):
-            res = w_checker(act, q["source"])
-            if res is not None:
-                witness_hit = True
-                witness_action = act
-                break
-        witness_trace = w_checker.trace
-        witness_base_calls = int(w_checker.base_calls)
-        witness_verify_calls = int(w_checker.verify_calls)
-
-        if witness_hit and witness_action is not None:
-            owners = action_candidates.get(int(witness_action), frozenset())
-            if len(owners) == 1:
-                source_owner = int(next(iter(owners)))
-                menu = build_menu_for_source_owner(source_owner, base_plans_by_goal, local_reps)
-
-        if len(menu) != 2:
-            any_withheld = any(
-                fact_lookup.was_withheld(int(tr[0]), str(tr[1])) for tr in witness_trace
-            )
-            final_reason = "evidence_withheld" if any_withheld else "ordinary_missing"
-            r131.emit_decision(
-                stream_id, final_reason, [], r131._BufferingStream(), missing_code, stream, emitted_segs.append
-            )
-        else:
-            q_text = format_menu_question(menu)
-            seg = expr.TextSegment(stream_id, 0, q_text, None, None, None, True)
-            stream.submit(stream_id, 0, missing_code)
-            emitted_segs.append(seg)
-            tile = stream.drain()[-1]
-            if (tile.query_id, tile.segment_index) != (stream_id, 0):
-                raise RuntimeError("Question tile out of order")
-            if on_question is not None:
-                on_question(seg, tile)
-
-            callback_asked = True
-            raw_choice = clarify(tuple(menu))
-            selected_idx = _validate_selection(raw_choice, len(menu))
-            if selected_idx is not None:
-                callback_exemplar = menu[selected_idx]
-                retried = True
-                buf2 = r131._BufferingStream()
-                ans2, segs2, _cache2, checker2, inf_src2, inf_goal2, info2 = ds.run_dual_stream_request(
-                    system,
-                    q["source"],
-                    callback_exemplar,
-                    query_id=retry_stream_id,
-                    base_lookup=fact_lookup,
-                    goal_base_lookup=local_goal_lookup,
-                    inverse_map=inverse_map,
-                    base_plans_by_goal=base_plans_by_goal,
-                    action_candidates=action_candidates,
-                    suffix_index=suffix_index,
-                    basis=basis,
-                    n_actions=n_actions,
-                    depth=depth,
-                    stream=buf2,
-                    middle_guard=mid_guard,
-                    answer_guard=ans_guard,
-                )
-                source_trace2 = list(info2.get("source_trace") or [])
-                followup_trace2 = list(checker2.trace[len(source_trace2):])
-                diag2 = v130.diagnose_missing_evidence(
-                    source_name=q["source"],
-                    answer=ans2,
-                    conflict_stage=info2["conflict_stage"],
-                    inferred_goal=inf_goal2,
-                    inferred_source=inf_src2,
-                    source_trace=source_trace2,
-                    followup_trace=followup_trace2,
-                    base_plans_by_goal=base_plans_by_goal,
-                    presence_fn=fact_lookup.was_withheld,
-                )
-                retry_reason = str(diag2["reason"])
-                emitted_retry_reason = (
-                    "ordinary_missing" if retry_reason == "unknown_goal" else retry_reason
-                )
-                r131.emit_decision(
-                    retry_stream_id,
-                    emitted_retry_reason,
-                    segs2,
-                    buf2,
-                    missing_code,
-                    stream,
-                    emitted_segs.append,
-                )
-                final_ans = ans2
-                final_reason = emitted_retry_reason
-                final_conflict_stage = info2["conflict_stage"]
-                final_inferred_goal = inf_goal2
-                final_inferred_source = inf_src2
-
+    emitted_segs = rec.pop("emitted_segs")
     facts, bad_intermediate = bm._audit_segments(emitted_segs, perm_inv, true_edges)
-    seg_ids = [(s.query_id, s.segment_index) for s in emitted_segs]
-    seg_texts = [s.text for s in emitted_segs]
-    spy_local_goal_calls = int(local_goal_lookup.spy_calls)
-    spy_goal_calls = int(goal_lookup.spy_calls) + spy_local_goal_calls
-    spy_factual_calls = int(fact_lookup.spy_calls)
-
     return {
-        "stream_id": stream_id,
-        "retry_stream_id": retry_stream_id if retried else None,
+        "stream_id": rec["stream_id"],
+        "retry_stream_id": rec["retry_stream_id"],
         "qid": int(q["qid"]),
         "req_idx": int(q["req_idx"]),
         "pair": [int(q["pair"][0]), int(q["pair"][1])],
-        "source": q["source"],
-        "exemplar": q["exemplar"],
+        "source": rec["source"],
+        "exemplar": rec["exemplar"],
         "expected": q["expected"],
-        "initial_reason": reason1,
-        "final_reason": final_reason,
-        "retry_reason": retry_reason,
-        "conflict_stage": final_conflict_stage,
-        "inferred_source": final_inferred_source,
-        "inferred_goal": final_inferred_goal,
-        "answer": final_ans,
+        "initial_reason": rec["initial_reason"],
+        "final_reason": rec["final_reason"],
+        "retry_reason": rec["retry_reason"],
+        "conflict_stage": rec["conflict_stage"],
+        "inferred_source": rec["inferred_source"],
+        "inferred_goal": rec["inferred_goal"],
+        "answer": rec["answer"],
         "facts": facts,
         "bad_intermediate": bad_intermediate,
-        "witness_probed": witness_probed,
-        "witness_hit": witness_hit,
-        "witness_action": witness_action,
-        "source_owner": source_owner,
-        "menu": menu,
-        "selected_idx": selected_idx,
-        "witness_base_calls": witness_base_calls,
-        "witness_verify_calls": witness_verify_calls,
-        "witness_calls": witness_base_calls + witness_verify_calls,
-        "witness_trace": witness_trace,
-        "callback_asked": callback_asked,
-        "callback_exemplar": callback_exemplar,
-        "retried": retried,
-        "segment_count": len(emitted_segs),
-        "seg_ids": seg_ids,
-        "seg_texts": seg_texts,
-        "text_digest": cr._digest_list(seg_texts),
-        "spy_goal_calls": spy_goal_calls,
-        "spy_local_goal_calls": spy_local_goal_calls,
-        "spy_factual_calls": spy_factual_calls,
-        "spy_total_calls": spy_goal_calls + spy_factual_calls,
+        "witness_probed": rec["witness_probed"],
+        "witness_hit": rec["witness_hit"],
+        "witness_action": rec["witness_action"],
+        "source_owner": rec["source_owner"],
+        "menu": rec["menu"],
+        "selected_idx": rec["selected_idx"],
+        "witness_base_calls": rec["witness_base_calls"],
+        "witness_verify_calls": rec["witness_verify_calls"],
+        "witness_calls": rec["witness_calls"],
+        "witness_trace": rec["witness_trace"],
+        "callback_asked": rec["callback_asked"],
+        "callback_exemplar": rec["callback_exemplar"],
+        "retried": rec["retried"],
+        "segment_count": rec["segment_count"],
+        "seg_ids": rec["seg_ids"],
+        "seg_texts": rec["seg_texts"],
+        "text_digest": rec["text_digest"],
+        "spy_goal_calls": rec["spy_goal_calls"],
+        "spy_local_goal_calls": rec["spy_local_goal_calls"],
+        "spy_factual_calls": rec["spy_factual_calls"],
+        "spy_total_calls": rec["spy_total_calls"],
     }
 
 
