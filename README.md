@@ -151,7 +151,17 @@ Try [Two dials](demos/dials.html) locally to see the text and visual stream toge
 
 ## Status
 
-The [first trained text core](notes/results/tiny-core.md) handles familiar question forms better than unfamiliar ones. [Answer search](notes/results/08-2-answer-search.md) has yet to show a benefit over a plain classifier. The full system above remains a research goal.
+As of 2026-12-25, the text core and the terminal navigator are separate prototypes. The terminal demo runs without teacher inference.
+
+| Component | Size | What we measured |
+| --- | --- | --- |
+| [Text JEPA](notes/results/tiny-core.md) | 1,310,848 parameters, 256-dimensional state, four predictor steps | Combines familiar sentence patterns on unseen triples. Unfamiliar wording and longer chains remain difficult. A teacher-free classifier was competitive. |
+| [Chain reasoning](notes/results/stable-messages.md) | 563 additional parameters | On 480 synthetic chains repeated over three seeds, the frozen text reader plus learned messages solved 1,440/1,440 trials. Direct answers solved 931. The experiment supplies endpoints, path length, candidate pairs and a rule encouraging stable composition. [Graph search](notes/results/chain-reader.md) also solves all trials. |
+| [Offline navigator](notes/results/offline-bundle.md) | 265,216 fitted matrix entries plus 64 fixed role-code values, 911,516 bytes on disk | 240/240 familiar requests correct and 80/80 unknown inputs refused. The bundle includes 262,144 local association weights, 1,024 transition weights and 2,048 verification weights. |
+
+The [guarded demo](notes/results/guarded-demo.md) streams a visual tile per segment. On a separate fixed set of 330 unfamiliar requests, the [connected experiment](notes/results/opaque-goals.md) answered 130 correctly, including 29 two-step answers, and abstained on 200. No wrong answers occurred on this set. [Packing factual lookups](notes/results/packed-facts.md) preserved those responses. These counts measure retrieval behavior on a development set. They do not establish faster inference or safety against arbitrary corruption.
+
+The open question is whether the core can choose and carry out reasoning steps on unfamiliar inputs with less supplied structure. [Answer search](notes/results/08-2-answer-search.md) has yet to show a benefit over a plain classifier.
 
 ## Rules
 
