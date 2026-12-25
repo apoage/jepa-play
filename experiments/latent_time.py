@@ -180,7 +180,7 @@ def count_array_leaves(tree) -> int:
     return int(sum(x.size for x in jax.tree.leaves(tree) if eqx.is_inexact_array(x)))
 
 
-def train_seed(seed: int) -> dict[str, Any]:
+def train_seed(seed: int, *, return_fit: bool = False) -> dict[str, Any]:
     """Run one seed end-to-end: data, train Core.think, controls, test, replay payload."""
     # Separate RNG streams
     q_rng = np.random.default_rng(seed * 1000 + 1)
@@ -246,6 +246,12 @@ def train_seed(seed: int) -> dict[str, Any]:
 
     trainable_params, _, losses = train_loop(trainable_params, opt_state, batch_key)
     trained_model = eqx.combine(trainable_params, frozen)
+
+    # J174 needs the same in-memory fit before any evaluation. Never serialize weights.
+    if return_fit:
+        return dict(model=trained_model, losses=losses, count=trainable_param_count,
+                    basis=q, starts=te_z0, future=te_z_future, goals=goals,
+                    times=true_times, leakage=leakage)
 
     # Evaluate on test starts from z0 only (no teacher forcing, no goal)
     core_preds = np.asarray(jax.vmap(lambda z: trained_model.think(z, HORIZON))(jnp.asarray(te_z0)))  # (512, 8, 64)
