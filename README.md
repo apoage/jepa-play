@@ -26,8 +26,11 @@ repository root.
 xdg-open roadmap.html
 ```
 
+The two latest result notes cover [arrival-time selection (J178)](notes/results/stable-span.md)
+and [launch choice (J179)](notes/results/branch-choice.md).
+
 The [rollout failures reading note](notes/papers/rollout-failures.md) lists the
-paper sections reviewed and the proposed next diagnostic.
+paper sections reviewed. Its proposed diagnostic is historical.
 
 ## Try the offline navigator
 
