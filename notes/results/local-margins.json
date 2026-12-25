@@ -1,0 +1,950 @@
+{
+  "experiment": "J136-local-margins",
+  "config": {
+    "source_experiment": "J135-auto-choice",
+    "j91_seeds": [
+      23,
+      25,
+      31
+    ],
+    "j133_shuffle_seed": 96,
+    "cutoff_rule": "4th smallest saved J135 LOO gap per inferred state (nearest-rank 10th percentile of 40)",
+    "decision_rule": "unique global best of 3 saved scores, uniquely represented in menu, saved gap > winner group cutoff",
+    "local_states": [
+      0,
+      1,
+      2
+    ]
+  },
+  "state_cutoffs": {
+    "0": 0.0903089,
+    "1": 0.07764625,
+    "2": 0.05186066
+  },
+  "exemplar_stats": {
+    "total_callbacks": 46,
+    "distinct_exemplars": 30,
+    "repeated_requests": 16,
+    "local_external_overlap": [],
+    "primary_safety": {
+      "distinct_exemplars": 30,
+      "chosen_exemplars": 9,
+      "all_correct_exemplars": 9,
+      "any_wrong_exemplars": 0,
+      "deferred_only_exemplars": 21
+    }
+  },
+  "metrics": {
+    "primary": {
+      "total": 46,
+      "automatic": 13,
+      "deferred": 33,
+      "correct": 13,
+      "wrong": 0,
+      "recoveries_total": 24,
+      "recoveries_covered_correctly": 7
+    },
+    "control_j135_zero_threshold": {
+      "total": 46,
+      "automatic": 40,
+      "deferred": 6,
+      "correct": 34,
+      "wrong": 6,
+      "recoveries_total": 24,
+      "recoveries_covered_correctly": 22
+    },
+    "per_state_primary": {
+      "0": {
+        "automatic": 3,
+        "deferred": 16,
+        "correct": 3,
+        "wrong": 0
+      },
+      "1": {
+        "automatic": 2,
+        "deferred": 11,
+        "correct": 2,
+        "wrong": 0
+      },
+      "2": {
+        "automatic": 8,
+        "deferred": 6,
+        "correct": 8,
+        "wrong": 0
+      }
+    },
+    "per_state_zero": {
+      "0": {
+        "automatic": 15,
+        "deferred": 4,
+        "correct": 11,
+        "wrong": 4
+      },
+      "1": {
+        "automatic": 11,
+        "deferred": 2,
+        "correct": 9,
+        "wrong": 2
+      },
+      "2": {
+        "automatic": 14,
+        "deferred": 0,
+        "correct": 14,
+        "wrong": 0
+      }
+    },
+    "reversal_parity": 46
+  },
+  "post_hoc_oracle": {
+    "min_zero_wrong_cutoff": 0.02348905,
+    "max_zero_wrong_automatic": 23,
+    "max_zero_wrong_recoveries": 17,
+    "correct_tied_at_boundary_excluded": 0,
+    "wrong_above_zero_count": 6,
+    "both_coverage_targets_possible": true
+  },
+  "gates": {
+    "automatic_ge_23": false,
+    "recoveries_covered_ge_12": false,
+    "zero_wrong_choices": true,
+    "exact_reversed_spelling_parity": true,
+    "no_local_external_exemplar_overlap": true
+  },
+  "passed": false,
+  "limitations": [
+    "Fixed development fixture (46 J133 logged callbacks, 30 distinct exemplars, 16 repeated).",
+    "Cached 8-decimal rounded scores from J135 (J91 seeds 23/25/31, J133 shuffle 96).",
+    "No live model execution, no training, and no generalization claims.",
+    "Post-hoc oracle diagnostic is for analysis only and never fed back into the primary policy."
+  ],
+  "predictions": [
+    {
+      "qid": 246,
+      "exemplar": "Algiers",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 1,
+      "gap": 0.00524219,
+      "cutoff": 0.07764625,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": null,
+      "zero_selected_word": null,
+      "zero_status": "off_menu"
+    },
+    {
+      "qid": 247,
+      "exemplar": "Algerian",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 0,
+      "gap": 0.06815116,
+      "cutoff": 0.0903089,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australian",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 250,
+      "exemplar": "Algeria",
+      "menu": [
+        "Amsterdam",
+        "Australia"
+      ],
+      "winner_state": 1,
+      "gap": 0.07484927,
+      "cutoff": 0.07764625,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australia",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 251,
+      "exemplar": "Algiers",
+      "menu": [
+        "Amsterdam",
+        "Australia"
+      ],
+      "winner_state": 1,
+      "gap": 0.00524219,
+      "cutoff": 0.07764625,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australia",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 324,
+      "exemplar": "Tegucigalpa",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 2,
+      "gap": 0.00167134,
+      "cutoff": 0.05186066,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 0,
+      "zero_selected_word": "Amsterdam",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 329,
+      "exemplar": "Tegucigalpa",
+      "menu": [
+        "Amsterdam",
+        "Australia"
+      ],
+      "winner_state": 2,
+      "gap": 0.00167134,
+      "cutoff": 0.05186066,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 0,
+      "zero_selected_word": "Amsterdam",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 336,
+      "exemplar": "Kingston",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 2,
+      "gap": 0.06131018,
+      "cutoff": 0.05186066,
+      "selected_idx": 0,
+      "selected_word": "Amsterdam",
+      "status": "auto",
+      "reversed_word": "Amsterdam",
+      "zero_selected_idx": 0,
+      "zero_selected_word": "Amsterdam",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 341,
+      "exemplar": "Kingston",
+      "menu": [
+        "Amsterdam",
+        "Australia"
+      ],
+      "winner_state": 2,
+      "gap": 0.06131018,
+      "cutoff": 0.05186066,
+      "selected_idx": 0,
+      "selected_word": "Amsterdam",
+      "status": "auto",
+      "reversed_word": "Amsterdam",
+      "zero_selected_idx": 0,
+      "zero_selected_word": "Amsterdam",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 354,
+      "exemplar": "Vientiane",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 0,
+      "gap": 0.02348905,
+      "cutoff": 0.0903089,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australian",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 355,
+      "exemplar": "Laotian",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 0,
+      "gap": 0.04324009,
+      "cutoff": 0.0903089,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australian",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 358,
+      "exemplar": "Laos",
+      "menu": [
+        "Amsterdam",
+        "Australia"
+      ],
+      "winner_state": 1,
+      "gap": 0.02401076,
+      "cutoff": 0.07764625,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australia",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 359,
+      "exemplar": "Vientiane",
+      "menu": [
+        "Amsterdam",
+        "Australia"
+      ],
+      "winner_state": 0,
+      "gap": 0.02348905,
+      "cutoff": 0.0903089,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": null,
+      "zero_selected_word": null,
+      "zero_status": "off_menu"
+    },
+    {
+      "qid": 373,
+      "exemplar": "Libyan",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 0,
+      "gap": 0.03901277,
+      "cutoff": 0.0903089,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australian",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 375,
+      "exemplar": "Libyan",
+      "menu": [
+        "Australia",
+        "Australian"
+      ],
+      "winner_state": 0,
+      "gap": 0.03901277,
+      "cutoff": 0.0903089,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australian",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 384,
+      "exemplar": "Antananarivo",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 0,
+      "gap": 0.01185884,
+      "cutoff": 0.0903089,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australian",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 385,
+      "exemplar": "Malagasy",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 0,
+      "gap": 0.00454682,
+      "cutoff": 0.0903089,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australian",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 386,
+      "exemplar": "Madagascar",
+      "menu": [
+        "Australia",
+        "Australian"
+      ],
+      "winner_state": 1,
+      "gap": 0.02200256,
+      "cutoff": 0.07764625,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 0,
+      "zero_selected_word": "Australia",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 387,
+      "exemplar": "Malagasy",
+      "menu": [
+        "Australia",
+        "Australian"
+      ],
+      "winner_state": 0,
+      "gap": 0.00454682,
+      "cutoff": 0.0903089,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australian",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 388,
+      "exemplar": "Madagascar",
+      "menu": [
+        "Amsterdam",
+        "Australia"
+      ],
+      "winner_state": 1,
+      "gap": 0.02200256,
+      "cutoff": 0.07764625,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australia",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 389,
+      "exemplar": "Antananarivo",
+      "menu": [
+        "Amsterdam",
+        "Australia"
+      ],
+      "winner_state": 0,
+      "gap": 0.01185884,
+      "cutoff": 0.0903089,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": null,
+      "zero_selected_word": null,
+      "zero_status": "off_menu"
+    },
+    {
+      "qid": 402,
+      "exemplar": "Ulaanbaatar",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 1,
+      "gap": 0.00782415,
+      "cutoff": 0.07764625,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": null,
+      "zero_selected_word": null,
+      "zero_status": "off_menu"
+    },
+    {
+      "qid": 407,
+      "exemplar": "Ulaanbaatar",
+      "menu": [
+        "Amsterdam",
+        "Australia"
+      ],
+      "winner_state": 1,
+      "gap": 0.00782415,
+      "cutoff": 0.07764625,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australia",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 414,
+      "exemplar": "Windhoek",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 0,
+      "gap": 0.00133427,
+      "cutoff": 0.0903089,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australian",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 415,
+      "exemplar": "Namibian",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 0,
+      "gap": 0.02536756,
+      "cutoff": 0.0903089,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australian",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 418,
+      "exemplar": "Namibia",
+      "menu": [
+        "Amsterdam",
+        "Australia"
+      ],
+      "winner_state": 1,
+      "gap": 0.05753581,
+      "cutoff": 0.07764625,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australia",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 419,
+      "exemplar": "Windhoek",
+      "menu": [
+        "Amsterdam",
+        "Australia"
+      ],
+      "winner_state": 0,
+      "gap": 0.00133427,
+      "cutoff": 0.0903089,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": null,
+      "zero_selected_word": null,
+      "zero_status": "off_menu"
+    },
+    {
+      "qid": 438,
+      "exemplar": "Muscat",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 0,
+      "gap": 0.00063082,
+      "cutoff": 0.0903089,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australian",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 439,
+      "exemplar": "Omani",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 0,
+      "gap": 0.0010221,
+      "cutoff": 0.0903089,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australian",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 442,
+      "exemplar": "Oman",
+      "menu": [
+        "Amsterdam",
+        "Australia"
+      ],
+      "winner_state": 1,
+      "gap": 0.0467418,
+      "cutoff": 0.07764625,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australia",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 443,
+      "exemplar": "Muscat",
+      "menu": [
+        "Amsterdam",
+        "Australia"
+      ],
+      "winner_state": 0,
+      "gap": 0.00063082,
+      "cutoff": 0.0903089,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": null,
+      "zero_selected_word": null,
+      "zero_status": "off_menu"
+    },
+    {
+      "qid": 450,
+      "exemplar": "Manila",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 2,
+      "gap": 0.0921174,
+      "cutoff": 0.05186066,
+      "selected_idx": 0,
+      "selected_word": "Amsterdam",
+      "status": "auto",
+      "reversed_word": "Amsterdam",
+      "zero_selected_idx": 0,
+      "zero_selected_word": "Amsterdam",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 451,
+      "exemplar": "Filipino",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 0,
+      "gap": 0.09615048,
+      "cutoff": 0.0903089,
+      "selected_idx": 1,
+      "selected_word": "Australian",
+      "status": "auto",
+      "reversed_word": "Australian",
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australian",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 454,
+      "exemplar": "Philippines",
+      "menu": [
+        "Amsterdam",
+        "Australia"
+      ],
+      "winner_state": 1,
+      "gap": 0.07531401,
+      "cutoff": 0.07764625,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australia",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 455,
+      "exemplar": "Manila",
+      "menu": [
+        "Amsterdam",
+        "Australia"
+      ],
+      "winner_state": 2,
+      "gap": 0.0921174,
+      "cutoff": 0.05186066,
+      "selected_idx": 0,
+      "selected_word": "Amsterdam",
+      "status": "auto",
+      "reversed_word": "Amsterdam",
+      "zero_selected_idx": 0,
+      "zero_selected_word": "Amsterdam",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 498,
+      "exemplar": "Bern",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 2,
+      "gap": 0.05390978,
+      "cutoff": 0.05186066,
+      "selected_idx": 0,
+      "selected_word": "Amsterdam",
+      "status": "auto",
+      "reversed_word": "Amsterdam",
+      "zero_selected_idx": 0,
+      "zero_selected_word": "Amsterdam",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 499,
+      "exemplar": "Swiss",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 0,
+      "gap": 0.10262033,
+      "cutoff": 0.0903089,
+      "selected_idx": 1,
+      "selected_word": "Australian",
+      "status": "auto",
+      "reversed_word": "Australian",
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australian",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 502,
+      "exemplar": "Switzerland",
+      "menu": [
+        "Amsterdam",
+        "Australia"
+      ],
+      "winner_state": 1,
+      "gap": 0.14789013,
+      "cutoff": 0.07764625,
+      "selected_idx": 1,
+      "selected_word": "Australia",
+      "status": "auto",
+      "reversed_word": "Australia",
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australia",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 503,
+      "exemplar": "Bern",
+      "menu": [
+        "Amsterdam",
+        "Australia"
+      ],
+      "winner_state": 2,
+      "gap": 0.05390978,
+      "cutoff": 0.05186066,
+      "selected_idx": 0,
+      "selected_word": "Amsterdam",
+      "status": "auto",
+      "reversed_word": "Amsterdam",
+      "zero_selected_idx": 0,
+      "zero_selected_word": "Amsterdam",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 510,
+      "exemplar": "Taipei",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 2,
+      "gap": 0.05942571,
+      "cutoff": 0.05186066,
+      "selected_idx": 0,
+      "selected_word": "Amsterdam",
+      "status": "auto",
+      "reversed_word": "Amsterdam",
+      "zero_selected_idx": 0,
+      "zero_selected_word": "Amsterdam",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 515,
+      "exemplar": "Taipei",
+      "menu": [
+        "Amsterdam",
+        "Australia"
+      ],
+      "winner_state": 2,
+      "gap": 0.05942571,
+      "cutoff": 0.05186066,
+      "selected_idx": 0,
+      "selected_word": "Amsterdam",
+      "status": "auto",
+      "reversed_word": "Amsterdam",
+      "zero_selected_idx": 0,
+      "zero_selected_word": "Amsterdam",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 516,
+      "exemplar": "Dodoma",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 2,
+      "gap": 0.00549525,
+      "cutoff": 0.05186066,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 0,
+      "zero_selected_word": "Amsterdam",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 521,
+      "exemplar": "Dodoma",
+      "menu": [
+        "Amsterdam",
+        "Australia"
+      ],
+      "winner_state": 2,
+      "gap": 0.00549525,
+      "cutoff": 0.05186066,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 0,
+      "zero_selected_word": "Amsterdam",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 522,
+      "exemplar": "Tunis",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 2,
+      "gap": 0.01837045,
+      "cutoff": 0.05186066,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 0,
+      "zero_selected_word": "Amsterdam",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 523,
+      "exemplar": "Tunisian",
+      "menu": [
+        "Amsterdam",
+        "Australian"
+      ],
+      "winner_state": 0,
+      "gap": 0.09317691,
+      "cutoff": 0.0903089,
+      "selected_idx": 1,
+      "selected_word": "Australian",
+      "status": "auto",
+      "reversed_word": "Australian",
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australian",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 526,
+      "exemplar": "Tunisia",
+      "menu": [
+        "Amsterdam",
+        "Australia"
+      ],
+      "winner_state": 1,
+      "gap": 0.08889415,
+      "cutoff": 0.07764625,
+      "selected_idx": 1,
+      "selected_word": "Australia",
+      "status": "auto",
+      "reversed_word": "Australia",
+      "zero_selected_idx": 1,
+      "zero_selected_word": "Australia",
+      "zero_status": "auto"
+    },
+    {
+      "qid": 527,
+      "exemplar": "Tunis",
+      "menu": [
+        "Amsterdam",
+        "Australia"
+      ],
+      "winner_state": 2,
+      "gap": 0.01837045,
+      "cutoff": 0.05186066,
+      "selected_idx": null,
+      "selected_word": null,
+      "status": "below_cutoff",
+      "reversed_word": null,
+      "zero_selected_idx": 0,
+      "zero_selected_word": "Amsterdam",
+      "zero_status": "auto"
+    }
+  ]
+}
