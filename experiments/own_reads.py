@@ -19,7 +19,6 @@ import jax.numpy as jnp
 import numpy as np
 
 from jepa_play import navigator as nav
-from tools.ro02_probe.fresh import FRESH
 from tools.ro02_probe.probe import PAIRS
 from tools.ro02_probe.rows import DEMONYMS
 
@@ -362,6 +361,8 @@ def main():
 
     training = [[*pair.split(), adj] for pair, adj in zip(PAIRS, DEMONYMS, strict=True)]
     facts = json.loads((ROOT / "notes/results/atlas-facts.json").read_text())
+    from tools.ro02_probe.fresh import FRESH
+
     test_rows = [row.split()[:3] for row in FRESH]
 
     train_names = sorted({w for row in training for w in row})

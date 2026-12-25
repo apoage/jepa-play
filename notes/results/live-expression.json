@@ -1,0 +1,117 @@
+{
+  "seed": 23,
+  "visual_seed": 25,
+  "tile_size": 16,
+  "device": "NVIDIA GeForce RTX 3090",
+  "teacher": "off",
+  "queries_per_pass": 1230,
+  "mode_counts": {
+    "local_familiar": 240,
+    "local_fresh": 330,
+    "connected_clean_fresh": 330,
+    "connected_rotated_checked_fresh": 330
+  },
+  "warmup_per_mode": 10,
+  "measured_passes": 3,
+  "overhead_ratio": 1.25,
+  "overhead_add_seconds": 0.05,
+  "distinct_tile_digests": 7,
+  "passes": [
+    {
+      "pass_index": 0,
+      "order": [
+        "text_only",
+        "with_visuals"
+      ],
+      "text_only": {
+        "producer_seconds": 0.8616666149991943,
+        "queries_per_second": 1427.466236464494,
+        "p50_ms": 0.4417390000526211,
+        "p95_ms": 2.5812049999331053,
+        "drain_seconds": 0.0
+      },
+      "with_visuals": {
+        "producer_seconds": 0.9483927999990556,
+        "queries_per_second": 1296.9309762803184,
+        "p50_ms": 0.46425400068983436,
+        "p95_ms": 2.7351058992280692,
+        "drain_seconds": 0.0001423579997208435
+      },
+      "segments": 1461,
+      "tiles": 1461,
+      "covered_queries": 1230
+    },
+    {
+      "pass_index": 1,
+      "order": [
+        "with_visuals",
+        "text_only"
+      ],
+      "with_visuals": {
+        "producer_seconds": 0.6852441099999851,
+        "queries_per_second": 1794.9807696997595,
+        "p50_ms": 0.48290349968738155,
+        "p95_ms": 1.5389919495646587,
+        "drain_seconds": 0.00011333900147292297
+      },
+      "text_only": {
+        "producer_seconds": 0.5727328209995903,
+        "queries_per_second": 2147.5982428478283,
+        "p50_ms": 0.4483189995880821,
+        "p95_ms": 0.8841049991133328,
+        "drain_seconds": 0.0
+      },
+      "segments": 1461,
+      "tiles": 1461,
+      "covered_queries": 1230
+    },
+    {
+      "pass_index": 2,
+      "order": [
+        "text_only",
+        "with_visuals"
+      ],
+      "text_only": {
+        "producer_seconds": 0.6788471259988,
+        "queries_per_second": 1811.895422242937,
+        "p50_ms": 0.439598999946611,
+        "p95_ms": 1.6307744504047128,
+        "drain_seconds": 0.0
+      },
+      "with_visuals": {
+        "producer_seconds": 0.7199471490002907,
+        "queries_per_second": 1708.4587413228348,
+        "p50_ms": 0.4764340001202072,
+        "p95_ms": 1.3715899500311923,
+        "drain_seconds": 0.0001070079997589346
+      },
+      "segments": 1461,
+      "tiles": 1461,
+      "covered_queries": 1230
+    }
+  ],
+  "medians": {
+    "text_only": {
+      "producer_seconds": 0.6788471259988,
+      "queries_per_second": 1811.895422242937,
+      "p50_ms": 0.4417390000526211,
+      "p95_ms": 1.6307744504047128,
+      "drain_seconds": 0.0
+    },
+    "with_visuals": {
+      "producer_seconds": 0.7199471490002907,
+      "queries_per_second": 1708.4587413228348,
+      "p50_ms": 0.4764340001202072,
+      "p95_ms": 1.5389919495646587,
+      "drain_seconds": 0.00011333900147292297
+    }
+  },
+  "gates": {
+    "answers_match_j24": true,
+    "text_identical_on_off": true,
+    "visual_ids_match_text_ids": true,
+    "distinct_tile_digests_ge_3": true,
+    "producer_overhead_ok": true,
+    "passed": true
+  }
+}

@@ -16,7 +16,25 @@ Later, use the same segment boundaries to synchronize text-to-speech playback wi
 
 **The question.** Can it climb from associations to relations to deduction, and does thinking longer ever beat answering straight away?
 
-## Start here
+## Try the offline navigator
+
+Give it a name and a second name that exemplifies the kind of answer you want.
+The first command fits the small model on 40 familiar triples, then answers
+without the teacher or external store. Paris leads to France and then French.
+The second command uses the local atlas and previously exported Glimmer vectors
+on Terminus. Both commands print each step and write a PPM color tile per segment.
+
+```bash
+OPENBLAS_NUM_THREADS=1 orch-res run gpu -- .venv/bin/python -m experiments.live_expression --demo Paris German --output-dir /tmp/jepa-paris
+OPENBLAS_NUM_THREADS=1 orch-res run gpu -- .venv/bin/python -m experiments.live_expression --demo Reykjavik German --connected --output-dir /tmp/jepa-iceland
+```
+
+The [offline comparison](notes/results/offline-core.md) tests recall, two-step
+plans, unknown names and corrupted adjective links. The [live benchmark](notes/results/live-expression.md)
+checks text and tile coverage and measures producer latency. Colors express
+the predicted state, so two names that play the same role can look alike.
+
+## Browser demos
 
 After a fresh checkout, build the local demo files on Terminus. Fitted parameters stay out of Git.
 

@@ -22,7 +22,6 @@ import numpy as np
 
 from experiments import edge_check, multitoken, own_reads
 from jepa_play import navigator as nav
-from tools.ro02_probe.fresh import FRESH
 from tools.ro02_probe.probe import PAIRS
 from tools.ro02_probe.rows import DEMONYMS
 
@@ -345,6 +344,8 @@ def write_markdown(report, path):
 
 def run(data_root):
     training = [[*pair.split(), adj] for pair, adj in zip(PAIRS, DEMONYMS, strict=True)]
+    from tools.ro02_probe.fresh import FRESH
+
     fresh_rows = [row.split()[:3] for row in FRESH]
 
     train_names = sorted({w for row in training for w in row})

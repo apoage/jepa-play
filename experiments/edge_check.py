@@ -23,7 +23,6 @@ import numpy as np
 
 from experiments import multitoken
 from jepa_play import navigator as nav
-from tools.ro02_probe.fresh import FRESH
 
 ROOT = Path(__file__).resolve().parents[1]
 SEED = 22
@@ -209,6 +208,8 @@ def run(data_root):
     from tools.ro02_probe.rows import DEMONYMS
 
     training = [[*pair.split(), adj] for pair, adj in zip(PAIRS, DEMONYMS, strict=True)]
+    from tools.ro02_probe.fresh import FRESH
+
     test = [row.split()[:3] for row in FRESH]
     facts = json.loads((ROOT / "notes/results/atlas-facts.json").read_text())
 
