@@ -64,6 +64,7 @@ SHUFFLE_SEED = o98.SHUFFLE_SEED
 CLEAN_TOTAL_CALL_BUDGET = 2800
 GOAL_CONFLICT_TEXT = c120.CONFLICT_TEXT
 SOURCE_CONFLICT_TEXT = "I cannot answer: conflicting evidence for source."
+MIDDLE_CONFLICT_TEXT = "I cannot answer: conflicting evidence for intermediate."
 
 
 def run_dual_stream_request(
@@ -82,6 +83,10 @@ def run_dual_stream_request(
     depth: int = DEPTH,
     stream: expr.ExpressionStream | None = None,
     emit_text: Callable[[expr.TextSegment], None] | None = None,
+    middle_guard: Callable[
+        [str, int | None, int | None, list[Any], Callable[[int, str], str | None]],
+        dict[str, Any] | None,
+    ] | None = None,
 ) -> tuple[
     str | None,
     list[expr.TextSegment],
@@ -278,6 +283,55 @@ def run_dual_stream_request(
         source_base_calls = 0
         source_verify_calls = 0
 
+    # Optional default-off intermediate conflict guard immediately before query_live.
+    middle_info: dict[str, Any] | None = None
+    if middle_guard is not None:
+        middle_info = middle_guard(
+            source_name,
+            inferred_source,
+            inferred_goal,
+            source_trace,
+            base_lookup,
+        )
+        if middle_info is not None and middle_info.get("allow") is not True:
+            seg = expr.TextSegment(
+                query_id=query_id,
+                segment_index=0,
+                text=MIDDLE_CONFLICT_TEXT,
+                action=None,
+                key=str(middle_info.get("intermediate") or source_name),
+                returned=None,
+                is_unknown=True,
+            )
+            if emit_text is not None:
+                emit_text(seg)
+            if stream is not None:
+                missing_code = np.asarray(system.navigator.codes[system.missing_state], dtype=np.float32)
+                stream.submit(query_id, 0, missing_code)
+            stage_info = {
+                "conflict_stage": "middle",
+                "goal_status": goal_status,
+                "goal_owners": g_owners,
+                "goal_hit_count": g_hit_count,
+                "goal_skipped": g_skipped,
+                "goal_order": goal_order,
+                "goal_trace": goal_trace,
+                "source_status": source_status,
+                "source_owner": source_owner,
+                "source_owners": source_owners,
+                "source_skipped": source_skipped,
+                "source_order": source_full_order,
+                "source_trace": source_trace,
+                "goal_base_calls": goal_base_calls,
+                "goal_verify_calls": goal_verify_calls,
+                "source_base_calls": source_base_calls,
+                "source_verify_calls": source_verify_calls,
+                "followup_base_calls": 0,
+                "followup_verify_calls": 0,
+                "middle_info": middle_info,
+            }
+            return None, [seg], cache, checker, inferred_source, inferred_goal, stage_info
+
     # 3. Follow-up stage via unchanged live_expression.query_live.
     cache.phase = "followup"
     f_base0, f_ver0 = checker.base_calls, checker.verify_calls
@@ -323,6 +377,8 @@ def run_dual_stream_request(
         "followup_base_calls": followup_base_calls,
         "followup_verify_calls": followup_verify_calls,
     }
+    if middle_info is not None:
+        stage_info["middle_info"] = middle_info
     return ans, segs, cache, checker, inferred_source, inferred_goal, stage_info
 
 
