@@ -51,6 +51,21 @@ The [compact evidence benchmark](notes/results/compact-evidence.md) covers
 that vocabulary. It carries relation information and can veto a lookup.
 Deleting a fact still leaves the navigator unable to retrieve it.
 
+## Compare offline and connected plans
+
+The [plan stream demo](notes/results/plan-stream.md) fits two local actions from
+unlabelled examples. It runs the same 12 synthetic goals with and without
+retrieval. Each text step gets a color tile from the predicted state. A refusal
+shows the starting state. The planner searches a fixed three-step grammar.
+
+```bash
+OPENBLAS_NUM_THREADS=1 XLA_PYTHON_CLIENT_PREALLOCATE=false orch-res run gpu -- .venv/bin/python -m experiments.plan_stream --demo-dir .data/plan-stream --show-text
+```
+
+Open `.data/plan-stream/index.html` to compare each pair. The benchmark rewrites
+its local result files, including timings. Leave off `--show-text` to exclude
+terminal output from the measurement.
+
 ## Browser demos
 
 After a fresh checkout, build the local demo files on Terminus. Fitted parameters stay out of Git.

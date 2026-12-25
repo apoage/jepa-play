@@ -1,0 +1,650 @@
+{
+  "experiment": "J43-plan-stream",
+  "config": {
+    "seed": 62,
+    "n_queries": 12,
+    "dim": 12,
+    "renderer_size": 48,
+    "renderer_seed": 25,
+    "n_restarts": 16,
+    "n_em_rounds": 30,
+    "min_cluster_size": 12,
+    "tie_atol": 1e-12,
+    "angle_threshold_rad": 0.1
+  },
+  "cluster_alignment": [
+    0,
+    1
+  ],
+  "calls": {
+    "offline": 0,
+    "connected": 32
+  },
+  "segments_count": 48,
+  "tiles_count": 48,
+  "routes_represented": [
+    "local_accept",
+    "local_preserved",
+    "offline_abstain",
+    "retrieved_abstain",
+    "retrieved_accept"
+  ],
+  "timing_ms": {
+    "stream_text_ms": 213.72286599944346,
+    "stream_drain_ms": 0.23432699890690856,
+    "stream_total_ms": 213.95719299835037,
+    "control_text_ms": 200.71383500180673
+  },
+  "j42_comparison": {
+    "matches_all_24": true,
+    "mismatches": []
+  },
+  "verdict": {
+    "matches_j42_all_24": true,
+    "matches_control_all_24": true,
+    "offline_calls_zero": true,
+    "local_retrieved_refusal_represented": true,
+    "fifo_and_contiguous": true,
+    "digests_match_sync_rerender": true,
+    "tile_count_matches_segments": true,
+    "pass": true
+  },
+  "records": [
+    {
+      "query_id": 0,
+      "mode": "offline",
+      "query_index": 0,
+      "route": "offline_abstain",
+      "accepted": false,
+      "reason": "angle_veto",
+      "pick": null,
+      "angle_rad": 0.9875156976193321,
+      "calls": 0,
+      "returned_ids": [],
+      "n_segments": 1,
+      "texts": [
+        "I couldn\u2019t find a close enough local plan."
+      ],
+      "digests": [
+        "c1a29f988166088d"
+      ]
+    },
+    {
+      "query_id": 1,
+      "mode": "offline",
+      "query_index": 1,
+      "route": "offline_abstain",
+      "accepted": false,
+      "reason": "angle_veto",
+      "pick": null,
+      "angle_rad": 1.2828686189679277,
+      "calls": 0,
+      "returned_ids": [],
+      "n_segments": 1,
+      "texts": [
+        "I couldn\u2019t find a close enough local plan."
+      ],
+      "digests": [
+        "847ccab7a3da7f6b"
+      ]
+    },
+    {
+      "query_id": 2,
+      "mode": "offline",
+      "query_index": 2,
+      "route": "offline_abstain",
+      "accepted": false,
+      "reason": "angle_veto",
+      "pick": null,
+      "angle_rad": 1.2902209982126012,
+      "calls": 0,
+      "returned_ids": [],
+      "n_segments": 1,
+      "texts": [
+        "I couldn\u2019t find a close enough local plan."
+      ],
+      "digests": [
+        "fd72198f6091ebc4"
+      ]
+    },
+    {
+      "query_id": 3,
+      "mode": "offline",
+      "query_index": 3,
+      "route": "offline_abstain",
+      "accepted": false,
+      "reason": "angle_veto",
+      "pick": null,
+      "angle_rad": 1.154509622659213,
+      "calls": 0,
+      "returned_ids": [],
+      "n_segments": 1,
+      "texts": [
+        "I couldn\u2019t find a close enough local plan."
+      ],
+      "digests": [
+        "1290552128d86213"
+      ]
+    },
+    {
+      "query_id": 4,
+      "mode": "offline",
+      "query_index": 4,
+      "route": "local_accept",
+      "accepted": true,
+      "reason": "accepted",
+      "pick": [
+        1,
+        1,
+        0
+      ],
+      "angle_rad": 0.030727790847460742,
+      "calls": 0,
+      "returned_ids": [],
+      "n_segments": 3,
+      "texts": [
+        "Step 1 \u00b7 Apply local B.",
+        "Step 2 \u00b7 Apply local B.",
+        "Step 3 \u00b7 Apply local A."
+      ],
+      "digests": [
+        "ee53c90ae74e18e8",
+        "0f5f66804d3c8535",
+        "e9cdc1e2c74660fe"
+      ]
+    },
+    {
+      "query_id": 5,
+      "mode": "offline",
+      "query_index": 5,
+      "route": "local_accept",
+      "accepted": true,
+      "reason": "accepted",
+      "pick": [
+        0,
+        1,
+        0
+      ],
+      "angle_rad": 0.04000440131792057,
+      "calls": 0,
+      "returned_ids": [],
+      "n_segments": 3,
+      "texts": [
+        "Step 1 \u00b7 Apply local A.",
+        "Step 2 \u00b7 Apply local B.",
+        "Step 3 \u00b7 Apply local A."
+      ],
+      "digests": [
+        "3d0e4f0ddd7b508c",
+        "79e8eeb89f99b4bc",
+        "7bd6eb79935a358f"
+      ]
+    },
+    {
+      "query_id": 6,
+      "mode": "offline",
+      "query_index": 6,
+      "route": "offline_abstain",
+      "accepted": false,
+      "reason": "angle_veto",
+      "pick": null,
+      "angle_rad": 0.6381420035882478,
+      "calls": 0,
+      "returned_ids": [],
+      "n_segments": 1,
+      "texts": [
+        "I couldn\u2019t find a close enough local plan."
+      ],
+      "digests": [
+        "146ed63c48dd4315"
+      ]
+    },
+    {
+      "query_id": 7,
+      "mode": "offline",
+      "query_index": 7,
+      "route": "local_accept",
+      "accepted": true,
+      "reason": "accepted",
+      "pick": [
+        0,
+        0,
+        0
+      ],
+      "angle_rad": 0.037018829108737834,
+      "calls": 0,
+      "returned_ids": [],
+      "n_segments": 3,
+      "texts": [
+        "Step 1 \u00b7 Apply local A.",
+        "Step 2 \u00b7 Apply local A.",
+        "Step 3 \u00b7 Apply local A."
+      ],
+      "digests": [
+        "4b105e5ec6869bb5",
+        "014b9431541b92c7",
+        "cd4732d6fe5e141a"
+      ]
+    },
+    {
+      "query_id": 8,
+      "mode": "offline",
+      "query_index": 8,
+      "route": "offline_abstain",
+      "accepted": false,
+      "reason": "angle_veto",
+      "pick": null,
+      "angle_rad": 0.8753556103428657,
+      "calls": 0,
+      "returned_ids": [],
+      "n_segments": 1,
+      "texts": [
+        "I couldn\u2019t find a close enough local plan."
+      ],
+      "digests": [
+        "4ea67dc958f7ad8a"
+      ]
+    },
+    {
+      "query_id": 9,
+      "mode": "offline",
+      "query_index": 9,
+      "route": "local_accept",
+      "accepted": true,
+      "reason": "accepted",
+      "pick": [
+        1,
+        0,
+        0
+      ],
+      "angle_rad": 0.02933930165990383,
+      "calls": 0,
+      "returned_ids": [],
+      "n_segments": 3,
+      "texts": [
+        "Step 1 \u00b7 Apply local B.",
+        "Step 2 \u00b7 Apply local A.",
+        "Step 3 \u00b7 Apply local A."
+      ],
+      "digests": [
+        "64bcdf65064f2d81",
+        "486adfac8570a8c8",
+        "9089db9b7688900f"
+      ]
+    },
+    {
+      "query_id": 10,
+      "mode": "offline",
+      "query_index": 10,
+      "route": "offline_abstain",
+      "accepted": false,
+      "reason": "angle_veto",
+      "pick": null,
+      "angle_rad": 0.8402126892145925,
+      "calls": 0,
+      "returned_ids": [],
+      "n_segments": 1,
+      "texts": [
+        "I couldn\u2019t find a close enough local plan."
+      ],
+      "digests": [
+        "7c1f6f1c9d66164b"
+      ]
+    },
+    {
+      "query_id": 11,
+      "mode": "offline",
+      "query_index": 11,
+      "route": "offline_abstain",
+      "accepted": false,
+      "reason": "angle_veto",
+      "pick": null,
+      "angle_rad": 0.8539068470764389,
+      "calls": 0,
+      "returned_ids": [],
+      "n_segments": 1,
+      "texts": [
+        "I couldn\u2019t find a close enough local plan."
+      ],
+      "digests": [
+        "47cb7486bd392891"
+      ]
+    },
+    {
+      "query_id": 12,
+      "mode": "connected",
+      "query_index": 0,
+      "route": "retrieved_accept",
+      "accepted": true,
+      "reason": "accepted",
+      "pick": [
+        "op_3",
+        0,
+        0
+      ],
+      "angle_rad": 0.05274123640887207,
+      "calls": 4,
+      "returned_ids": [
+        "op_3",
+        "op_0",
+        "op_31",
+        "op_13"
+      ],
+      "n_segments": 3,
+      "texts": [
+        "Step 1 \u00b7 Apply external op_3.",
+        "Step 2 \u00b7 Apply local A.",
+        "Step 3 \u00b7 Apply local A."
+      ],
+      "digests": [
+        "879508cedfd7baea",
+        "ee7fc1698e4fe4bd",
+        "e0911aac82552930"
+      ]
+    },
+    {
+      "query_id": 13,
+      "mode": "connected",
+      "query_index": 1,
+      "route": "retrieved_accept",
+      "accepted": true,
+      "reason": "accepted",
+      "pick": [
+        "op_25",
+        1,
+        0
+      ],
+      "angle_rad": 0.02956429231873043,
+      "calls": 4,
+      "returned_ids": [
+        "op_4",
+        "op_7",
+        "op_25",
+        "op_0"
+      ],
+      "n_segments": 3,
+      "texts": [
+        "Step 1 \u00b7 Apply external op_25.",
+        "Step 2 \u00b7 Apply local B.",
+        "Step 3 \u00b7 Apply local A."
+      ],
+      "digests": [
+        "b44a207e4eb38166",
+        "cb3582b9dcf44e56",
+        "ff6c844c22f722be"
+      ]
+    },
+    {
+      "query_id": 14,
+      "mode": "connected",
+      "query_index": 2,
+      "route": "retrieved_accept",
+      "accepted": true,
+      "reason": "accepted",
+      "pick": [
+        "op_4",
+        1,
+        1
+      ],
+      "angle_rad": 0.03424610000700035,
+      "calls": 4,
+      "returned_ids": [
+        "op_10",
+        "op_18",
+        "op_23",
+        "op_4"
+      ],
+      "n_segments": 3,
+      "texts": [
+        "Step 1 \u00b7 Apply external op_4.",
+        "Step 2 \u00b7 Apply local B.",
+        "Step 3 \u00b7 Apply local B."
+      ],
+      "digests": [
+        "3597f8c359e6934f",
+        "361bdc437215e3fd",
+        "c68441b2fe4c74ee"
+      ]
+    },
+    {
+      "query_id": 15,
+      "mode": "connected",
+      "query_index": 3,
+      "route": "retrieved_abstain",
+      "accepted": false,
+      "reason": "angle_veto",
+      "pick": null,
+      "angle_rad": 0.3024153201448753,
+      "calls": 4,
+      "returned_ids": [
+        "op_23",
+        "op_7",
+        "op_15",
+        "op_30"
+      ],
+      "n_segments": 1,
+      "texts": [
+        "I\u2019m still uncertain after checking the store."
+      ],
+      "digests": [
+        "1290552128d86213"
+      ]
+    },
+    {
+      "query_id": 16,
+      "mode": "connected",
+      "query_index": 4,
+      "route": "local_preserved",
+      "accepted": true,
+      "reason": "local_preserved",
+      "pick": [
+        "local",
+        1,
+        1,
+        0
+      ],
+      "angle_rad": 0.030727790847460742,
+      "calls": 0,
+      "returned_ids": [],
+      "n_segments": 3,
+      "texts": [
+        "Step 1 \u00b7 Apply local B.",
+        "Step 2 \u00b7 Apply local B.",
+        "Step 3 \u00b7 Apply local A."
+      ],
+      "digests": [
+        "ee53c90ae74e18e8",
+        "0f5f66804d3c8535",
+        "e9cdc1e2c74660fe"
+      ]
+    },
+    {
+      "query_id": 17,
+      "mode": "connected",
+      "query_index": 5,
+      "route": "local_preserved",
+      "accepted": true,
+      "reason": "local_preserved",
+      "pick": [
+        "local",
+        0,
+        1,
+        0
+      ],
+      "angle_rad": 0.04000440131792057,
+      "calls": 0,
+      "returned_ids": [],
+      "n_segments": 3,
+      "texts": [
+        "Step 1 \u00b7 Apply local A.",
+        "Step 2 \u00b7 Apply local B.",
+        "Step 3 \u00b7 Apply local A."
+      ],
+      "digests": [
+        "3d0e4f0ddd7b508c",
+        "79e8eeb89f99b4bc",
+        "7bd6eb79935a358f"
+      ]
+    },
+    {
+      "query_id": 18,
+      "mode": "connected",
+      "query_index": 6,
+      "route": "retrieved_abstain",
+      "accepted": false,
+      "reason": "angle_veto",
+      "pick": null,
+      "angle_rad": 0.4360586119691375,
+      "calls": 4,
+      "returned_ids": [
+        "op_8",
+        "op_18",
+        "op_5",
+        "op_9"
+      ],
+      "n_segments": 1,
+      "texts": [
+        "I\u2019m still uncertain after checking the store."
+      ],
+      "digests": [
+        "146ed63c48dd4315"
+      ]
+    },
+    {
+      "query_id": 19,
+      "mode": "connected",
+      "query_index": 7,
+      "route": "local_preserved",
+      "accepted": true,
+      "reason": "local_preserved",
+      "pick": [
+        "local",
+        0,
+        0,
+        0
+      ],
+      "angle_rad": 0.037018829108737834,
+      "calls": 0,
+      "returned_ids": [],
+      "n_segments": 3,
+      "texts": [
+        "Step 1 \u00b7 Apply local A.",
+        "Step 2 \u00b7 Apply local A.",
+        "Step 3 \u00b7 Apply local A."
+      ],
+      "digests": [
+        "4b105e5ec6869bb5",
+        "014b9431541b92c7",
+        "cd4732d6fe5e141a"
+      ]
+    },
+    {
+      "query_id": 20,
+      "mode": "connected",
+      "query_index": 8,
+      "route": "retrieved_abstain",
+      "accepted": false,
+      "reason": "angle_veto",
+      "pick": null,
+      "angle_rad": 0.5451091488291598,
+      "calls": 4,
+      "returned_ids": [
+        "op_12",
+        "op_19",
+        "op_19",
+        "op_10"
+      ],
+      "n_segments": 1,
+      "texts": [
+        "I\u2019m still uncertain after checking the store."
+      ],
+      "digests": [
+        "4ea67dc958f7ad8a"
+      ]
+    },
+    {
+      "query_id": 21,
+      "mode": "connected",
+      "query_index": 9,
+      "route": "local_preserved",
+      "accepted": true,
+      "reason": "local_preserved",
+      "pick": [
+        "local",
+        1,
+        0,
+        0
+      ],
+      "angle_rad": 0.02933930165990383,
+      "calls": 0,
+      "returned_ids": [],
+      "n_segments": 3,
+      "texts": [
+        "Step 1 \u00b7 Apply local B.",
+        "Step 2 \u00b7 Apply local A.",
+        "Step 3 \u00b7 Apply local A."
+      ],
+      "digests": [
+        "64bcdf65064f2d81",
+        "486adfac8570a8c8",
+        "9089db9b7688900f"
+      ]
+    },
+    {
+      "query_id": 22,
+      "mode": "connected",
+      "query_index": 10,
+      "route": "retrieved_abstain",
+      "accepted": false,
+      "reason": "angle_veto",
+      "pick": null,
+      "angle_rad": 0.7070439517489782,
+      "calls": 4,
+      "returned_ids": [
+        "op_9",
+        "op_20",
+        "op_13",
+        "op_15"
+      ],
+      "n_segments": 1,
+      "texts": [
+        "I\u2019m still uncertain after checking the store."
+      ],
+      "digests": [
+        "7c1f6f1c9d66164b"
+      ]
+    },
+    {
+      "query_id": 23,
+      "mode": "connected",
+      "query_index": 11,
+      "route": "retrieved_accept",
+      "accepted": true,
+      "reason": "accepted",
+      "pick": [
+        "op_26",
+        0,
+        1
+      ],
+      "angle_rad": 0.02928834067192022,
+      "calls": 4,
+      "returned_ids": [
+        "op_19",
+        "op_26",
+        "op_8",
+        "op_20"
+      ],
+      "n_segments": 3,
+      "texts": [
+        "Step 1 \u00b7 Apply external op_26.",
+        "Step 2 \u00b7 Apply local A.",
+        "Step 3 \u00b7 Apply local B."
+      ],
+      "digests": [
+        "01e0dd45f955bd17",
+        "d9e8fbb4906a58c2",
+        "4f2b08278decfefb"
+      ]
+    }
+  ]
+}
