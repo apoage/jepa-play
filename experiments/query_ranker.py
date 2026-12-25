@@ -217,6 +217,8 @@ def collect_exact_training_examples(
     completions: list[tuple[tuple[str, str], tuple[str, str]]],
     hyp_outcomes: list[int],
     trusted_price: int,
+    *,
+    group_counts: list[int] | None = None,
 ) -> tuple[list[np.ndarray], list[float], int]:
     """Enumerate distinct reachable nonunanimous subsets and supervise every split.
 
@@ -268,6 +270,7 @@ def collect_exact_training_examples(
         record_this_mask = mask not in visited_masks
         if record_this_mask:
             visited_masks.add(mask)
+        mask_action_count = 0
 
         for a_idx in range(n_actions):
             if (used >> a_idx) & 1:
@@ -294,9 +297,13 @@ def collect_exact_training_examples(
                 )
                 xs.append(feat)
                 ys.append(target)
+                mask_action_count += 1
             for b_mask in buckets.values():
                 if (b_mask, new_used) not in seen_states:
                     stack.append((b_mask, new_used))
+
+        if record_this_mask and group_counts is not None:
+            group_counts.append(mask_action_count)
 
     return xs, ys, len(visited_masks)
 
