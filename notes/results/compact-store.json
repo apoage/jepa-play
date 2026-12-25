@@ -1,0 +1,8478 @@
+{
+  "experiment": "J156-compact-store",
+  "config": {
+    "j91_seeds": [
+      23,
+      25,
+      31
+    ],
+    "shuffle_seed": 96,
+    "snapshot_schema": "j156-compact-store-v1",
+    "snapshot_max_bytes": 16384,
+    "isolated_root_contents": [
+      "j91/navigator.npz",
+      "snapshot.json"
+    ],
+    "query_mode": "cold_no_reply"
+  },
+  "snapshot_meta": {
+    "bytes": 5294,
+    "sha256": "9bb04dd6b39af6b896d7e1da98175d4bbe614180fc73a168c392333549b4e0c0",
+    "sha256_build2": "9bb04dd6b39af6b896d7e1da98175d4bbe614180fc73a168c392333549b4e0c0",
+    "deterministic": true,
+    "n_keys": 166,
+    "n_withheld": 38,
+    "n_vetoed_dest_keys": 19
+  },
+  "structural_parity": {
+    "n_keys": 166,
+    "raw_lookup_parity": true,
+    "tombstone_parity": true,
+    "presence_parity": true,
+    "veto_parity": true
+  },
+  "summaries": {
+    "full": {
+      "total": 330,
+      "correct": 130,
+      "abstain": 200,
+      "wrong": 0,
+      "wrong_facts": 0,
+      "vetoed": 38,
+      "callbacks": 46,
+      "conflicts_flagged": 0,
+      "role_checks": 330,
+      "raw_reads": 1300,
+      "membership_checks": 1300,
+      "visuals_ok": true
+    },
+    "isolated": {
+      "total": 330,
+      "correct": 130,
+      "abstain": 200,
+      "wrong": 0,
+      "wrong_facts": 0,
+      "vetoed": 38,
+      "callbacks": 46,
+      "conflicts_flagged": 0,
+      "role_checks": 330,
+      "raw_reads": 1300,
+      "membership_checks": 1300,
+      "visuals_ok": true
+    }
+  },
+  "parity": {
+    "full_vs_isolated_mismatches": 0,
+    "j148_mismatches": 0
+  },
+  "gates": {
+    "snapshot_size_ok": true,
+    "deterministic_across_two_builds": true,
+    "expected_166_keys": true,
+    "structural_parity": true,
+    "full_reload_record_parity": true,
+    "j148_replay_parity": true,
+    "score_130_correct_200_abstain_0_wrong": true,
+    "visuals_complete": true,
+    "no_query_time_evidence_or_vector_reads": true
+  },
+  "all_pass": true,
+  "isolated_records": [
+    {
+      "qid": 240,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Kabul",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Tirana"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 241,
+      "out": "correct",
+      "ans": "Afghan",
+      "exp": "Afghan",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Afghanistan -> Afghan"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 242,
+      "out": "correct",
+      "ans": "Afghanistan",
+      "exp": "Afghanistan",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Kabul -> Afghanistan"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 243,
+      "out": "correct",
+      "ans": "Afghan",
+      "exp": "Afghan",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Kabul -> Afghanistan",
+        "step 1: op 1 on Afghanistan -> Afghan"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 244,
+      "out": "correct",
+      "ans": "Afghanistan",
+      "exp": "Afghanistan",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Afghan -> Afghanistan"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 245,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Kabul",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Tirana"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 246,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Tirana",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 247,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Albanian",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 248,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Albania",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 249,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Albanian",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 250,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Albania",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 251,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Tirana",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 252,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Algiers",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Luanda"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 253,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Algerian",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 254,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Algeria",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 255,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Algerian",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 256,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Algeria",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 257,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Algiers",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Luanda"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 258,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Luanda",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Yerevan"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 259,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Angolan",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 260,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Angola",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 261,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Angolan",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 262,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Angola",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 263,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Luanda",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Yerevan"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 264,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Yerevan",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 265,
+      "out": "correct",
+      "ans": "Armenian",
+      "exp": "Armenian",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Armenia -> Armenian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 266,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Armenia",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 267,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Armenian",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 268,
+      "out": "correct",
+      "ans": "Armenia",
+      "exp": "Armenia",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Armenian -> Armenia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 269,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Yerevan",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 270,
+      "out": "correct",
+      "ans": "Baku",
+      "exp": "Baku",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 2 on Azerbaijan -> Baku"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 271,
+      "out": "correct",
+      "ans": "Azerbaijani",
+      "exp": "Azerbaijani",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Azerbaijan -> Azerbaijani"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 272,
+      "out": "correct",
+      "ans": "Azerbaijan",
+      "exp": "Azerbaijan",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Baku -> Azerbaijan"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 273,
+      "out": "correct",
+      "ans": "Azerbaijani",
+      "exp": "Azerbaijani",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Baku -> Azerbaijan",
+        "step 1: op 1 on Azerbaijan -> Azerbaijani"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 274,
+      "out": "correct",
+      "ans": "Azerbaijan",
+      "exp": "Azerbaijan",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Azerbaijani -> Azerbaijan"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 275,
+      "out": "correct",
+      "ans": "Baku",
+      "exp": "Baku",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Azerbaijani -> Azerbaijan",
+        "step 1: op 2 on Azerbaijan -> Baku"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 276,
+      "out": "correct",
+      "ans": "Dhaka",
+      "exp": "Dhaka",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 2 on Bangladesh -> Dhaka"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 277,
+      "out": "correct",
+      "ans": "Bangladeshi",
+      "exp": "Bangladeshi",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Bangladesh -> Bangladeshi"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 278,
+      "out": "correct",
+      "ans": "Bangladesh",
+      "exp": "Bangladesh",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Dhaka -> Bangladesh"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 279,
+      "out": "correct",
+      "ans": "Bangladeshi",
+      "exp": "Bangladeshi",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Dhaka -> Bangladesh",
+        "step 1: op 1 on Bangladesh -> Bangladeshi"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 280,
+      "out": "correct",
+      "ans": "Bangladesh",
+      "exp": "Bangladesh",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Bangladeshi -> Bangladesh"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 281,
+      "out": "correct",
+      "ans": "Dhaka",
+      "exp": "Dhaka",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Bangladeshi -> Bangladesh",
+        "step 1: op 2 on Bangladesh -> Dhaka"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 282,
+      "out": "correct",
+      "ans": "Minsk",
+      "exp": "Minsk",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 2 on Belarus -> Minsk"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 283,
+      "out": "correct",
+      "ans": "Belarusian",
+      "exp": "Belarusian",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Belarus -> Belarusian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 284,
+      "out": "correct",
+      "ans": "Belarus",
+      "exp": "Belarus",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Minsk -> Belarus"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 285,
+      "out": "correct",
+      "ans": "Belarusian",
+      "exp": "Belarusian",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Minsk -> Belarus",
+        "step 1: op 1 on Belarus -> Belarusian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 286,
+      "out": "correct",
+      "ans": "Belarus",
+      "exp": "Belarus",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Belarusian -> Belarus"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 287,
+      "out": "correct",
+      "ans": "Minsk",
+      "exp": "Minsk",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Belarusian -> Belarus",
+        "step 1: op 2 on Belarus -> Minsk"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 288,
+      "out": "correct",
+      "ans": "Sofia",
+      "exp": "Sofia",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 2 on Bulgaria -> Sofia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 289,
+      "out": "correct",
+      "ans": "Bulgarian",
+      "exp": "Bulgarian",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Bulgaria -> Bulgarian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 290,
+      "out": "correct",
+      "ans": "Bulgaria",
+      "exp": "Bulgaria",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Sofia -> Bulgaria"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 291,
+      "out": "correct",
+      "ans": "Bulgarian",
+      "exp": "Bulgarian",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Sofia -> Bulgaria",
+        "step 1: op 1 on Bulgaria -> Bulgarian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 292,
+      "out": "correct",
+      "ans": "Bulgaria",
+      "exp": "Bulgaria",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Bulgarian -> Bulgaria"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 293,
+      "out": "correct",
+      "ans": "Sofia",
+      "exp": "Sofia",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Bulgarian -> Bulgaria",
+        "step 1: op 2 on Bulgaria -> Sofia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 294,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Zagreb",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Nicosia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 295,
+      "out": "correct",
+      "ans": "Croatian",
+      "exp": "Croatian",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Croatia -> Croatian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 296,
+      "out": "correct",
+      "ans": "Croatia",
+      "exp": "Croatia",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Zagreb -> Croatia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 297,
+      "out": "correct",
+      "ans": "Croatian",
+      "exp": "Croatian",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Zagreb -> Croatia",
+        "step 1: op 1 on Croatia -> Croatian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 298,
+      "out": "correct",
+      "ans": "Croatia",
+      "exp": "Croatia",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Croatian -> Croatia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 299,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Zagreb",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Nicosia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 300,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Nicosia",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 301,
+      "out": "correct",
+      "ans": "Cypriot",
+      "exp": "Cypriot",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Cyprus -> Cypriot"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 302,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Cyprus",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 303,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Cypriot",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 304,
+      "out": "correct",
+      "ans": "Cyprus",
+      "exp": "Cyprus",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Cypriot -> Cyprus"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 305,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Nicosia",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 306,
+      "out": "correct",
+      "ans": "Quito",
+      "exp": "Quito",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 2 on Ecuador -> Quito"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 307,
+      "out": "correct",
+      "ans": "Ecuadorian",
+      "exp": "Ecuadorian",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Ecuador -> Ecuadorian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 308,
+      "out": "correct",
+      "ans": "Ecuador",
+      "exp": "Ecuador",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Quito -> Ecuador"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 309,
+      "out": "correct",
+      "ans": "Ecuadorian",
+      "exp": "Ecuadorian",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Quito -> Ecuador",
+        "step 1: op 1 on Ecuador -> Ecuadorian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 310,
+      "out": "correct",
+      "ans": "Ecuador",
+      "exp": "Ecuador",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Ecuadorian -> Ecuador"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 311,
+      "out": "correct",
+      "ans": "Quito",
+      "exp": "Quito",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Ecuadorian -> Ecuador",
+        "step 1: op 2 on Ecuador -> Quito"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 312,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Tallinn",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Tbilisi"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 313,
+      "out": "correct",
+      "ans": "Estonian",
+      "exp": "Estonian",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Estonia -> Estonian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 314,
+      "out": "correct",
+      "ans": "Estonia",
+      "exp": "Estonia",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Tallinn -> Estonia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 315,
+      "out": "correct",
+      "ans": "Estonian",
+      "exp": "Estonian",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Tallinn -> Estonia",
+        "step 1: op 1 on Estonia -> Estonian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 316,
+      "out": "correct",
+      "ans": "Estonia",
+      "exp": "Estonia",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Estonian -> Estonia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 317,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Tallinn",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Tbilisi"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 318,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Tbilisi",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Accra"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 319,
+      "out": "correct",
+      "ans": "Georgian",
+      "exp": "Georgian",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Georgia -> Georgian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 320,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Georgia",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 321,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Georgian",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 322,
+      "out": "correct",
+      "ans": "Georgia",
+      "exp": "Georgia",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Georgian -> Georgia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 323,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Tbilisi",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Accra"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 324,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Accra",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 325,
+      "out": "correct",
+      "ans": "Ghanaian",
+      "exp": "Ghanaian",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Ghana -> Ghanaian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 326,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Ghana",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 327,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Ghanaian",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 328,
+      "out": "correct",
+      "ans": "Ghana",
+      "exp": "Ghana",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Ghanaian -> Ghana"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 329,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Accra",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 330,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Tegucigalpa",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 331,
+      "out": "correct",
+      "ans": "Honduran",
+      "exp": "Honduran",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Honduras -> Honduran"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 332,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Honduras",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 333,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Honduran",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 334,
+      "out": "correct",
+      "ans": "Honduras",
+      "exp": "Honduras",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Honduran -> Honduras"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 335,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Tegucigalpa",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 336,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Reykjavik",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 337,
+      "out": "correct",
+      "ans": "Icelandic",
+      "exp": "Icelandic",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Iceland -> Icelandic"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 338,
+      "out": "correct",
+      "ans": "Iceland",
+      "exp": "Iceland",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Reykjavik -> Iceland"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 339,
+      "out": "correct",
+      "ans": "Icelandic",
+      "exp": "Icelandic",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Reykjavik -> Iceland",
+        "step 1: op 1 on Iceland -> Icelandic"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 340,
+      "out": "correct",
+      "ans": "Iceland",
+      "exp": "Iceland",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Icelandic -> Iceland"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 341,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Reykjavik",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 342,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Kingston",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Amman"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 343,
+      "out": "correct",
+      "ans": "Jamaican",
+      "exp": "Jamaican",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Jamaica -> Jamaican"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 344,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Jamaica",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 345,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Jamaican",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 346,
+      "out": "correct",
+      "ans": "Jamaica",
+      "exp": "Jamaica",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Jamaican -> Jamaica"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 347,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Kingston",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Amman"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 348,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Amman",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Astana"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 349,
+      "out": "correct",
+      "ans": "Jordanian",
+      "exp": "Jordanian",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Jordan -> Jordanian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 350,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Jordan",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 351,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Jordanian",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 352,
+      "out": "correct",
+      "ans": "Jordan",
+      "exp": "Jordan",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Jordanian -> Jordan"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 353,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Amman",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Astana"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 354,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Astana",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 355,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Kazakh",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 356,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Kazakhstan",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 357,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Kazakh",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 358,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Kazakhstan",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 359,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Astana",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 360,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Vientiane",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 361,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Laotian",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 362,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Laos",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 363,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Laotian",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 364,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Laos",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 365,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Vientiane",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 366,
+      "out": "correct",
+      "ans": "Riga",
+      "exp": "Riga",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 2 on Latvia -> Riga"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 367,
+      "out": "correct",
+      "ans": "Latvian",
+      "exp": "Latvian",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Latvia -> Latvian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 368,
+      "out": "correct",
+      "ans": "Latvia",
+      "exp": "Latvia",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Riga -> Latvia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 369,
+      "out": "correct",
+      "ans": "Latvian",
+      "exp": "Latvian",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Riga -> Latvia",
+        "step 1: op 1 on Latvia -> Latvian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 370,
+      "out": "correct",
+      "ans": "Latvia",
+      "exp": "Latvia",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Latvian -> Latvia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 371,
+      "out": "correct",
+      "ans": "Riga",
+      "exp": "Riga",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Latvian -> Latvia",
+        "step 1: op 2 on Latvia -> Riga"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 372,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Beirut",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Tripoli"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 373,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Lebanese",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 374,
+      "out": "correct",
+      "ans": "Lebanon",
+      "exp": "Lebanon",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Beirut -> Lebanon"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 375,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Lebanese",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Australia 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 376,
+      "out": "correct",
+      "ans": "Lebanon",
+      "exp": "Lebanon",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Lebanese -> Lebanon"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 377,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Beirut",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Tripoli"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 378,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Tripoli",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 379,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Libyan",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 380,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Libya",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 381,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Libyan",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 382,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Libya",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 383,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Tripoli",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 384,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Vilnius",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 385,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Lithuanian",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 386,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Lithuania",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Australia 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 387,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Lithuanian",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Australia 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 388,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Lithuania",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 389,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Vilnius",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 390,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Antananarivo",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 391,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Malagasy",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 392,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Madagascar",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 393,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Malagasy",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 394,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Madagascar",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 395,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Antananarivo",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 396,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Valletta",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Chisinau"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 397,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Maltese",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 398,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Malta",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 399,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Maltese",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 400,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Malta",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 401,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Valletta",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Chisinau"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 402,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Chisinau",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 403,
+      "out": "correct",
+      "ans": "Moldovan",
+      "exp": "Moldovan",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Moldova -> Moldovan"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 404,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Moldova",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 405,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Moldovan",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 406,
+      "out": "correct",
+      "ans": "Moldova",
+      "exp": "Moldova",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Moldovan -> Moldova"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 407,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Chisinau",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 408,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Ulaanbaatar",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Rabat"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 409,
+      "out": "correct",
+      "ans": "Mongolian",
+      "exp": "Mongolian",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Mongolia -> Mongolian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 410,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Mongolia",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 411,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Mongolian",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 412,
+      "out": "correct",
+      "ans": "Mongolia",
+      "exp": "Mongolia",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Mongolian -> Mongolia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 413,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Ulaanbaatar",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Rabat"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 414,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Rabat",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 415,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Moroccan",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 416,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Morocco",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 417,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Moroccan",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 418,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Morocco",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 419,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Rabat",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 420,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Windhoek",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 421,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Namibian",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 422,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Namibia",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 423,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Namibian",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 424,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Namibia",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 425,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Windhoek",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 426,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Kathmandu",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Managua"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 427,
+      "out": "correct",
+      "ans": "Nepalese",
+      "exp": "Nepalese",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Nepal -> Nepalese"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 428,
+      "out": "correct",
+      "ans": "Nepal",
+      "exp": "Nepal",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Kathmandu -> Nepal"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 429,
+      "out": "correct",
+      "ans": "Nepalese",
+      "exp": "Nepalese",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Kathmandu -> Nepal",
+        "step 1: op 1 on Nepal -> Nepalese"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 430,
+      "out": "correct",
+      "ans": "Nepal",
+      "exp": "Nepal",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Nepalese -> Nepal"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 431,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Kathmandu",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Managua"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 432,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Managua",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Abuja"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 433,
+      "out": "correct",
+      "ans": "Nicaraguan",
+      "exp": "Nicaraguan",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Nicaragua -> Nicaraguan"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 434,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Nicaragua",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 435,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Nicaraguan",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 436,
+      "out": "correct",
+      "ans": "Nicaragua",
+      "exp": "Nicaragua",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Nicaraguan -> Nicaragua"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 437,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Managua",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Abuja"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 438,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Abuja",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 439,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Nigerian",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 440,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Nigeria",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 441,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Nigerian",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 442,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Nigeria",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 443,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Abuja",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 444,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Muscat",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 445,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Omani",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 446,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Oman",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 447,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Omani",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 448,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Oman",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 449,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Muscat",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 450,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Asunci\u00f3n",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 451,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Paraguayan",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 452,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Paraguay",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 453,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Paraguayan",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 454,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Paraguay",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 455,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Asunci\u00f3n",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 456,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Manila",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 457,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Filipino",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 458,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Philippines",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 459,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Filipino",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 460,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Philippines",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 461,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Manila",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 462,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Doha",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Kigali"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 463,
+      "out": "correct",
+      "ans": "Qatari",
+      "exp": "Qatari",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Qatar -> Qatari"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 464,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Qatar",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 465,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Qatari",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 466,
+      "out": "correct",
+      "ans": "Qatar",
+      "exp": "Qatar",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Qatari -> Qatar"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 467,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Doha",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Kigali"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 468,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Kigali",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 469,
+      "out": "correct",
+      "ans": "Rwandan",
+      "exp": "Rwandan",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Rwanda -> Rwandan"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 470,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Rwanda",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 471,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Rwandan",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 472,
+      "out": "correct",
+      "ans": "Rwanda",
+      "exp": "Rwanda",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Rwandan -> Rwanda"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 473,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Kigali",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 474,
+      "out": "correct",
+      "ans": "Edinburgh",
+      "exp": "Edinburgh",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 2 on Scotland -> Edinburgh"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 475,
+      "out": "correct",
+      "ans": "Scottish",
+      "exp": "Scottish",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Scotland -> Scottish"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 476,
+      "out": "correct",
+      "ans": "Scotland",
+      "exp": "Scotland",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Edinburgh -> Scotland"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 477,
+      "out": "correct",
+      "ans": "Scottish",
+      "exp": "Scottish",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Edinburgh -> Scotland",
+        "step 1: op 1 on Scotland -> Scottish"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 478,
+      "out": "correct",
+      "ans": "Scotland",
+      "exp": "Scotland",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Scottish -> Scotland"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 479,
+      "out": "correct",
+      "ans": "Edinburgh",
+      "exp": "Edinburgh",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Scottish -> Scotland",
+        "step 1: op 2 on Scotland -> Edinburgh"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 480,
+      "out": "correct",
+      "ans": "Dakar",
+      "exp": "Dakar",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 2 on Senegal -> Dakar"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 481,
+      "out": "correct",
+      "ans": "Senegalese",
+      "exp": "Senegalese",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Senegal -> Senegalese"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 482,
+      "out": "correct",
+      "ans": "Senegal",
+      "exp": "Senegal",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Dakar -> Senegal"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 483,
+      "out": "correct",
+      "ans": "Senegalese",
+      "exp": "Senegalese",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Dakar -> Senegal",
+        "step 1: op 1 on Senegal -> Senegalese"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 484,
+      "out": "correct",
+      "ans": "Senegal",
+      "exp": "Senegal",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Senegalese -> Senegal"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 485,
+      "out": "correct",
+      "ans": "Dakar",
+      "exp": "Dakar",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Senegalese -> Senegal",
+        "step 1: op 2 on Senegal -> Dakar"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 486,
+      "out": "correct",
+      "ans": "Bratislava",
+      "exp": "Bratislava",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 2 on Slovakia -> Bratislava"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 487,
+      "out": "correct",
+      "ans": "Slovak",
+      "exp": "Slovak",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Slovakia -> Slovak"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 488,
+      "out": "correct",
+      "ans": "Slovakia",
+      "exp": "Slovakia",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Bratislava -> Slovakia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 489,
+      "out": "correct",
+      "ans": "Slovak",
+      "exp": "Slovak",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Bratislava -> Slovakia",
+        "step 1: op 1 on Slovakia -> Slovak"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 490,
+      "out": "correct",
+      "ans": "Slovakia",
+      "exp": "Slovakia",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Slovak -> Slovakia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 491,
+      "out": "correct",
+      "ans": "Bratislava",
+      "exp": "Bratislava",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Slovak -> Slovakia",
+        "step 1: op 2 on Slovakia -> Bratislava"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 492,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Ljubljana",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Khartoum"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 493,
+      "out": "correct",
+      "ans": "Slovenian",
+      "exp": "Slovenian",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Slovenia -> Slovenian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 494,
+      "out": "correct",
+      "ans": "Slovenia",
+      "exp": "Slovenia",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Ljubljana -> Slovenia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 495,
+      "out": "correct",
+      "ans": "Slovenian",
+      "exp": "Slovenian",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Ljubljana -> Slovenia",
+        "step 1: op 1 on Slovenia -> Slovenian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 496,
+      "out": "correct",
+      "ans": "Slovenia",
+      "exp": "Slovenia",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Slovenian -> Slovenia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 497,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Ljubljana",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Khartoum"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 498,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Khartoum",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 499,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Sudanese",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 500,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Sudan",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 501,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Sudanese",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 502,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Sudan",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 503,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Khartoum",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 504,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Bern",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Damascus"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 505,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Swiss",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 506,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Switzerland",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 507,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Swiss",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 508,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Switzerland",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 509,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Bern",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Damascus"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 510,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Damascus",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 511,
+      "out": "correct",
+      "ans": "Syrian",
+      "exp": "Syrian",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Syria -> Syrian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 512,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Syria",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 513,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Syrian",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 514,
+      "out": "correct",
+      "ans": "Syria",
+      "exp": "Syria",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Syrian -> Syria"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 515,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Damascus",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 516,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Taipei",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 517,
+      "out": "correct",
+      "ans": "Taiwanese",
+      "exp": "Taiwanese",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Taiwan -> Taiwanese"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 518,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Taiwan",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 519,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Taiwanese",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 520,
+      "out": "correct",
+      "ans": "Taiwan",
+      "exp": "Taiwan",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Taiwanese -> Taiwan"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 521,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Taipei",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 522,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Dodoma",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 523,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Tanzanian",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 524,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Tanzania",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 525,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Tanzanian",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 526,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Tanzania",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 527,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Dodoma",
+      "rsn": "unknown_goal",
+      "v": 0,
+      "cb": 1,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "Which example matches what you want? 0: Amsterdam 1: Australia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 528,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Tunis",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Kampala"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 529,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Tunisian",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 530,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Tunisia",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 531,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Tunisian",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 532,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Tunisia",
+      "rsn": "ordinary_missing",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I do not have enough knowledge to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 533,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Tunis",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Kampala"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 534,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Kampala",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 535,
+      "out": "correct",
+      "ans": "Ugandan",
+      "exp": "Ugandan",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Uganda -> Ugandan"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 536,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Uganda",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 537,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Ugandan",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 538,
+      "out": "correct",
+      "ans": "Uganda",
+      "exp": "Uganda",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Ugandan -> Uganda"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 539,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Kampala",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 540,
+      "out": "correct",
+      "ans": "Tashkent",
+      "exp": "Tashkent",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 2 on Uzbekistan -> Tashkent"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 541,
+      "out": "correct",
+      "ans": "Uzbek",
+      "exp": "Uzbek",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Uzbekistan -> Uzbek"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 542,
+      "out": "correct",
+      "ans": "Uzbekistan",
+      "exp": "Uzbekistan",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Tashkent -> Uzbekistan"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 543,
+      "out": "correct",
+      "ans": "Uzbek",
+      "exp": "Uzbek",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Tashkent -> Uzbekistan",
+        "step 1: op 1 on Uzbekistan -> Uzbek"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 544,
+      "out": "correct",
+      "ans": "Uzbekistan",
+      "exp": "Uzbekistan",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Uzbek -> Uzbekistan"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 545,
+      "out": "correct",
+      "ans": "Tashkent",
+      "exp": "Tashkent",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Uzbek -> Uzbekistan",
+        "step 1: op 2 on Uzbekistan -> Tashkent"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 546,
+      "out": "correct",
+      "ans": "Caracas",
+      "exp": "Caracas",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 2 on Venezuela -> Caracas"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 547,
+      "out": "correct",
+      "ans": "Venezuelan",
+      "exp": "Venezuelan",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Venezuela -> Venezuelan"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 548,
+      "out": "correct",
+      "ans": "Venezuela",
+      "exp": "Venezuela",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Caracas -> Venezuela"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 549,
+      "out": "correct",
+      "ans": "Venezuelan",
+      "exp": "Venezuelan",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Caracas -> Venezuela",
+        "step 1: op 1 on Venezuela -> Venezuelan"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 550,
+      "out": "correct",
+      "ans": "Venezuela",
+      "exp": "Venezuela",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Venezuelan -> Venezuela"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 551,
+      "out": "correct",
+      "ans": "Caracas",
+      "exp": "Caracas",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Venezuelan -> Venezuela",
+        "step 1: op 2 on Venezuela -> Caracas"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 552,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Cardiff",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Lusaka"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 553,
+      "out": "correct",
+      "ans": "Welsh",
+      "exp": "Welsh",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Wales -> Welsh"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 554,
+      "out": "correct",
+      "ans": "Wales",
+      "exp": "Wales",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Cardiff -> Wales"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 555,
+      "out": "correct",
+      "ans": "Welsh",
+      "exp": "Welsh",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 2,
+      "vo": 1,
+      "txt": [
+        "step 0: op 3 on Cardiff -> Wales",
+        "step 1: op 1 on Wales -> Welsh"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "qid": 556,
+      "out": "correct",
+      "ans": "Wales",
+      "exp": "Wales",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Welsh -> Wales"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 557,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Cardiff",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Lusaka"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 558,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Lusaka",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Harare"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 559,
+      "out": "correct",
+      "ans": "Zambian",
+      "exp": "Zambian",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Zambia -> Zambian"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 560,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Zambia",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 561,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Zambian",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 562,
+      "out": "correct",
+      "ans": "Zambia",
+      "exp": "Zambia",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Zambian -> Zambia"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 563,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Lusaka",
+      "rsn": "unverified_goal_role",
+      "v": 1,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 0,
+      "mc": 0,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "abstained: unverified goal role for Harare"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 564,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Harare",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 565,
+      "out": "correct",
+      "ans": "Zimbabwean",
+      "exp": "Zimbabwean",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 1 on Zimbabwe -> Zimbabwean"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 566,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Zimbabwe",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 567,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Zimbabwean",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 568,
+      "out": "correct",
+      "ans": "Zimbabwe",
+      "exp": "Zimbabwe",
+      "rsn": "answered",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 4,
+      "mc": 4,
+      "wf": 0,
+      "nf": 1,
+      "vo": 1,
+      "txt": [
+        "step 0: op 0 on Zimbabwean -> Zimbabwe"
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "qid": 569,
+      "out": "abstain",
+      "ans": null,
+      "exp": "Harare",
+      "rsn": "evidence_withheld",
+      "v": 0,
+      "cb": 0,
+      "cf": 0,
+      "rc": 1,
+      "rr": 5,
+      "mc": 5,
+      "wf": 0,
+      "nf": 0,
+      "vo": 1,
+      "txt": [
+        "I could not verify the evidence needed to answer this request."
+      ],
+      "tk": [
+        [
+          0,
+          0
+        ]
+      ]
+    }
+  ],
+  "sparse_full_overrides": []
+}
