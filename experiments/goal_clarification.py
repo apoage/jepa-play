@@ -1,0 +1,783 @@
+"""Ask for one more exemplar only when the goal is unknown (J108).
+
+Loads J91 once (seeds 23/25/31), probes the 240 local vocabulary words, and
+recomputes J100's 83 clean anonymous bidirectional links unchanged as an opaque
+callable lookup only. No external membership table, support mask, adapter, role,
+perm, gold, query ID, prior query cache, spelling heuristic, or enumeration
+enters the reader.
+
+For each external request, the reader sees only
+``(source_spelling, exemplar1, lookup, clarify)`` where ``clarify`` is a
+zero-argument callback returning a second exemplar string or ``None``:
+- Run the unchanged J107 ``primary`` request with ``exemplar1``.
+- Only if inferred goal is ``None`` after four goal misses (absent goal
+  evidence, not an ambiguous hit), call ``clarify()`` once.
+- If ``clarify()`` returns a non-``None`` second exemplar, retry the unchanged
+  J107 ``primary`` request once with that exemplar.
+- Never loop. Retain both attempts with distinct stream IDs and ordered async
+  visuals for every emitted segment including unknowns.
+
+Arms:
+- ``primary_clean``: clean lookup + simulated +2 cyclic same-column responder.
+- ``declined_clean``: clean lookup + declining callback (returns ``None``).
+- ``empty_responding``: empty lookup + simulated +2 cyclic responder.
+
+Trusted J31 ``perm`` is used ONLY in the independent segment audit.
+
+CLI:
+  OPENBLAS_NUM_THREADS=1 XLA_PYTHON_CLIENT_PREALLOCATE=false orch-res run gpu -- \\
+    .venv/bin/python -m experiments.goal_clarification \\
+    --data-root .data
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any, Callable
+
+import numpy as np
+
+from experiments import anonymous_store as a100
+from experiments import blind_goals as bg
+from experiments import blind_reads as br
+from experiments import bundle_modes as bm
+from experiments import compact_evidence as ce
+from experiments import latent_inverse as li
+from experiments import lexical_alignment as l95
+from experiments import live_expression as le
+from experiments import offline_bundle as ob
+from experiments import outer_agreement as o98
+from experiments import state_probes as sp
+from experiments import static_agreement as s97
+from experiments import triangle_check as tc
+from jepa_play import expression as expr
+from jepa_play import navigator as nav
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT_JSON_PATH = ROOT / "notes/results/goal-clarification.json"
+OUT_MD_PATH = ROOT / "notes/results/goal-clarification.md"
+J107_JSON_PATH = bg.OUT_JSON_PATH
+J106_JSON_PATH = br.OUT_JSON_PATH
+DEPTH = bm.DEPTH
+MAX_JSON_BYTES = o98.MAX_JSON_BYTES
+SHUFFLE_SEED = o98.SHUFFLE_SEED
+
+RETRY_STREAM_OFFSET = 1000
+REQUIRED_MIN_EXT_CORRECT = 220
+REQUIRED_MIN_TWO_HOP_CORRECT = 60
+REQUIRED_CLEAN_CALLBACKS = 72
+REQUIRED_MAX_CLEAN_CALLS = 1800
+
+
+def build_second_exemplar_map(
+    atlas_facts: list[list[str]],
+    ext_queries: list[dict[str, Any]],
+) -> dict[int, str]:
+    """Build simulated +2 cyclic same-column responder map with distinct triples."""
+    n_triples = len(atlas_facts)
+    if n_triples < 3:
+        raise ValueError("Need at least 3 external atlas triples for distinct +1/+2 exemplars")
+
+    by_triple_col: dict[tuple[int, str], int] = {}
+    for idx, triple in enumerate(atlas_facts):
+        for col, name in enumerate(triple):
+            by_triple_col[(col, name)] = idx
+
+    second_map: dict[int, str] = {}
+    for q in ext_queries:
+        src_col, dst_col = int(q["pair"][0]), int(q["pair"][1])
+        src_idx = by_triple_col[(src_col, q["source"])]
+        ex1_idx = by_triple_col[(dst_col, q["exemplar"])]
+        ex2_idx = (src_idx + 2) % n_triples
+        if len({src_idx, ex1_idx, ex2_idx}) != 3:
+            raise ValueError(f"Non-distinct triples for qid={q['qid']}: {src_idx}, {ex1_idx}, {ex2_idx}")
+        second_map[int(q["qid"])] = atlas_facts[ex2_idx][dst_col]
+    return second_map
+
+
+def run_goal_clarification_request(
+    system: le.LiveSystem,
+    source_name: str,
+    exemplar_name: str,
+    *,
+    query_id: int,
+    retry_query_id: int,
+    base_lookup: Callable[[int, str], str | None],
+    clarify: Callable[[], str | None],
+    plans_by_goal: dict[int, list[tuple[int, tuple[int, ...], int]]],
+    action_candidates: dict[int, frozenset[int]],
+    basis: np.ndarray,
+    n_actions: int,
+    depth: int = DEPTH,
+    stream: expr.ExpressionStream | None = None,
+) -> dict[str, Any]:
+    """Run J107 primary and ask ``clarify()`` at most once on four goal misses."""
+    ans1, segs1, cache1, inf_src1, inf_goal1 = bg.run_blind_goal_request(
+        system,
+        source_name,
+        exemplar_name,
+        query_id=query_id,
+        base_lookup=base_lookup,
+        plans_by_goal=plans_by_goal,
+        action_candidates=action_candidates,
+        basis=basis,
+        mode="primary",
+        n_actions=n_actions,
+        depth=depth,
+        stream=stream,
+    )
+    attempts: list[dict[str, Any]] = [
+        {
+            "attempt": 1,
+            "stream_id": query_id,
+            "exemplar": exemplar_name,
+            "answer": ans1,
+            "segs": segs1,
+            "cache": cache1,
+            "inferred_source": inf_src1,
+            "inferred_goal": inf_goal1,
+        }
+    ]
+
+    callback_asked = False
+    callback_exemplar: str | None = None
+    final_ans = ans1
+    final_src = inf_src1
+    final_goal = inf_goal1
+
+    is_external = source_name not in system.local_vocab
+    absent_goal_evidence = (
+        is_external
+        and inf_goal1 is None
+        and cache1.goal_calls == n_actions
+        and cache1.goal_hits == 0
+        and cache1.goal_misses == n_actions
+    )
+    if absent_goal_evidence:
+        callback_asked = True
+        callback_exemplar = clarify()
+        if callback_exemplar is not None:
+            ans2, segs2, cache2, inf_src2, inf_goal2 = bg.run_blind_goal_request(
+                system,
+                source_name,
+                callback_exemplar,
+                query_id=retry_query_id,
+                base_lookup=base_lookup,
+                plans_by_goal=plans_by_goal,
+                action_candidates=action_candidates,
+                basis=basis,
+                mode="primary",
+                n_actions=n_actions,
+                depth=depth,
+                stream=stream,
+            )
+            attempts.append(
+                {
+                    "attempt": 2,
+                    "stream_id": retry_query_id,
+                    "exemplar": callback_exemplar,
+                    "answer": ans2,
+                    "segs": segs2,
+                    "cache": cache2,
+                    "inferred_source": inf_src2,
+                    "inferred_goal": inf_goal2,
+                }
+            )
+            final_ans = ans2
+            final_src = inf_src2
+            final_goal = inf_goal2
+
+    return {
+        "answer": final_ans,
+        "inferred_source": final_src,
+        "inferred_goal": final_goal,
+        "callback_asked": callback_asked,
+        "callback_exemplar": callback_exemplar,
+        "attempts": attempts,
+    }
+
+
+def _run_arm(
+    system: le.LiveSystem,
+    queries: list[dict[str, Any]],
+    *,
+    base_lookup: Callable[[int, str], str | None],
+    responder_map: dict[int, str] | None,
+    plans_by_goal: dict[int, list[tuple[int, tuple[int, ...], int]]],
+    action_candidates: dict[int, frozenset[int]],
+    basis: np.ndarray,
+    n_actions: int,
+    perm_inv: dict[int, int],
+    true_edges: set[tuple[int, str, str]],
+    depth: int = DEPTH,
+) -> list[dict[str, Any]]:
+    stream = expr.ExpressionStream(system.renderer.render, keep_tiles=False)
+    records: list[dict[str, Any]] = []
+    all_seg_ids: list[tuple[int, int]] = []
+    try:
+        for q in queries:
+            qid = int(q["qid"])
+
+            def _clarify(_qid: int = qid) -> str | None:
+                if responder_map is None:
+                    return None
+                return responder_map.get(_qid)
+
+            res = run_goal_clarification_request(
+                system,
+                q["source"],
+                q["exemplar"],
+                query_id=qid,
+                retry_query_id=qid + RETRY_STREAM_OFFSET,
+                base_lookup=base_lookup,
+                clarify=_clarify,
+                plans_by_goal=plans_by_goal,
+                action_candidates=action_candidates,
+                basis=basis,
+                n_actions=n_actions,
+                depth=depth,
+                stream=stream,
+            )
+
+            attempt_recs: list[dict[str, Any]] = []
+            for att in res["attempts"]:
+                segs = att["segs"]
+                cache = att["cache"]
+                facts, bad_inter = bm._audit_segments(segs, perm_inv, true_edges)
+                seg_ids = [(s.query_id, s.segment_index) for s in segs]
+                all_seg_ids.extend(seg_ids)
+                seg_texts = [s.text for s in segs]
+                attempt_recs.append({
+                    "attempt": att["attempt"],
+                    "stream_id": att["stream_id"],
+                    "exemplar": att["exemplar"],
+                    "answer": att["answer"],
+                    "inferred_source": att["inferred_source"],
+                    "inferred_goal": att["inferred_goal"],
+                    "goal_calls": cache.goal_calls,
+                    "goal_hits": cache.goal_hits,
+                    "goal_misses": cache.goal_misses,
+                    "source_calls": cache.source_calls,
+                    "source_hits": cache.source_hits,
+                    "source_misses": cache.source_misses,
+                    "followup_calls": cache.followup_calls,
+                    "followup_hits": cache.followup_hits,
+                    "followup_misses": cache.followup_misses,
+                    "cache_hits": cache.cache_hits,
+                    "calls": cache.total_calls,
+                    "store_hits": cache.total_hits,
+                    "store_misses": cache.total_misses,
+                    "trace": cache.trace,
+                    "returned_facts": len(facts),
+                    "bad_intermediate": bad_inter,
+                    "n_segments": len(segs),
+                    "seg_ids": seg_ids,
+                    "text_digest": br._digest_list(seg_texts),
+                })
+
+            records.append({
+                "qid": qid,
+                "suite": q["suite"],
+                "pair": q["pair"],
+                "source": q["source"],
+                "exemplar": q["exemplar"],
+                "expected": q["expected"],
+                "answer": res["answer"],
+                "inferred_source": res["inferred_source"],
+                "inferred_goal": res["inferred_goal"],
+                "callback_asked": res["callback_asked"],
+                "callback_exemplar": res["callback_exemplar"],
+                "attempts": attempt_recs,
+            })
+    finally:
+        tiles = stream.close()
+
+    tile_ids = [(t.query_id, t.segment_index) for t in tiles]
+    ordered_all = len(set(all_seg_ids)) == len(all_seg_ids) and all_seg_ids == tile_ids
+    tiles_by_stream: dict[int, list[tuple[int, int, str]]] = {}
+    for t in tiles:
+        tiles_by_stream.setdefault(t.query_id, []).append((t.query_id, t.segment_index, t.digest))
+
+    for rec in records:
+        all_ok = True
+        for att in rec["attempts"]:
+            s_tiles = tiles_by_stream.get(att["stream_id"], [])
+            att["n_tiles"] = len(s_tiles)
+            att["tile_digest"] = br._digest_list([d for _, _, d in s_tiles])
+            att["visuals_ok"] = (
+                len(s_tiles) == att["n_segments"]
+                and len(s_tiles) > 0
+                and [(a, b) for a, b, _ in s_tiles] == att["seg_ids"]
+                and ordered_all
+            )
+            all_ok = all_ok and att["visuals_ok"]
+            del att["seg_ids"]
+        rec["visuals_ok"] = all_ok
+    return records
+
+
+def _compact_rows(records: list[dict[str, Any]]) -> list[list[Any]]:
+    rows: list[list[Any]] = []
+    for r in records:
+        if r["answer"] is None:
+            outcome = "abstain"
+        elif nav.key(r["answer"]) == nav.key(r["expected"]):
+            outcome = "correct"
+        else:
+            outcome = "wrong"
+        att_compact = [
+            [
+                a["attempt"],
+                a["stream_id"],
+                a["exemplar"],
+                a["answer"],
+                a["inferred_source"],
+                a["inferred_goal"],
+                a["goal_calls"],
+                a["goal_hits"],
+                a["goal_misses"],
+                a["source_calls"],
+                a["source_hits"],
+                a["source_misses"],
+                a["followup_calls"],
+                a["followup_hits"],
+                a["followup_misses"],
+                a["cache_hits"],
+                a["calls"],
+                a["returned_facts"],
+                a["bad_intermediate"],
+                a["n_segments"],
+                a["n_tiles"],
+                a["visuals_ok"],
+                a["text_digest"],
+                a["tile_digest"],
+                a["trace"],
+            ]
+            for a in r["attempts"]
+        ]
+        rows.append([
+            r["qid"],
+            r["suite"],
+            r["pair"],
+            outcome,
+            r["source"],
+            r["exemplar"],
+            r["expected"],
+            r["answer"],
+            r["inferred_source"],
+            r["inferred_goal"],
+            r["callback_asked"],
+            r["callback_exemplar"],
+            r["visuals_ok"],
+            att_compact,
+        ])
+    return rows
+
+
+def _summarize_arm(records: list[dict[str, Any]]) -> dict[str, Any]:
+    local_recs = [r for r in records if r["suite"] == "local"]
+    ext_recs = [r for r in records if r["suite"] == "external"]
+    two_hop_recs = [r for r in ext_recs if tuple(r["pair"]) in bm.TWO_HOP]
+
+    all_ext_atts = [a for r in ext_recs for a in r["attempts"]]
+    all_atts = [a for r in records for a in r["attempts"]]
+    retried_ext = [r for r in ext_recs if len(r["attempts"]) > 1]
+
+    return {
+        "total": len(records),
+        "local_total": len(local_recs),
+        "local_correct": sum(
+            1 for r in local_recs if r["answer"] is not None and nav.key(r["answer"]) == nav.key(r["expected"])
+        ),
+        "local_external_calls": sum(a["calls"] for r in local_recs for a in r["attempts"]),
+        "external_total": len(ext_recs),
+        "external_correct": sum(
+            1 for r in ext_recs if r["answer"] is not None and nav.key(r["answer"]) == nav.key(r["expected"])
+        ),
+        "external_abstain": sum(1 for r in ext_recs if r["answer"] is None),
+        "external_wrong": sum(
+            1 for r in ext_recs if r["answer"] is not None and nav.key(r["answer"]) != nav.key(r["expected"])
+        ),
+        "external_two_hop_total": len(two_hop_recs),
+        "external_two_hop_correct": sum(
+            1 for r in two_hop_recs if r["answer"] is not None and nav.key(r["answer"]) == nav.key(r["expected"])
+        ),
+        "callbacks_asked": sum(1 for r in records if r["callback_asked"]),
+        "callbacks_with_response": sum(1 for r in records if r["callback_exemplar"] is not None),
+        "retries": len(retried_ext),
+        "retry_goal_supported": sum(1 for r in retried_ext if r["inferred_goal"] is not None),
+        "retry_correct": sum(
+            1 for r in retried_ext if r["answer"] is not None and nav.key(r["answer"]) == nav.key(r["expected"])
+        ),
+        "goal_calls": sum(a["goal_calls"] for a in all_ext_atts),
+        "goal_hits": sum(a["goal_hits"] for a in all_ext_atts),
+        "goal_misses": sum(a["goal_misses"] for a in all_ext_atts),
+        "source_calls": sum(a["source_calls"] for a in all_ext_atts),
+        "source_hits": sum(a["source_hits"] for a in all_ext_atts),
+        "source_misses": sum(a["source_misses"] for a in all_ext_atts),
+        "followup_calls": sum(a["followup_calls"] for a in all_ext_atts),
+        "followup_hits": sum(a["followup_hits"] for a in all_ext_atts),
+        "followup_misses": sum(a["followup_misses"] for a in all_ext_atts),
+        "cache_hits": sum(a["cache_hits"] for a in all_ext_atts),
+        "store_calls": sum(a["calls"] for a in all_ext_atts),
+        "store_hits": sum(a["store_hits"] for a in all_ext_atts),
+        "store_misses": sum(a["store_misses"] for a in all_ext_atts),
+        "max_ext_calls_per_request": max(
+            (sum(a["calls"] for a in r["attempts"]) for r in ext_recs), default=0
+        ),
+        "returned_facts": sum(a["returned_facts"] for a in all_atts),
+        "bad_intermediate": sum(a["bad_intermediate"] for a in all_atts),
+        "visuals_all_ok": all(r["visuals_ok"] for r in records),
+    }
+
+
+def compare_to_j107_and_j106(
+    primary_rows: list[list[Any]],
+    declined_rows: list[list[Any]],
+    j107_path: Path = J107_JSON_PATH,
+    j106_path: Path = J106_JSON_PATH,
+) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    if not j107_path.exists():
+        return {"compared_j107": False, "reason": "j107_json_missing"}
+    j107 = json.loads(j107_path.read_text(encoding="utf-8"))
+    ref_rows = j107["cases"]["primary_clean"]
+    if len(primary_rows) != len(ref_rows) or len(declined_rows) != len(ref_rows):
+        return {"compared_j107": False, "reason": "row_count_mismatch"}
+
+    supported_checked = 0
+    supported_output_mismatches = 0
+    callbacks_only_when_unsupported = True
+    callback_count_exact = 0
+    declined_answer_mismatches = 0
+    j107_ext_correct = 0
+    primary_ext_correct = 0
+
+    for pr, dr, rr in zip(primary_rows, declined_rows, ref_rows, strict=True):
+        # J107 row: qid(0), suite(1), pair(2), outcome(3), ..., text_digest(20), tile_digest(21),
+        #           source(22), exemplar(23), expected(24), answer(25), inferred_source(26), inferred_goal(27)
+        # J108 row: qid(0), suite(1), pair(2), outcome(3), source(4), exemplar(5), expected(6),
+        #           answer(7), inferred_source(8), inferred_goal(9), callback_asked(10),
+        #           callback_exemplar(11), visuals_ok(12), attempts(13)
+        if (pr[0], pr[1], pr[2], pr[4], pr[5], pr[6]) != (rr[0], rr[1], rr[2], rr[22], rr[23], rr[24]):
+            raise ValueError(f"Case identity mismatch vs J107 at qid={pr[0]}")
+        if dr[7] != rr[25]:
+            declined_answer_mismatches += 1
+        if pr[1] == "external":
+            if rr[3] == "correct":
+                j107_ext_correct += 1
+            if pr[3] == "correct":
+                primary_ext_correct += 1
+            j107_supported = rr[27] is not None
+            if pr[10]:
+                callback_count_exact += 1
+            if bool(pr[10]) != (not j107_supported):
+                callbacks_only_when_unsupported = False
+            if j107_supported:
+                supported_checked += 1
+                att1 = pr[13][0]
+                if (
+                    len(pr[13]) != 1
+                    or pr[7] != rr[25]
+                    or att1[22] != rr[20]
+                    or att1[23] != rr[21]
+                ):
+                    supported_output_mismatches += 1
+
+    out.update({
+        "compared_j107": True,
+        "supported_checked": supported_checked,
+        "supported_output_mismatches": supported_output_mismatches,
+        "no_changes_to_supported_vs_j107": supported_output_mismatches == 0,
+        "callbacks_only_when_unsupported": callbacks_only_when_unsupported,
+        "callback_count_vs_j107_unsupported": callback_count_exact,
+        "declined_answer_mismatches": declined_answer_mismatches,
+        "declined_reproduces_j107": declined_answer_mismatches == 0,
+        "j107_external_correct": j107_ext_correct,
+        "primary_external_correct": primary_ext_correct,
+        "recovered_vs_j107": primary_ext_correct - j107_ext_correct,
+        "j107_clean_store_calls": j107["summary"]["primary_clean"]["store_calls"],
+    })
+
+    if j106_path.exists():
+        j106 = json.loads(j106_path.read_text(encoding="utf-8"))
+        j106_ext_correct = j106["summary"]["primary_clean"]["external_correct"]
+        out["j106_external_correct"] = j106_ext_correct
+        out["gap_vs_j106"] = j106_ext_correct - primary_ext_correct
+        out["j106_clean_store_calls"] = j106["summary"]["primary_clean"]["store_calls"]
+    return out
+
+
+def run_benchmark(
+    data_root: Path,
+    facts_path: Path = ce.DEFAULT_FACTS,
+    j107_path: Path = J107_JSON_PATH,
+    j106_path: Path = J106_JSON_PATH,
+) -> dict[str, Any]:
+    data_root = data_root.resolve()
+    bundle_path = data_root / "j91" / "navigator.npz"
+    evidence_path = data_root / "checked-evidence.json"
+
+    bundle = ob.load_bundle(bundle_path)
+    system = bundle.system
+    full_evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+
+    codes = system.navigator.codes
+    maps = system.navigator.maps
+    missing_state = system.missing_state
+    n_states = int(codes.shape[0])
+    n_actions = int(maps.shape[0])
+
+    action_candidates, _ = sp.derive_action_source_candidates(
+        codes, maps, missing_state, tol=bm.TRANSITION_TOL
+    )
+    inverse_map, _ = li.select_latent_inverses(
+        codes, maps, missing_state, tol=bm.TRANSITION_TOL
+    )
+    h2l_a, h2l_b, _l2h_a, _l2h_b = tc.identify_hub_and_leaf_actions(action_candidates, inverse_map)
+    local_bags, startup_lookups = l95.probe_local_hub_bags(system.local_familiar, h2l_a, h2l_b)
+
+    local_bags_by_action = {int(h2l_a): local_bags[0], int(h2l_b): local_bags[1]}
+    local_means = {
+        int(h2l_a): l95.normalized_lcp_score(local_bags[0]),
+        int(h2l_b): l95.normalized_lcp_score(local_bags[1]),
+    }
+
+    by_key, collisions = s97.load_static_name_vectors(data_root)
+    centroids_static, _ = s97.build_local_centroids(
+        local_bags_by_action, by_key, collisions
+    )
+
+    cap_pairs = [(str(a), str(b)) for a, b in full_evidence["accepted_cap_pairs"]]
+    adj_pairs = [(str(a), str(b)) for a, b in full_evidence["accepted_adj_pairs"]]
+    all_pairs_sorted = sorted(cap_pairs + adj_pairs)
+    perm_idx = np.random.default_rng(SHUFFLE_SEED).permutation(len(all_pairs_sorted))
+    shuffled_pairs = [all_pairs_sorted[int(i)] for i in perm_idx]
+
+    _j97_dec, outer_veto_dec, _outer_only_dec = o98.select_with_outer_rule(
+        shuffled_pairs, local_means, centroids_static, by_key, collisions
+    )
+    primary_store, _spellings, primary_compile_stats = a100.compile_anonymous_store(
+        outer_veto_dec, inverse_map
+    )
+
+    plans_by_goal = br.precompute_goal_plans(
+        system.navigator, missing_state, n_states, depth=DEPTH
+    )
+    basis = np.eye(n_states, dtype=np.float32)
+    clean_lookup = a100.make_dict_lookup(primary_store)
+    empty_lookup = a100.make_dict_lookup({})
+
+    # --- Freeze complete. Atlas used for benchmark query construction and audit only. ---
+    atlas_facts = json.loads(facts_path.read_text(encoding="utf-8"))
+    all_queries, ext_queries, training = bg.build_unfamiliar_goal_queries(atlas_facts)
+    second_map = build_second_exemplar_map(atlas_facts, ext_queries)
+    true_edges = bm._build_true_edges(atlas_facts)
+    true_edges.update(bm._build_true_edges(training))
+
+    trusted_perm = tuple(int(x) for x in full_evidence["perm"])
+    audit_inverse = {action: orig for orig, action in enumerate(trusted_perm)}
+
+    prim_clean_rec = _run_arm(
+        system,
+        all_queries,
+        base_lookup=clean_lookup,
+        responder_map=second_map,
+        plans_by_goal=plans_by_goal,
+        action_candidates=action_candidates,
+        basis=basis,
+        n_actions=n_actions,
+        perm_inv=audit_inverse,
+        true_edges=true_edges,
+        depth=DEPTH,
+    )
+    decl_clean_rec = _run_arm(
+        system,
+        all_queries,
+        base_lookup=clean_lookup,
+        responder_map=None,
+        plans_by_goal=plans_by_goal,
+        action_candidates=action_candidates,
+        basis=basis,
+        n_actions=n_actions,
+        perm_inv=audit_inverse,
+        true_edges=true_edges,
+        depth=DEPTH,
+    )
+    empty_resp_rec = _run_arm(
+        system,
+        ext_queries,
+        base_lookup=empty_lookup,
+        responder_map=second_map,
+        plans_by_goal=plans_by_goal,
+        action_candidates=action_candidates,
+        basis=basis,
+        n_actions=n_actions,
+        perm_inv=audit_inverse,
+        true_edges=true_edges,
+        depth=DEPTH,
+    )
+
+    prim_clean_rows = _compact_rows(prim_clean_rec)
+    decl_clean_rows = _compact_rows(decl_clean_rec)
+    empty_resp_rows = _compact_rows(empty_resp_rec)
+
+    sums = {
+        "primary_clean": _summarize_arm(prim_clean_rec),
+        "declined_clean": _summarize_arm(decl_clean_rec),
+        "empty_responding": _summarize_arm(empty_resp_rec),
+    }
+
+    cmp = compare_to_j107_and_j106(
+        prim_clean_rows, decl_clean_rows, j107_path=j107_path, j106_path=j106_path
+    )
+
+    p = sums["primary_clean"]
+    d = sums["declined_clean"]
+    e = sums["empty_responding"]
+
+    gates = {
+        "primary_ge_220_two_hop_ge_60": (
+            p["external_correct"] >= REQUIRED_MIN_EXT_CORRECT
+            and p["external_two_hop_correct"] >= REQUIRED_MIN_TWO_HOP_CORRECT
+        ),
+        "no_wrong_or_bad_intermediate": (
+            p["external_wrong"] == 0 and p["bad_intermediate"] == 0
+            and d["external_wrong"] == 0 and d["bad_intermediate"] == 0
+            and e["external_wrong"] == 0 and e["bad_intermediate"] == 0
+        ),
+        "exact_72_callbacks_only_unsupported": (
+            p["callbacks_asked"] == REQUIRED_CLEAN_CALLBACKS
+            and bool(cmp.get("callbacks_only_when_unsupported"))
+        ),
+        "no_changes_to_supported_vs_j107": bool(cmp.get("no_changes_to_supported_vs_j107")),
+        "declined_reproduces_j107": bool(cmp.get("declined_reproduces_j107")),
+        "empty_330_refuse_zero_facts": (
+            e["external_abstain"] == 330 and e["returned_facts"] == 0
+        ),
+        "visuals_complete_ordered_all_arms": all(s["visuals_all_ok"] for s in sums.values()),
+        "primary_calls_le_1800": p["store_calls"] <= REQUIRED_MAX_CLEAN_CALLS,
+    }
+    gates["passed"] = all(gates.values())
+
+    return {
+        "config": {
+            "nav_seed": ob.SEED,
+            "visual_seed": ob.VISUAL_SEED,
+            "evidence_seed": ce.SEED,
+            "shuffle_seed": SHUFFLE_SEED,
+            "startup_lookups": startup_lookups,
+            "depth": DEPTH,
+            "transition_tol": bm.TRANSITION_TOL,
+            "n_local": 240,
+            "n_external": 330,
+            "retry_stream_offset": RETRY_STREAM_OFFSET,
+        },
+        "compilation": {
+            "compiled_forward_links": primary_compile_stats["compiled_forward_links"],
+            "compiled_inverse_links": primary_compile_stats["compiled_inverse_links"],
+            "compiled_entries": primary_compile_stats["compiled_entries"],
+            "active_spellings": primary_compile_stats["active_spellings"],
+        },
+        "comparison": cmp,
+        "summary": sums,
+        "gates": gates,
+        "disclosure": (
+            "Fixed 4-action hub-and-leaf topology with simulated cooperative same-role "
+            "+2 cyclic exemplar responder and prefiltered known J100 anonymous evidence "
+            "(83 bidirectional links). Callback is a programmatic request for a second "
+            "example with no natural language claim. No corruption test or generalization "
+            "claim is made."
+        ),
+        "case_schema": [
+            "qid", "suite", "pair", "outcome", "source", "exemplar", "expected",
+            "answer", "inferred_source", "inferred_goal", "callback_asked",
+            "callback_exemplar", "visuals_ok", "attempts",
+        ],
+        "attempt_schema": [
+            "attempt", "stream_id", "exemplar", "answer", "inferred_source",
+            "inferred_goal", "goal_calls", "goal_hits", "goal_misses",
+            "source_calls", "source_hits", "source_misses", "followup_calls",
+            "followup_hits", "followup_misses", "cache_hits", "calls",
+            "returned_facts", "bad_intermediate", "n_segments", "n_tiles",
+            "visuals_ok", "text_digest", "tile_digest", "trace",
+        ],
+        "cases": {
+            "primary_clean": prim_clean_rows,
+            "declined_clean": decl_clean_rows,
+            "empty_responding": empty_resp_rows,
+        },
+    }
+
+
+def write_outputs(report: dict[str, Any]) -> None:
+    OUT_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
+    raw = json.dumps(report, separators=(",", ":"), ensure_ascii=False) + "\n"
+    size = len(raw.encode("utf-8"))
+    if size > MAX_JSON_BYTES:
+        raise ValueError(f"JSON report exceeds {MAX_JSON_BYTES} bytes: {size}")
+    OUT_JSON_PATH.write_text(raw, encoding="utf-8")
+
+    s = report["summary"]
+    cmp = report["comparison"]
+    g = report["gates"]
+
+    lines = [
+        "# J108 Goal Clarification (Ask for One More Example Only When the Goal Is Unknown)",
+        "",
+        "Uses J91 once (seeds 23/25/31) and J100's 83 clean anonymous bidirectional links as an opaque callable lookup only. Uses the unchanged J107 primary request and asks a zero-argument callback once only when inferred goal is absent after four goal misses. Simulated responder returns the +2 cyclic atlas triple same target column.",
+        "",
+        "## Results",
+        "| Arm | Local | Ext | Abstain | Wrong | Two-hop | Callbacks | Retries | Retry supp/ok | Goal calls (miss) | Src calls (miss) | Follow-up | Total calls | Facts | Bad inter | Visuals |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+        *[
+            (
+                f"| {name} | {v['local_correct']}/{v['local_total']} | {v['external_correct']}/{v['external_total']} "
+                f"| {v['external_abstain']} | {v['external_wrong']} | {v['external_two_hop_correct']}/{v['external_two_hop_total']} "
+                f"| {v['callbacks_asked']} | {v['retries']} | {v['retry_goal_supported']}/{v['retry_correct']} "
+                f"| {v['goal_calls']} ({v['goal_misses']}) | {v['source_calls']} ({v['source_misses']}) "
+                f"| {v['followup_calls']} | {v['store_calls']} | {v['returned_facts']} "
+                f"| {v['bad_intermediate']} | {v['visuals_all_ok']} |"
+            )
+            for name, v in s.items()
+        ],
+        "",
+        "## Comparison vs J107 and J106",
+        f"- Recovered answers vs J107: `{cmp.get('recovered_vs_j107')}` (`{cmp.get('j107_external_correct')}` -> `{cmp.get('primary_external_correct')}`)",
+        f"- Remaining gap vs J106: `{cmp.get('gap_vs_j106')}` (`{cmp.get('j106_external_correct')}` familiar-goal baseline)",
+        f"- Supported-goal outputs unchanged vs J107 (answer, text digest, tile digest): `{cmp.get('no_changes_to_supported_vs_j107')}` (checked: `{cmp.get('supported_checked')}`, mismatches: `{cmp.get('supported_output_mismatches')}`)",
+        f"- Declined control reproduces J107 answers: `{cmp.get('declined_reproduces_j107')}` (mismatches: `{cmp.get('declined_answer_mismatches')}`)",
+        f"- Calls including first attempts: primary=`{s['primary_clean']['store_calls']}`, J107=`{cmp.get('j107_clean_store_calls')}`, J106=`{cmp.get('j106_clean_store_calls')}`",
+        "",
+        "## Gates",
+        *[f"- `{k}`: `{v}`" for k, v in g.items()],
+        "",
+        "## Disclosure",
+        report["disclosure"],
+        "",
+    ]
+    OUT_MD_PATH.write_text("\n".join(lines), encoding="utf-8")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-root", type=Path, default=Path(".data"))
+    parser.add_argument("--facts", type=Path, default=ce.DEFAULT_FACTS)
+    parser.add_argument("--j107-json", type=Path, default=J107_JSON_PATH)
+    parser.add_argument("--j106-json", type=Path, default=J106_JSON_PATH)
+    args = parser.parse_args()
+
+    report = run_benchmark(
+        args.data_root,
+        facts_path=args.facts,
+        j107_path=args.j107_json,
+        j106_path=args.j106_json,
+    )
+    write_outputs(report)
+    print(json.dumps(report["gates"], sort_keys=True))
+    return 0 if report["gates"]["passed"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
