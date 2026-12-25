@@ -18,6 +18,21 @@ Later, use the same segment boundaries to synchronize text-to-speech playback wi
 
 ## Try the offline navigator
 
+The [guarded terminal demo](notes/results/guarded-demo.md) uses the frozen
+local bundle by default. The second name shows the kind of answer you want.
+With the required local files in place, try the same question twice.
+
+```bash
+JAX_PLATFORMS=cpu .venv/bin/python -m experiments.guarded_demo Kabul Albanian
+JAX_PLATFORMS=cpu .venv/bin/python -m experiments.guarded_demo Kabul Albanian --connected
+```
+
+The offline navigator reports a gap. With the local evidence store connected,
+it follows Kabul → Afghanistan → Afghan. Both modes show a tile for each
+response segment. Add `--plain` for ASCII output.
+
+### Fit and visualize a navigator
+
 Give it a name and a second name that exemplifies the kind of answer you want.
 The first command fits the small model on 40 familiar triples, then answers
 without the teacher or external store. Paris leads to France and then French.
