@@ -1,5 +1,5 @@
 """Build research/papers.json + research/README.md from the arXiv API records already on disk.
-Every entry carries the arXiv id, the version that was read, the date, and one line on why it is here.
+Every entry carries the arXiv id, the pinned version, the date, and one line on why it is here.
 usage: python research/search/build_index.py   (from the repo root)
 """
 import json, pathlib, re
@@ -92,6 +92,21 @@ CURATED = [
     ("2605.23993", "Surveys", "Nano World Models: a minimalist implementation of future video prediction (holiday-scale reference)"),
 ]
 
+# Reading notes, keyed by the exact arXiv version each note covers. A later version does not inherit the note.
+# How much of the paper was read is stated in the note itself. Paths are relative to the repo root.
+NOTES = {
+    "2603.19312v3": "notes/papers/rollout-failures.md",
+    "2607.05966v1": "notes/papers/rollout-failures.md",
+    "2608.16287v3": "notes/papers/rollout-failures.md",
+    "2610.39302v1": "notes/papers/platonic-jepa.md",
+    "2611.16182v1": "notes/papers/platonic-jepa.md",
+    "2611.21596v2": "notes/papers/rollout-failures.md",
+    "2612.26987v1": "notes/papers/rollout-failures.md",
+}
+for note in NOTES.values():
+    if not (ROOT / note).is_file():
+        raise SystemExit(f"missing reading note {note}")
+
 rows, missing = [], []
 for aid, bucket, why in CURATED:
     try:
@@ -103,14 +118,16 @@ for aid, bucket, why in CURATED:
         "authors": d["authors"], "primary": d["primary"], "bucket": bucket, "why": why,
         "abstract": d["abstract"], "url": f"https://arxiv.org/abs/{d['id']}",
         "code": {"2611.21596": "https://github.com/zju3dv/SADL", "2607.26056": "(see paper; INTACT code link not captured)"}.get(aid, ""),
-        "status": "metadata only - not read",
+        "status": "has reading note" if d["id"] in NOTES else "metadata only - not read",
     })
 
 json.dump(rows, open(ROOT / "research/papers.json", "w"), indent=1, ensure_ascii=False)
 
+noted = sum(r["version"] in NOTES for r in rows)
 L = ["# Reading list", "",
      f"{len(rows)} papers from arXiv, grouped by the question they answer. Metadata comes from the arXiv API on 2026-12-21; "
-     "abstracts are in `papers.json`. **None of these has been read beyond the abstract.** `status` in the JSON says so per paper.",
+     f"abstracts are in `papers.json`. {noted} pinned versions have a linked reading note, which states what was covered. "
+     f"The other {len(rows) - noted} are metadata only - not read. `status` in the JSON says which is which.",
      "", "The 9 sources of the video are marked 'Dec-2026 story'. `search/arxiv_candidates_2026-12-21.json` holds the wider "
      f"{len(load('research/search/arxiv_candidates_2026-12-21.json'))} hits from 20 keyword searches (JEPA, world model, "
      "latent dynamics, language-conditioned, distillation, platonic), uncurated.", ""]
@@ -118,7 +135,8 @@ cur = None
 for r in sorted(rows, key=lambda r: (list(dict.fromkeys(c[1] for c in CURATED)).index(r["bucket"]), r["date"])):
     if r["bucket"] != cur:
         cur = r["bucket"]; L += [f"## {cur}", "", "| arXiv | date | title | why here |", "|---|---|---|---|"]
-    L.append(f"| [{r['arxiv']}](https://arxiv.org/abs/{r['version']}) | {r['date']} | {r['title'][:96]} | {r['why'][:150]} |")
+    note = f" ([reading note](../{NOTES[r['version']]}))" if r["version"] in NOTES else ""
+    L.append(f"| [{r['arxiv']}](https://arxiv.org/abs/{r['version']}) | {r['date']} | {r['title'][:96]} | {r['why'][:150]}{note} |")
 L += ["", "Not on arXiv under a captured id (find by title before citing): OpenVLA-OFT ('Fine-Tuning Vision-Language-Action Models: "
       "Optimizing Speed and Success', the LIBERO 97.1% baseline named in the video), V-JEPA 2.1, DINOv3, Cosmos. "
       "Video claim with no paper behind it as of 2026-12-21: the 'I've completely solved JEPA' post (X, 13 Dec 2026) and its rumoured 18M model.",

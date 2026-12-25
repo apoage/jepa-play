@@ -16,6 +16,19 @@ Later, use the same segment boundaries to synchronize text-to-speech playback wi
 
 **The question.** Can it climb from associations to relations to deduction, and does thinking longer ever beat answering straight away?
 
+## Research roadmap
+
+The [research roadmap](roadmap.html) is a local HTML page. Open it in a browser
+from your checkout (GitHub shows only its source). On Linux, run this from the
+repository root.
+
+```bash
+xdg-open roadmap.html
+```
+
+The [rollout failures reading note](notes/papers/rollout-failures.md) lists the
+paper sections reviewed and the proposed next diagnostic.
+
 ## Try the offline navigator
 
 The [guarded terminal demo](notes/results/guarded-demo.md) uses the frozen

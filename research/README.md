@@ -1,6 +1,6 @@
 # Reading list
 
-62 papers from arXiv, grouped by the question they answer. Metadata comes from the arXiv API on 2026-12-21; abstracts are in `papers.json`. **None of these has been read beyond the abstract.** `status` in the JSON says so per paper.
+62 papers from arXiv, grouped by the question they answer. Metadata comes from the arXiv API on 2026-12-21; abstracts are in `papers.json`. 7 pinned versions have a linked reading note, which states what was covered. The other 55 are metadata only - not read. `status` in the JSON says which is which.
 
 The 9 sources of the video are marked 'Dec-2026 story'. `search/arxiv_candidates_2026-12-21.json` holds the wider 165 hits from 20 keyword searches (JEPA, world model, latent dynamics, language-conditioned, distillation, platonic), uncurated.
 
@@ -9,10 +9,10 @@ The 9 sources of the video are marked 'Dec-2026 story'. `search/arxiv_candidates
 | arXiv | date | title | why here |
 |---|---|---|---|
 | [2607.26056](https://arxiv.org/abs/2607.26056v2) | 2026-07-28 | INTACT: Isomorphic Intent-to-Action Learning for Search-Free World Models | INTACT: search-free intent->action; 18.03M backbone, 15-16 ms per move on an 8 GB RTX 5060 per the video |
-| [2611.21596](https://arxiv.org/abs/2611.21596v2) | 2026-11-16 | SADL: On the Demand-Supply Geometry of Representation Collapse | SADL: collapse 5/10 seeds -> 0/10 on ViT-Tiny/Small, from the author of the viral post; code at github.com/zju3dv/SADL |
+| [2611.21596](https://arxiv.org/abs/2611.21596v2) | 2026-11-16 | SADL: On the Demand-Supply Geometry of Representation Collapse | SADL: collapse 5/10 seeds -> 0/10 on ViT-Tiny/Small, from the author of the viral post; code at github.com/zju3dv/SADL ([reading note](../notes/papers/rollout-failures.md)) |
 | [2612.06223](https://arxiv.org/abs/2612.06223v2) | 2026-12-03 | Scaling Laws for End-to-End LeVJEPA Pretraining: Compute- and Data-Efficient Representation Lear | LeVJEPA scaling laws: 5.5M-1.01B encoders; where extra compute should go (bigger models, not a short-Nvidia story) |
 | [2612.22573](https://arxiv.org/abs/2612.22573v2) | 2026-12-14 | 360°-JEPA: Latent Prediction Is All You Need | 360-JEPA: latent prediction on 85k panoramas, ~25 min per pass on one card; the other 'solved' post |
-| [2612.26987](https://arxiv.org/abs/2612.26987v1) | 2026-12-16 | Why JEPA and LeJEPA Can Fail at Every Global Optimum: A Mathematical Impossibility Result for Pr | Chen: a process where every global optimum of JEPA/LeJEPA loses the task (99% -> 1%); the Lean 4 impossibility result |
+| [2612.26987](https://arxiv.org/abs/2612.26987v1) | 2026-12-16 | Why JEPA and LeJEPA Can Fail at Every Global Optimum: A Mathematical Impossibility Result for Pr | Chen: a process where every global optimum of JEPA/LeJEPA loses the task (99% -> 1%); the Lean 4 impossibility result ([reading note](../notes/papers/rollout-failures.md)) |
 ## Roots
 
 | arXiv | date | title | why here |
@@ -25,7 +25,7 @@ The 9 sources of the video are marked 'Dec-2026 story'. `search/arxiv_candidates
 | [2410.12822](https://arxiv.org/abs/2410.12822v2) | 2024-10-01 | AVID: Adapting Video Diffusion Models to World Models | AVID: video diffusion models adapted into action-conditioned world models |
 | [2506.09985](https://arxiv.org/abs/2506.09985v1) | 2025-06-11 | V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning | V-JEPA 2: 1M+ hours of video, then a robot-planning arm; 0.6B/1B, 2.1 adds 80M and 2B |
 | [2511.08544](https://arxiv.org/abs/2511.08544v3) | 2025-11-11 | LeJEPA: Provable and Scalable Self-Supervised Learning Without the Heuristics | LeJEPA + SIGReg: isotropic Gaussian regulariser, ~50 lines, one knob |
-| [2603.19312](https://arxiv.org/abs/2603.19312v3) | 2026-03-13 | LeWorldModel: Stable End-to-End Joint-Embedding Predictive Architecture from Pixels | LeWorldModel: end-to-end JEPA from pixels, 15M params, one loss knob |
+| [2603.19312](https://arxiv.org/abs/2603.19312v3) | 2026-03-13 | LeWorldModel: Stable End-to-End Joint-Embedding Predictive Architecture from Pixels | LeWorldModel: end-to-end JEPA from pixels, 15M params, one loss knob ([reading note](../notes/papers/rollout-failures.md)) |
 ## Collapse
 
 | arXiv | date | title | why here |
@@ -81,13 +81,13 @@ The 9 sources of the video are marked 'Dec-2026 story'. `search/arxiv_candidates
 | arXiv | date | title | why here |
 |---|---|---|---|
 | [2606.27014](https://arxiv.org/abs/2606.27014v2) | 2026-06-25 | A Generalization Theory for JEPA-Based World Models | A generalisation theory for JEPA-based world models |
-| [2607.05966](https://arxiv.org/abs/2607.05966v1) | 2026-07-07 | Imagined Rollouts are Kinematic, Not Dynamic: A Diagnosis of Long-Horizon World-Model Failure | Imagined rollouts are kinematic, not dynamic: long-horizon failure diagnosis |
-| [2608.16287](https://arxiv.org/abs/2608.16287v3) | 2026-08-17 | Reperesentation Geometry Matters for Planning with JEPA World Models | Representation Geometry Matters for Planning with JEPA World Models |
+| [2607.05966](https://arxiv.org/abs/2607.05966v1) | 2026-07-07 | Imagined Rollouts are Kinematic, Not Dynamic: A Diagnosis of Long-Horizon World-Model Failure | Imagined rollouts are kinematic, not dynamic: long-horizon failure diagnosis ([reading note](../notes/papers/rollout-failures.md)) |
+| [2608.16287](https://arxiv.org/abs/2608.16287v3) | 2026-08-17 | Reperesentation Geometry Matters for Planning with JEPA World Models | Representation Geometry Matters for Planning with JEPA World Models ([reading note](../notes/papers/rollout-failures.md)) |
 | [2608.23720](https://arxiv.org/abs/2608.23720v2) | 2026-08-24 | Platonic Representation Hypothesis on World Models | Platonic Representation Hypothesis on World Models |
 | [2609.27252](https://arxiv.org/abs/2609.27252v1) | 2026-09-23 | What Converges in the Platonic Representation Hypothesis? Structure over Geometry | What Converges in the Platonic Representation Hypothesis? Structure over Geometry |
 | [2609.37441](https://arxiv.org/abs/2609.37441v1) | 2026-09-29 | Anisotropic Representations Improve Planning in JEPA World Models | Anisotropic Representations Improve Planning in JEPA World Models |
-| [2610.39302](https://arxiv.org/abs/2610.39302v1) | 2026-10-29 | Proving and Improving the Platonic Representation Hypothesis with JEPAs | Proving and Improving the Platonic Representation Hypothesis with JEPAs (Balestriero & LeCun) |
-| [2611.16182](https://arxiv.org/abs/2611.16182v1) | 2026-11-12 | Same-State Pairs Make One JEPA Proof of the Platonic Representation Hypothesis Vacuous | Same-State Pairs Make One JEPA Proof of the PRH Vacuous (the reply to the paper above) |
+| [2610.39302](https://arxiv.org/abs/2610.39302v1) | 2026-10-29 | Proving and Improving the Platonic Representation Hypothesis with JEPAs | Proving and Improving the Platonic Representation Hypothesis with JEPAs (Balestriero & LeCun) ([reading note](../notes/papers/platonic-jepa.md)) |
+| [2611.16182](https://arxiv.org/abs/2611.16182v1) | 2026-11-12 | Same-State Pairs Make One JEPA Proof of the Platonic Representation Hypothesis Vacuous | Same-State Pairs Make One JEPA Proof of the PRH Vacuous (the reply to the paper above) ([reading note](../notes/papers/platonic-jepa.md)) |
 | [2611.25415](https://arxiv.org/abs/2611.25415v1) | 2026-11-19 | Stuck in Place: Stall Diagnosis and Remedies for JEPA Planners | Stuck in Place: stall diagnosis and remedies for JEPA planners |
 | [2612.28528](https://arxiv.org/abs/2612.28528v1) | 2026-12-17 | A$^2$-JEPA: From Continuation to Consequences, Learning Action Dynamics in JEPA World Models | A2-JEPA: from continuation to consequences, learning action dynamics |
 | [2612.30832](https://arxiv.org/abs/2612.30832v1) | 2026-12-18 | Res-JEPA: Residual Prediction for Latent World Modeling | Res-JEPA: residual prediction for latent world modelling |
