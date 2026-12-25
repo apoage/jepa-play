@@ -34,6 +34,24 @@ plans, unknown names and corrupted adjective links. The [live benchmark](notes/r
 checks text and tile coverage and measures producer latency. Colors express
 the predicted state, so two names that play the same role can look alike.
 
+### Try a clarification in the terminal
+
+The [interactive demo](notes/results/ask-example.md) shows a small color tile
+for each step. It loads the [saved navigator](notes/results/offline-bundle.md)
+from `.data/j91/navigator.npz`. Connected mode also needs
+`.data/checked-evidence.json` and the local Glimmer token exports under
+`.data/glimmer-tokens/`. These files stay outside Git.
+
+```bash
+JAX_PLATFORMS=cpu .venv/bin/python -m experiments.ask_example France Berlin
+JAX_PLATFORMS=cpu .venv/bin/python -m experiments.ask_example Albanian Algiers --connected
+```
+
+The first command returns Paris. In the second, the navigator recognizes
+Albanian but lacks evidence for Algiers. Enter `Luanda` as another example
+of a capital to see the two steps through Albania to Tirana. Press Enter
+without typing to decline. Add `--plain` for text-only terminals.
+
 ### Run with compact evidence
 
 Build the evidence file once on Terminus. The demo then needs the file and

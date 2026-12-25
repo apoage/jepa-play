@@ -183,6 +183,7 @@ def run_blind_goal_request(
     n_actions: int,
     depth: int = DEPTH,
     stream: expr.ExpressionStream | None = None,
+    emit_text: Callable[[expr.TextSegment], None] | None = None,
 ) -> tuple[str | None, list[expr.TextSegment], GoalRequestLookupCache, int | None, int | None]:
     """Run one request inferring both exemplar goal and source state without a directory."""
     if source_name in system.local_vocab:
@@ -197,6 +198,7 @@ def run_blind_goal_request(
             centroids=None,
             depth=depth,
             stream=stream,
+            emit_text=emit_text,
         )
         return ans, segs, cache, system.estimate_local(source_name), system.estimate_local(exemplar_name)
 
@@ -278,6 +280,7 @@ def run_blind_goal_request(
         centroids=basis,
         depth=depth,
         stream=stream,
+        emit_text=emit_text,
     )
     return ans, segs, cache, inferred_source, inferred_goal
 

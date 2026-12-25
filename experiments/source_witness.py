@@ -158,6 +158,7 @@ def run_source_witness_request(
     n_actions: int,
     depth: int = DEPTH,
     stream: expr.ExpressionStream | None = None,
+    emit_text: Callable[[expr.TextSegment], None] | None = None,
 ) -> dict[str, Any]:
     """Run J107 primary, probe source witness on 4 goal misses, ask once on hit."""
     memo = RequestMemoLookup(base_lookup)
@@ -184,6 +185,7 @@ def run_source_witness_request(
             n_actions=n_actions,
             depth=depth,
             stream=stream,
+            emit_text=emit_text,
         )
 
         stats = memo.end_attempt(snap)
