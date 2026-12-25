@@ -91,7 +91,17 @@ def length_bucket(lengths):
 
 
 def run_resumed_audit_pair(
-    store, x_name, y_name, stable_params, w_goal, w_generic, goal, step_cap=STEP_CAP
+    store,
+    x_name,
+    y_name,
+    stable_params,
+    w_goal,
+    w_generic,
+    goal,
+    step_cap=STEP_CAP,
+    *,
+    on_state=None,
+    on_stage_boundary=None,
 ):
     """Run stage 1 (matching) and resume deferred branches for stage 2 (generic).
 
@@ -110,7 +120,7 @@ def run_resumed_audit_pair(
             name_cache[name] = cached.lookup(name)
         return name_cache[name]
 
-    def expand_loop(queue, votes_by_name, continue_fn, deferred_out=None):
+    def expand_loop(queue, votes_by_name, continue_fn, deferred_out=None, stage=1):
         readouts = 0
         readout_ties = 0
         non_finite = 0
@@ -139,6 +149,8 @@ def run_resumed_audit_pair(
                 logits = j52._read_logits_np(stable_params, h_next)
                 p = int(j45.predict_from_logits(logits)[0])
                 readouts += 1
+                if on_state is not None:
+                    on_state(np.array(h_next, dtype=np.float32, copy=True), stage, bool(nxt == y_name))
                 if p == -1:
                     readout_ties += 1
                 elif p == left_id:
@@ -183,7 +195,7 @@ def run_resumed_audit_pair(
     deferred = []
 
     s1_readouts, s1_ties, s1_non_finite, s1_val_evals = expand_loop(
-        q1, votes, lambda h: j54.predict_value(w_goal, h), deferred_out=deferred
+        q1, votes, lambda h: j54.predict_value(w_goal, h), deferred_out=deferred, stage=1
     )
     s1_pred = votes_to_pred(votes)
     s1_out = j56.decode_outcome(s1_pred, goal)
@@ -209,6 +221,8 @@ def run_resumed_audit_pair(
         s2_expand_val_evals = 0
     elif s1_out == OUT_SUPPORT:
         s2_ran = 1
+        if on_stage_boundary is not None:
+            on_stage_boundary(1, int(s1_out))
         q2 = deque()
         s2_deferred_val_evals = 0
         s2_non_finite_init = 0
@@ -221,7 +235,7 @@ def run_resumed_audit_pair(
                 q2.append(state)
 
         s2_readouts, s2_ties, s2_nf_exp, s2_expand_val_evals = expand_loop(
-            q2, votes, lambda h: j54.predict_value(w_generic, h), deferred_out=None
+            q2, votes, lambda h: j54.predict_value(w_generic, h), deferred_out=None, stage=2
         )
         s2_non_finite = s2_non_finite_init + s2_nf_exp
         s2_pred = votes_to_pred(votes)
