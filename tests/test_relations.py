@@ -7,6 +7,8 @@ def test_held_out_targets_cannot_change_own_scores():
     rng = np.random.default_rng(42)
     x, y, z, bank = rng.normal(size=(4, 6, 8)).astype("float32")
     before = retrieve(x, y, z, bank)
+    # JAX may still be reading the original CPU buffers asynchronously.
+    y, z = y.copy(), z.copy()
     y[0] *= -1
     z[0] *= -1
     after = retrieve(x, y, z, bank)
