@@ -220,6 +220,7 @@ def run_fit(
     lr: float = DEFAULT_LR,
     initializer: Optional[Callable[[int], Mapping[str, jax.Array]]] = None,
     experiment_id: Optional[str] = None,
+    project_h0: bool = False,
 ) -> Dict[str, Any]:
     """Run sequential J314 fits and save verified checkpoints and manifest."""
     output_dir = Path(output_dir)
@@ -243,6 +244,8 @@ def run_fit(
         }
         if initializer is not None:
             fit_kwargs["initial_params"] = initializer(int(seed))
+        if project_h0:
+            fit_kwargs["project_h0"] = True
         params, record = memory_fit._fit_single_seed(**fit_kwargs)
         filename = _checkpoint_filename(int(seed))
         memory_fit._save_params_npz(output_dir / filename, params)
@@ -270,6 +273,8 @@ def run_fit(
         "checkpoints": checkpoints,
         "fits": fits,
     }
+    if project_h0:
+        manifest["project_h0"] = True
     (output_dir / "manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
     )
@@ -281,6 +286,7 @@ def load_frozen(
     *,
     initializer: Optional[Callable[[int], Mapping[str, jax.Array]]] = None,
     experiment_id: Optional[str] = None,
+    project_h0: bool = False,
     expected_batch_hash: Optional[str] = None,
 ) -> Dict[int, Dict[str, jax.Array]]:
     """Load and verify frozen J314 checkpoints keyed by integer fit seed."""
@@ -293,6 +299,8 @@ def load_frozen(
     expected_exp_id = EXPERIMENT_ID if experiment_id is None else experiment_id
     if manifest.get("experiment") != expected_exp_id:
         raise ValueError(f"Unexpected experiment: {manifest.get('experiment')!r}")
+    if manifest.get("project_h0", False) is not project_h0:
+        raise ValueError("Initial state projection mismatch")
     if manifest.get("frozen") is not True:
         raise ValueError("Manifest is not marked frozen")
     for field, expected in (("train_seeds", TRAIN_SEEDS), ("train_delays", TRAIN_DELAYS),

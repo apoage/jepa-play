@@ -294,6 +294,7 @@ def _fit_single_seed(
     batch_size: int,
     lr: float,
     initial_params: Optional[Mapping[str, jax.Array]] = None,
+    project_h0: bool = False,
 ) -> Tuple[Dict[str, jax.Array], Dict[str, Any]]:
     num_examples = int(batch.observations.shape[0])
     if num_examples % batch_size != 0:
@@ -326,6 +327,9 @@ def _fit_single_seed(
         grads = mask_grads(grads)
         updates, new_state = optimizer.update(grads, state, p)
         new_params = optax.apply_updates(p, updates)
+        if project_h0:
+            # J330 starts at the boundary of the read_action state domain.
+            new_params["h0"] = jnp.clip(new_params["h0"], -1.0, 1.0)
         return new_params, new_state, loss
 
     perms = j265.epoch_shuffles(fit_seed, epochs, num_examples)
