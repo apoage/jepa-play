@@ -54,6 +54,11 @@ worlds with a fixed set of seven actions. General reasoning remains open.
   The written controller and script passed all 128 groups. Trained fits
   passed 46, 115 and 0. The [round 35 audit](ideas/10-research-path.md#thirty-five-round-trajectory-audit)
   explains why autonomous control remains open.
+- [Mixed-depth practice (J342–344)](notes/results/depth-practice.md).
+  Repeated retrieval gained 79 complete groups but single retrieval lost 96.
+- [Choosing a sensor from sampled outcomes (J345–347)](notes/results/sensor-choice.md).
+  Each fit made 1,536 correct choices from 1,536 fresh cases without expert
+  action labels. The harness still determines when the model acts.
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
