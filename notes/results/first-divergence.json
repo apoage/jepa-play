@@ -1,0 +1,1874 @@
+{
+  "status": "ok",
+  "config": {
+    "train_seed": 1201,
+    "pairs_per_stratum": 128,
+    "num_episodes": 1536,
+    "max_ops": 16,
+    "gate_pair_rate": 0.9,
+    "gate_quartet_rate": 0.9,
+    "phase_share_threshold": 0.6,
+    "min_failed_episodes_for_phase": 20,
+    "fit_seeds": [
+      1301,
+      1302,
+      1303
+    ],
+    "device": "cpu",
+    "jax": "0.12.2",
+    "manifest_train_seed": 1201
+  },
+  "script_reference": {
+    "total_episodes": 1536,
+    "correct_episodes": 1536,
+    "success_rate": 1.0
+  },
+  "arm_verdicts": {
+    "glorot_joint": {
+      "priority": "train_time_causal_decision_fidelity",
+      "seeds_passing_all_strata_gates": 0,
+      "dominant_category_per_seed": [
+        "ANSWER",
+        "ANSWER",
+        "ANSWER"
+      ],
+      "phase_intervention": "ANSWER",
+      "phase_status": "dominant_category:ANSWER"
+    },
+    "glorot_detached": {
+      "priority": "train_time_causal_decision_fidelity",
+      "seeds_passing_all_strata_gates": 0,
+      "dominant_category_per_seed": [
+        "ANSWER",
+        "ANSWER",
+        "ANSWER"
+      ],
+      "phase_intervention": "ANSWER",
+      "phase_status": "dominant_category:ANSWER"
+    },
+    "orthogonal_joint": {
+      "priority": "train_time_causal_decision_fidelity",
+      "seeds_passing_all_strata_gates": 0,
+      "dominant_category_per_seed": [
+        "ANSWER",
+        "ANSWER",
+        "ANSWER"
+      ],
+      "phase_intervention": "ANSWER",
+      "phase_status": "dominant_category:ANSWER"
+    },
+    "orthogonal_detached": {
+      "priority": "train_time_causal_decision_fidelity",
+      "seeds_passing_all_strata_gates": 0,
+      "dominant_category_per_seed": [
+        "ANSWER",
+        "ANSWER",
+        "ANSWER"
+      ],
+      "phase_intervention": "ANSWER",
+      "phase_status": "dominant_category:ANSWER"
+    }
+  },
+  "policies": {
+    "authored": {
+      "policy_id": "authored",
+      "total_episodes": 1536,
+      "correct_episodes": 1536,
+      "failed_episodes": 0,
+      "episode_success_rate": 1.0,
+      "success_despite_departure": 128,
+      "failed_without_divergence": 0,
+      "all_strata_pass_gate": true,
+      "per_stratum": {
+        "direct": {
+          "episodes": 512,
+          "correct": 512,
+          "failed": 0,
+          "pairs": 256,
+          "pairs_correct": 256,
+          "quartets": 128,
+          "quartets_correct": 128,
+          "episode_rate": 1.0,
+          "pair_rate": 1.0,
+          "quartet_rate": 1.0,
+          "passes_gate": true
+        },
+        "deep": {
+          "episodes": 512,
+          "correct": 512,
+          "failed": 0,
+          "pairs": 256,
+          "pairs_correct": 256,
+          "quartets": 128,
+          "quartets_correct": 128,
+          "episode_rate": 1.0,
+          "pair_rate": 1.0,
+          "quartet_rate": 1.0,
+          "passes_gate": true
+        },
+        "return_challenge": {
+          "episodes": 512,
+          "correct": 512,
+          "failed": 0,
+          "pairs": 256,
+          "pairs_correct": 256,
+          "quartets": 128,
+          "quartets_correct": 128,
+          "episode_rate": 1.0,
+          "pair_rate": 1.0,
+          "quartet_rate": 1.0,
+          "passes_gate": true
+        }
+      },
+      "first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 0,
+        "INSPECT_1": 0,
+        "RETURN": 128,
+        "ANSWER": 0,
+        "ABSTAIN": 0
+      },
+      "failed_first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 0,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 0,
+        "ABSTAIN": 0
+      },
+      "first_divergence_by_time": {
+        "2": 128
+      },
+      "action_confusion": {
+        "RETURN->INSPECT_1": 128
+      },
+      "terminal_reasons": {
+        "ABSTAIN": 768,
+        "ANSWER": 768
+      },
+      "operation_counts": {
+        "SAVE": 1536,
+        "INSPECT_0": 4992,
+        "INSPECT_1": 1152,
+        "RETURN": 1024,
+        "ANSWER": 768,
+        "ABSTAIN": 768
+      },
+      "special_counts": {
+        "premature_answer_instead_of_inspect": 0,
+        "bypassed_answer": 0,
+        "confusion_after_restore": 0
+      }
+    },
+    "glorot_joint_s1301": {
+      "policy_id": "glorot_joint_s1301",
+      "total_episodes": 1536,
+      "correct_episodes": 1381,
+      "failed_episodes": 155,
+      "episode_success_rate": 0.8990885416666666,
+      "success_despite_departure": 0,
+      "failed_without_divergence": 0,
+      "all_strata_pass_gate": false,
+      "per_stratum": {
+        "direct": {
+          "episodes": 512,
+          "correct": 393,
+          "failed": 119,
+          "pairs": 256,
+          "pairs_correct": 137,
+          "quartets": 128,
+          "quartets_correct": 34,
+          "episode_rate": 0.767578125,
+          "pair_rate": 0.53515625,
+          "quartet_rate": 0.265625,
+          "passes_gate": false
+        },
+        "deep": {
+          "episodes": 512,
+          "correct": 479,
+          "failed": 33,
+          "pairs": 256,
+          "pairs_correct": 223,
+          "quartets": 128,
+          "quartets_correct": 106,
+          "episode_rate": 0.935546875,
+          "pair_rate": 0.87109375,
+          "quartet_rate": 0.828125,
+          "passes_gate": false
+        },
+        "return_challenge": {
+          "episodes": 512,
+          "correct": 509,
+          "failed": 3,
+          "pairs": 256,
+          "pairs_correct": 253,
+          "quartets": 128,
+          "quartets_correct": 125,
+          "episode_rate": 0.994140625,
+          "pair_rate": 0.98828125,
+          "quartet_rate": 0.9765625,
+          "passes_gate": true
+        }
+      },
+      "first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 1,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 154,
+        "ABSTAIN": 0
+      },
+      "failed_first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 1,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 154,
+        "ABSTAIN": 0
+      },
+      "first_divergence_by_time": {
+        "2": 94,
+        "3": 19,
+        "4": 1,
+        "5": 25,
+        "6": 15,
+        "9": 1
+      },
+      "action_confusion": {
+        "ANSWER->INSPECT_0": 154,
+        "INSPECT_0->ANSWER": 1
+      },
+      "terminal_reasons": {
+        "ABSTAIN": 921,
+        "ANSWER": 615
+      },
+      "operation_counts": {
+        "SAVE": 1536,
+        "INSPECT_0": 5259,
+        "INSPECT_1": 1266,
+        "RETURN": 1266,
+        "ANSWER": 615,
+        "ABSTAIN": 921
+      },
+      "special_counts": {
+        "premature_answer_instead_of_inspect": 1,
+        "bypassed_answer": 154,
+        "confusion_after_restore": 0
+      }
+    },
+    "glorot_detached_s1301": {
+      "policy_id": "glorot_detached_s1301",
+      "total_episodes": 1536,
+      "correct_episodes": 1260,
+      "failed_episodes": 276,
+      "episode_success_rate": 0.8203125,
+      "success_despite_departure": 0,
+      "failed_without_divergence": 0,
+      "all_strata_pass_gate": false,
+      "per_stratum": {
+        "direct": {
+          "episodes": 512,
+          "correct": 391,
+          "failed": 121,
+          "pairs": 256,
+          "pairs_correct": 135,
+          "quartets": 128,
+          "quartets_correct": 10,
+          "episode_rate": 0.763671875,
+          "pair_rate": 0.52734375,
+          "quartet_rate": 0.078125,
+          "passes_gate": false
+        },
+        "deep": {
+          "episodes": 512,
+          "correct": 462,
+          "failed": 50,
+          "pairs": 256,
+          "pairs_correct": 209,
+          "quartets": 128,
+          "quartets_correct": 81,
+          "episode_rate": 0.90234375,
+          "pair_rate": 0.81640625,
+          "quartet_rate": 0.6328125,
+          "passes_gate": false
+        },
+        "return_challenge": {
+          "episodes": 512,
+          "correct": 407,
+          "failed": 105,
+          "pairs": 256,
+          "pairs_correct": 151,
+          "quartets": 128,
+          "quartets_correct": 28,
+          "episode_rate": 0.794921875,
+          "pair_rate": 0.58984375,
+          "quartet_rate": 0.21875,
+          "passes_gate": false
+        }
+      },
+      "first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 4,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 272,
+        "ABSTAIN": 0
+      },
+      "failed_first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 4,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 272,
+        "ABSTAIN": 0
+      },
+      "first_divergence_by_time": {
+        "2": 118,
+        "3": 46,
+        "4": 100,
+        "5": 7,
+        "9": 5
+      },
+      "action_confusion": {
+        "ANSWER->INSPECT_0": 272,
+        "INSPECT_0->ANSWER": 4
+      },
+      "terminal_reasons": {
+        "ABSTAIN": 853,
+        "ANSWER": 683
+      },
+      "operation_counts": {
+        "SAVE": 1536,
+        "INSPECT_0": 5558,
+        "INSPECT_1": 1424,
+        "RETURN": 1416,
+        "ANSWER": 683,
+        "ABSTAIN": 853
+      },
+      "special_counts": {
+        "premature_answer_instead_of_inspect": 4,
+        "bypassed_answer": 272,
+        "confusion_after_restore": 0
+      }
+    },
+    "orthogonal_joint_s1301": {
+      "policy_id": "orthogonal_joint_s1301",
+      "total_episodes": 1536,
+      "correct_episodes": 1289,
+      "failed_episodes": 247,
+      "episode_success_rate": 0.8391927083333334,
+      "success_despite_departure": 0,
+      "failed_without_divergence": 0,
+      "all_strata_pass_gate": false,
+      "per_stratum": {
+        "direct": {
+          "episodes": 512,
+          "correct": 369,
+          "failed": 143,
+          "pairs": 256,
+          "pairs_correct": 115,
+          "quartets": 128,
+          "quartets_correct": 16,
+          "episode_rate": 0.720703125,
+          "pair_rate": 0.44921875,
+          "quartet_rate": 0.125,
+          "passes_gate": false
+        },
+        "deep": {
+          "episodes": 512,
+          "correct": 462,
+          "failed": 50,
+          "pairs": 256,
+          "pairs_correct": 206,
+          "quartets": 128,
+          "quartets_correct": 79,
+          "episode_rate": 0.90234375,
+          "pair_rate": 0.8046875,
+          "quartet_rate": 0.6171875,
+          "passes_gate": false
+        },
+        "return_challenge": {
+          "episodes": 512,
+          "correct": 458,
+          "failed": 54,
+          "pairs": 256,
+          "pairs_correct": 202,
+          "quartets": 128,
+          "quartets_correct": 85,
+          "episode_rate": 0.89453125,
+          "pair_rate": 0.7890625,
+          "quartet_rate": 0.6640625,
+          "passes_gate": false
+        }
+      },
+      "first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 5,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 242,
+        "ABSTAIN": 0
+      },
+      "failed_first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 5,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 242,
+        "ABSTAIN": 0
+      },
+      "first_divergence_by_time": {
+        "2": 111,
+        "3": 49,
+        "4": 41,
+        "5": 29,
+        "6": 1,
+        "7": 1,
+        "8": 1,
+        "9": 14
+      },
+      "action_confusion": {
+        "ANSWER->INSPECT_0": 242,
+        "INSPECT_0->ANSWER": 5
+      },
+      "terminal_reasons": {
+        "ABSTAIN": 1005,
+        "ANSWER": 531
+      },
+      "operation_counts": {
+        "SAVE": 1536,
+        "INSPECT_0": 5502,
+        "INSPECT_1": 1350,
+        "RETURN": 1350,
+        "ANSWER": 531,
+        "ABSTAIN": 1005
+      },
+      "special_counts": {
+        "premature_answer_instead_of_inspect": 5,
+        "bypassed_answer": 242,
+        "confusion_after_restore": 0
+      }
+    },
+    "orthogonal_detached_s1301": {
+      "policy_id": "orthogonal_detached_s1301",
+      "total_episodes": 1536,
+      "correct_episodes": 1260,
+      "failed_episodes": 276,
+      "episode_success_rate": 0.8203125,
+      "success_despite_departure": 0,
+      "failed_without_divergence": 0,
+      "all_strata_pass_gate": false,
+      "per_stratum": {
+        "direct": {
+          "episodes": 512,
+          "correct": 333,
+          "failed": 179,
+          "pairs": 256,
+          "pairs_correct": 77,
+          "quartets": 128,
+          "quartets_correct": 16,
+          "episode_rate": 0.650390625,
+          "pair_rate": 0.30078125,
+          "quartet_rate": 0.125,
+          "passes_gate": false
+        },
+        "deep": {
+          "episodes": 512,
+          "correct": 488,
+          "failed": 24,
+          "pairs": 256,
+          "pairs_correct": 232,
+          "quartets": 128,
+          "quartets_correct": 104,
+          "episode_rate": 0.953125,
+          "pair_rate": 0.90625,
+          "quartet_rate": 0.8125,
+          "passes_gate": false
+        },
+        "return_challenge": {
+          "episodes": 512,
+          "correct": 439,
+          "failed": 73,
+          "pairs": 256,
+          "pairs_correct": 192,
+          "quartets": 128,
+          "quartets_correct": 65,
+          "episode_rate": 0.857421875,
+          "pair_rate": 0.75,
+          "quartet_rate": 0.5078125,
+          "passes_gate": false
+        }
+      },
+      "first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 18,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 258,
+        "ABSTAIN": 0
+      },
+      "failed_first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 18,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 258,
+        "ABSTAIN": 0
+      },
+      "first_divergence_by_time": {
+        "2": 112,
+        "3": 42,
+        "4": 55,
+        "5": 67
+      },
+      "action_confusion": {
+        "ANSWER->INSPECT_0": 258,
+        "INSPECT_0->ANSWER": 18
+      },
+      "terminal_reasons": {
+        "ABSTAIN": 962,
+        "ANSWER": 574
+      },
+      "operation_counts": {
+        "SAVE": 1536,
+        "INSPECT_0": 5442,
+        "INSPECT_1": 1331,
+        "RETURN": 1331,
+        "ANSWER": 574,
+        "ABSTAIN": 962
+      },
+      "special_counts": {
+        "premature_answer_instead_of_inspect": 18,
+        "bypassed_answer": 258,
+        "confusion_after_restore": 0
+      }
+    },
+    "authored_joint_s1301": {
+      "policy_id": "authored_joint_s1301",
+      "total_episodes": 1536,
+      "correct_episodes": 1231,
+      "failed_episodes": 305,
+      "episode_success_rate": 0.8014322916666666,
+      "success_despite_departure": 0,
+      "failed_without_divergence": 0,
+      "all_strata_pass_gate": false,
+      "per_stratum": {
+        "direct": {
+          "episodes": 512,
+          "correct": 268,
+          "failed": 244,
+          "pairs": 256,
+          "pairs_correct": 12,
+          "quartets": 128,
+          "quartets_correct": 4,
+          "episode_rate": 0.5234375,
+          "pair_rate": 0.046875,
+          "quartet_rate": 0.03125,
+          "passes_gate": false
+        },
+        "deep": {
+          "episodes": 512,
+          "correct": 465,
+          "failed": 47,
+          "pairs": 256,
+          "pairs_correct": 209,
+          "quartets": 128,
+          "quartets_correct": 97,
+          "episode_rate": 0.908203125,
+          "pair_rate": 0.81640625,
+          "quartet_rate": 0.7578125,
+          "passes_gate": false
+        },
+        "return_challenge": {
+          "episodes": 512,
+          "correct": 498,
+          "failed": 14,
+          "pairs": 256,
+          "pairs_correct": 242,
+          "quartets": 128,
+          "quartets_correct": 117,
+          "episode_rate": 0.97265625,
+          "pair_rate": 0.9453125,
+          "quartet_rate": 0.9140625,
+          "passes_gate": true
+        }
+      },
+      "first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 0,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 305,
+        "ABSTAIN": 0
+      },
+      "failed_first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 0,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 305,
+        "ABSTAIN": 0
+      },
+      "first_divergence_by_time": {
+        "2": 124,
+        "3": 24,
+        "4": 11,
+        "5": 120,
+        "6": 23,
+        "9": 3
+      },
+      "action_confusion": {
+        "ANSWER->INSPECT_0": 305
+      },
+      "terminal_reasons": {
+        "ABSTAIN": 1073,
+        "ANSWER": 463
+      },
+      "operation_counts": {
+        "SAVE": 1536,
+        "INSPECT_0": 5478,
+        "INSPECT_1": 1311,
+        "RETURN": 1311,
+        "ANSWER": 463,
+        "ABSTAIN": 1073
+      },
+      "special_counts": {
+        "premature_answer_instead_of_inspect": 0,
+        "bypassed_answer": 305,
+        "confusion_after_restore": 0
+      }
+    },
+    "authored_detached_s1301": {
+      "policy_id": "authored_detached_s1301",
+      "total_episodes": 1536,
+      "correct_episodes": 1536,
+      "failed_episodes": 0,
+      "episode_success_rate": 1.0,
+      "success_despite_departure": 128,
+      "failed_without_divergence": 0,
+      "all_strata_pass_gate": true,
+      "per_stratum": {
+        "direct": {
+          "episodes": 512,
+          "correct": 512,
+          "failed": 0,
+          "pairs": 256,
+          "pairs_correct": 256,
+          "quartets": 128,
+          "quartets_correct": 128,
+          "episode_rate": 1.0,
+          "pair_rate": 1.0,
+          "quartet_rate": 1.0,
+          "passes_gate": true
+        },
+        "deep": {
+          "episodes": 512,
+          "correct": 512,
+          "failed": 0,
+          "pairs": 256,
+          "pairs_correct": 256,
+          "quartets": 128,
+          "quartets_correct": 128,
+          "episode_rate": 1.0,
+          "pair_rate": 1.0,
+          "quartet_rate": 1.0,
+          "passes_gate": true
+        },
+        "return_challenge": {
+          "episodes": 512,
+          "correct": 512,
+          "failed": 0,
+          "pairs": 256,
+          "pairs_correct": 256,
+          "quartets": 128,
+          "quartets_correct": 128,
+          "episode_rate": 1.0,
+          "pair_rate": 1.0,
+          "quartet_rate": 1.0,
+          "passes_gate": true
+        }
+      },
+      "first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 0,
+        "INSPECT_1": 0,
+        "RETURN": 128,
+        "ANSWER": 0,
+        "ABSTAIN": 0
+      },
+      "failed_first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 0,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 0,
+        "ABSTAIN": 0
+      },
+      "first_divergence_by_time": {
+        "2": 128
+      },
+      "action_confusion": {
+        "RETURN->INSPECT_1": 128
+      },
+      "terminal_reasons": {
+        "ABSTAIN": 768,
+        "ANSWER": 768
+      },
+      "operation_counts": {
+        "SAVE": 1536,
+        "INSPECT_0": 4992,
+        "INSPECT_1": 1152,
+        "RETURN": 1024,
+        "ANSWER": 768,
+        "ABSTAIN": 768
+      },
+      "special_counts": {
+        "premature_answer_instead_of_inspect": 0,
+        "bypassed_answer": 0,
+        "confusion_after_restore": 0
+      }
+    },
+    "glorot_joint_s1302": {
+      "policy_id": "glorot_joint_s1302",
+      "total_episodes": 1536,
+      "correct_episodes": 1322,
+      "failed_episodes": 214,
+      "episode_success_rate": 0.8606770833333334,
+      "success_despite_departure": 0,
+      "failed_without_divergence": 0,
+      "all_strata_pass_gate": false,
+      "per_stratum": {
+        "direct": {
+          "episodes": 512,
+          "correct": 371,
+          "failed": 141,
+          "pairs": 256,
+          "pairs_correct": 115,
+          "quartets": 128,
+          "quartets_correct": 16,
+          "episode_rate": 0.724609375,
+          "pair_rate": 0.44921875,
+          "quartet_rate": 0.125,
+          "passes_gate": false
+        },
+        "deep": {
+          "episodes": 512,
+          "correct": 479,
+          "failed": 33,
+          "pairs": 256,
+          "pairs_correct": 223,
+          "quartets": 128,
+          "quartets_correct": 95,
+          "episode_rate": 0.935546875,
+          "pair_rate": 0.87109375,
+          "quartet_rate": 0.7421875,
+          "passes_gate": false
+        },
+        "return_challenge": {
+          "episodes": 512,
+          "correct": 472,
+          "failed": 40,
+          "pairs": 256,
+          "pairs_correct": 227,
+          "quartets": 128,
+          "quartets_correct": 104,
+          "episode_rate": 0.921875,
+          "pair_rate": 0.88671875,
+          "quartet_rate": 0.8125,
+          "passes_gate": false
+        }
+      },
+      "first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 26,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 188,
+        "ABSTAIN": 0
+      },
+      "failed_first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 26,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 188,
+        "ABSTAIN": 0
+      },
+      "first_divergence_by_time": {
+        "2": 112,
+        "3": 36,
+        "4": 25,
+        "5": 29,
+        "6": 1,
+        "8": 6,
+        "9": 5
+      },
+      "action_confusion": {
+        "ANSWER->INSPECT_0": 188,
+        "INSPECT_0->ANSWER": 26
+      },
+      "terminal_reasons": {
+        "ABSTAIN": 921,
+        "ANSWER": 615
+      },
+      "operation_counts": {
+        "SAVE": 1536,
+        "INSPECT_0": 5268,
+        "INSPECT_1": 1287,
+        "RETURN": 1287,
+        "ANSWER": 615,
+        "ABSTAIN": 921
+      },
+      "special_counts": {
+        "premature_answer_instead_of_inspect": 26,
+        "bypassed_answer": 188,
+        "confusion_after_restore": 0
+      }
+    },
+    "glorot_detached_s1302": {
+      "policy_id": "glorot_detached_s1302",
+      "total_episodes": 1536,
+      "correct_episodes": 1495,
+      "failed_episodes": 41,
+      "episode_success_rate": 0.9733072916666666,
+      "success_despite_departure": 0,
+      "failed_without_divergence": 0,
+      "all_strata_pass_gate": false,
+      "per_stratum": {
+        "direct": {
+          "episodes": 512,
+          "correct": 484,
+          "failed": 28,
+          "pairs": 256,
+          "pairs_correct": 228,
+          "quartets": 128,
+          "quartets_correct": 101,
+          "episode_rate": 0.9453125,
+          "pair_rate": 0.890625,
+          "quartet_rate": 0.7890625,
+          "passes_gate": false
+        },
+        "deep": {
+          "episodes": 512,
+          "correct": 503,
+          "failed": 9,
+          "pairs": 256,
+          "pairs_correct": 247,
+          "quartets": 128,
+          "quartets_correct": 119,
+          "episode_rate": 0.982421875,
+          "pair_rate": 0.96484375,
+          "quartet_rate": 0.9296875,
+          "passes_gate": true
+        },
+        "return_challenge": {
+          "episodes": 512,
+          "correct": 508,
+          "failed": 4,
+          "pairs": 256,
+          "pairs_correct": 254,
+          "quartets": 128,
+          "quartets_correct": 126,
+          "episode_rate": 0.9921875,
+          "pair_rate": 0.9921875,
+          "quartet_rate": 0.984375,
+          "passes_gate": true
+        }
+      },
+      "first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 6,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 35,
+        "ABSTAIN": 0
+      },
+      "failed_first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 6,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 35,
+        "ABSTAIN": 0
+      },
+      "first_divergence_by_time": {
+        "2": 27,
+        "3": 7,
+        "4": 4,
+        "5": 3
+      },
+      "action_confusion": {
+        "ANSWER->INSPECT_0": 35,
+        "INSPECT_0->ANSWER": 6
+      },
+      "terminal_reasons": {
+        "ABSTAIN": 792,
+        "ANSWER": 744
+      },
+      "operation_counts": {
+        "SAVE": 1536,
+        "INSPECT_0": 5042,
+        "INSPECT_1": 1182,
+        "RETURN": 1182,
+        "ANSWER": 744,
+        "ABSTAIN": 792
+      },
+      "special_counts": {
+        "premature_answer_instead_of_inspect": 6,
+        "bypassed_answer": 35,
+        "confusion_after_restore": 0
+      }
+    },
+    "orthogonal_joint_s1302": {
+      "policy_id": "orthogonal_joint_s1302",
+      "total_episodes": 1536,
+      "correct_episodes": 1219,
+      "failed_episodes": 317,
+      "episode_success_rate": 0.7936197916666666,
+      "success_despite_departure": 0,
+      "failed_without_divergence": 0,
+      "all_strata_pass_gate": false,
+      "per_stratum": {
+        "direct": {
+          "episodes": 512,
+          "correct": 319,
+          "failed": 193,
+          "pairs": 256,
+          "pairs_correct": 63,
+          "quartets": 128,
+          "quartets_correct": 13,
+          "episode_rate": 0.623046875,
+          "pair_rate": 0.24609375,
+          "quartet_rate": 0.1015625,
+          "passes_gate": false
+        },
+        "deep": {
+          "episodes": 512,
+          "correct": 434,
+          "failed": 78,
+          "pairs": 256,
+          "pairs_correct": 178,
+          "quartets": 128,
+          "quartets_correct": 63,
+          "episode_rate": 0.84765625,
+          "pair_rate": 0.6953125,
+          "quartet_rate": 0.4921875,
+          "passes_gate": false
+        },
+        "return_challenge": {
+          "episodes": 512,
+          "correct": 466,
+          "failed": 46,
+          "pairs": 256,
+          "pairs_correct": 213,
+          "quartets": 128,
+          "quartets_correct": 98,
+          "episode_rate": 0.91015625,
+          "pair_rate": 0.83203125,
+          "quartet_rate": 0.765625,
+          "passes_gate": false
+        }
+      },
+      "first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 15,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 302,
+        "ABSTAIN": 0
+      },
+      "failed_first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 15,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 302,
+        "ABSTAIN": 0
+      },
+      "first_divergence_by_time": {
+        "2": 115,
+        "3": 64,
+        "4": 24,
+        "5": 79,
+        "6": 13,
+        "7": 2,
+        "8": 8,
+        "9": 12
+      },
+      "action_confusion": {
+        "ANSWER->INSPECT_0": 302,
+        "INSPECT_0->ANSWER": 15
+      },
+      "terminal_reasons": {
+        "ABSTAIN": 1055,
+        "ANSWER": 481
+      },
+      "operation_counts": {
+        "SAVE": 1536,
+        "INSPECT_0": 5506,
+        "INSPECT_1": 1347,
+        "RETURN": 1347,
+        "ANSWER": 481,
+        "ABSTAIN": 1055
+      },
+      "special_counts": {
+        "premature_answer_instead_of_inspect": 15,
+        "bypassed_answer": 302,
+        "confusion_after_restore": 0
+      }
+    },
+    "orthogonal_detached_s1302": {
+      "policy_id": "orthogonal_detached_s1302",
+      "total_episodes": 1536,
+      "correct_episodes": 1470,
+      "failed_episodes": 66,
+      "episode_success_rate": 0.95703125,
+      "success_despite_departure": 0,
+      "failed_without_divergence": 0,
+      "all_strata_pass_gate": false,
+      "per_stratum": {
+        "direct": {
+          "episodes": 512,
+          "correct": 464,
+          "failed": 48,
+          "pairs": 256,
+          "pairs_correct": 208,
+          "quartets": 128,
+          "quartets_correct": 81,
+          "episode_rate": 0.90625,
+          "pair_rate": 0.8125,
+          "quartet_rate": 0.6328125,
+          "passes_gate": false
+        },
+        "deep": {
+          "episodes": 512,
+          "correct": 496,
+          "failed": 16,
+          "pairs": 256,
+          "pairs_correct": 242,
+          "quartets": 128,
+          "quartets_correct": 115,
+          "episode_rate": 0.96875,
+          "pair_rate": 0.9453125,
+          "quartet_rate": 0.8984375,
+          "passes_gate": false
+        },
+        "return_challenge": {
+          "episodes": 512,
+          "correct": 510,
+          "failed": 2,
+          "pairs": 256,
+          "pairs_correct": 254,
+          "quartets": 128,
+          "quartets_correct": 126,
+          "episode_rate": 0.99609375,
+          "pair_rate": 0.9921875,
+          "quartet_rate": 0.984375,
+          "passes_gate": true
+        }
+      },
+      "first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 8,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 58,
+        "ABSTAIN": 0
+      },
+      "failed_first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 8,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 58,
+        "ABSTAIN": 0
+      },
+      "first_divergence_by_time": {
+        "2": 47,
+        "3": 8,
+        "4": 2,
+        "5": 9
+      },
+      "action_confusion": {
+        "ANSWER->INSPECT_0": 58,
+        "INSPECT_0->ANSWER": 8
+      },
+      "terminal_reasons": {
+        "ABSTAIN": 803,
+        "ANSWER": 733
+      },
+      "operation_counts": {
+        "SAVE": 1538,
+        "INSPECT_0": 5091,
+        "INSPECT_1": 1209,
+        "RETURN": 1209,
+        "ANSWER": 733,
+        "ABSTAIN": 803
+      },
+      "special_counts": {
+        "premature_answer_instead_of_inspect": 8,
+        "bypassed_answer": 58,
+        "confusion_after_restore": 0
+      }
+    },
+    "authored_joint_s1302": {
+      "policy_id": "authored_joint_s1302",
+      "total_episodes": 1536,
+      "correct_episodes": 766,
+      "failed_episodes": 770,
+      "episode_success_rate": 0.4986979166666667,
+      "success_despite_departure": 0,
+      "failed_without_divergence": 0,
+      "all_strata_pass_gate": false,
+      "per_stratum": {
+        "direct": {
+          "episodes": 512,
+          "correct": 256,
+          "failed": 256,
+          "pairs": 256,
+          "pairs_correct": 0,
+          "quartets": 128,
+          "quartets_correct": 0,
+          "episode_rate": 0.5,
+          "pair_rate": 0.0,
+          "quartet_rate": 0.0,
+          "passes_gate": false
+        },
+        "deep": {
+          "episodes": 512,
+          "correct": 256,
+          "failed": 256,
+          "pairs": 256,
+          "pairs_correct": 0,
+          "quartets": 128,
+          "quartets_correct": 0,
+          "episode_rate": 0.5,
+          "pair_rate": 0.0,
+          "quartet_rate": 0.0,
+          "passes_gate": false
+        },
+        "return_challenge": {
+          "episodes": 512,
+          "correct": 254,
+          "failed": 258,
+          "pairs": 256,
+          "pairs_correct": 7,
+          "quartets": 128,
+          "quartets_correct": 0,
+          "episode_rate": 0.49609375,
+          "pair_rate": 0.02734375,
+          "quartet_rate": 0.0,
+          "passes_gate": false
+        }
+      },
+      "first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 9,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 761,
+        "ABSTAIN": 0
+      },
+      "failed_first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 9,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 761,
+        "ABSTAIN": 0
+      },
+      "first_divergence_by_time": {
+        "2": 128,
+        "3": 128,
+        "4": 128,
+        "5": 128,
+        "6": 128,
+        "8": 9,
+        "9": 121
+      },
+      "action_confusion": {
+        "ANSWER->INSPECT_0": 761,
+        "INSPECT_0->ANSWER": 9
+      },
+      "terminal_reasons": {
+        "ABSTAIN": 1510,
+        "ANSWER": 26
+      },
+      "operation_counts": {
+        "SAVE": 1536,
+        "INSPECT_0": 6374,
+        "INSPECT_1": 1536,
+        "RETURN": 1536,
+        "ANSWER": 26,
+        "ABSTAIN": 1510
+      },
+      "special_counts": {
+        "premature_answer_instead_of_inspect": 9,
+        "bypassed_answer": 761,
+        "confusion_after_restore": 0
+      }
+    },
+    "authored_detached_s1302": {
+      "policy_id": "authored_detached_s1302",
+      "total_episodes": 1536,
+      "correct_episodes": 1536,
+      "failed_episodes": 0,
+      "episode_success_rate": 1.0,
+      "success_despite_departure": 128,
+      "failed_without_divergence": 0,
+      "all_strata_pass_gate": true,
+      "per_stratum": {
+        "direct": {
+          "episodes": 512,
+          "correct": 512,
+          "failed": 0,
+          "pairs": 256,
+          "pairs_correct": 256,
+          "quartets": 128,
+          "quartets_correct": 128,
+          "episode_rate": 1.0,
+          "pair_rate": 1.0,
+          "quartet_rate": 1.0,
+          "passes_gate": true
+        },
+        "deep": {
+          "episodes": 512,
+          "correct": 512,
+          "failed": 0,
+          "pairs": 256,
+          "pairs_correct": 256,
+          "quartets": 128,
+          "quartets_correct": 128,
+          "episode_rate": 1.0,
+          "pair_rate": 1.0,
+          "quartet_rate": 1.0,
+          "passes_gate": true
+        },
+        "return_challenge": {
+          "episodes": 512,
+          "correct": 512,
+          "failed": 0,
+          "pairs": 256,
+          "pairs_correct": 256,
+          "quartets": 128,
+          "quartets_correct": 128,
+          "episode_rate": 1.0,
+          "pair_rate": 1.0,
+          "quartet_rate": 1.0,
+          "passes_gate": true
+        }
+      },
+      "first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 0,
+        "INSPECT_1": 0,
+        "RETURN": 128,
+        "ANSWER": 0,
+        "ABSTAIN": 0
+      },
+      "failed_first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 0,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 0,
+        "ABSTAIN": 0
+      },
+      "first_divergence_by_time": {
+        "2": 128
+      },
+      "action_confusion": {
+        "RETURN->INSPECT_1": 128
+      },
+      "terminal_reasons": {
+        "ABSTAIN": 768,
+        "ANSWER": 768
+      },
+      "operation_counts": {
+        "SAVE": 1536,
+        "INSPECT_0": 4992,
+        "INSPECT_1": 1152,
+        "RETURN": 1024,
+        "ANSWER": 768,
+        "ABSTAIN": 768
+      },
+      "special_counts": {
+        "premature_answer_instead_of_inspect": 0,
+        "bypassed_answer": 0,
+        "confusion_after_restore": 0
+      }
+    },
+    "glorot_joint_s1303": {
+      "policy_id": "glorot_joint_s1303",
+      "total_episodes": 1536,
+      "correct_episodes": 1461,
+      "failed_episodes": 75,
+      "episode_success_rate": 0.951171875,
+      "success_despite_departure": 0,
+      "failed_without_divergence": 0,
+      "all_strata_pass_gate": false,
+      "per_stratum": {
+        "direct": {
+          "episodes": 512,
+          "correct": 456,
+          "failed": 56,
+          "pairs": 256,
+          "pairs_correct": 201,
+          "quartets": 128,
+          "quartets_correct": 93,
+          "episode_rate": 0.890625,
+          "pair_rate": 0.78515625,
+          "quartet_rate": 0.7265625,
+          "passes_gate": false
+        },
+        "deep": {
+          "episodes": 512,
+          "correct": 504,
+          "failed": 8,
+          "pairs": 256,
+          "pairs_correct": 248,
+          "quartets": 128,
+          "quartets_correct": 121,
+          "episode_rate": 0.984375,
+          "pair_rate": 0.96875,
+          "quartet_rate": 0.9453125,
+          "passes_gate": true
+        },
+        "return_challenge": {
+          "episodes": 512,
+          "correct": 501,
+          "failed": 11,
+          "pairs": 256,
+          "pairs_correct": 245,
+          "quartets": 128,
+          "quartets_correct": 119,
+          "episode_rate": 0.978515625,
+          "pair_rate": 0.95703125,
+          "quartet_rate": 0.9296875,
+          "passes_gate": true
+        }
+      },
+      "first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 6,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 69,
+        "ABSTAIN": 0
+      },
+      "failed_first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 6,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 69,
+        "ABSTAIN": 0
+      },
+      "first_divergence_by_time": {
+        "2": 24,
+        "3": 6,
+        "4": 5,
+        "5": 32,
+        "6": 2,
+        "8": 4,
+        "9": 2
+      },
+      "action_confusion": {
+        "ANSWER->INSPECT_0": 69,
+        "INSPECT_0->ANSWER": 6
+      },
+      "terminal_reasons": {
+        "ABSTAIN": 832,
+        "ANSWER": 704
+      },
+      "operation_counts": {
+        "SAVE": 1536,
+        "INSPECT_0": 5098,
+        "INSPECT_1": 1183,
+        "RETURN": 1183,
+        "ANSWER": 704,
+        "ABSTAIN": 832
+      },
+      "special_counts": {
+        "premature_answer_instead_of_inspect": 6,
+        "bypassed_answer": 69,
+        "confusion_after_restore": 0
+      }
+    },
+    "glorot_detached_s1303": {
+      "policy_id": "glorot_detached_s1303",
+      "total_episodes": 1536,
+      "correct_episodes": 1405,
+      "failed_episodes": 131,
+      "episode_success_rate": 0.9147135416666666,
+      "success_despite_departure": 0,
+      "failed_without_divergence": 0,
+      "all_strata_pass_gate": false,
+      "per_stratum": {
+        "direct": {
+          "episodes": 512,
+          "correct": 405,
+          "failed": 107,
+          "pairs": 256,
+          "pairs_correct": 149,
+          "quartets": 128,
+          "quartets_correct": 30,
+          "episode_rate": 0.791015625,
+          "pair_rate": 0.58203125,
+          "quartet_rate": 0.234375,
+          "passes_gate": false
+        },
+        "deep": {
+          "episodes": 512,
+          "correct": 500,
+          "failed": 12,
+          "pairs": 256,
+          "pairs_correct": 244,
+          "quartets": 128,
+          "quartets_correct": 116,
+          "episode_rate": 0.9765625,
+          "pair_rate": 0.953125,
+          "quartet_rate": 0.90625,
+          "passes_gate": true
+        },
+        "return_challenge": {
+          "episodes": 512,
+          "correct": 500,
+          "failed": 12,
+          "pairs": 256,
+          "pairs_correct": 245,
+          "quartets": 128,
+          "quartets_correct": 117,
+          "episode_rate": 0.9765625,
+          "pair_rate": 0.95703125,
+          "quartet_rate": 0.9140625,
+          "passes_gate": true
+        }
+      },
+      "first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 2,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 129,
+        "ABSTAIN": 0
+      },
+      "failed_first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 2,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 129,
+        "ABSTAIN": 0
+      },
+      "first_divergence_by_time": {
+        "2": 98,
+        "3": 12,
+        "4": 10,
+        "5": 9,
+        "8": 2
+      },
+      "action_confusion": {
+        "ANSWER->INSPECT_0": 129,
+        "INSPECT_0->ANSWER": 2
+      },
+      "terminal_reasons": {
+        "ABSTAIN": 831,
+        "ANSWER": 705
+      },
+      "operation_counts": {
+        "SAVE": 1536,
+        "INSPECT_0": 5217,
+        "INSPECT_1": 1282,
+        "RETURN": 1272,
+        "ANSWER": 705,
+        "ABSTAIN": 831
+      },
+      "special_counts": {
+        "premature_answer_instead_of_inspect": 2,
+        "bypassed_answer": 129,
+        "confusion_after_restore": 0
+      }
+    },
+    "orthogonal_joint_s1303": {
+      "policy_id": "orthogonal_joint_s1303",
+      "total_episodes": 1536,
+      "correct_episodes": 1291,
+      "failed_episodes": 245,
+      "episode_success_rate": 0.8404947916666666,
+      "success_despite_departure": 0,
+      "failed_without_divergence": 0,
+      "all_strata_pass_gate": false,
+      "per_stratum": {
+        "direct": {
+          "episodes": 512,
+          "correct": 317,
+          "failed": 195,
+          "pairs": 256,
+          "pairs_correct": 61,
+          "quartets": 128,
+          "quartets_correct": 13,
+          "episode_rate": 0.619140625,
+          "pair_rate": 0.23828125,
+          "quartet_rate": 0.1015625,
+          "passes_gate": false
+        },
+        "deep": {
+          "episodes": 512,
+          "correct": 484,
+          "failed": 28,
+          "pairs": 256,
+          "pairs_correct": 228,
+          "quartets": 128,
+          "quartets_correct": 100,
+          "episode_rate": 0.9453125,
+          "pair_rate": 0.890625,
+          "quartet_rate": 0.78125,
+          "passes_gate": false
+        },
+        "return_challenge": {
+          "episodes": 512,
+          "correct": 490,
+          "failed": 22,
+          "pairs": 256,
+          "pairs_correct": 234,
+          "quartets": 128,
+          "quartets_correct": 112,
+          "episode_rate": 0.95703125,
+          "pair_rate": 0.9140625,
+          "quartet_rate": 0.875,
+          "passes_gate": false
+        }
+      },
+      "first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 1,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 244,
+        "ABSTAIN": 0
+      },
+      "failed_first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 1,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 244,
+        "ABSTAIN": 0
+      },
+      "first_divergence_by_time": {
+        "2": 114,
+        "3": 28,
+        "4": 13,
+        "5": 81,
+        "8": 1,
+        "9": 8
+      },
+      "action_confusion": {
+        "ANSWER->INSPECT_0": 244,
+        "INSPECT_0->ANSWER": 1
+      },
+      "terminal_reasons": {
+        "ABSTAIN": 1011,
+        "ANSWER": 525
+      },
+      "operation_counts": {
+        "SAVE": 1536,
+        "INSPECT_0": 5416,
+        "INSPECT_1": 1307,
+        "RETURN": 1307,
+        "ANSWER": 525,
+        "ABSTAIN": 1011
+      },
+      "special_counts": {
+        "premature_answer_instead_of_inspect": 1,
+        "bypassed_answer": 244,
+        "confusion_after_restore": 0
+      }
+    },
+    "orthogonal_detached_s1303": {
+      "policy_id": "orthogonal_detached_s1303",
+      "total_episodes": 1536,
+      "correct_episodes": 1198,
+      "failed_episodes": 338,
+      "episode_success_rate": 0.7799479166666666,
+      "success_despite_departure": 1,
+      "failed_without_divergence": 0,
+      "all_strata_pass_gate": false,
+      "per_stratum": {
+        "direct": {
+          "episodes": 512,
+          "correct": 345,
+          "failed": 167,
+          "pairs": 256,
+          "pairs_correct": 89,
+          "quartets": 128,
+          "quartets_correct": 0,
+          "episode_rate": 0.673828125,
+          "pair_rate": 0.34765625,
+          "quartet_rate": 0.0,
+          "passes_gate": false
+        },
+        "deep": {
+          "episodes": 512,
+          "correct": 408,
+          "failed": 104,
+          "pairs": 256,
+          "pairs_correct": 154,
+          "quartets": 128,
+          "quartets_correct": 29,
+          "episode_rate": 0.796875,
+          "pair_rate": 0.6015625,
+          "quartet_rate": 0.2265625,
+          "passes_gate": false
+        },
+        "return_challenge": {
+          "episodes": 512,
+          "correct": 445,
+          "failed": 67,
+          "pairs": 256,
+          "pairs_correct": 204,
+          "quartets": 128,
+          "quartets_correct": 78,
+          "episode_rate": 0.869140625,
+          "pair_rate": 0.796875,
+          "quartet_rate": 0.609375,
+          "passes_gate": false
+        }
+      },
+      "first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 33,
+        "INSPECT_1": 0,
+        "RETURN": 1,
+        "ANSWER": 305,
+        "ABSTAIN": 0
+      },
+      "failed_first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 33,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 305,
+        "ABSTAIN": 0
+      },
+      "first_divergence_by_time": {
+        "2": 128,
+        "3": 105,
+        "4": 62,
+        "5": 42,
+        "6": 2
+      },
+      "action_confusion": {
+        "ANSWER->INSPECT_0": 305,
+        "INSPECT_0->ANSWER": 33,
+        "RETURN->ABSTAIN": 1
+      },
+      "terminal_reasons": {
+        "ABSTAIN": 918,
+        "ANSWER": 618
+      },
+      "operation_counts": {
+        "SAVE": 1536,
+        "INSPECT_0": 5517,
+        "INSPECT_1": 1464,
+        "RETURN": 1433,
+        "ANSWER": 618,
+        "ABSTAIN": 918
+      },
+      "special_counts": {
+        "premature_answer_instead_of_inspect": 33,
+        "bypassed_answer": 305,
+        "confusion_after_restore": 0
+      }
+    },
+    "authored_joint_s1303": {
+      "policy_id": "authored_joint_s1303",
+      "total_episodes": 1536,
+      "correct_episodes": 776,
+      "failed_episodes": 760,
+      "episode_success_rate": 0.5052083333333334,
+      "success_despite_departure": 1,
+      "failed_without_divergence": 0,
+      "all_strata_pass_gate": false,
+      "per_stratum": {
+        "direct": {
+          "episodes": 512,
+          "correct": 256,
+          "failed": 256,
+          "pairs": 256,
+          "pairs_correct": 0,
+          "quartets": 128,
+          "quartets_correct": 0,
+          "episode_rate": 0.5,
+          "pair_rate": 0.0,
+          "quartet_rate": 0.0,
+          "passes_gate": false
+        },
+        "deep": {
+          "episodes": 512,
+          "correct": 255,
+          "failed": 257,
+          "pairs": 256,
+          "pairs_correct": 0,
+          "quartets": 128,
+          "quartets_correct": 0,
+          "episode_rate": 0.498046875,
+          "pair_rate": 0.0,
+          "quartet_rate": 0.0,
+          "passes_gate": false
+        },
+        "return_challenge": {
+          "episodes": 512,
+          "correct": 265,
+          "failed": 247,
+          "pairs": 256,
+          "pairs_correct": 10,
+          "quartets": 128,
+          "quartets_correct": 0,
+          "episode_rate": 0.517578125,
+          "pair_rate": 0.0390625,
+          "quartet_rate": 0.0,
+          "passes_gate": false
+        }
+      },
+      "first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 1,
+        "INSPECT_1": 3,
+        "RETURN": 0,
+        "ANSWER": 757,
+        "ABSTAIN": 0
+      },
+      "failed_first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 1,
+        "INSPECT_1": 2,
+        "RETURN": 0,
+        "ANSWER": 757,
+        "ABSTAIN": 0
+      },
+      "first_divergence_by_time": {
+        "2": 128,
+        "3": 128,
+        "4": 131,
+        "5": 128,
+        "6": 127,
+        "8": 1,
+        "9": 118
+      },
+      "action_confusion": {
+        "ANSWER->INSPECT_0": 757,
+        "INSPECT_0->ANSWER": 1,
+        "INSPECT_1->INSPECT_0": 3
+      },
+      "terminal_reasons": {
+        "ABSTAIN": 1524,
+        "ANSWER": 12
+      },
+      "operation_counts": {
+        "SAVE": 1536,
+        "INSPECT_0": 6392,
+        "INSPECT_1": 1532,
+        "RETURN": 1536,
+        "ANSWER": 12,
+        "ABSTAIN": 1524
+      },
+      "special_counts": {
+        "premature_answer_instead_of_inspect": 1,
+        "bypassed_answer": 757,
+        "confusion_after_restore": 3
+      }
+    },
+    "authored_detached_s1303": {
+      "policy_id": "authored_detached_s1303",
+      "total_episodes": 1536,
+      "correct_episodes": 1536,
+      "failed_episodes": 0,
+      "episode_success_rate": 1.0,
+      "success_despite_departure": 128,
+      "failed_without_divergence": 0,
+      "all_strata_pass_gate": true,
+      "per_stratum": {
+        "direct": {
+          "episodes": 512,
+          "correct": 512,
+          "failed": 0,
+          "pairs": 256,
+          "pairs_correct": 256,
+          "quartets": 128,
+          "quartets_correct": 128,
+          "episode_rate": 1.0,
+          "pair_rate": 1.0,
+          "quartet_rate": 1.0,
+          "passes_gate": true
+        },
+        "deep": {
+          "episodes": 512,
+          "correct": 512,
+          "failed": 0,
+          "pairs": 256,
+          "pairs_correct": 256,
+          "quartets": 128,
+          "quartets_correct": 128,
+          "episode_rate": 1.0,
+          "pair_rate": 1.0,
+          "quartet_rate": 1.0,
+          "passes_gate": true
+        },
+        "return_challenge": {
+          "episodes": 512,
+          "correct": 512,
+          "failed": 0,
+          "pairs": 256,
+          "pairs_correct": 256,
+          "quartets": 128,
+          "quartets_correct": 128,
+          "episode_rate": 1.0,
+          "pair_rate": 1.0,
+          "quartet_rate": 1.0,
+          "passes_gate": true
+        }
+      },
+      "first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 0,
+        "INSPECT_1": 0,
+        "RETURN": 128,
+        "ANSWER": 0,
+        "ABSTAIN": 0
+      },
+      "failed_first_divergence_by_category": {
+        "SAVE": 0,
+        "INSPECT_0": 0,
+        "INSPECT_1": 0,
+        "RETURN": 0,
+        "ANSWER": 0,
+        "ABSTAIN": 0
+      },
+      "first_divergence_by_time": {
+        "2": 128
+      },
+      "action_confusion": {
+        "RETURN->INSPECT_1": 128
+      },
+      "terminal_reasons": {
+        "ABSTAIN": 768,
+        "ANSWER": 768
+      },
+      "operation_counts": {
+        "SAVE": 1536,
+        "INSPECT_0": 4992,
+        "INSPECT_1": 1152,
+        "RETURN": 1024,
+        "ANSWER": 768,
+        "ABSTAIN": 768
+      },
+      "special_counts": {
+        "premature_answer_instead_of_inspect": 0,
+        "bypassed_answer": 0,
+        "confusion_after_restore": 0
+      }
+    }
+  }
+}
