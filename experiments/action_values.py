@@ -311,8 +311,10 @@ def evaluate_gates(
     )
 
 
-def train_head(seed: int, router_fit: dict, init_seed=None, flip_similarity: bool = False) -> dict:
+def train_head(seed: int, router_fit: dict, init_seed=None, flip_similarity: bool = False, align_inputs: bool = False) -> dict:
     """Train the 65-parameter recurrent message head on frozen J243 features (h=1,2,3)."""
+    if flip_similarity and align_inputs:
+        raise ValueError("Cannot set both flip_similarity and align_inputs")
     train = tr.generate_train(seed)
     clauses = train["clauses"]
     starts = train["starts"]
@@ -341,6 +343,9 @@ def train_head(seed: int, router_fit: dict, init_seed=None, flip_similarity: boo
     head_init = init_head_params(seed if init_seed is None else init_seed)
     if flip_similarity:
         head_init = dict(head_init, w1=head_init["w1"].at[0, :].set(-head_init["w1"][0, :]))
+    if align_inputs:
+        signs = jnp.where(head_init["w2"][:, 0] >= 0.0, jnp.float32(1.0), jnp.float32(-1.0))
+        head_init = dict(head_init, w1=(jnp.abs(head_init["w1"]) * signs[None, :]).astype(jnp.float32))
     head_params = head_init
     n_head_params = count_params(head_params)
     fp_init = params_fingerprint(head_params)
