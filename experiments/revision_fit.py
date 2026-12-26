@@ -222,6 +222,8 @@ def run_fit(
     experiment_id: Optional[str] = None,
     project_h0: bool = False,
     extra_frozen_rows: Optional[Mapping[str, Sequence[int]]] = None,
+    train_seeds: Optional[Sequence[int]] = None,
+    train_modes: Optional[Sequence[str]] = None,
 ) -> Dict[str, Any]:
     """Run sequential J314 fits and save verified checkpoints and manifest."""
     output_dir = Path(output_dir)
@@ -231,6 +233,8 @@ def run_fit(
     train_batch = training_batch() if batch is None else batch
     b_hash = batch_hash(train_batch)
     exp_id = EXPERIMENT_ID if experiment_id is None else experiment_id
+    manifest_seeds = [int(s) for s in (TRAIN_SEEDS if train_seeds is None else train_seeds)]
+    manifest_modes = [str(m) for m in (MODES if train_modes is None else train_modes)]
 
     checkpoints: Dict[str, Dict[str, Any]] = {}
     fits: Dict[str, Dict[str, Any]] = {}
@@ -263,9 +267,9 @@ def run_fit(
     manifest: Dict[str, Any] = {
         "experiment": exp_id,
         "frozen": True,
-        "train_seeds": list(TRAIN_SEEDS),
+        "train_seeds": manifest_seeds,
         "train_delays": list(TRAIN_DELAYS),
-        "train_modes": list(MODES),
+        "train_modes": manifest_modes,
         "num_train_examples": int(train_batch.observations.shape[0]),
         "batch_hash": b_hash,
         "fit_seeds": [int(s) for s in fit_seeds],
@@ -296,6 +300,8 @@ def load_frozen(
     project_h0: bool = False,
     extra_frozen_rows: Optional[Mapping[str, Sequence[int]]] = None,
     expected_batch_hash: Optional[str] = None,
+    train_seeds: Optional[Sequence[int]] = None,
+    train_modes: Optional[Sequence[str]] = None,
 ) -> Dict[int, Dict[str, jax.Array]]:
     """Load and verify frozen J314 checkpoints keyed by integer fit seed."""
     data_dir = Path(data_dir)
@@ -318,9 +324,11 @@ def load_frozen(
         raise ValueError("Extra frozen rows mismatch in manifest")
     if manifest.get("frozen") is not True:
         raise ValueError("Manifest is not marked frozen")
-    for field, expected in (("train_seeds", TRAIN_SEEDS), ("train_delays", TRAIN_DELAYS),
-                            ("train_modes", MODES)):
-        if manifest.get(field) != list(expected):
+    expected_seeds = [int(s) for s in (TRAIN_SEEDS if train_seeds is None else train_seeds)]
+    expected_modes = [str(m) for m in (MODES if train_modes is None else train_modes)]
+    for field, expected in (("train_seeds", expected_seeds), ("train_delays", list(TRAIN_DELAYS)),
+                            ("train_modes", expected_modes)):
+        if manifest.get(field) != expected:
             raise ValueError(f"Incorrect {field} in training manifest")
     if manifest.get("fit_seeds") != list(FIT_SEEDS):
         raise ValueError(f"Fit seeds mismatch; expected {list(FIT_SEEDS)}")
