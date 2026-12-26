@@ -2,7 +2,14 @@
 
 Owner's proposal, 26 December 2026. A possible starting point for
 [the knot and its universal neural connector](09-the-knot.md). The [65-slot development replay](../notes/results/authored-rule.md) is a precursor.
-The recurrent pilot remains untested. See the [reading note](../notes/papers/weight-space-and-transfer.md).
+See the [reading note](../notes/papers/weight-space-and-transfer.md).
+
+**Status after the proposal.** The [frozen construction](../notes/results/controller-freeze.md)
+passed the [J263 pilot](../notes/results/blind-control.md) with 15,694 FP32
+entries. A script tied the authored circuit. The [calibrated bias edit](../notes/results/bias-rollout.md)
+later helped delayed choices but missed its retention gate. The original
+proposal below describes the hypotheses. See the [research audit](10-research-path.md#twenty-round-trajectory-audit)
+for the current decision.
 
 **Give a frontier LLM the job of writing the first working recurrent core.**
 Start with roughly 16,000 FP32 parameters. Let the author specify individual weights
