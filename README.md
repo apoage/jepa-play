@@ -36,7 +36,20 @@ repository root.
 xdg-open roadmap.html
 ```
 
-The roadmap shows results through J247. See the notes on
+The roadmap covers the first 30 rounds of the revised research plan through J326.
+The latest controller has 15,727 FP32 entries. It operates in synthetic branch
+worlds with a fixed set of seven actions. General reasoning remains open.
+
+- [Written revision rule (J327–328)](notes/results/authored-revision.md).
+  The authored controller matched a simple script on 4,608 live episodes.
+- [Learning around the rule (J330–331)](notes/results/plan-transplant.md).
+  Transferring part of that circuit improved fresh results to 426/576 complete
+  groups from 24/576. The trained controllers still gave 262 unsupported answers.
+- [Plan intervention (J332–333)](notes/results/plan-swap.md).
+  Exchanging the copied plan coordinate changed decisions inconsistently across
+  three trained controllers. Only one met the intervention threshold.
+
+Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
 [learned word transfer (J192)](notes/results/word-transfer.md),
 [planning from learned words (J193)](notes/results/word-lookahead.md),
