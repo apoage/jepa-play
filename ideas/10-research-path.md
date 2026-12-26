@@ -3,7 +3,7 @@
 Research direction, 26 December 2026. Evidence snapshot at `2980318` (J252).
 See [the knot](09-the-knot.md) for the architecture and
 [weight-space programming](11-weight-space-programming.md) for a construction strategy.
-These are proposed experiments. No dispatch or score is implied.
+The original gates below are preserved. The ten-round audit records progress through J267.
 
 **The next milestone is one frozen core that changes its own next action when the
 evidence changes.** Give it the same problem with memory disconnected, available,
@@ -40,7 +40,35 @@ No single parameter count describes the combined goal.
 | Evidence | What it establishes | What remains open |
 |---|---|---|
 | [J253](../notes/results/plan-gaps.md) | Learned transitions and scripted search solved 13,329 goals, flagged 4,541 unknown and rejected 562 unreachable per run. | The search, absence test and response policy were supplied. |
-| [J254](../notes/results/authored-rule.md) | A written function with seven nonzero entries tied hard conjunction on all 12,288 first-action sets for development seed 284 in both runs. | The recurrence and pooling were supplied. This rules out a capacity barrier for those fixtures only. Fresh transfer, stable learning and control of the loop are open. |
+| [J254](../notes/results/authored-rule.md) | A written function with seven nonzero entries tied hard conjunction on all 12,288 first-action sets for development seed 284 in both runs. | The recurrence and pooling were supplied. This rules out a capacity barrier for those fixtures only. See J256 for the fresh test. |
+| [J256](../notes/results/fresh-actions.md) | The authored 65-parameter function and its trained copy solved all 36,864 fresh queries per run. Hard conjunction tied. | The ordinary fit failed on seed 299. Gate A establishes representability with supplied recurrence and pooling. |
+| [J263](../notes/results/blind-control.md) | A programmed 15,694-parameter controller chose operations and solved every mirrored quartet. Return reset cut pair accuracy to 50% on return challenges. | Scripted search tied it. The environment supplied a bookmark and cursor. The first run used fixed presentation order, disclosed in the report. |
+| [J267](../notes/results/learned-choice.md) | No Glorot or orthogonal fit passed. Authored starts retained the procedure with imitation alone. Joint prediction damaged it on all three seeds. | Predicting an observed vector is a limited auxiliary. Internal search learned from examples and successful learned transfer remain open. |
+
+### Ten-round trajectory audit
+
+The [first five rounds](../notes/results/controller-freeze.md) established a
+shared cell and removed an observable clock shortcut. The next five supplied
+[causal demonstrations](../experiments/control_traces.py) (J264), tested the
+frozen circuit (J263), isolated [prediction gradients](../experiments/fit_control.py)
+(J265), built [same-graph goal reversals](../experiments/goal_twins.py) (J266)
+and ran J267. Reviews, reading and repetitions add no independent trials.
+
+**Gate B remains open for learning.** The model now chooses the next operation.
+The designer still supplied the successful procedure. On longer branches the
+unchanged authored policy solved all goal reversals. Training from scratch
+reproduced 96.7–99.6% of demonstrated actions yet failed the autonomous gate.
+The training-only 1,248-parameter head predicted the next cursor vector.
+Unseen random identities limit this objective. The result cannot settle
+whether a learned latent target would help.
+
+**Next decision.** Replay training worlds and locate the first departure from
+the script. Separate harmless route changes from failed stopping, goal matching
+and lost phase information. If training behavior already fails, fix the
+demonstration or optimization problem before changing capacity. If it succeeds,
+test whether the representation transfers across new identities. Keep Gate C
+open until this same frozen cell handles retrieval, gaps and ordered expression.
+
 
 Use FP32 as the reference. Start near 16K parameters if it helps isolate control.
 16M, 250M and eventually 2B are hypotheses. First compare structure, predictive

@@ -192,7 +192,7 @@ Try [Two dials](demos/dials.html) locally to see the text and visual stream toge
 | `07-left-or-right` | test the teacher's embeddings | **first experiment** |
 | [10 · Research path](ideas/10-research-path.md) | action selection, control of the loop, memory and expression | **current plan** |
 | [09 · The knot](ideas/09-the-knot.md) | recurrent reasoning and trainable specialist interfaces | architecture hypothesis |
-| [11 · Weight-space programming](ideas/11-weight-space-programming.md) | write circuits directly and compare with learning | proposed experiment |
+| [11 · Weight-space programming](ideas/11-weight-space-programming.md) | write circuits directly and compare with learning | tested in branch worlds |
 | `06-ladder` | association, relation, deduction, transfer on generated cards | original evaluation ladder |
 | `08-map-and-giant` | Pirate JEPA: tiny navigator, ignorance map, hallucination fee, knowledge on disk | early retrieval experiments and the offline atlas |
 | `05-toddler-school` | Python as physics, LLM as playmate, reward for the mouth only | later |
@@ -201,14 +201,32 @@ Try [Two dials](demos/dials.html) locally to see the text and visual stream toge
 
 ## Status
 
-Through J254, the strongest planning result uses [exhaustive search](notes/results/goal-rollout.md)
-over learned transitions. The [learned first-action head](notes/results/action-values.md)
-solved every query in one fit and always abstained in two. Reliable autonomous
-action selection remains open. On the reused seed 284, a [directly written
-rule](notes/results/authored-rule.md) tied hard conjunction on all 12,288
-first-action sets. The [missing-evidence planner](notes/results/plan-gaps.md)
-uses a hand-coded decision policy. See the [evidence table](ideas/10-research-path.md)
-for the limits of each result.
+Through J267, the strongest planning result from learned transitions still uses
+[exhaustive search](notes/results/goal-rollout.md). On fresh held-out worlds,
+the [Gate A replay (J256)](notes/results/fresh-actions.md) tied hard
+conjunction with a directly written first-action rule (all 36,864 queries per
+run), while ordinary training from scratch still failed on seed 299 (abstaining
+on all 12,288 queries). The [missing-evidence planner](notes/results/plan-gaps.md)
+uses a hand-coded decision policy.
+
+**The controller can execute a search procedure written into its weights.**
+The [one-shot construction](notes/results/controller-freeze.md) uses 287 nonzero
+entries in a 15,694-parameter FP32 network. After a [clock shortcut](notes/results/branch-clock.md)
+surfaced, we hid the time, prior action and distinction between save and restore.
+The [authored controller](notes/results/blind-control.md) then solved every
+mirrored group, tying scripted search. Resetting state after returning cut
+return-challenge pair accuracy from 100% to 50%. Resetting every step cut it
+to zero. The first pilot ran complete cases first. Reversing order in development
+reproduced the decisions.
+
+**Learning the procedure remains open.** In [18 matched fits](notes/results/learned-choice.md),
+none of the 12 policies trained from Glorot or orthogonal initialization passed.
+Imitation preserved the authored solution across all three seeds. Adding
+prediction gradients damaged it. The simulator still supplies the cursor,
+bookmark, move outcomes, goal vectors and action budget. The controller
+chooses operations and exposes a detached latent. It has yet to retrieve
+from external memory or render responses in that same loop.
+See the [evidence table](ideas/10-research-path.md) for what each test establishes.
 
 The earlier text core and terminal navigator below are separate prototypes.
 The terminal demo runs without teacher inference.
