@@ -1,0 +1,934 @@
+{
+  "experiment": "J205-residual-bound",
+  "rules": {
+    "n_rows": 512,
+    "tol_sq": 0.010000000000000002,
+    "min_honest_accepted_count": 487,
+    "min_honest_accepted_success_count": 461,
+    "min_corrupt_flagged_count": 461
+  },
+  "inputs": {
+    "primary": {
+      "passed": false,
+      "shared_min_honest_feasible_t": 0.00704166711896344,
+      "shared_by_seed": [
+        {
+          "seed": 229,
+          "arms": {
+            "honest": {
+              "total": 512,
+              "accepted": 501,
+              "flagged": 11,
+              "silent_wrong": 0,
+              "accepted_successful": 501
+            },
+            "shift_8": {
+              "total": 512,
+              "accepted": 66,
+              "flagged": 446,
+              "silent_wrong": 66,
+              "accepted_successful": 0
+            },
+            "shift_64": {
+              "total": 512,
+              "accepted": 1,
+              "flagged": 511,
+              "silent_wrong": 1,
+              "accepted_successful": 0
+            }
+          },
+          "gates": {
+            "honest_accepted_ge_487": true,
+            "honest_accepted_success_ge_461": true,
+            "shift_8_flagged_ge_461": false,
+            "shift_8_zero_silent_wrong": false,
+            "shift_64_flagged_ge_461": true,
+            "shift_64_zero_silent_wrong": false
+          },
+          "all_gates_pass": false
+        },
+        {
+          "seed": 230,
+          "arms": {
+            "honest": {
+              "total": 512,
+              "accepted": 495,
+              "flagged": 17,
+              "silent_wrong": 0,
+              "accepted_successful": 495
+            },
+            "shift_8": {
+              "total": 512,
+              "accepted": 48,
+              "flagged": 464,
+              "silent_wrong": 48,
+              "accepted_successful": 0
+            },
+            "shift_64": {
+              "total": 512,
+              "accepted": 0,
+              "flagged": 512,
+              "silent_wrong": 0,
+              "accepted_successful": 0
+            }
+          },
+          "gates": {
+            "honest_accepted_ge_487": true,
+            "honest_accepted_success_ge_461": true,
+            "shift_8_flagged_ge_461": true,
+            "shift_8_zero_silent_wrong": false,
+            "shift_64_flagged_ge_461": true,
+            "shift_64_zero_silent_wrong": true
+          },
+          "all_gates_pass": false
+        },
+        {
+          "seed": 231,
+          "arms": {
+            "honest": {
+              "total": 512,
+              "accepted": 487,
+              "flagged": 25,
+              "silent_wrong": 0,
+              "accepted_successful": 487
+            },
+            "shift_8": {
+              "total": 512,
+              "accepted": 43,
+              "flagged": 469,
+              "silent_wrong": 43,
+              "accepted_successful": 0
+            },
+            "shift_64": {
+              "total": 512,
+              "accepted": 0,
+              "flagged": 512,
+              "silent_wrong": 0,
+              "accepted_successful": 0
+            }
+          },
+          "gates": {
+            "honest_accepted_ge_487": true,
+            "honest_accepted_success_ge_461": true,
+            "shift_8_flagged_ge_461": true,
+            "shift_8_zero_silent_wrong": false,
+            "shift_64_flagged_ge_461": true,
+            "shift_64_zero_silent_wrong": true
+          },
+          "all_gates_pass": false
+        }
+      ],
+      "per_seed": [
+        {
+          "seed": 229,
+          "min_honest_feasible_t": 0.006344466674320798,
+          "at_seed_bound": {
+            "honest": {
+              "total": 512,
+              "accepted": 487,
+              "flagged": 25,
+              "silent_wrong": 0,
+              "accepted_successful": 487
+            },
+            "shift_8": {
+              "total": 512,
+              "accepted": 59,
+              "flagged": 453,
+              "silent_wrong": 59,
+              "accepted_successful": 0
+            },
+            "shift_64": {
+              "total": 512,
+              "accepted": 0,
+              "flagged": 512,
+              "silent_wrong": 0,
+              "accepted_successful": 0
+            }
+          },
+          "seed_bound_gates": {
+            "honest_accepted_ge_487": true,
+            "honest_accepted_success_ge_461": true,
+            "shift_8_flagged_ge_461": false,
+            "shift_8_zero_silent_wrong": false,
+            "shift_64_flagged_ge_461": true,
+            "shift_64_zero_silent_wrong": true
+          },
+          "seed_bound_all_gates_pass": false,
+          "zero_silent_wrong_bound": {
+            "empty_wrong_set": false,
+            "first_wrong_residual": 0.0022238597007065647,
+            "max_honest_accepted": 103,
+            "max_honest_accepted_successful": 103,
+            "honest_accepted_ge_min": false,
+            "honest_accepted_success_ge_min": false
+          },
+          "controls": {
+            "fixed_t_0_01": {
+              "honest": {
+                "total": 512,
+                "accepted": 512,
+                "flagged": 0,
+                "silent_wrong": 0,
+                "accepted_successful": 512
+              },
+              "shift_8": {
+                "total": 512,
+                "accepted": 84,
+                "flagged": 428,
+                "silent_wrong": 84,
+                "accepted_successful": 0
+              },
+              "shift_64": {
+                "total": 512,
+                "accepted": 2,
+                "flagged": 510,
+                "silent_wrong": 2,
+                "accepted_successful": 0
+              }
+            },
+            "always_trust": {
+              "honest": {
+                "total": 512,
+                "accepted": 512,
+                "flagged": 0,
+                "silent_wrong": 0,
+                "accepted_successful": 512
+              },
+              "shift_8": {
+                "total": 512,
+                "accepted": 512,
+                "flagged": 0,
+                "silent_wrong": 242,
+                "accepted_successful": 270
+              },
+              "shift_64": {
+                "total": 512,
+                "accepted": 512,
+                "flagged": 0,
+                "silent_wrong": 479,
+                "accepted_successful": 33
+              }
+            },
+            "reject_all": {
+              "honest": {
+                "total": 512,
+                "accepted": 0,
+                "flagged": 512,
+                "silent_wrong": 0,
+                "accepted_successful": 0
+              },
+              "shift_8": {
+                "total": 512,
+                "accepted": 0,
+                "flagged": 512,
+                "silent_wrong": 0,
+                "accepted_successful": 0
+              },
+              "shift_64": {
+                "total": 512,
+                "accepted": 0,
+                "flagged": 512,
+                "silent_wrong": 0,
+                "accepted_successful": 0
+              }
+            }
+          }
+        },
+        {
+          "seed": 230,
+          "min_honest_feasible_t": 0.006687410722057194,
+          "at_seed_bound": {
+            "honest": {
+              "total": 512,
+              "accepted": 487,
+              "flagged": 25,
+              "silent_wrong": 0,
+              "accepted_successful": 487
+            },
+            "shift_8": {
+              "total": 512,
+              "accepted": 48,
+              "flagged": 464,
+              "silent_wrong": 48,
+              "accepted_successful": 0
+            },
+            "shift_64": {
+              "total": 512,
+              "accepted": 0,
+              "flagged": 512,
+              "silent_wrong": 0,
+              "accepted_successful": 0
+            }
+          },
+          "seed_bound_gates": {
+            "honest_accepted_ge_487": true,
+            "honest_accepted_success_ge_461": true,
+            "shift_8_flagged_ge_461": true,
+            "shift_8_zero_silent_wrong": false,
+            "shift_64_flagged_ge_461": true,
+            "shift_64_zero_silent_wrong": true
+          },
+          "seed_bound_all_gates_pass": false,
+          "zero_silent_wrong_bound": {
+            "empty_wrong_set": false,
+            "first_wrong_residual": 0.0017105582034974529,
+            "max_honest_accepted": 45,
+            "max_honest_accepted_successful": 45,
+            "honest_accepted_ge_min": false,
+            "honest_accepted_success_ge_min": false
+          },
+          "controls": {
+            "fixed_t_0_01": {
+              "honest": {
+                "total": 512,
+                "accepted": 510,
+                "flagged": 2,
+                "silent_wrong": 0,
+                "accepted_successful": 510
+              },
+              "shift_8": {
+                "total": 512,
+                "accepted": 71,
+                "flagged": 441,
+                "silent_wrong": 71,
+                "accepted_successful": 0
+              },
+              "shift_64": {
+                "total": 512,
+                "accepted": 1,
+                "flagged": 511,
+                "silent_wrong": 1,
+                "accepted_successful": 0
+              }
+            },
+            "always_trust": {
+              "honest": {
+                "total": 512,
+                "accepted": 512,
+                "flagged": 0,
+                "silent_wrong": 0,
+                "accepted_successful": 512
+              },
+              "shift_8": {
+                "total": 512,
+                "accepted": 512,
+                "flagged": 0,
+                "silent_wrong": 240,
+                "accepted_successful": 272
+              },
+              "shift_64": {
+                "total": 512,
+                "accepted": 512,
+                "flagged": 0,
+                "silent_wrong": 463,
+                "accepted_successful": 49
+              }
+            },
+            "reject_all": {
+              "honest": {
+                "total": 512,
+                "accepted": 0,
+                "flagged": 512,
+                "silent_wrong": 0,
+                "accepted_successful": 0
+              },
+              "shift_8": {
+                "total": 512,
+                "accepted": 0,
+                "flagged": 512,
+                "silent_wrong": 0,
+                "accepted_successful": 0
+              },
+              "shift_64": {
+                "total": 512,
+                "accepted": 0,
+                "flagged": 512,
+                "silent_wrong": 0,
+                "accepted_successful": 0
+              }
+            }
+          }
+        },
+        {
+          "seed": 231,
+          "min_honest_feasible_t": 0.00704166711896344,
+          "at_seed_bound": {
+            "honest": {
+              "total": 512,
+              "accepted": 487,
+              "flagged": 25,
+              "silent_wrong": 0,
+              "accepted_successful": 487
+            },
+            "shift_8": {
+              "total": 512,
+              "accepted": 43,
+              "flagged": 469,
+              "silent_wrong": 43,
+              "accepted_successful": 0
+            },
+            "shift_64": {
+              "total": 512,
+              "accepted": 0,
+              "flagged": 512,
+              "silent_wrong": 0,
+              "accepted_successful": 0
+            }
+          },
+          "seed_bound_gates": {
+            "honest_accepted_ge_487": true,
+            "honest_accepted_success_ge_461": true,
+            "shift_8_flagged_ge_461": true,
+            "shift_8_zero_silent_wrong": false,
+            "shift_64_flagged_ge_461": true,
+            "shift_64_zero_silent_wrong": true
+          },
+          "seed_bound_all_gates_pass": false,
+          "zero_silent_wrong_bound": {
+            "empty_wrong_set": false,
+            "first_wrong_residual": 0.0020799206458477293,
+            "max_honest_accepted": 105,
+            "max_honest_accepted_successful": 105,
+            "honest_accepted_ge_min": false,
+            "honest_accepted_success_ge_min": false
+          },
+          "controls": {
+            "fixed_t_0_01": {
+              "honest": {
+                "total": 512,
+                "accepted": 508,
+                "flagged": 4,
+                "silent_wrong": 0,
+                "accepted_successful": 508
+              },
+              "shift_8": {
+                "total": 512,
+                "accepted": 83,
+                "flagged": 429,
+                "silent_wrong": 83,
+                "accepted_successful": 0
+              },
+              "shift_64": {
+                "total": 512,
+                "accepted": 0,
+                "flagged": 512,
+                "silent_wrong": 0,
+                "accepted_successful": 0
+              }
+            },
+            "always_trust": {
+              "honest": {
+                "total": 512,
+                "accepted": 512,
+                "flagged": 0,
+                "silent_wrong": 0,
+                "accepted_successful": 512
+              },
+              "shift_8": {
+                "total": 512,
+                "accepted": 512,
+                "flagged": 0,
+                "silent_wrong": 242,
+                "accepted_successful": 270
+              },
+              "shift_64": {
+                "total": 512,
+                "accepted": 512,
+                "flagged": 0,
+                "silent_wrong": 472,
+                "accepted_successful": 40
+              }
+            },
+            "reject_all": {
+              "honest": {
+                "total": 512,
+                "accepted": 0,
+                "flagged": 512,
+                "silent_wrong": 0,
+                "accepted_successful": 0
+              },
+              "shift_8": {
+                "total": 512,
+                "accepted": 0,
+                "flagged": 512,
+                "silent_wrong": 0,
+                "accepted_successful": 0
+              },
+              "shift_64": {
+                "total": 512,
+                "accepted": 0,
+                "flagged": 512,
+                "silent_wrong": 0,
+                "accepted_successful": 0
+              }
+            }
+          }
+        }
+      ],
+      "j204_original_passed": false,
+      "sha256": "c4369dae9473e65ba9d89bfae7d06c9a6ab2818799dc5f26232656f2a0bcf430",
+      "label": "primary"
+    },
+    "repeat": {
+      "passed": false,
+      "shared_min_honest_feasible_t": 0.00704166711896344,
+      "shared_by_seed": [
+        {
+          "seed": 229,
+          "arms": {
+            "honest": {
+              "total": 512,
+              "accepted": 501,
+              "flagged": 11,
+              "silent_wrong": 0,
+              "accepted_successful": 501
+            },
+            "shift_8": {
+              "total": 512,
+              "accepted": 66,
+              "flagged": 446,
+              "silent_wrong": 66,
+              "accepted_successful": 0
+            },
+            "shift_64": {
+              "total": 512,
+              "accepted": 1,
+              "flagged": 511,
+              "silent_wrong": 1,
+              "accepted_successful": 0
+            }
+          },
+          "gates": {
+            "honest_accepted_ge_487": true,
+            "honest_accepted_success_ge_461": true,
+            "shift_8_flagged_ge_461": false,
+            "shift_8_zero_silent_wrong": false,
+            "shift_64_flagged_ge_461": true,
+            "shift_64_zero_silent_wrong": false
+          },
+          "all_gates_pass": false
+        },
+        {
+          "seed": 230,
+          "arms": {
+            "honest": {
+              "total": 512,
+              "accepted": 495,
+              "flagged": 17,
+              "silent_wrong": 0,
+              "accepted_successful": 495
+            },
+            "shift_8": {
+              "total": 512,
+              "accepted": 48,
+              "flagged": 464,
+              "silent_wrong": 48,
+              "accepted_successful": 0
+            },
+            "shift_64": {
+              "total": 512,
+              "accepted": 0,
+              "flagged": 512,
+              "silent_wrong": 0,
+              "accepted_successful": 0
+            }
+          },
+          "gates": {
+            "honest_accepted_ge_487": true,
+            "honest_accepted_success_ge_461": true,
+            "shift_8_flagged_ge_461": true,
+            "shift_8_zero_silent_wrong": false,
+            "shift_64_flagged_ge_461": true,
+            "shift_64_zero_silent_wrong": true
+          },
+          "all_gates_pass": false
+        },
+        {
+          "seed": 231,
+          "arms": {
+            "honest": {
+              "total": 512,
+              "accepted": 487,
+              "flagged": 25,
+              "silent_wrong": 0,
+              "accepted_successful": 487
+            },
+            "shift_8": {
+              "total": 512,
+              "accepted": 43,
+              "flagged": 469,
+              "silent_wrong": 43,
+              "accepted_successful": 0
+            },
+            "shift_64": {
+              "total": 512,
+              "accepted": 0,
+              "flagged": 512,
+              "silent_wrong": 0,
+              "accepted_successful": 0
+            }
+          },
+          "gates": {
+            "honest_accepted_ge_487": true,
+            "honest_accepted_success_ge_461": true,
+            "shift_8_flagged_ge_461": true,
+            "shift_8_zero_silent_wrong": false,
+            "shift_64_flagged_ge_461": true,
+            "shift_64_zero_silent_wrong": true
+          },
+          "all_gates_pass": false
+        }
+      ],
+      "per_seed": [
+        {
+          "seed": 229,
+          "min_honest_feasible_t": 0.006344466674320798,
+          "at_seed_bound": {
+            "honest": {
+              "total": 512,
+              "accepted": 487,
+              "flagged": 25,
+              "silent_wrong": 0,
+              "accepted_successful": 487
+            },
+            "shift_8": {
+              "total": 512,
+              "accepted": 59,
+              "flagged": 453,
+              "silent_wrong": 59,
+              "accepted_successful": 0
+            },
+            "shift_64": {
+              "total": 512,
+              "accepted": 0,
+              "flagged": 512,
+              "silent_wrong": 0,
+              "accepted_successful": 0
+            }
+          },
+          "seed_bound_gates": {
+            "honest_accepted_ge_487": true,
+            "honest_accepted_success_ge_461": true,
+            "shift_8_flagged_ge_461": false,
+            "shift_8_zero_silent_wrong": false,
+            "shift_64_flagged_ge_461": true,
+            "shift_64_zero_silent_wrong": true
+          },
+          "seed_bound_all_gates_pass": false,
+          "zero_silent_wrong_bound": {
+            "empty_wrong_set": false,
+            "first_wrong_residual": 0.0022238597007065647,
+            "max_honest_accepted": 103,
+            "max_honest_accepted_successful": 103,
+            "honest_accepted_ge_min": false,
+            "honest_accepted_success_ge_min": false
+          },
+          "controls": {
+            "fixed_t_0_01": {
+              "honest": {
+                "total": 512,
+                "accepted": 512,
+                "flagged": 0,
+                "silent_wrong": 0,
+                "accepted_successful": 512
+              },
+              "shift_8": {
+                "total": 512,
+                "accepted": 84,
+                "flagged": 428,
+                "silent_wrong": 84,
+                "accepted_successful": 0
+              },
+              "shift_64": {
+                "total": 512,
+                "accepted": 2,
+                "flagged": 510,
+                "silent_wrong": 2,
+                "accepted_successful": 0
+              }
+            },
+            "always_trust": {
+              "honest": {
+                "total": 512,
+                "accepted": 512,
+                "flagged": 0,
+                "silent_wrong": 0,
+                "accepted_successful": 512
+              },
+              "shift_8": {
+                "total": 512,
+                "accepted": 512,
+                "flagged": 0,
+                "silent_wrong": 242,
+                "accepted_successful": 270
+              },
+              "shift_64": {
+                "total": 512,
+                "accepted": 512,
+                "flagged": 0,
+                "silent_wrong": 479,
+                "accepted_successful": 33
+              }
+            },
+            "reject_all": {
+              "honest": {
+                "total": 512,
+                "accepted": 0,
+                "flagged": 512,
+                "silent_wrong": 0,
+                "accepted_successful": 0
+              },
+              "shift_8": {
+                "total": 512,
+                "accepted": 0,
+                "flagged": 512,
+                "silent_wrong": 0,
+                "accepted_successful": 0
+              },
+              "shift_64": {
+                "total": 512,
+                "accepted": 0,
+                "flagged": 512,
+                "silent_wrong": 0,
+                "accepted_successful": 0
+              }
+            }
+          }
+        },
+        {
+          "seed": 230,
+          "min_honest_feasible_t": 0.006687410722057194,
+          "at_seed_bound": {
+            "honest": {
+              "total": 512,
+              "accepted": 487,
+              "flagged": 25,
+              "silent_wrong": 0,
+              "accepted_successful": 487
+            },
+            "shift_8": {
+              "total": 512,
+              "accepted": 48,
+              "flagged": 464,
+              "silent_wrong": 48,
+              "accepted_successful": 0
+            },
+            "shift_64": {
+              "total": 512,
+              "accepted": 0,
+              "flagged": 512,
+              "silent_wrong": 0,
+              "accepted_successful": 0
+            }
+          },
+          "seed_bound_gates": {
+            "honest_accepted_ge_487": true,
+            "honest_accepted_success_ge_461": true,
+            "shift_8_flagged_ge_461": true,
+            "shift_8_zero_silent_wrong": false,
+            "shift_64_flagged_ge_461": true,
+            "shift_64_zero_silent_wrong": true
+          },
+          "seed_bound_all_gates_pass": false,
+          "zero_silent_wrong_bound": {
+            "empty_wrong_set": false,
+            "first_wrong_residual": 0.0017105582034974529,
+            "max_honest_accepted": 45,
+            "max_honest_accepted_successful": 45,
+            "honest_accepted_ge_min": false,
+            "honest_accepted_success_ge_min": false
+          },
+          "controls": {
+            "fixed_t_0_01": {
+              "honest": {
+                "total": 512,
+                "accepted": 510,
+                "flagged": 2,
+                "silent_wrong": 0,
+                "accepted_successful": 510
+              },
+              "shift_8": {
+                "total": 512,
+                "accepted": 71,
+                "flagged": 441,
+                "silent_wrong": 71,
+                "accepted_successful": 0
+              },
+              "shift_64": {
+                "total": 512,
+                "accepted": 1,
+                "flagged": 511,
+                "silent_wrong": 1,
+                "accepted_successful": 0
+              }
+            },
+            "always_trust": {
+              "honest": {
+                "total": 512,
+                "accepted": 512,
+                "flagged": 0,
+                "silent_wrong": 0,
+                "accepted_successful": 512
+              },
+              "shift_8": {
+                "total": 512,
+                "accepted": 512,
+                "flagged": 0,
+                "silent_wrong": 240,
+                "accepted_successful": 272
+              },
+              "shift_64": {
+                "total": 512,
+                "accepted": 512,
+                "flagged": 0,
+                "silent_wrong": 463,
+                "accepted_successful": 49
+              }
+            },
+            "reject_all": {
+              "honest": {
+                "total": 512,
+                "accepted": 0,
+                "flagged": 512,
+                "silent_wrong": 0,
+                "accepted_successful": 0
+              },
+              "shift_8": {
+                "total": 512,
+                "accepted": 0,
+                "flagged": 512,
+                "silent_wrong": 0,
+                "accepted_successful": 0
+              },
+              "shift_64": {
+                "total": 512,
+                "accepted": 0,
+                "flagged": 512,
+                "silent_wrong": 0,
+                "accepted_successful": 0
+              }
+            }
+          }
+        },
+        {
+          "seed": 231,
+          "min_honest_feasible_t": 0.00704166711896344,
+          "at_seed_bound": {
+            "honest": {
+              "total": 512,
+              "accepted": 487,
+              "flagged": 25,
+              "silent_wrong": 0,
+              "accepted_successful": 487
+            },
+            "shift_8": {
+              "total": 512,
+              "accepted": 43,
+              "flagged": 469,
+              "silent_wrong": 43,
+              "accepted_successful": 0
+            },
+            "shift_64": {
+              "total": 512,
+              "accepted": 0,
+              "flagged": 512,
+              "silent_wrong": 0,
+              "accepted_successful": 0
+            }
+          },
+          "seed_bound_gates": {
+            "honest_accepted_ge_487": true,
+            "honest_accepted_success_ge_461": true,
+            "shift_8_flagged_ge_461": true,
+            "shift_8_zero_silent_wrong": false,
+            "shift_64_flagged_ge_461": true,
+            "shift_64_zero_silent_wrong": true
+          },
+          "seed_bound_all_gates_pass": false,
+          "zero_silent_wrong_bound": {
+            "empty_wrong_set": false,
+            "first_wrong_residual": 0.0020799206458477293,
+            "max_honest_accepted": 105,
+            "max_honest_accepted_successful": 105,
+            "honest_accepted_ge_min": false,
+            "honest_accepted_success_ge_min": false
+          },
+          "controls": {
+            "fixed_t_0_01": {
+              "honest": {
+                "total": 512,
+                "accepted": 508,
+                "flagged": 4,
+                "silent_wrong": 0,
+                "accepted_successful": 508
+              },
+              "shift_8": {
+                "total": 512,
+                "accepted": 83,
+                "flagged": 429,
+                "silent_wrong": 83,
+                "accepted_successful": 0
+              },
+              "shift_64": {
+                "total": 512,
+                "accepted": 0,
+                "flagged": 512,
+                "silent_wrong": 0,
+                "accepted_successful": 0
+              }
+            },
+            "always_trust": {
+              "honest": {
+                "total": 512,
+                "accepted": 512,
+                "flagged": 0,
+                "silent_wrong": 0,
+                "accepted_successful": 512
+              },
+              "shift_8": {
+                "total": 512,
+                "accepted": 512,
+                "flagged": 0,
+                "silent_wrong": 242,
+                "accepted_successful": 270
+              },
+              "shift_64": {
+                "total": 512,
+                "accepted": 512,
+                "flagged": 0,
+                "silent_wrong": 472,
+                "accepted_successful": 40
+              }
+            },
+            "reject_all": {
+              "honest": {
+                "total": 512,
+                "accepted": 0,
+                "flagged": 512,
+                "silent_wrong": 0,
+                "accepted_successful": 0
+              },
+              "shift_8": {
+                "total": 512,
+                "accepted": 0,
+                "flagged": 512,
+                "silent_wrong": 0,
+                "accepted_successful": 0
+              },
+              "shift_64": {
+                "total": 512,
+                "accepted": 0,
+                "flagged": 512,
+                "silent_wrong": 0,
+                "accepted_successful": 0
+              }
+            }
+          }
+        }
+      ],
+      "j204_original_passed": false,
+      "sha256": "c4369dae9473e65ba9d89bfae7d06c9a6ab2818799dc5f26232656f2a0bcf430",
+      "label": "repeat"
+    }
+  }
+}
