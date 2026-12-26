@@ -26,10 +26,10 @@ repository root.
 xdg-open roadmap.html
 ```
 
-The roadmap shows results through J186. See the notes on
-[four-step prediction (J182)](notes/results/four-step.md),
-[action-plan choice (J185)](notes/results/action-gain.md) and
-[unseen action sequences (J186)](notes/results/unseen-plans.md).
+The roadmap shows results through J193. See the notes on
+[frozen planner transfer (J190)](notes/results/frozen-transfer.md),
+[learned word transfer (J192)](notes/results/word-transfer.md) and
+[planning from learned words (J193)](notes/results/word-lookahead.md).
 
 The [rollout failures reading note](notes/papers/rollout-failures.md) lists the
 paper sections reviewed. Its proposed diagnostic is historical.
