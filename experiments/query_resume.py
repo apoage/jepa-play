@@ -186,6 +186,7 @@ def run_rollout(
     starts: np.ndarray,
     store_callback: Callable | None = None,
     steps: int = STEPS,
+    observer: Callable[[np.ndarray], None] | None = None,
 ) -> dict[str, np.ndarray]:
     """Run continuous 8-step rollout with optional store callback on predicted gap.
 
@@ -300,6 +301,9 @@ def run_rollout(
     final_ids = np.argmax(final_norm @ e_norm_np.T, axis=-1).astype(np.int32)
     # Mark abstained rows with -1 so they are never scored as an answer
     final_ids = np.where(abstained, -1, final_ids).astype(np.int32)
+
+    if observer is not None:
+        observer(np.array(cur, dtype=np.float32, copy=True))
 
     return {
         "final_ids": final_ids,
