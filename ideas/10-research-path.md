@@ -79,8 +79,9 @@ matched the original on all 25 checkpoints in synthetic parity checks.
 Gate B test with fixed coordinate differences and 8,590 learned parameters.
 The model chose its operations and stopped on new identities and longer paths.
 The comparison and demonstration policy were supplied. A fixed branch order
-can still solve this task. Test changing the stopping point with the same
-weights before claiming flexible planning.
+can still solve this task. [J276](../notes/results/interior-stop.md) then showed that the same
+weights stopped at interior goals on 96 fresh graphs, even with a
+continuation available. The scripted traversal also passed.
 
 [J274](../experiments/control_expression.py) attaches asynchronous tiles
 to actual operations. The [learned replay](../demos/learned-operations.html)
@@ -93,6 +94,46 @@ Use FP32 as the reference. Start near 16K parameters if it helps isolate control
 training, consolidation and computation time at fixed capacity. Check retention
 alongside transfer. Keep one-shot authorship, construction with feedback, and
 gradient training separate. A scripted success cannot establish emergence.
+
+### Twenty-round trajectory audit
+
+Rounds 11–15 established [goal-sensitive stopping](../notes/results/interior-stop.md)
+and asynchronous expression of the recurrent state. Rounds 16–20 tested
+whether the model could select a route and recover from a failed action.
+All used the same cell size. The jointly trained and transfer fits have
+different weights. **Gate B remains open.**
+
+| Round | Evidence | Decision |
+| --- | --- | --- |
+| 16 · [J280](../notes/results/joint-route.md) | All three fits used remembered previews at familiar delays. One passed both a longer delay and earlier stopping. | Test a matched delay change. |
+| 17 · [J282](../notes/results/retained-evidence.md) | Relative preferences survived wrong choices, but two fits had too few errors for the gate. | Inconclusive. Test a real intervention. |
+| 18 · [J283](../notes/results/bias-rollout.md) | Two calibrated action biases recovered 33 long-delay groups and hurt familiar behavior. | Reject this feedback-assisted edit. |
+| 19 · [J285](../notes/results/preview-gaps.md) | The original joint fits abstained on 146/1,536 missing previews and attempted 942 invalid returns. | Test whether recovery can transfer across branches. |
+| 20 · [J286](../notes/results/gap-transfer.md) | At matched initial weights and training budgets, transfer reached 768/768 pairs in one direction and 286/768 in reverse. | The bidirectional gate failed. Preserve the direction of each result. |
+
+**Learned.** The 8,590 trainable entries support selecting, returning and
+stopping across these synthetic tasks. The 7,104 fixed entries expose
+signed coordinate differences. Demonstrations specify target operations.
+The harness supplies the goal, cursor, bookmarks, previews, conventional
+landmarks and outcomes. Scripts solve these tasks. The policy runs one
+recurrent step per action with no runtime search or teacher.
+
+**Unresolved.** All 482 reverse-transfer failures attempted RETURN without
+a bookmark. Earlier examples paired first-side failure with a return.
+This suggests a shortcut. It does not show whether bookmark availability
+is represented or whether an action readout ignores it. The
+[A²-JEPA reading](../notes/papers/action-dynamics.md) motivates distinguishing
+learning consequences from selecting useful operations.
+
+**Next milestone.** Vary whether a resource is available independently
+of route and goal. Compare matched histories with the same final observation
+but different valid recovery actions. Require the same weights to act,
+revise or abstain and retain earlier skills. Compare with a one-bit script,
+a memory reset and a fixed action. Count invalid operations and all reads.
+A transfer pass would justify connecting a real optional memory operation
+to the same controller. Retrieval and expression still need joint validation
+with disconnected, misleading and conflicting memory. Parameter scaling,
+general reasoning and emergent coordination remain hypotheses.
 
 ## Three gates in order
 

@@ -215,16 +215,21 @@ Try [Two dials](demos/dials.html) locally to see the text and visual stream toge
 
 ## Status
 
-**A small controller learned to stop and backtrack with a fixed comparison.**
-[Training-world replay](notes/results/first-divergence.md) showed that
-earlier controllers often kept moving after reaching the goal.
-[Aligned comparison features](notes/results/comparison-features.md) fixed
-7,104 of the 15,694 parameter entries to expose signed differences between
-current and goal coordinates. The other 8,590 learned from demonstrations.
-All three fits passed on fresh synthetic worlds and longer paths, including
-goal reversals. Neither ordinary training nor a scrambled comparison passed.
-Only the root branches. Whether the controller can choose a useful search
-order or adapt when the rules change remains open.
+**A small recurrent controller learned to use a preview to choose a route.
+Its recovery strategy still depends on which branch it took.** In the
+[transfer test](notes/results/gap-transfer.md), teaching refusal on first-branch
+gaps produced 768/768 successful pairs on the second branch. Teaching it
+on second-branch gaps produced 286/768 on the first. All 482 failures tried
+to return without a saved bookmark. The same test graphs repeat across fits.
+
+The [15,694-entry FP32 cell](notes/results/comparison-features.md) uses
+7,104 engineered comparison entries and 8,590 learned by imitation.
+It chooses every action. The environment supplies landmarks, reliable
+previews and transition outcomes. A [longer delay](notes/results/joint-route.md)
+exposed memory and decision errors. A [two-bias edit](notes/results/bias-rollout.md)
+improved delayed choices but missed the joint gate. The next milestone
+is a controller that can revise its plan as available resources change.
+See the [twenty-round audit](ideas/10-research-path.md#twenty-round-trajectory-audit).
 
 The earlier planning result from learned transitions uses
 [exhaustive search](notes/results/goal-rollout.md). On fresh held-out worlds,
