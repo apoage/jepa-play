@@ -366,11 +366,18 @@ def generate_dev_pairs(
 class BranchEnv:
     """Single-episode evaluator enforcing the J257 evidence and action contract."""
 
-    def __init__(self, world: BranchWorld, max_ops: int = MAX_OPS) -> None:
+    def __init__(
+        self,
+        world: BranchWorld,
+        max_ops: int = MAX_OPS,
+        *,
+        extra_forks: frozenset[int] = frozenset(),
+    ) -> None:
         self._world = world
         if not isinstance(max_ops, int) or not 1 <= max_ops <= MAX_OPS:
             raise ValueError("Invalid operation budget")
         self._max_ops = max_ops
+        self._extra_forks: frozenset[int] = frozenset(extra_forks)
         self._cursor: int = world.root_id
         self._bookmark: Optional[int] = None
         self._ops_used: int = 0
@@ -431,8 +438,12 @@ class BranchEnv:
                     self._revisits += 1
                 self._visited.add(self._cursor)
                 outcome = OUTCOME_MOVED
-            elif label == 1 and self._cursor != self._world.root_id:
-                # Non-root nodes never have edge 1.
+            elif (
+                label == 1
+                and self._cursor != self._world.root_id
+                and self._cursor not in self._extra_forks
+            ):
+                # Only roots and explicitly declared forks can report a missing second edge.
                 outcome = OUTCOME_DEAD_EDGE
             else:
                 outcome = OUTCOME_MISSING_EDGE
