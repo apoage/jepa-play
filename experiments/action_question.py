@@ -354,13 +354,39 @@ def evaluate_j204_payload(payload: dict[str, Any], filename: str, sha256: str) -
     }
 
 
+def protocol_config() -> dict[str, Any]:
+    """Return the canonical J208 protocol configuration."""
+    return {
+        "seeds": list(SEEDS),
+        "n_rows": N_ROWS,
+        "n_quartets": N_QUARTETS,
+        "quartet_size": QUARTET_SIZE,
+        "support_sq_dist": SUPPORT_SQ_DIST,
+        "viable_sq_dist": VIABLE_SQ_DIST,
+        "questions": [list(map(list, q)) for q in QUESTIONS],
+        "move_names": list(MOVE_NAMES),
+        "gates": {
+            "min_primary_rate": MIN_PRIMARY_RATE,
+            "min_gain_vs_fixed": MIN_GAIN_VS_FIXED,
+            "min_gain_vs_uniform": MIN_GAIN_VS_UNIFORM,
+            "min_gain_vs_offline": MIN_GAIN_VS_OFFLINE,
+            "max_gap_to_oracle": MAX_GAP_TO_ORACLE,
+        },
+    }
+
+
 def replay_saved_report(report: dict[str, Any], results_dir: Path) -> dict[str, Any]:
     """Independently replay and verify persisted action-question.json against J204 inputs."""
     if report.get("experiment") != EXPERIMENT_NAME:
         raise ValueError("unexpected experiment name")
+    if report.get("config") != protocol_config():
+        raise ValueError("config mismatch")
     inputs = report.get("inputs", [])
     if len(inputs) != len(INPUT_FILES):
         raise ValueError(f"expected {len(INPUT_FILES)} inputs, got {len(inputs)}")
+    fnames = tuple(item.get("input_file") for item in inputs)
+    if fnames != INPUT_FILES:
+        raise ValueError(f"input_files mismatch: expected {INPUT_FILES}, got {fnames}")
 
     recomputed = []
     for item in inputs:
@@ -448,23 +474,7 @@ def run(output_dir: Path, input_dir: Path | None = None) -> dict[str, Any]:
 
     report = {
         "experiment": EXPERIMENT_NAME,
-        "config": {
-            "seeds": list(SEEDS),
-            "n_rows": N_ROWS,
-            "n_quartets": N_QUARTETS,
-            "quartet_size": QUARTET_SIZE,
-            "support_sq_dist": SUPPORT_SQ_DIST,
-            "viable_sq_dist": VIABLE_SQ_DIST,
-            "questions": [list(map(list, q)) for q in QUESTIONS],
-            "move_names": list(MOVE_NAMES),
-            "gates": {
-                "min_primary_rate": MIN_PRIMARY_RATE,
-                "min_gain_vs_fixed": MIN_GAIN_VS_FIXED,
-                "min_gain_vs_uniform": MIN_GAIN_VS_UNIFORM,
-                "min_gain_vs_offline": MIN_GAIN_VS_OFFLINE,
-                "max_gap_to_oracle": MAX_GAP_TO_ORACLE,
-            },
-        },
+        "config": protocol_config(),
         "inputs": items,
         "overall_pass": bool(all(i["pass"] for i in items)),
     }

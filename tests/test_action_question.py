@@ -114,6 +114,24 @@ def test_saved_report_replay_and_mutation_rejection():
     with pytest.raises(ValueError, match="overall_pass mismatch"):
         j208.replay_saved_report(bad_p, RESULTS_DIR)
 
+    # Mutate config (rejected before file access)
+    bad_cfg = copy.deepcopy(report)
+    bad_cfg["config"]["support_sq_dist"] = 0.02
+    with pytest.raises(ValueError, match="config mismatch"):
+        j208.replay_saved_report(bad_cfg, Path("/nonexistent"))
+
+    # Duplicate input filename (rejected before file access)
+    bad_dup = copy.deepcopy(report)
+    bad_dup["inputs"] = [copy.deepcopy(report["inputs"][0]), copy.deepcopy(report["inputs"][0])]
+    with pytest.raises(ValueError, match="input_files mismatch"):
+        j208.replay_saved_report(bad_dup, Path("/nonexistent"))
+
+    # Omitted input filename (rejected before file access)
+    bad_omit = copy.deepcopy(report)
+    bad_omit["inputs"] = [copy.deepcopy(report["inputs"][0])]
+    with pytest.raises(ValueError, match="expected 2 inputs"):
+        j208.replay_saved_report(bad_omit, Path("/nonexistent"))
+
 
 def test_independent_quartet_replay():
     report = json.loads(REPORT_JSON.read_text())
