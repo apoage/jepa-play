@@ -1,6 +1,6 @@
 # Reading list
 
-63 papers from arXiv, grouped by the question they answer. Metadata comes from the arXiv API on 2026-12-21 and 2026-12-26. available abstracts are in `papers.json`. 9 pinned versions have a linked reading note, which states what was covered. The other 54 are metadata only - not read. `status` in the JSON says which is which.
+63 papers from arXiv, grouped by the question they answer. Metadata comes from the arXiv API on 2026-12-21 and 2026-12-26. available abstracts are in `papers.json`. 10 pinned versions have a linked reading note, which states what was covered. The other 53 are metadata only - not read. `status` in the JSON says which is which.
 
 The 9 sources of the video are marked 'Dec-2026 story'. `search/arxiv_candidates_2026-12-21.json` holds the wider 165 hits from 20 keyword searches (JEPA, world model, latent dynamics, language-conditioned, distillation, platonic), uncurated.
 
@@ -96,7 +96,7 @@ The 9 sources of the video are marked 'Dec-2026 story'. `search/arxiv_candidates
 | [2610.39302](https://arxiv.org/abs/2610.39302v1) | 2026-10-29 | Proving and Improving the Platonic Representation Hypothesis with JEPAs | Proving and Improving the Platonic Representation Hypothesis with JEPAs (Balestriero & LeCun) ([reading note](../notes/papers/platonic-jepa.md)) |
 | [2611.16182](https://arxiv.org/abs/2611.16182v1) | 2026-11-12 | Same-State Pairs Make One JEPA Proof of the Platonic Representation Hypothesis Vacuous | Same-State Pairs Make One JEPA Proof of the PRH Vacuous (the reply to the paper above) ([reading note](../notes/papers/platonic-jepa.md)) |
 | [2611.25415](https://arxiv.org/abs/2611.25415v1) | 2026-11-19 | Stuck in Place: Stall Diagnosis and Remedies for JEPA Planners | Stuck in Place: stall diagnosis and remedies for JEPA planners |
-| [2612.28528](https://arxiv.org/abs/2612.28528v1) | 2026-12-17 | A$^2$-JEPA: From Continuation to Consequences, Learning Action Dynamics in JEPA World Models | A2-JEPA: from continuation to consequences, learning action dynamics |
+| [2612.28528](https://arxiv.org/abs/2612.28528v1) | 2026-12-17 | A$^2$-JEPA: From Continuation to Consequences, Learning Action Dynamics in JEPA World Models | A2-JEPA: from continuation to consequences, learning action dynamics ([reading note](../notes/papers/action-dynamics.md)) |
 | [2612.30832](https://arxiv.org/abs/2612.30832v1) | 2026-12-18 | Res-JEPA: Residual Prediction for Latent World Modeling | Res-JEPA: residual prediction for latent world modelling |
 ## Surveys
 

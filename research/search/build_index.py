@@ -97,6 +97,7 @@ CURATED = [
 # How much of the paper was read is stated in the note itself. Paths are relative to the repo root.
 NOTES = {
     "2607.26056v2": "notes/papers/intact-control.md",
+    "2612.28528v1": "notes/papers/action-dynamics.md",
     "2612.33762v1": "notes/papers/weight-space-and-transfer.md",
     "2603.19312v3": "notes/papers/rollout-failures.md",
     "2607.05966v1": "notes/papers/rollout-failures.md",
