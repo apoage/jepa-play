@@ -311,7 +311,7 @@ def evaluate_gates(
     )
 
 
-def train_head(seed: int, router_fit: dict) -> dict:
+def train_head(seed: int, router_fit: dict, init_seed=None) -> dict:
     """Train the 65-parameter recurrent message head on frozen J243 features (h=1,2,3)."""
     train = tr.generate_train(seed)
     clauses = train["clauses"]
@@ -338,7 +338,7 @@ def train_head(seed: int, router_fit: dict) -> dict:
     cos_vg = jnp.einsum("ncd,nd->nc", v_norm, g_embs)
     labels_j = jnp.asarray(labels, dtype=jnp.float32)
 
-    head_init = init_head_params(seed)
+    head_init = init_head_params(seed if init_seed is None else init_seed)
     head_params = head_init
     n_head_params = count_params(head_params)
     fp_init = params_fingerprint(head_params)
