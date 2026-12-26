@@ -26,7 +26,7 @@ repository root.
 xdg-open roadmap.html
 ```
 
-The roadmap shows results through J241. See the notes on
+The roadmap shows results through J247. See the notes on
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
 [learned word transfer (J192)](notes/results/word-transfer.md),
 [planning from learned words (J193)](notes/results/word-lookahead.md),
@@ -44,8 +44,11 @@ The roadmap shows results through J241. See the notes on
 [finding a missing link (J234)](notes/results/missing-link.md),
 [querying memory and resuming (J235)](notes/results/query-resume.md),
 [checking replies for duplicate destinations (J237)](notes/results/reply-collision.md),
-[pairing replies with visual tiles (J238)](notes/results/query-expression.md) and
-[sharing token scoring across verb positions (J241)](notes/results/shared-router.md).
+[pairing replies with visual tiles (J238)](notes/results/query-expression.md),
+[sharing token scoring across verb positions (J241)](notes/results/shared-router.md),
+[following supplied actions across two relations (J243)](notes/results/two-relations.md),
+[planning to a goal with learned transitions (J244)](notes/results/goal-rollout.md) and
+[keeping separate predecessors in backward search (J247)](notes/results/predecessor-set.md).
 
 The [rollout failures reading note](notes/papers/rollout-failures.md) lists the
 paper sections reviewed. Its proposed diagnostic is historical.
