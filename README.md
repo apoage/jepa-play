@@ -26,10 +26,12 @@ repository root.
 xdg-open roadmap.html
 ```
 
-The roadmap shows results through J193. See the notes on
+The roadmap shows results through J199. See the notes on
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
-[learned word transfer (J192)](notes/results/word-transfer.md) and
-[planning from learned words (J193)](notes/results/word-lookahead.md).
+[learned word transfer (J192)](notes/results/word-transfer.md),
+[planning from learned words (J193)](notes/results/word-lookahead.md),
+[local role binding (J195)](notes/results/role-binding.md) and
+[weight averaging on fresh worlds (J199)](notes/results/averaged-roles.md).
 
 The [rollout failures reading note](notes/papers/rollout-failures.md) lists the
 paper sections reviewed. Its proposed diagnostic is historical.
