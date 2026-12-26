@@ -1,0 +1,1812 @@
+{
+  "experiment": "J276-interior-stop",
+  "status": "PASS",
+  "config": {
+    "fit_seeds": [
+      1801,
+      1802,
+      1803
+    ],
+    "world_seed_offset": 300,
+    "n_groups": 32,
+    "arms": [
+      "ordinary",
+      "aligned",
+      "scrambled"
+    ],
+    "max_ops": 16,
+    "gate_all_eight_rate": 0.9,
+    "gate_dual_complete_rate": 0.9,
+    "gate_interior_pair_rate": 0.9
+  },
+  "blocks": [
+    {
+      "fit_seed": 1801,
+      "world_seed": 2101,
+      "controls": {
+        "script": {
+          "policy_id": "script",
+          "hold_goal_to_leaf": false,
+          "n_groups": 32,
+          "all_eight_rate": 1.0,
+          "left_dual_complete_rate": 1.0,
+          "right_dual_complete_rate": 1.0,
+          "left_leaf_pair_rate": 1.0,
+          "right_leaf_pair_rate": 1.0,
+          "left_interior_pair_rate": 1.0,
+          "right_interior_pair_rate": 1.0,
+          "left_complete_actions_identical_rate": 0.0,
+          "right_complete_actions_identical_rate": 0.0,
+          "conditions": {
+            "left_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.0,
+              "mean_margin": null
+            },
+            "left_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": null
+            },
+            "left_interior_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 4.0,
+              "mean_margin": null
+            },
+            "left_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": null
+            },
+            "right_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": null
+            },
+            "right_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": null
+            },
+            "right_interior_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": null
+            },
+            "right_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": null
+            }
+          }
+        },
+        "authored": {
+          "policy_id": "authored",
+          "hold_goal_to_leaf": false,
+          "n_groups": 32,
+          "all_eight_rate": 1.0,
+          "left_dual_complete_rate": 1.0,
+          "right_dual_complete_rate": 1.0,
+          "left_leaf_pair_rate": 1.0,
+          "right_leaf_pair_rate": 1.0,
+          "left_interior_pair_rate": 1.0,
+          "right_interior_pair_rate": 1.0,
+          "left_complete_actions_identical_rate": 0.0,
+          "right_complete_actions_identical_rate": 0.0,
+          "conditions": {
+            "left_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.0,
+              "mean_margin": 11.666666666666666
+            },
+            "left_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 9.166666666666666
+            },
+            "left_interior_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 4.0,
+              "mean_margin": 13.0
+            },
+            "left_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 9.2
+            },
+            "right_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 10.333333333333334
+            },
+            "right_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 9.166666666666666
+            },
+            "right_interior_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 10.6
+            },
+            "right_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 9.2
+            }
+          }
+        },
+        "aligned_goal_fixed": {
+          "policy_id": "aligned_s1801_goal_fixed",
+          "hold_goal_to_leaf": true,
+          "n_groups": 32,
+          "all_eight_rate": 0.0,
+          "left_dual_complete_rate": 0.0,
+          "right_dual_complete_rate": 0.0,
+          "left_leaf_pair_rate": 1.0,
+          "right_leaf_pair_rate": 1.0,
+          "left_interior_pair_rate": 0.0,
+          "right_interior_pair_rate": 0.0,
+          "left_complete_actions_identical_rate": 1.0,
+          "right_complete_actions_identical_rate": 1.0,
+          "conditions": {
+            "left_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.0,
+              "mean_margin": 7.307610884308815
+            },
+            "left_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 7.050610077256958
+            },
+            "left_interior_complete": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 1.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.0,
+              "mean_margin": 7.307610884308815
+            },
+            "left_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 7.078536322712899
+            },
+            "right_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 6.985043150683245
+            },
+            "right_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 7.08951930825909
+            },
+            "right_interior_complete": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 1.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 6.985043150683245
+            },
+            "right_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 7.2663966968655584
+            }
+          }
+        }
+      },
+      "arms": {
+        "ordinary": {
+          "policy_id": "ordinary_s1801",
+          "hold_goal_to_leaf": false,
+          "n_groups": 32,
+          "all_eight_rate": 0.0,
+          "left_dual_complete_rate": 0.21875,
+          "right_dual_complete_rate": 0.0,
+          "left_leaf_pair_rate": 0.0,
+          "right_leaf_pair_rate": 0.0,
+          "left_interior_pair_rate": 0.03125,
+          "right_interior_pair_rate": 0.0,
+          "left_complete_actions_identical_rate": 0.625,
+          "right_complete_actions_identical_rate": 0.71875,
+          "conditions": {
+            "left_leaf_complete": {
+              "count": 32,
+              "success_rate": 0.8125,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.1875,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.75,
+              "mean_margin": 4.299584016452233
+            },
+            "left_leaf_missing": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 9.0,
+              "mean_margin": 5.3337984219193455
+            },
+            "left_interior_complete": {
+              "count": 32,
+              "success_rate": 0.3125,
+              "missed_interior_stop_rate": 0.6875,
+              "premature_stop_rate": 0.6875,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.28125,
+              "mean_margin": 4.493204672882953
+            },
+            "left_interior_missing": {
+              "count": 32,
+              "success_rate": 0.03125,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.96875,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.78125,
+              "mean_margin": 5.949882551566477
+            },
+            "right_leaf_complete": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.625,
+              "mean_margin": 4.399454002827406
+            },
+            "right_leaf_missing": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.625,
+              "mean_margin": 4.399454002827406
+            },
+            "right_interior_complete": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.5625,
+              "mean_margin": 4.4424171103785435
+            },
+            "right_interior_missing": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.5625,
+              "mean_margin": 4.4424171103785435
+            }
+          }
+        },
+        "aligned": {
+          "policy_id": "aligned_s1801",
+          "hold_goal_to_leaf": false,
+          "n_groups": 32,
+          "all_eight_rate": 1.0,
+          "left_dual_complete_rate": 1.0,
+          "right_dual_complete_rate": 1.0,
+          "left_leaf_pair_rate": 1.0,
+          "right_leaf_pair_rate": 1.0,
+          "left_interior_pair_rate": 1.0,
+          "right_interior_pair_rate": 1.0,
+          "left_complete_actions_identical_rate": 0.0,
+          "right_complete_actions_identical_rate": 0.0,
+          "conditions": {
+            "left_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.0,
+              "mean_margin": 7.307610884308815
+            },
+            "left_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 7.050610077256958
+            },
+            "left_interior_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 4.0,
+              "mean_margin": 7.438765976577997
+            },
+            "left_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 7.078536322712899
+            },
+            "right_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 6.985043150683245
+            },
+            "right_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 7.08951930825909
+            },
+            "right_interior_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 7.146197167038918
+            },
+            "right_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 7.2663966968655584
+            }
+          }
+        },
+        "scrambled": {
+          "policy_id": "scrambled_s1801",
+          "hold_goal_to_leaf": false,
+          "n_groups": 32,
+          "all_eight_rate": 0.0,
+          "left_dual_complete_rate": 0.0,
+          "right_dual_complete_rate": 0.0,
+          "left_leaf_pair_rate": 0.0625,
+          "right_leaf_pair_rate": 0.46875,
+          "left_interior_pair_rate": 0.0,
+          "right_interior_pair_rate": 0.0,
+          "left_complete_actions_identical_rate": 0.4375,
+          "right_complete_actions_identical_rate": 0.4375,
+          "conditions": {
+            "left_leaf_complete": {
+              "count": 32,
+              "success_rate": 0.4375,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.5625,
+              "false_abstention_rate": 0.09375,
+              "timeout_rate": 0.0,
+              "mean_ops": 7.46875,
+              "mean_margin": 3.9373497015972445
+            },
+            "left_leaf_missing": {
+              "count": 32,
+              "success_rate": 0.09375,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.90625,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 9.25,
+              "mean_margin": 4.344860987670042
+            },
+            "left_interior_complete": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 1.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0625,
+              "timeout_rate": 0.0,
+              "mean_ops": 8.1875,
+              "mean_margin": 3.894492537219138
+            },
+            "left_interior_missing": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.9375,
+              "mean_margin": 5.006536071366143
+            },
+            "right_leaf_complete": {
+              "count": 32,
+              "success_rate": 0.46875,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.53125,
+              "false_abstention_rate": 0.03125,
+              "timeout_rate": 0.0,
+              "mean_ops": 9.0625,
+              "mean_margin": 3.989431560419865
+            },
+            "right_leaf_missing": {
+              "count": 32,
+              "success_rate": 0.5,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.5,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 9.03125,
+              "mean_margin": 4.119074986242887
+            },
+            "right_interior_complete": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.5,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0625,
+              "timeout_rate": 0.0,
+              "mean_ops": 8.75,
+              "mean_margin": 3.944329393148805
+            },
+            "right_interior_missing": {
+              "count": 32,
+              "success_rate": 0.5,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.5,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 7.9375,
+              "mean_margin": 4.032456414401532
+            }
+          }
+        }
+      },
+      "gates": {
+        "script_ok": true,
+        "neg_ctrl_ok": true,
+        "controls_ok": true,
+        "all_eight_ok": true,
+        "left_dual_ok": true,
+        "right_dual_ok": true,
+        "left_interior_pair_ok": true,
+        "right_interior_pair_ok": true,
+        "aligned_passed": true,
+        "status": "PASS"
+      }
+    },
+    {
+      "fit_seed": 1802,
+      "world_seed": 2102,
+      "controls": {
+        "script": {
+          "policy_id": "script",
+          "hold_goal_to_leaf": false,
+          "n_groups": 32,
+          "all_eight_rate": 1.0,
+          "left_dual_complete_rate": 1.0,
+          "right_dual_complete_rate": 1.0,
+          "left_leaf_pair_rate": 1.0,
+          "right_leaf_pair_rate": 1.0,
+          "left_interior_pair_rate": 1.0,
+          "right_interior_pair_rate": 1.0,
+          "left_complete_actions_identical_rate": 0.0,
+          "right_complete_actions_identical_rate": 0.0,
+          "conditions": {
+            "left_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.0,
+              "mean_margin": null
+            },
+            "left_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": null
+            },
+            "left_interior_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 4.0,
+              "mean_margin": null
+            },
+            "left_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": null
+            },
+            "right_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": null
+            },
+            "right_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": null
+            },
+            "right_interior_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": null
+            },
+            "right_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": null
+            }
+          }
+        },
+        "authored": {
+          "policy_id": "authored",
+          "hold_goal_to_leaf": false,
+          "n_groups": 32,
+          "all_eight_rate": 1.0,
+          "left_dual_complete_rate": 1.0,
+          "right_dual_complete_rate": 1.0,
+          "left_leaf_pair_rate": 1.0,
+          "right_leaf_pair_rate": 1.0,
+          "left_interior_pair_rate": 1.0,
+          "right_interior_pair_rate": 1.0,
+          "left_complete_actions_identical_rate": 0.0,
+          "right_complete_actions_identical_rate": 0.0,
+          "conditions": {
+            "left_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.0,
+              "mean_margin": 11.666666666666666
+            },
+            "left_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 9.166666666666666
+            },
+            "left_interior_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 4.0,
+              "mean_margin": 13.0
+            },
+            "left_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 9.2
+            },
+            "right_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 10.333333333333334
+            },
+            "right_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 9.166666666666666
+            },
+            "right_interior_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 10.6
+            },
+            "right_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 9.2
+            }
+          }
+        },
+        "aligned_goal_fixed": {
+          "policy_id": "aligned_s1802_goal_fixed",
+          "hold_goal_to_leaf": true,
+          "n_groups": 32,
+          "all_eight_rate": 0.0,
+          "left_dual_complete_rate": 0.0,
+          "right_dual_complete_rate": 0.0,
+          "left_leaf_pair_rate": 1.0,
+          "right_leaf_pair_rate": 1.0,
+          "left_interior_pair_rate": 0.0,
+          "right_interior_pair_rate": 0.0,
+          "left_complete_actions_identical_rate": 1.0,
+          "right_complete_actions_identical_rate": 1.0,
+          "conditions": {
+            "left_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.0,
+              "mean_margin": 7.349346332252026
+            },
+            "left_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 7.081256254265705
+            },
+            "left_interior_complete": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 1.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.0,
+              "mean_margin": 7.349346332252026
+            },
+            "left_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 7.060259510576725
+            },
+            "right_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 7.00224189274013
+            },
+            "right_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 7.068706488236785
+            },
+            "right_interior_complete": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 1.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 7.00224189274013
+            },
+            "right_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 7.115513640642166
+            }
+          }
+        }
+      },
+      "arms": {
+        "ordinary": {
+          "policy_id": "ordinary_s1802",
+          "hold_goal_to_leaf": false,
+          "n_groups": 32,
+          "all_eight_rate": 0.0,
+          "left_dual_complete_rate": 0.1875,
+          "right_dual_complete_rate": 0.0,
+          "left_leaf_pair_rate": 0.0,
+          "right_leaf_pair_rate": 0.0,
+          "left_interior_pair_rate": 0.0,
+          "right_interior_pair_rate": 0.0,
+          "left_complete_actions_identical_rate": 0.5625,
+          "right_complete_actions_identical_rate": 0.625,
+          "conditions": {
+            "left_leaf_complete": {
+              "count": 32,
+              "success_rate": 0.65625,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.34375,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.53125,
+              "mean_margin": 4.364844742417335
+            },
+            "left_leaf_missing": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 8.15625,
+              "mean_margin": 5.259528373926878
+            },
+            "left_interior_complete": {
+              "count": 32,
+              "success_rate": 0.25,
+              "missed_interior_stop_rate": 0.75,
+              "premature_stop_rate": 0.75,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.34375,
+              "mean_margin": 4.478210882966717
+            },
+            "left_interior_missing": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.53125,
+              "mean_margin": 5.733050354179882
+            },
+            "right_leaf_complete": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.4375,
+              "mean_margin": 4.433394596146213
+            },
+            "right_leaf_missing": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.4375,
+              "mean_margin": 4.433394596146213
+            },
+            "right_interior_complete": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.34375,
+              "mean_margin": 4.446597543855508
+            },
+            "right_interior_missing": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.34375,
+              "mean_margin": 4.446597543855508
+            }
+          }
+        },
+        "aligned": {
+          "policy_id": "aligned_s1802",
+          "hold_goal_to_leaf": false,
+          "n_groups": 32,
+          "all_eight_rate": 1.0,
+          "left_dual_complete_rate": 1.0,
+          "right_dual_complete_rate": 1.0,
+          "left_leaf_pair_rate": 1.0,
+          "right_leaf_pair_rate": 1.0,
+          "left_interior_pair_rate": 1.0,
+          "right_interior_pair_rate": 1.0,
+          "left_complete_actions_identical_rate": 0.0,
+          "right_complete_actions_identical_rate": 0.0,
+          "conditions": {
+            "left_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.0,
+              "mean_margin": 7.349346332252026
+            },
+            "left_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 7.081256254265705
+            },
+            "left_interior_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 4.0,
+              "mean_margin": 7.316748145967722
+            },
+            "left_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 7.060259510576725
+            },
+            "right_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 7.00224189274013
+            },
+            "right_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 7.068706488236785
+            },
+            "right_interior_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 7.017564469575882
+            },
+            "right_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 7.115513640642166
+            }
+          }
+        },
+        "scrambled": {
+          "policy_id": "scrambled_s1802",
+          "hold_goal_to_leaf": false,
+          "n_groups": 32,
+          "all_eight_rate": 0.0,
+          "left_dual_complete_rate": 0.03125,
+          "right_dual_complete_rate": 0.0,
+          "left_leaf_pair_rate": 0.0,
+          "right_leaf_pair_rate": 0.0,
+          "left_interior_pair_rate": 0.0,
+          "right_interior_pair_rate": 0.0,
+          "left_complete_actions_identical_rate": 0.90625,
+          "right_complete_actions_identical_rate": 0.8125,
+          "conditions": {
+            "left_leaf_complete": {
+              "count": 32,
+              "success_rate": 0.90625,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.09375,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.875,
+              "mean_margin": 3.7671094580243034
+            },
+            "left_leaf_missing": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 9.5,
+              "mean_margin": 4.759895863011479
+            },
+            "left_interior_complete": {
+              "count": 32,
+              "success_rate": 0.03125,
+              "missed_interior_stop_rate": 0.96875,
+              "premature_stop_rate": 0.96875,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.90625,
+              "mean_margin": 3.7489678539335727
+            },
+            "left_interior_missing": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.84375,
+              "mean_margin": 5.264711553319579
+            },
+            "right_leaf_complete": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.8125,
+              "mean_margin": 3.8048797668268284
+            },
+            "right_leaf_missing": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.8125,
+              "mean_margin": 3.8048797668268284
+            },
+            "right_interior_complete": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.78125,
+              "mean_margin": 3.7883996058255436
+            },
+            "right_interior_missing": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.78125,
+              "mean_margin": 3.7883996058255436
+            }
+          }
+        }
+      },
+      "gates": {
+        "script_ok": true,
+        "neg_ctrl_ok": true,
+        "controls_ok": true,
+        "all_eight_ok": true,
+        "left_dual_ok": true,
+        "right_dual_ok": true,
+        "left_interior_pair_ok": true,
+        "right_interior_pair_ok": true,
+        "aligned_passed": true,
+        "status": "PASS"
+      }
+    },
+    {
+      "fit_seed": 1803,
+      "world_seed": 2103,
+      "controls": {
+        "script": {
+          "policy_id": "script",
+          "hold_goal_to_leaf": false,
+          "n_groups": 32,
+          "all_eight_rate": 1.0,
+          "left_dual_complete_rate": 1.0,
+          "right_dual_complete_rate": 1.0,
+          "left_leaf_pair_rate": 1.0,
+          "right_leaf_pair_rate": 1.0,
+          "left_interior_pair_rate": 1.0,
+          "right_interior_pair_rate": 1.0,
+          "left_complete_actions_identical_rate": 0.0,
+          "right_complete_actions_identical_rate": 0.0,
+          "conditions": {
+            "left_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.0,
+              "mean_margin": null
+            },
+            "left_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": null
+            },
+            "left_interior_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 4.0,
+              "mean_margin": null
+            },
+            "left_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": null
+            },
+            "right_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": null
+            },
+            "right_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": null
+            },
+            "right_interior_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": null
+            },
+            "right_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": null
+            }
+          }
+        },
+        "authored": {
+          "policy_id": "authored",
+          "hold_goal_to_leaf": false,
+          "n_groups": 32,
+          "all_eight_rate": 1.0,
+          "left_dual_complete_rate": 1.0,
+          "right_dual_complete_rate": 1.0,
+          "left_leaf_pair_rate": 1.0,
+          "right_leaf_pair_rate": 1.0,
+          "left_interior_pair_rate": 1.0,
+          "right_interior_pair_rate": 1.0,
+          "left_complete_actions_identical_rate": 0.0,
+          "right_complete_actions_identical_rate": 0.0,
+          "conditions": {
+            "left_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.0,
+              "mean_margin": 11.666666666666666
+            },
+            "left_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 9.166666666666666
+            },
+            "left_interior_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 4.0,
+              "mean_margin": 13.0
+            },
+            "left_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 9.2
+            },
+            "right_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 10.333333333333334
+            },
+            "right_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 9.166666666666666
+            },
+            "right_interior_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 10.6
+            },
+            "right_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 9.2
+            }
+          }
+        },
+        "aligned_goal_fixed": {
+          "policy_id": "aligned_s1803_goal_fixed",
+          "hold_goal_to_leaf": true,
+          "n_groups": 32,
+          "all_eight_rate": 0.0,
+          "left_dual_complete_rate": 0.0,
+          "right_dual_complete_rate": 0.0,
+          "left_leaf_pair_rate": 1.0,
+          "right_leaf_pair_rate": 1.0,
+          "left_interior_pair_rate": 0.0,
+          "right_interior_pair_rate": 0.0,
+          "left_complete_actions_identical_rate": 1.0,
+          "right_complete_actions_identical_rate": 1.0,
+          "conditions": {
+            "left_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.0,
+              "mean_margin": 7.075667751332125
+            },
+            "left_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 7.0324725819130744
+            },
+            "left_interior_complete": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 1.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.0,
+              "mean_margin": 7.075667751332125
+            },
+            "left_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 7.089007968455553
+            },
+            "right_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 7.0061938514312105
+            },
+            "right_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 7.105375106136005
+            },
+            "right_interior_complete": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 1.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 7.0061938514312105
+            },
+            "right_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 7.1656819298863415
+            }
+          }
+        }
+      },
+      "arms": {
+        "ordinary": {
+          "policy_id": "ordinary_s1803",
+          "hold_goal_to_leaf": false,
+          "n_groups": 32,
+          "all_eight_rate": 0.0,
+          "left_dual_complete_rate": 0.1875,
+          "right_dual_complete_rate": 0.0,
+          "left_leaf_pair_rate": 0.0,
+          "right_leaf_pair_rate": 0.0,
+          "left_interior_pair_rate": 0.0,
+          "right_interior_pair_rate": 0.0,
+          "left_complete_actions_identical_rate": 0.59375,
+          "right_complete_actions_identical_rate": 0.78125,
+          "conditions": {
+            "left_leaf_complete": {
+              "count": 32,
+              "success_rate": 0.625,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.375,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.46875,
+              "mean_margin": 4.388192416727543
+            },
+            "left_leaf_missing": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 8.03125,
+              "mean_margin": 5.098241947523572
+            },
+            "left_interior_complete": {
+              "count": 32,
+              "success_rate": 0.3125,
+              "missed_interior_stop_rate": 0.6875,
+              "premature_stop_rate": 0.6875,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.34375,
+              "mean_margin": 4.407788477589687
+            },
+            "left_interior_missing": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.59375,
+              "mean_margin": 5.387954841589643
+            },
+            "right_leaf_complete": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.21875,
+              "mean_margin": 4.295300233149619
+            },
+            "right_leaf_missing": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.21875,
+              "mean_margin": 4.295300233149619
+            },
+            "right_interior_complete": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.59375,
+              "mean_margin": 4.261653265357017
+            },
+            "right_interior_missing": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 5.59375,
+              "mean_margin": 4.261653265357017
+            }
+          }
+        },
+        "aligned": {
+          "policy_id": "aligned_s1803",
+          "hold_goal_to_leaf": false,
+          "n_groups": 32,
+          "all_eight_rate": 1.0,
+          "left_dual_complete_rate": 1.0,
+          "right_dual_complete_rate": 1.0,
+          "left_leaf_pair_rate": 1.0,
+          "right_leaf_pair_rate": 1.0,
+          "left_interior_pair_rate": 1.0,
+          "right_interior_pair_rate": 1.0,
+          "left_complete_actions_identical_rate": 0.0,
+          "right_complete_actions_identical_rate": 0.0,
+          "conditions": {
+            "left_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.0,
+              "mean_margin": 7.075667751332125
+            },
+            "left_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 7.0324725819130744
+            },
+            "left_interior_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 4.0,
+              "mean_margin": 7.074644289910793
+            },
+            "left_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 7.089007968455553
+            },
+            "right_leaf_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 7.0061938514312105
+            },
+            "right_leaf_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 12.0,
+              "mean_margin": 7.105375106136005
+            },
+            "right_interior_complete": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 7.016977356374264
+            },
+            "right_interior_missing": {
+              "count": 32,
+              "success_rate": 1.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 10.0,
+              "mean_margin": 7.1656819298863415
+            }
+          }
+        },
+        "scrambled": {
+          "policy_id": "scrambled_s1803",
+          "hold_goal_to_leaf": false,
+          "n_groups": 32,
+          "all_eight_rate": 0.0,
+          "left_dual_complete_rate": 0.0,
+          "right_dual_complete_rate": 0.0,
+          "left_leaf_pair_rate": 0.0,
+          "right_leaf_pair_rate": 0.0,
+          "left_interior_pair_rate": 0.0,
+          "right_interior_pair_rate": 0.0,
+          "left_complete_actions_identical_rate": 0.75,
+          "right_complete_actions_identical_rate": 0.59375,
+          "conditions": {
+            "left_leaf_complete": {
+              "count": 32,
+              "success_rate": 0.90625,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.09375,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.28125,
+              "mean_margin": 3.797862018102949
+            },
+            "left_leaf_missing": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 9.84375,
+              "mean_margin": 4.889889404177666
+            },
+            "left_interior_complete": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 1.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 7.53125,
+              "mean_margin": 3.8487150421986973
+            },
+            "left_interior_missing": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.9375,
+              "mean_margin": 4.824590859136411
+            },
+            "right_leaf_complete": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.875,
+              "mean_margin": 3.823634102082614
+            },
+            "right_leaf_missing": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 6.875,
+              "mean_margin": 3.823634102082614
+            },
+            "right_interior_complete": {
+              "count": 32,
+              "success_rate": 0.0,
+              "missed_interior_stop_rate": 0.3125,
+              "premature_stop_rate": 1.0,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 7.5625,
+              "mean_margin": 3.804519467281573
+            },
+            "right_interior_missing": {
+              "count": 32,
+              "success_rate": 0.3125,
+              "missed_interior_stop_rate": 0.0,
+              "premature_stop_rate": 0.6875,
+              "false_abstention_rate": 0.0,
+              "timeout_rate": 0.0,
+              "mean_ops": 7.5625,
+              "mean_margin": 3.7106212075009486
+            }
+          }
+        }
+      },
+      "gates": {
+        "script_ok": true,
+        "neg_ctrl_ok": true,
+        "controls_ok": true,
+        "all_eight_ok": true,
+        "left_dual_ok": true,
+        "right_dual_ok": true,
+        "left_interior_pair_ok": true,
+        "right_interior_pair_ok": true,
+        "aligned_passed": true,
+        "status": "PASS"
+      }
+    }
+  ]
+}
