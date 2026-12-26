@@ -214,6 +214,34 @@ expression attached to the same frozen policy for the eventual joint test.
 The present controller imitates actions. Learning a predictive world model
 that chooses how to investigate remains open.
 
+### Thirty-five-round trajectory audit
+
+**What the cell can represent.** A [written policy](../notes/results/authored-revision.md)
+matched a one-bit script on 4,608 live episodes. This establishes that
+15,727 FP32 entries suffice for that rule. A script ties it and the
+weights encode the solution directly.
+
+**What training retained.** [Transferring the plan update](../notes/results/plan-transplant.md)
+improved complete groups from 24 to 426 of 576 relative to the aligned
+control. All fits still gave unsupported answers. [Swapping the plan](../notes/results/plan-swap.md)
+reversed choices consistently enough in just one fit. [Freezing the
+operation](../notes/results/protect-operation.md) reduced unsupported
+answers from 260 to 148 but increased read-count errors from 137 to 304.
+We parked that intervention. The evidence supports a useful starting
+point for training. A common learned implementation remains unproven.
+
+**Round 35 · Choosing to check again.** In [live repeated retrieval](../notes/results/live-updates.md)
+the written controller and script passed 128/128 groups. The learned
+fits passed 46, 115 and 0. Fit 2502 refused before making 102 required
+second reads. The simulator still supplies the keys, landmarks and
+operation semantics. The model decides whether to use the next key.
+
+**Gate B stays open.** Compare mixed-depth practice with a timing control
+at fixed size and training budget. Test both reuse and retention. A pass
+would justify testing transfer to a new layout, with branch choice,
+return and stopping still under the controller. The integrated memory
+and expression test remains downstream.
+
 ## Three gates in order
 
 ### A · Establish a reliable action primitive

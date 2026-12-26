@@ -48,6 +48,12 @@ worlds with a fixed set of seven actions. General reasoning remains open.
 - [Plan intervention (J332–333)](notes/results/plan-swap.md).
   Exchanging the copied plan coordinate changed decisions inconsistently across
   three trained controllers. Only one met the intervention threshold.
+- [Freezing the operation (J334–335)](notes/results/protect-operation.md).
+  Unsupported answers fell from 260 to 148 while read errors increased.
+- [Choosing a second lookup (J339–341)](notes/results/live-updates.md).
+  The written controller and script passed all 128 groups. Trained fits
+  passed 46, 115 and 0. The [round 35 audit](ideas/10-research-path.md#thirty-five-round-trajectory-audit)
+  explains why autonomous control remains open.
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
