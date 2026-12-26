@@ -244,9 +244,9 @@ def run_reply_arm(
     }
 
 
-def run_seed(seed: int) -> dict[str, Any]:
+def run_seed(seed: int, *, spec: dict[str, Any] | None = None) -> dict[str, Any]:
     """Run one fresh-seed world, J202 subset selection, J198 tail-averaged planner, and J204 eval."""
-    spec = SEED_SPECS[seed]
+    spec = SEED_SPECS[seed] if spec is None else spec
     markers: tuple[str, ...] = spec["markers"]
     relevant_xy: tuple[str, str] = spec["relevant_xy"]
     nuisance_markers = tuple(m for m in markers if m not in relevant_xy)
@@ -560,10 +560,10 @@ def _arm_stats(
     return overall
 
 
-def evaluate_seed_record(rec: dict[str, Any]) -> dict[str, Any]:
+def evaluate_seed_record(rec: dict[str, Any], *, spec: dict[str, Any] | None = None) -> dict[str, Any]:
     """Validate and score a single seed record from J204."""
     seed = int(rec["seed"])
-    spec = SEED_SPECS[seed]
+    spec = SEED_SPECS[seed] if spec is None else spec
     n = j195.TEST_TOTAL
     tol_sq = j195.ENDPOINT_TOL ** 2
     rows = np.arange(n)
