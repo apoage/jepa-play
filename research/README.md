@@ -1,6 +1,6 @@
 # Reading list
 
-63 papers from arXiv, grouped by the question they answer. Metadata comes from the arXiv API on 2026-12-21 and 2026-12-26. available abstracts are in `papers.json`. 8 pinned versions have a linked reading note, which states what was covered. The other 55 are metadata only - not read. `status` in the JSON says which is which.
+63 papers from arXiv, grouped by the question they answer. Metadata comes from the arXiv API on 2026-12-21 and 2026-12-26. available abstracts are in `papers.json`. 9 pinned versions have a linked reading note, which states what was covered. The other 54 are metadata only - not read. `status` in the JSON says which is which.
 
 The 9 sources of the video are marked 'Dec-2026 story'. `search/arxiv_candidates_2026-12-21.json` holds the wider 165 hits from 20 keyword searches (JEPA, world model, latent dynamics, language-conditioned, distillation, platonic), uncurated.
 
@@ -15,7 +15,7 @@ The 9 sources of the video are marked 'Dec-2026 story'. `search/arxiv_candidates
 
 | arXiv | date | title | why here |
 |---|---|---|---|
-| [2607.26056](https://arxiv.org/abs/2607.26056v2) | 2026-07-28 | INTACT: Isomorphic Intent-to-Action Learning for Search-Free World Models | INTACT: search-free intent->action; 18.03M backbone, 15-16 ms per move on an 8 GB RTX 5060 per the video |
+| [2607.26056](https://arxiv.org/abs/2607.26056v2) | 2026-07-28 | INTACT: Isomorphic Intent-to-Action Learning for Search-Free World Models | INTACT pairs predictive training with local and goal action supervision. Which signal teaches choice? ([reading note](../notes/papers/intact-control.md)) |
 | [2611.21596](https://arxiv.org/abs/2611.21596v2) | 2026-11-16 | SADL: On the Demand-Supply Geometry of Representation Collapse | SADL: collapse 5/10 seeds -> 0/10 on ViT-Tiny/Small, from the author of the viral post; code at github.com/zju3dv/SADL ([reading note](../notes/papers/rollout-failures.md)) |
 | [2612.06223](https://arxiv.org/abs/2612.06223v2) | 2026-12-03 | Scaling Laws for End-to-End LeVJEPA Pretraining: Compute- and Data-Efficient Representation Lear | LeVJEPA scaling laws: 5.5M-1.01B encoders; where extra compute should go (bigger models, not a short-Nvidia story) |
 | [2612.22573](https://arxiv.org/abs/2612.22573v2) | 2026-12-14 | 360°-JEPA: Latent Prediction Is All You Need | 360-JEPA: latent prediction on 85k panoramas, ~25 min per pass on one card; the other 'solved' post |

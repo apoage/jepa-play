@@ -23,7 +23,7 @@ CURATED = [
     ("2612.33762", "Control and transfer", "Does a mapped entity state retain what the receiving model needs to act?"),
     # --- the December story -------------------------------------------------------
     ("2611.21596", "Dec-2026 story", "SADL: collapse 5/10 seeds -> 0/10 on ViT-Tiny/Small, from the author of the viral post; code at github.com/zju3dv/SADL"),
-    ("2607.26056", "Dec-2026 story", "INTACT: search-free intent->action; 18.03M backbone, 15-16 ms per move on an 8 GB RTX 5060 per the video"),
+    ("2607.26056", "Dec-2026 story", "INTACT pairs predictive training with local and goal action supervision. Which signal teaches choice?"),
     ("2612.22573", "Dec-2026 story", "360-JEPA: latent prediction on 85k panoramas, ~25 min per pass on one card; the other 'solved' post"),
     ("2612.26987", "Dec-2026 story", "Chen: a process where every global optimum of JEPA/LeJEPA loses the task (99% -> 1%); the Lean 4 impossibility result"),
     ("2612.06223", "Dec-2026 story", "LeVJEPA scaling laws: 5.5M-1.01B encoders; where extra compute should go (bigger models, not a short-Nvidia story)"),
@@ -96,6 +96,7 @@ CURATED = [
 # Reading notes, keyed by the exact arXiv version each note covers. A later version does not inherit the note.
 # How much of the paper was read is stated in the note itself. Paths are relative to the repo root.
 NOTES = {
+    "2607.26056v2": "notes/papers/intact-control.md",
     "2612.33762v1": "notes/papers/weight-space-and-transfer.md",
     "2603.19312v3": "notes/papers/rollout-failures.md",
     "2607.05966v1": "notes/papers/rollout-failures.md",

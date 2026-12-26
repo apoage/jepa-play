@@ -74,11 +74,11 @@
   ],
   "primary": "cs.RO",
   "bucket": "Dec-2026 story",
-  "why": "INTACT: search-free intent->action; 18.03M backbone, 15-16 ms per move on an 8 GB RTX 5060 per the video",
+  "why": "INTACT pairs predictive training with local and goal action supervision. Which signal teaches choice?",
   "abstract": "Latent world models learn how actions change the world, while goal-conditioned control typically requires solving the inverse problem at deployment: sample candidate actions, predict their outcomes, and search for those that reach the goal. We ask whether this expensive online search is necessary, or whether the inverse can instead be learned during world-model training. We introduce INTACT (INtent-To-ACTion), which learns an executable latent intent space from reward-free, action-labeled trajectories. Each demonstrated action is paired with two complementary intents: a physically grounded local transition and a future goal available before acting. A single shared intent-to-action operator is trained on both, allowing local inverse supervision to shape action-relevant representations while transferring the same action semantics to goal-conditioned control. In Direct mode, the operator maps a visual goal to an action plan without search. Across four visual-control tasks, INTACT achieves 95.61% macro success with search-free control after only one epoch of end-to-end training, while reducing planner-side latency by about $300\\times$ relative to CEM-based control. Optional local verification raises success to 96.58% using only 384 candidates instead of 9,000. Ablations show that neither local nor goal supervision alone matches the shared construction, and representation diagnostics strongly correlate learned action structure with control success. Without real-world fine-tuning, simulation-trained INTACT further achieves 60% success on unseen real-robot scenes.",
   "url": "https://arxiv.org/abs/2607.26056v2",
   "code": "(see paper; INTACT code link not captured)",
-  "status": "metadata only - not read"
+  "status": "has reading note"
  },
  {
   "arxiv": "2612.22573",
