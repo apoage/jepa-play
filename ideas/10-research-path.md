@@ -54,7 +54,7 @@ frozen circuit (J263), isolated [prediction gradients](../experiments/fit_contro
 (J265), built [same-graph goal reversals](../experiments/goal_twins.py) (J266)
 and ran J267. Reviews, reading and repetitions add no independent trials.
 
-**Gate B remains open for learning.** The model now chooses the next operation.
+**At J267, Gate B remained open for learning.** The model now chooses the next operation.
 The designer still supplied the successful procedure. On longer branches the
 unchanged authored policy solved all goal reversals. Training from scratch
 reproduced 96.7–99.6% of demonstrated actions yet failed the autonomous gate.
@@ -62,13 +62,31 @@ The training-only 1,248-parameter head predicted the next cursor vector.
 Unseen random identities limit this objective. The result cannot settle
 whether a learned latent target would help.
 
-**Next decision.** Replay training worlds and locate the first departure from
+**Decision at J267.** Replay training worlds and locate the first departure from
 the script. Separate harmless route changes from failed stopping, goal matching
 and lost phase information. If training behavior already fails, fix the
 demonstration or optimization problem before changing capacity. If it succeeds,
 test whether the representation transfers across new identities. Keep Gate C
 open until this same frozen cell handles retrieval, gaps and ordered expression.
 
+
+### After the audit · learned control with a constructed comparison
+
+[J271](../notes/results/first-divergence.md) localized 2,256 of 2,381
+training failures to continuing past the goal. The [J272 package step](../jepa_play/recurrent.py)
+matched the original on all 25 checkpoints in synthetic parity checks.
+[J273](../notes/results/comparison-features.md) then passed the bounded
+Gate B test with fixed coordinate differences and 8,590 learned parameters.
+The model chose its operations and stopped on new identities and longer paths.
+The comparison and demonstration policy were supplied. A fixed branch order
+can still solve this task. Test changing the stopping point with the same
+weights before claiming flexible planning.
+
+[J274](../experiments/control_expression.py) attaches asynchronous tiles
+to actual operations. The [learned replay](../demos/learned-operations.html)
+uses J273 seed 1801. The [authored replay](../demos/operation-viewer.html)
+uses the direct construction. Gate C still needs memory operations and
+conflict handling within that same core.
 
 Use FP32 as the reference. Start near 16K parameters if it helps isolate control.
 16M, 250M and eventually 2B are hypotheses. First compare structure, predictive

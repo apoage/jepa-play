@@ -168,6 +168,20 @@ terminal output from the measurement.
 
 ## Browser demos
 
+Open the [learned controller](demos/learned-operations.html) or the
+[directly authored controller](demos/operation-viewer.html) in a browser.
+Both replays use the same two development worlds. The final link is missing
+in the second world. Each operation has a color tile from the controller’s
+32-dimensional state. The labels are templates and playback speed is
+illustrative. Both viewers work offline as shipped.
+
+Regenerate the authored replay with
+`JAX_PLATFORMS=cpu .venv/bin/python -m demos.build_operation_viewer`.
+For the learned replay, append
+`--aligned .data/j273/first/checkpoints/aligned_s1801.npz` after reproducing
+[J273](experiments/comparison_features.py). The generator verifies the
+checkpoint fingerprint before labeling the replay.
+
 After a fresh checkout, build the local demo files on Terminus. Fitted parameters stay out of Git.
 
 ```bash
@@ -201,7 +215,18 @@ Try [Two dials](demos/dials.html) locally to see the text and visual stream toge
 
 ## Status
 
-Through J267, the strongest planning result from learned transitions still uses
+**A small controller learned to stop and backtrack with a fixed comparison.**
+[Training-world replay](notes/results/first-divergence.md) showed that
+earlier controllers often kept moving after reaching the goal.
+[Aligned comparison features](notes/results/comparison-features.md) fixed
+7,104 of the 15,694 parameter entries to expose signed differences between
+current and goal coordinates. The other 8,590 learned from demonstrations.
+All three fits passed on fresh synthetic worlds and longer paths, including
+goal reversals. Neither ordinary training nor a scrambled comparison passed.
+Only the root branches. Whether the controller can choose a useful search
+order or adapt when the rules change remains open.
+
+The earlier planning result from learned transitions uses
 [exhaustive search](notes/results/goal-rollout.md). On fresh held-out worlds,
 the [Gate A replay (J256)](notes/results/fresh-actions.md) tied hard
 conjunction with a directly written first-action rule (all 36,864 queries per
@@ -219,13 +244,13 @@ return-challenge pair accuracy from 100% to 50%. Resetting every step cut it
 to zero. The first pilot ran complete cases first. Reversing order in development
 reproduced the decisions.
 
-**Learning the procedure remains open.** In [18 matched fits](notes/results/learned-choice.md),
+**Earlier training attempts.** In [18 matched fits](notes/results/learned-choice.md),
 none of the 12 policies trained from Glorot or orthogonal initialization passed.
 Imitation preserved the authored solution across all three seeds. Adding
 prediction gradients damaged it. The simulator still supplies the cursor,
-bookmark, move outcomes, goal vectors and action budget. The controller
-chooses operations and exposes a detached latent. It has yet to retrieve
-from external memory or render responses in that same loop.
+bookmark, move outcomes, goal vectors and action budget. The [expression runner](experiments/control_expression.py)
+now pairs actual operations with asynchronously rendered tiles. The
+controller has yet to retrieve from external memory in that same loop.
 See the [evidence table](ideas/10-research-path.md) for what each test establishes.
 
 The earlier text core and terminal navigator below are separate prototypes.
