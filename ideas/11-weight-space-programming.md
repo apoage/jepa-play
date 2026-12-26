@@ -8,7 +8,7 @@ See the [reading note](../notes/papers/weight-space-and-transfer.md).
 passed the [J263 pilot](../notes/results/blind-control.md) with 15,694 FP32
 entries. A script tied the authored circuit. The [calibrated bias edit](../notes/results/bias-rollout.md)
 later helped delayed choices but missed its retention gate. The original
-proposal below describes the hypotheses. See the [research audit](10-research-path.md#twenty-round-trajectory-audit)
+proposal below describes the hypotheses. See the [research audit](10-research-path.md#thirty-round-trajectory-audit)
 for the current decision.
 
 **Give a frontier LLM the job of writing the first working recurrent core.**

@@ -3,7 +3,7 @@
 Research direction, 26 December 2026. Evidence snapshot at `2980318` (J252).
 See [the knot](09-the-knot.md) for the architecture and
 [weight-space programming](11-weight-space-programming.md) for a construction strategy.
-The original gates below are preserved. The ten-round audit records progress through J267.
+The original gates below are preserved. The [thirty-round audit](#thirty-round-trajectory-audit) records progress through J326.
 
 **The next milestone is one frozen core that changes its own next action when the
 evidence changes.** Give it the same problem with memory disconnected, available,
@@ -169,6 +169,50 @@ the last. Separate any authored persistence from learned decisions about
 when to update. A transfer pass should survive reconnection to the existing
 memory task. A single frozen controller that combines reliable revision with
 retrieval and asynchronous expression remains an open goal.
+
+### Thirty-round trajectory audit
+
+**What changed since round 20.** The controller now has seven operations,
+including an explicit read, in 15,727 FP32 entries. We author and freeze
+7,104 comparison entries. The simulator still supplies the available
+operations, landmarks, cursor and memory service. The learned policy
+decides which action to try. The [round 25 audit](#twenty-five-round-trajectory-audit)
+covers the first memory experiments and the failed attempts to improve
+action selection with a readout edit or a discarded outcome predictor.
+
+**Construction and learning give different answers.** The
+[authored bit](../notes/results/regenerative-bit.md) kept and replaced a
+value perfectly across 21,728 steps. The command was recognizable by
+magnitude and a script tied the circuit. In the [learned revision task](../notes/results/revision-choice.md),
+a reply could reverse a plan. The same reply demanded opposite decisions
+under opposite previews. One fit sometimes combined the cues correctly,
+but all three failed the autonomous gate.
+
+**Where to intervene.** On [training histories](../notes/results/fork-audit.md)
+the controllers followed every action up to the fork. With the correct
+history supplied they solved 0, 0 and 241 of 256 complete quartets.
+[Slower initial updates](../notes/results/gate-prior.md) changed that
+to 0, 2 and 256. We parked this initialization without spending the
+fresh evaluation set. These are repeated measurements on shared worlds.
+Neither more parameters nor longer retention has been shown necessary.
+
+**Round 30 · Reuse remains unresolved.** In the [two-update audit](../notes/results/two-updates.md)
+every fit failed all 128 fresh double groups. Even with one reply,
+inserting two neutral observations took fit 2503 from 121 to 1 complete
+fork groups out of 128. No group in any fit passed both controls. The
+diagnostic cannot separate composition from sensitivity to delay or
+changes in the sequence. The harness delivered replies unconditionally.
+
+**Next milestone.** Establish a stable revision operation at fixed size.
+Compare an authored recurrent update with learned control on the same
+observations, removing the privileged scalar command from round 26.
+Require reliable acquisition across fits and retention over matched
+delays before testing repeated updates. Then let the controller request
+distinct evidence, revise or abstain and stop in live rollouts. Count
+unnecessary reads and unsupported answers. Keep memory and asynchronous
+expression attached to the same frozen policy for the eventual joint test.
+The present controller imitates actions. Learning a predictive world model
+that chooses how to investigate remains open.
 
 ## Three gates in order
 
