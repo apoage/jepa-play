@@ -311,8 +311,10 @@ def evaluate_gates(
     )
 
 
-def train_head(seed: int, router_fit: dict, init_seed=None, flip_similarity: bool = False, align_inputs: bool = False) -> dict:
+def train_head(seed: int, router_fit: dict, init_seed=None, flip_similarity: bool = False, align_inputs: bool = False, initial_params=None) -> dict:
     """Train the 65-parameter recurrent message head on frozen J243 features (h=1,2,3)."""
+    if initial_params is not None and (init_seed is not None or flip_similarity or align_inputs):
+        raise ValueError("initial_params is mutually exclusive with init_seed, flip_similarity, and align_inputs")
     if flip_similarity and align_inputs:
         raise ValueError("Cannot set both flip_similarity and align_inputs")
     train = tr.generate_train(seed)
@@ -340,12 +342,15 @@ def train_head(seed: int, router_fit: dict, init_seed=None, flip_similarity: boo
     cos_vg = jnp.einsum("ncd,nd->nc", v_norm, g_embs)
     labels_j = jnp.asarray(labels, dtype=jnp.float32)
 
-    head_init = init_head_params(seed if init_seed is None else init_seed)
-    if flip_similarity:
-        head_init = dict(head_init, w1=head_init["w1"].at[0, :].set(-head_init["w1"][0, :]))
-    if align_inputs:
-        signs = jnp.where(head_init["w2"][:, 0] >= 0.0, jnp.float32(1.0), jnp.float32(-1.0))
-        head_init = dict(head_init, w1=(jnp.abs(head_init["w1"]) * signs[None, :]).astype(jnp.float32))
+    if initial_params is not None:
+        head_init = jax.tree_util.tree_map(lambda x: jnp.asarray(x, dtype=jnp.float32), initial_params)
+    else:
+        head_init = init_head_params(seed if init_seed is None else init_seed)
+        if flip_similarity:
+            head_init = dict(head_init, w1=head_init["w1"].at[0, :].set(-head_init["w1"][0, :]))
+        if align_inputs:
+            signs = jnp.where(head_init["w2"][:, 0] >= 0.0, jnp.float32(1.0), jnp.float32(-1.0))
+            head_init = dict(head_init, w1=(jnp.abs(head_init["w1"]) * signs[None, :]).astype(jnp.float32))
     head_params = head_init
     n_head_params = count_params(head_params)
     fp_init = params_fingerprint(head_params)
