@@ -2,6 +2,15 @@
 
 ## Research direction
 
+**The model owns the computational trajectory.** Read [the knot](ideas/09-the-knot.md),
+[research path and governance](ideas/10-research-path.md) and
+[weight-space programming](ideas/11-weight-space-programming.md) before choosing
+a round. These supersede the historical ladder where priorities differ.
+Start with reliable action selection, then recurrent control, then memory and
+expression in one frozen core. Record every choice made by the harness. Read
+relevant research notes before proposing mechanisms. Keep authorship, feedback,
+training and emergence claims separate.
+
 Follow the [project goal](README.md#goal). The small JEPA core should reason
 and plan independently, including with external memory disconnected. A large
 local LLM may teach it and supply knowledge offline. Neither standalone nor
@@ -26,6 +35,20 @@ coverage and text latency. Neither diffusion nor recognizable objects are requir
 - Record config, seed and, for planning, the goal rule. Report negative results and distinguish inconclusive comparisons from evidence of equivalence.
 - Get paper metadata through `research/search/parse_arxiv.py ids <ids>` and `build_index.py`. Label papers `metadata only - not read` until there is a reading note in `notes/`.
 - Keep weights, datasets, caches, checkpoints and third-party downloads out of Git. Respect licenses.
+
+## Scheduling and verification
+
+Follow the [governance checklist](ideas/10-research-path.md#research-governance).
+Run independent lanes in isolated worktrees with disjoint files and output paths.
+Log dependencies, machine, resource allocation, baseline and status. Check live
+lanes, quota, load and memory first. Aim below load 15 locally. Bound Git,
+compilation and numerical threads. Never overlap expensive full CPU suites.
+Only train concurrently on distinct physical GPUs under exclusive leases.
+Respect serialization by existing managers. Use RO02 for eligible independent
+work under its wrapper. Apply the same review and publication safeguards to
+remote results. Independently rerun checks and obtain cross-family review for
+scored results or package changes. Audit after five research rounds and refresh
+the accounting and HTML roadmap every ten. Preserve historical entry points.
 
 ## Local development on terminus
 

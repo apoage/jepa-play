@@ -1,9 +1,16 @@
 # Reading list
 
-62 papers from arXiv, grouped by the question they answer. Metadata comes from the arXiv API on 2026-12-21; abstracts are in `papers.json`. 7 pinned versions have a linked reading note, which states what was covered. The other 55 are metadata only - not read. `status` in the JSON says which is which.
+63 papers from arXiv, grouped by the question they answer. Metadata comes from the arXiv API on 2026-12-21 and 2026-12-26. available abstracts are in `papers.json`. 8 pinned versions have a linked reading note, which states what was covered. The other 55 are metadata only - not read. `status` in the JSON says which is which.
 
 The 9 sources of the video are marked 'Dec-2026 story'. `search/arxiv_candidates_2026-12-21.json` holds the wider 165 hits from 20 keyword searches (JEPA, world model, latent dynamics, language-conditioned, distillation, platonic), uncurated.
 
+[Sparks of Weight-Space Programming](https://rikiyat.github.io/blog/weight-space-programming/) is a research post. See the [construction and transfer note](../notes/papers/weight-space-and-transfer.md).
+
+## Control and transfer
+
+| arXiv | date | title | why here |
+|---|---|---|---|
+| [2612.33762](https://arxiv.org/abs/2612.33762v1) | 2026-12-21 | Plato's Key: The Shared Geometry of Language Models | Does a mapped entity state retain what the receiving model needs to act? ([reading note](../notes/papers/weight-space-and-transfer.md)) |
 ## Dec-2026 story
 
 | arXiv | date | title | why here |

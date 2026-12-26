@@ -1,0 +1,160 @@
+# 10 · From following actions to choosing them
+
+Research direction, 26 December 2026. Evidence snapshot at `2980318` (J252).
+See [the knot](09-the-knot.md) for the architecture and
+[weight-space programming](11-weight-space-programming.md) for a construction strategy.
+These are proposed experiments. No dispatch or score is implied.
+
+**The next milestone is one frozen core that changes its own next action when the
+evidence changes.** Give it the same problem with memory disconnected, available,
+missing the requested item or returning a contradiction. Track what it decides to
+do, whether it finishes and how much work it spends. Keep the teacher offline.
+
+## What we have earned
+
+The snapshot contains 235 experiment Python files, 239 test Python files, 232 Markdown
+result notes and 15 package Python files. These counts describe the repository.
+Several notes reuse the same generators, seeds and fits. Repeating a fit on the
+same seeds checks reproducibility and adds no independent worlds.
+
+| Question | Strongest relevant evidence | What remains supplied or unresolved |
+|---|---|---|
+| Can we extract teacher knowledge cheaply? | [Multi-piece retrieval](../notes/results/multitoken.md) missed both criteria. [Relations](../notes/results/relations.md) tests the association problem. | Keep these as benchmarks for the knowledge source. Factual recall alone cannot pass a planning gate. |
+| Can a latent state locate missing information? | [J234](../notes/results/missing-link.md) localized 3,072 gaps. A fixed cosine rule tied it. [J235](../notes/results/query-resume.md) recovered all 3,072 with clean memory. | The grammar, successor structure and maximum depth are known. A request scans keys. |
+| Can it trust a reply? | [J237](../notes/results/reply-collision.md) caught every shifted value but accepted 3,072 wrong answers when the false destination avoided a collision. | Without independent evidence a consistent lie can be indistinguishable from truth. Measure detectable conflict separately. |
+| Does it express a decision? | [J238](../notes/results/query-expression.md) paired 192 template responses with ordered latent tiles in each run, including a blocked renderer test. | One seed and a different pipeline from the first-action head. |
+| Does it understand action effects? | [J241](../notes/results/shared-router.md) transferred to held-out layouts. [J243](../notes/results/two-relations.md) followed both eight-step sequences on 1,536 pairs. | The evaluator provided every action. |
+| Is foresight useful? | [J244](../notes/results/goal-rollout.md) reached 14,747/14,747 reachable goals versus 2,842 for greedy choice. [J247](../notes/results/predecessor-set.md) preserved separate alternatives on merged paths. | J244 exhausts 16 plans. J247 supplies reverse search. Goals on a graph are correlated. |
+| Can it choose the first action? | [J249](../notes/results/action-values.md) got both feasibility bits right on every query for one fit. Two fits each abstained 12,288 times. [J250](../notes/results/head-init.md) isolated initialization sensitivity on training worlds. [J251](../notes/results/match-sign.md) failed to fix it. | The 256-parameter router and 65-parameter message function sit inside a prescribed recurrence. Even a perfect head would leave control of the loop open. |
+
+[J252](../notes/results/aligned-inputs.md) also failed to stabilize training when
+both inputs were aligned at initialization. It evaluated training behavior only.
+
+**Decision.** Preserve the synthetic worlds as a laboratory. Stop using another
+perfect supplied-action rollout as the headline measure of reasoning. The early
+text JEPA, offline navigator and later routing experiments have separate parameters.
+No single parameter count describes the combined goal.
+
+### Evidence since the snapshot
+
+| Evidence | What it establishes | What remains open |
+|---|---|---|
+| [J253](../notes/results/plan-gaps.md) | Learned transitions and scripted search solved 13,329 goals, flagged 4,541 unknown and rejected 562 unreachable per run. | The search, absence test and response policy were supplied. |
+| [J254](../notes/results/authored-rule.md) | A written function with seven nonzero entries tied hard conjunction on all 12,288 first-action sets for development seed 284 in both runs. | The recurrence and pooling were supplied. This rules out a capacity barrier for those fixtures only. Fresh transfer, stable learning and control of the loop are open. |
+
+Use FP32 as the reference. Start near 16K parameters if it helps isolate control.
+16M, 250M and eventually 2B are hypotheses. First compare structure, predictive
+training, consolidation and computation time at fixed capacity. Check retention
+alongside transfer. Keep one-shot authorship, construction with feedback, and
+gradient training separate. A scripted success cannot establish emergence.
+
+## Three gates in order
+
+### A · Establish a reliable action primitive
+
+Use the [J249 harness](../experiments/action_values.py) before designing a new
+16K model. Keep the graph encoder, recurrence, outputs and horizon fixed. Write
+the 65 parameters of the scalar function directly to approximate the conjunction
+of a key match and downstream feasibility. Compare against a hard conjunction,
+the original learned head and a trained copy of the authored initialization.
+The construction must see no held-out labels. Keep direct construction and
+subsequent training scores separate.
+
+First replay existing fixtures as development checks. Then preregister fresh
+worlds and initializations, fit all arms before testing and retain J249's thresholds
+per seed and graph type. Require at least 95% exact action sets, 95% valid choices
+on reachable goals and each forced side, at most 1% unreachable acceptance and
+the original 20-point advantage over the original controls. Report the hard
+conjunction separately. If it ties, use it as the simple reference.
+
+This tests whether the representation and recurrence can carry the decision.
+If the hard rule fails, inspect the features before spending more fits. If only
+training fails, keep the working rule as a baseline for B. Close the current
+initialization investigation under the three-negative rule. A diagnosis on
+training data is not a new held-out failure.
+
+### B · Give the core control of the loop
+
+Use the paired branch worlds in [Idea 11](11-weight-space-programming.md).
+Freeze the allowed operations, compute budget, paired scoring and seed split
+before scoring. Include cases requiring a return, an early finish or abstention.
+Compare authored, learned and authored-then-trained policies against fixed routes
+and scripted search. Reserve a fresh set for any later redesign.
+
+The evaluator may execute a requested operation. It may never choose a branch,
+schedule a return or signal the correct stopping time. Log state, operation,
+budget and outcome. Count all candidate evaluations and store scans. Replay
+counterfactual pairs to test whether a changed observation changes the plan.
+A learned policy must beat the fixed route at equal budget and retain the benefit
+on unfamiliar layouts before we claim transfer. A programmed solution establishes
+implementability only.
+
+### C · Connect memory and expression to those same decisions
+
+Freeze one checkpoint and one set of prompts. Vary memory availability within
+each prompt. Include complete cases, answerable gaps, absent keys, conflicting
+independent witnesses and undetectable substitutions. Report each separately.
+Require zero calls on complete cases, correct recovery on clean gaps, a refusal
+when evidence is insufficient, and no silent acceptance of visible contradictions.
+For uncheckable replies report the trust assumption and error rate.
+
+Feed every response segment, including refusals, to the existing asynchronous
+[expression interface](../jepa_play/expression.py). Verify ordered identity,
+complete coverage and text progress with rendering blocked. Measure latency
+against the same checkpoint with rendering disabled. Then repeat with unfamiliar
+wording and entity bindings. Expand specialist adapters only after the same
+policy survives that test.
+
+## Research governance
+
+**The model owns the computational trajectory.** Attribute every decision to the
+core, an authored circuit or the harness. Label measured outcomes, learned and
+engineered components, hypotheses and unresolved questions separately.
+
+Before each experiment record the capability, uncertainty, architectural
+decision the result could change, supplied computation, simplest control and
+a useful independent parallel question. Declare success and leakage checks
+before scoring. Keep failures. After every five landed research rounds audit
+progress toward control. Every ten refresh this accounting and the
+[HTML roadmap](../roadmap.html) with model sizes, evidence, limitations,
+negative results and the next milestone. Count research rounds after J254,
+excluding repeats, reviews and documentation.
+
+Agent availability, GPU availability and experimental independence are three separate scheduling constraints. Manage them independently.
+
+## Parallel work
+
+Start with two independent lanes. Use three to five when resources, quotas
+and useful work permit. Give each a pinned baseline, distinct brief, worktree,
+output directory and explicit file ownership. Log machine, allocation,
+dependencies and status. Wait for duplicates, conflicts, dependencies or a
+required synchronization point. Keep one lead per checkout.
+
+| Lane | Responsibility | Isolation |
+|---|---|---|
+| A | Learned control and predictive training | Exclusive leased GPU per training job |
+| B | Direct construction and analysis | Freeze before examples or feedback |
+| C | Independent paired worlds, scoring and adversarial evaluation | Withhold evaluation worlds from policy authors |
+| D | Replication and alternative architectures | Separate device or serialized lease |
+| E | Literature, documentation and shared interfaces | Separate files and bounded CPU |
+
+Independent fits may overlap on separate physical GPUs only under supported
+exclusive leases. Respect serialized managers. Follow [machine rules](../AGENTS.md)
+and the remote house rules. Use RO02 for eligible evaluation and larger work.
+On Terminus monitor memory and load, aim below 15, bound Git and numerical
+threads and run one full CPU suite at a time. Verify handbacks independently,
+including cross-family review for scored results and reusable code.
+
+## Refactor by reuse
+
+Keep published experiment modules and reports at their existing paths. New code
+should start with a small policy contract shared by the authored and learned arms.
+Pass observations, state and remaining budget in. Return a proposed operation,
+updated state and optional request. Keep simulator truth and scoring in the harness.
+Check both arms against the same fixtures before moving shared code into
+`jepa_play/`. Preserve old entry points and reproduce archived decisions before
+switching consumers. Avoid a directory-wide move while rounds are active.
+
+At each milestone update this evidence table and the [HTML roadmap](../roadmap.html).
+For each follow-up name the decision its result could change. Park diagnostics
+that cannot change the next gate.

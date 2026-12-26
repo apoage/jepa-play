@@ -4,6 +4,11 @@ A holiday side project, purely experimental. Build the smallest thing that answe
 
 ## Goal
 
+**The model owns the computational trajectory.** This is the objective. The core
+must decide what to predict, inspect or retrieve, when to reconsider, and when
+to stop. Knowledge can grow outside the model. Reasoning stays inside it.
+Compare improvements at fixed size before scaling.
+
 Build a small JEPA-style world model that can reason and plan on its own. It should work with the large teacher offline and the external knowledge store disconnected. When it lacks a fact, it should recognize the gap.
 
 A large local LLM can teach the core during training. We also want to extract knowledge from it offline into a searchable store of facts and relationships. With that store connected, the core decides what to retrieve and how to use it. Neither mode runs the large LLM at query time.
@@ -17,6 +22,11 @@ Later, use the same segment boundaries to synchronize text-to-speech playback wi
 **The question.** Can it climb from associations to relations to deduction, and does thinking longer ever beat answering straight away?
 
 ## Research roadmap
+
+Start with [the research audit and next experiments](ideas/10-research-path.md).
+The immediate question is whether one core can choose, revise and stop its own
+actions. The [architecture](ideas/09-the-knot.md) and [direct weight construction
+proposal](ideas/11-weight-space-programming.md) describe the longer-term hypothesis.
 
 The [research roadmap](roadmap.html) is a local HTML page. Open it in a browser
 from your checkout (GitHub shows only its source). On Linux, run this from the
@@ -180,7 +190,10 @@ Try [Two dials](demos/dials.html) locally to see the text and visual stream toge
 | File | What | Role now |
 |---|---|---|
 | `07-left-or-right` | test the teacher's embeddings | **first experiment** |
-| `06-ladder` | association, relation, deduction, transfer on generated cards | **current plan** |
+| [10 · Research path](ideas/10-research-path.md) | action selection, control of the loop, memory and expression | **current plan** |
+| [09 · The knot](ideas/09-the-knot.md) | recurrent reasoning and trainable specialist interfaces | architecture hypothesis |
+| [11 · Weight-space programming](ideas/11-weight-space-programming.md) | write circuits directly and compare with learning | proposed experiment |
+| `06-ladder` | association, relation, deduction, transfer on generated cards | original evaluation ladder |
 | `08-map-and-giant` | Pirate JEPA: tiny navigator, ignorance map, hallucination fee, knowledge on disk | early retrieval experiments and the offline atlas |
 | `05-toddler-school` | Python as physics, LLM as playmate, reward for the mouth only | later |
 | `04-inner-world` | the full system: ears, eyes, thinking core, mouth | the big picture |
@@ -188,7 +201,17 @@ Try [Two dials](demos/dials.html) locally to see the text and visual stream toge
 
 ## Status
 
-As of 2026-12-25, the text core and the terminal navigator are separate prototypes. The terminal demo runs without teacher inference.
+Through J254, the strongest planning result uses [exhaustive search](notes/results/goal-rollout.md)
+over learned transitions. The [learned first-action head](notes/results/action-values.md)
+solved every query in one fit and always abstained in two. Reliable autonomous
+action selection remains open. On the reused seed 284, a [directly written
+rule](notes/results/authored-rule.md) tied hard conjunction on all 12,288
+first-action sets. The [missing-evidence planner](notes/results/plan-gaps.md)
+uses a hand-coded decision policy. See the [evidence table](ideas/10-research-path.md)
+for the limits of each result.
+
+The earlier text core and terminal navigator below are separate prototypes.
+The terminal demo runs without teacher inference.
 
 | Component | Size | What we measured |
 | --- | --- | --- |

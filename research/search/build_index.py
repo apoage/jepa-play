@@ -9,7 +9,7 @@ def load(p):
     return json.load(open(ROOT / p, encoding="utf-8"))
 
 by_id = {}
-for f in ["research/papers/video_sources.json", "research/papers/roots_and_related.json", "research/search/arxiv_candidates_2026-12-21.json"]:
+for f in ["research/papers/control_sources.json", "research/papers/video_sources.json", "research/papers/roots_and_related.json", "research/search/arxiv_candidates_2026-12-21.json"]:
     for d in load(f):
         by_id.setdefault(d["id"].split("v")[0], d)
 
@@ -20,6 +20,7 @@ def get(aid):
 
 # (arXiv id, bucket, why it is in the reading list)
 CURATED = [
+    ("2612.33762", "Control and transfer", "Does a mapped entity state retain what the receiving model needs to act?"),
     # --- the December story -------------------------------------------------------
     ("2611.21596", "Dec-2026 story", "SADL: collapse 5/10 seeds -> 0/10 on ViT-Tiny/Small, from the author of the viral post; code at github.com/zju3dv/SADL"),
     ("2607.26056", "Dec-2026 story", "INTACT: search-free intent->action; 18.03M backbone, 15-16 ms per move on an 8 GB RTX 5060 per the video"),
@@ -95,6 +96,7 @@ CURATED = [
 # Reading notes, keyed by the exact arXiv version each note covers. A later version does not inherit the note.
 # How much of the paper was read is stated in the note itself. Paths are relative to the repo root.
 NOTES = {
+    "2612.33762v1": "notes/papers/weight-space-and-transfer.md",
     "2603.19312v3": "notes/papers/rollout-failures.md",
     "2607.05966v1": "notes/papers/rollout-failures.md",
     "2608.16287v3": "notes/papers/rollout-failures.md",
@@ -116,7 +118,7 @@ for aid, bucket, why in CURATED:
     rows.append({
         "arxiv": aid, "version": d["id"], "date": d["published"], "title": re.sub(r"\s+", " ", d["title"]),
         "authors": d["authors"], "primary": d["primary"], "bucket": bucket, "why": why,
-        "abstract": d["abstract"], "url": f"https://arxiv.org/abs/{d['id']}",
+        "abstract": d.get("abstract", ""), "url": f"https://arxiv.org/abs/{d['id']}",
         "code": {"2611.21596": "https://github.com/zju3dv/SADL", "2607.26056": "(see paper; INTACT code link not captured)"}.get(aid, ""),
         "status": "has reading note" if d["id"] in NOTES else "metadata only - not read",
     })
@@ -125,12 +127,14 @@ json.dump(rows, open(ROOT / "research/papers.json", "w"), indent=1, ensure_ascii
 
 noted = sum(r["version"] in NOTES for r in rows)
 L = ["# Reading list", "",
-     f"{len(rows)} papers from arXiv, grouped by the question they answer. Metadata comes from the arXiv API on 2026-12-21; "
-     f"abstracts are in `papers.json`. {noted} pinned versions have a linked reading note, which states what was covered. "
+     f"{len(rows)} papers from arXiv, grouped by the question they answer. Metadata comes from the arXiv API on 2026-12-21 and 2026-12-26. "
+     f"available abstracts are in `papers.json`. {noted} pinned versions have a linked reading note, which states what was covered. "
      f"The other {len(rows) - noted} are metadata only - not read. `status` in the JSON says which is which.",
      "", "The 9 sources of the video are marked 'Dec-2026 story'. `search/arxiv_candidates_2026-12-21.json` holds the wider "
      f"{len(load('research/search/arxiv_candidates_2026-12-21.json'))} hits from 20 keyword searches (JEPA, world model, "
      "latent dynamics, language-conditioned, distillation, platonic), uncurated.", ""]
+L += ["[Sparks of Weight-Space Programming](https://rikiyat.github.io/blog/weight-space-programming/) "
+      "is a research post. See the [construction and transfer note](../notes/papers/weight-space-and-transfer.md).", ""]
 cur = None
 for r in sorted(rows, key=lambda r: (list(dict.fromkeys(c[1] for c in CURATED)).index(r["bucket"]), r["date"])):
     if r["bucket"] != cur:

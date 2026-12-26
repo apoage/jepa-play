@@ -1,5 +1,26 @@
 [
  {
+  "arxiv": "2612.33762",
+  "version": "2612.33762v1",
+  "date": "2026-12-21",
+  "title": "Plato's Key: The Shared Geometry of Language Models",
+  "authors": [
+   "Vivien Cheng",
+   "Jerry Liu",
+   "Stuart H. Sul",
+   "Yasa Baig",
+   "Morris Yau",
+   "Christopher Ré"
+  ],
+  "primary": "cs.LG",
+  "bucket": "Control and transfer",
+  "why": "Does a mapped entity state retain what the receiving model needs to act?",
+  "abstract": "",
+  "url": "https://arxiv.org/abs/2612.33762v1",
+  "code": "",
+  "status": "has reading note"
+ },
+ {
   "arxiv": "2611.21596",
   "version": "2611.21596v2",
   "date": "2026-11-16",
