@@ -293,6 +293,7 @@ def _fit_single_seed(
     epochs: int,
     batch_size: int,
     lr: float,
+    initial_params: Optional[Mapping[str, jax.Array]] = None,
 ) -> Tuple[Dict[str, jax.Array], Dict[str, Any]]:
     num_examples = int(batch.observations.shape[0])
     if num_examples % batch_size != 0:
@@ -301,7 +302,14 @@ def _fit_single_seed(
         )
     batches_per_epoch = num_examples // batch_size
 
-    init_params = init_memory_params(fit_seed)
+    if initial_params is None:
+        init_params = init_memory_params(fit_seed)
+    else:
+        init_params = {
+            k: jnp.array(v, dtype=jnp.float32, copy=True)
+            for k, v in initial_params.items()
+        }
+        read_action.validate_params(init_params)
     init_fp = read_action.param_fingerprint(init_params)
     params = dict(init_params)
 

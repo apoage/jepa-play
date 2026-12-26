@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import jax
 import numpy as np
@@ -218,6 +218,8 @@ def run_fit(
     epochs: int = DEFAULT_EPOCHS,
     batch_size: int = DEFAULT_BATCH_SIZE,
     lr: float = DEFAULT_LR,
+    initializer: Optional[Callable[[int], Mapping[str, jax.Array]]] = None,
+    experiment_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Run sequential J314 fits and save verified checkpoints and manifest."""
     output_dir = Path(output_dir)
@@ -226,18 +228,22 @@ def run_fit(
 
     train_batch = training_batch() if batch is None else batch
     b_hash = batch_hash(train_batch)
+    exp_id = EXPERIMENT_ID if experiment_id is None else experiment_id
 
     checkpoints: Dict[str, Dict[str, Any]] = {}
     fits: Dict[str, Dict[str, Any]] = {}
 
     for seed in fit_seeds:
-        params, record = memory_fit._fit_single_seed(
-            fit_seed=int(seed),
-            batch=train_batch,
-            epochs=epochs,
-            batch_size=batch_size,
-            lr=lr,
-        )
+        fit_kwargs: Dict[str, Any] = {
+            "fit_seed": int(seed),
+            "batch": train_batch,
+            "epochs": epochs,
+            "batch_size": batch_size,
+            "lr": lr,
+        }
+        if initializer is not None:
+            fit_kwargs["initial_params"] = initializer(int(seed))
+        params, record = memory_fit._fit_single_seed(**fit_kwargs)
         filename = _checkpoint_filename(int(seed))
         memory_fit._save_params_npz(output_dir / filename, params)
         checkpoints[str(int(seed))] = {
@@ -249,7 +255,7 @@ def run_fit(
         fits[str(int(seed))] = record
 
     manifest: Dict[str, Any] = {
-        "experiment": EXPERIMENT_ID,
+        "experiment": exp_id,
         "frozen": True,
         "train_seeds": list(TRAIN_SEEDS),
         "train_delays": list(TRAIN_DELAYS),
@@ -270,7 +276,13 @@ def run_fit(
     return manifest
 
 
-def load_frozen(data_dir: Path) -> Dict[int, Dict[str, jax.Array]]:
+def load_frozen(
+    data_dir: Path,
+    *,
+    initializer: Optional[Callable[[int], Mapping[str, jax.Array]]] = None,
+    experiment_id: Optional[str] = None,
+    expected_batch_hash: Optional[str] = None,
+) -> Dict[int, Dict[str, jax.Array]]:
     """Load and verify frozen J314 checkpoints keyed by integer fit seed."""
     data_dir = Path(data_dir)
     manifest_path = data_dir / "manifest.json"
@@ -278,7 +290,8 @@ def load_frozen(data_dir: Path) -> Dict[int, Dict[str, jax.Array]]:
         raise FileNotFoundError(f"Missing manifest: {manifest_path}")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
-    if manifest.get("experiment") != EXPERIMENT_ID:
+    expected_exp_id = EXPERIMENT_ID if experiment_id is None else experiment_id
+    if manifest.get("experiment") != expected_exp_id:
         raise ValueError(f"Unexpected experiment: {manifest.get('experiment')!r}")
     if manifest.get("frozen") is not True:
         raise ValueError("Manifest is not marked frozen")
@@ -304,7 +317,10 @@ def load_frozen(data_dir: Path) -> Dict[int, Dict[str, jax.Array]]:
     if not isinstance(manifest.get("batch_hash"), str) or len(manifest["batch_hash"]) != 64:
         raise ValueError("Invalid or missing batch_hash in manifest")
 
-    if manifest["batch_hash"] != batch_hash(training_batch()):
+    target_batch_hash = (
+        batch_hash(training_batch()) if expected_batch_hash is None else expected_batch_hash
+    )
+    if manifest["batch_hash"] != target_batch_hash:
         raise ValueError("Training batch does not match the fixed protocol")
 
     loaded: Dict[int, Dict[str, jax.Array]] = {}
@@ -327,7 +343,11 @@ def load_frozen(data_dir: Path) -> Dict[int, Dict[str, jax.Array]]:
         if not ckpt_path.is_file():
             raise FileNotFoundError(f"Missing checkpoint file: {ckpt_path}")
 
-        init_params = memory_fit.init_memory_params(seed)
+        init_params = (
+            memory_fit.init_memory_params(seed)
+            if initializer is None
+            else initializer(seed)
+        )
         init_fp = read_action.param_fingerprint(init_params)
         if entry.get("initial_fingerprint") != init_fp or fit.get("initial_fingerprint") != init_fp:
             raise ValueError(f"Initial fingerprint mismatch for seed {seed}")
