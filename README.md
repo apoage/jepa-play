@@ -26,15 +26,17 @@ repository root.
 xdg-open roadmap.html
 ```
 
-The roadmap shows results through J206. See the notes on
+The roadmap shows results through J213. See the notes on
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
 [learned word transfer (J192)](notes/results/word-transfer.md),
 [planning from learned words (J193)](notes/results/word-lookahead.md),
 [local role binding (J195)](notes/results/role-binding.md),
 [weight averaging on fresh worlds (J199)](notes/results/averaged-roles.md),
 [asking for a missing value (J203)](notes/results/selective-read.md),
-[checking replies (J204)](notes/results/reply-check.md) and
-[alternative starts (J206)](notes/results/bin-witness.md).
+[checking replies (J204)](notes/results/reply-check.md),
+[alternative starts (J206)](notes/results/bin-witness.md),
+[committed four-action plans (J211)](notes/results/committed-plans.md) and
+[stopping on fresh planners (J213)](notes/results/fresh-stops.md).
 
 The [rollout failures reading note](notes/papers/rollout-failures.md) lists the
 paper sections reviewed. Its proposed diagnostic is historical.
