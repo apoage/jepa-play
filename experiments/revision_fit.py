@@ -221,6 +221,7 @@ def run_fit(
     initializer: Optional[Callable[[int], Mapping[str, jax.Array]]] = None,
     experiment_id: Optional[str] = None,
     project_h0: bool = False,
+    extra_frozen_rows: Optional[Mapping[str, Sequence[int]]] = None,
 ) -> Dict[str, Any]:
     """Run sequential J314 fits and save verified checkpoints and manifest."""
     output_dir = Path(output_dir)
@@ -246,6 +247,8 @@ def run_fit(
             fit_kwargs["initial_params"] = initializer(int(seed))
         if project_h0:
             fit_kwargs["project_h0"] = True
+        if extra_frozen_rows is not None:
+            fit_kwargs["extra_frozen_rows"] = extra_frozen_rows
         params, record = memory_fit._fit_single_seed(**fit_kwargs)
         filename = _checkpoint_filename(int(seed))
         memory_fit._save_params_npz(output_dir / filename, params)
@@ -275,6 +278,10 @@ def run_fit(
     }
     if project_h0:
         manifest["project_h0"] = True
+    if extra_frozen_rows is not None:
+        manifest["extra_frozen_rows"] = {
+            k: [int(r) for r in v] for k, v in extra_frozen_rows.items()
+        }
     (output_dir / "manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
     )
@@ -287,6 +294,7 @@ def load_frozen(
     initializer: Optional[Callable[[int], Mapping[str, jax.Array]]] = None,
     experiment_id: Optional[str] = None,
     project_h0: bool = False,
+    extra_frozen_rows: Optional[Mapping[str, Sequence[int]]] = None,
     expected_batch_hash: Optional[str] = None,
 ) -> Dict[int, Dict[str, jax.Array]]:
     """Load and verify frozen J314 checkpoints keyed by integer fit seed."""
@@ -301,6 +309,13 @@ def load_frozen(
         raise ValueError(f"Unexpected experiment: {manifest.get('experiment')!r}")
     if manifest.get("project_h0", False) is not project_h0:
         raise ValueError("Initial state projection mismatch")
+    expected_extra = (
+        None
+        if extra_frozen_rows is None
+        else {k: [int(r) for r in v] for k, v in extra_frozen_rows.items()}
+    )
+    if manifest.get("extra_frozen_rows") != expected_extra:
+        raise ValueError("Extra frozen rows mismatch in manifest")
     if manifest.get("frozen") is not True:
         raise ValueError("Manifest is not marked frozen")
     for field, expected in (("train_seeds", TRAIN_SEEDS), ("train_delays", TRAIN_DELAYS),
@@ -372,6 +387,13 @@ def load_frozen(
             init_params, params
         ):
             raise ValueError(f"Frozen comparison rows corrupted for seed {seed}")
+        if extra_frozen_rows is not None and (
+            not fit.get("extra_frozen_rows_byte_equal")
+            or not memory_fit.verify_extra_frozen_rows_byte_equal(
+                init_params, params, extra_frozen_rows
+            )
+        ):
+            raise ValueError(f"Extra frozen rows corrupted for seed {seed}")
         history = fit.get("history")
         if not isinstance(history, list) or len(history) != DEFAULT_EPOCHS:
             raise ValueError(f"Epoch history length mismatch for seed {seed}")

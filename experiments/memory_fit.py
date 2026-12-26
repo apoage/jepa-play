@@ -263,6 +263,42 @@ def verify_frozen_rows_byte_equal(
     return j273.verify_frozen_rows_byte_equal(initial_params, final_params, "aligned")
 
 
+def apply_extra_frozen_mask(
+    grads: Mapping[str, jax.Array],
+    extra_frozen_rows: Optional[Mapping[str, Sequence[int]]],
+) -> Dict[str, jax.Array]:
+    """Zero gradient entries for optional extra frozen row indices."""
+    out = dict(grads)
+    if not extra_frozen_rows:
+        return out
+    for name, rows in extra_frozen_rows.items():
+        if name not in out:
+            raise ValueError(f"Unknown parameter for extra_frozen_rows: {name!r}")
+        idx = jnp.asarray(tuple(int(r) for r in rows), dtype=jnp.int32)
+        if idx.size > 0:
+            out[name] = out[name].at[idx].set(0.0)
+    return out
+
+
+def verify_extra_frozen_rows_byte_equal(
+    initial_params: Mapping[str, jax.Array],
+    final_params: Mapping[str, jax.Array],
+    extra_frozen_rows: Optional[Mapping[str, Sequence[int]]],
+) -> bool:
+    """Verify byte equality of optional extra frozen row slices."""
+    if not extra_frozen_rows:
+        return True
+    for name, rows in extra_frozen_rows.items():
+        if name not in initial_params or name not in final_params:
+            raise ValueError(f"Unknown parameter for extra_frozen_rows: {name!r}")
+        idx = [int(r) for r in rows]
+        init_np = np.asarray(initial_params[name], dtype=np.float32)[idx]
+        final_np = np.asarray(final_params[name], dtype=np.float32)[idx]
+        if not np.array_equal(init_np.view(np.uint32), final_np.view(np.uint32)):
+            return False
+    return True
+
+
 def _save_params_npz(path: Path, params: Mapping[str, jax.Array]) -> None:
     read_action.validate_params(params)
     arrays = {k: np.asarray(v, dtype=np.float32) for k, v in params.items()}
@@ -295,6 +331,7 @@ def _fit_single_seed(
     lr: float,
     initial_params: Optional[Mapping[str, jax.Array]] = None,
     project_h0: bool = False,
+    extra_frozen_rows: Optional[Mapping[str, Sequence[int]]] = None,
 ) -> Tuple[Dict[str, jax.Array], Dict[str, Any]]:
     num_examples = int(batch.observations.shape[0])
     if num_examples % batch_size != 0:
@@ -325,6 +362,8 @@ def _fit_single_seed(
     def _train_step(p, state, obs_b, act_b, val_b):
         loss, grads = jax.value_and_grad(_loss_fn)(p, obs_b, act_b, val_b)
         grads = mask_grads(grads)
+        if extra_frozen_rows:
+            grads = apply_extra_frozen_mask(grads, extra_frozen_rows)
         updates, new_state = optimizer.update(grads, state, p)
         new_params = optax.apply_updates(p, updates)
         if project_h0:
@@ -351,6 +390,10 @@ def _fit_single_seed(
 
     if not verify_frozen_rows_byte_equal(init_params, params):
         raise RuntimeError(f"Frozen comparison rows changed during fit for seed {fit_seed}")
+    if extra_frozen_rows and not verify_extra_frozen_rows_byte_equal(
+        init_params, params, extra_frozen_rows
+    ):
+        raise RuntimeError(f"Extra frozen rows changed during fit for seed {fit_seed}")
 
     final_fp = read_action.param_fingerprint(params)
     record: Dict[str, Any] = {
@@ -360,6 +403,8 @@ def _fit_single_seed(
         "frozen_rows_byte_equal": True,
         "history": history,
     }
+    if extra_frozen_rows:
+        record["extra_frozen_rows_byte_equal"] = True
     return params, record
 
 
