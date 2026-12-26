@@ -26,8 +26,10 @@ repository root.
 xdg-open roadmap.html
 ```
 
-The two latest result notes cover [arrival-time selection (J178)](notes/results/stable-span.md)
-and [launch choice (J179)](notes/results/branch-choice.md).
+The roadmap shows results through J186. See the notes on
+[four-step prediction (J182)](notes/results/four-step.md),
+[action-plan choice (J185)](notes/results/action-gain.md) and
+[unseen action sequences (J186)](notes/results/unseen-plans.md).
 
 The [rollout failures reading note](notes/papers/rollout-failures.md) lists the
 paper sections reviewed. Its proposed diagnostic is historical.
