@@ -26,7 +26,7 @@ repository root.
 xdg-open roadmap.html
 ```
 
-The roadmap shows results through J220. See the notes on
+The roadmap shows results through J227. See the notes on
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
 [learned word transfer (J192)](notes/results/word-transfer.md),
 [planning from learned words (J193)](notes/results/word-lookahead.md),
@@ -37,8 +37,10 @@ The roadmap shows results through J220. See the notes on
 [alternative starts (J206)](notes/results/bin-witness.md),
 [committed four-action plans (J211)](notes/results/committed-plans.md),
 [stopping on fresh planners (J213)](notes/results/fresh-stops.md),
-[ranking candidate questions (J219)](notes/results/rank-queries.md) and
-[question scorers on fresh worlds (J220)](notes/results/fresh-ranker.md).
+[ranking candidate questions (J219)](notes/results/rank-queries.md),
+[question scorers on fresh worlds (J220)](notes/results/fresh-ranker.md),
+[coordinate requests on fresh planner fits (J224)](notes/results/fresh-coordinate.md) and
+[checking plausible wrong goals (J227)](notes/results/phase-witness.md).
 
 The [rollout failures reading note](notes/papers/rollout-failures.md) lists the
 paper sections reviewed. Its proposed diagnostic is historical.
