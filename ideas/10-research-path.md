@@ -135,6 +135,41 @@ to the same controller. Retrieval and expression still need joint validation
 with disconnected, misleading and conflicting memory. Parameter scaling,
 general reasoning and emergent coordination remain hypotheses.
 
+### Twenty-five-round trajectory audit
+
+**What the model controls.** The [15,727-parameter controller](../notes/results/memory-control.md)
+can choose a route, request a missing link, inspect a reply and stop with
+the same frozen weights across memory conditions. It learned from scripted
+demonstrations. We supplied 7,104 frozen comparison entries, tagged observations,
+a seven-action vocabulary, the simulator and the memory service. During rollout
+the model selects each action. The service supplies evidence and the evaluator
+scores the resulting trajectory. Neither general language nor independent
+discovery of the operations has been demonstrated.
+
+**Where control breaks.** One extra delay exposed unsupported answers.
+On [67 selected pairs](../notes/results/natural-errors.md) a wrong turn led
+to plausible evidence and the model never corrected itself. A simple history
+check separated all pairs. In a [separate probe](../notes/results/intent-probe.md)
+the intended route was readable on 62/62 pairs before the fork and 37/62
+before answering. That drop leaves open whether the route was lost or became
+harder to decode. [Changing the action weights](../notes/results/route-edit.md)
+recovered only three groups and left 21 unsupported answers.
+
+**Decision after round 25.** [Training the state to predict both outcomes](../notes/results/future-choice.md)
+cut unsupported answers from 27 to four on the same evaluation, but the
+longer-delay group changes by initialization were +2, −8 and +11. Keep
+Gate B open. Park this discarded prediction head and the earlier readout
+edit. A lower training loss is insufficient evidence of reliable control.
+
+**Next milestone.** Test whether the same small recurrent state can keep
+an intention through a distraction and replace it when evidence changes.
+Require both behaviors on unfamiliar sequences with the same final observation.
+Compare with a one-bit script, always keeping the first cue and always copying
+the last. Separate any authored persistence from learned decisions about
+when to update. A transfer pass should survive reconnection to the existing
+memory task. A single frozen controller that combines reliable revision with
+retrieval and asynchronous expression remains an open goal.
+
 ## Three gates in order
 
 ### A · Establish a reliable action primitive
