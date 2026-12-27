@@ -3,11 +3,11 @@
 Research direction, 26 December 2026. Evidence snapshot at `2980318` (J252).
 See [the knot](09-the-knot.md) for the architecture and
 [weight-space programming](11-weight-space-programming.md) for a construction strategy.
-The original gates below are preserved. The [round 70 audit](#seventy-round-trajectory-audit) records progress through J449.
+The [round 75 audit](#seventy-five-round-trajectory-audit) records progress through J462.
 
-**Next milestone.** Test whether extra actions let the same controller
-stop after detecting a contradiction. Keep evidence, time and read costs
-visible. Preserve the original deadline as a control.
+**Next milestone.** Preserve reliable stopping and selective reads on familiar
+problems while learning to investigate a second mismatch. Require both in
+the same frozen fit. Separate default inspection from evidence-sensitive control.
 
 ## What we have earned
 
@@ -471,6 +471,29 @@ continue. Compare four extra actions on fresh worlds with a rule that
 abstains at timeout. If extra computation fails, test whether the recurrent
 state retains the evidence needed to stop. Park single-candidate word
 interpolation. Preserve both alternatives in future connector tests.
+
+### Seventy-five-round trajectory audit
+
+**Gate B remains open.** More time [rescued 150 local timeouts](../notes/results/extra-time.md).
+Forced refusal tied every recovery. With a [hidden continuation](../notes/results/hidden-tail.md)
+where refusal can lose a goal, the frozen mixed fits solved just 20/576
+shallow and 18/576 deep pairs. [One demonstrated inspection](../notes/results/tail-transfer.md)
+raised pair success from zero under taught refusal to 570/576 shallow
+and 313/576 deep. An observation-based script solves the task.
+
+The same 15,727 entries include 8,623 supervised parameters and 7,104
+fixed comparisons. The learned policy chooses its trajectory from seven
+actions, with landmarks, feedback, lookup semantics and an authored
+answer penalty supplied. [State substitution](../notes/results/tail-cross.md)
+rescued 185/185 missed decisions in one fit. Reset worked equally well.
+This leaves the contents of useful memory unresolved.
+
+[Retention](../notes/results/retention.md) exposed a second constraint.
+Seed 2903 stumbled on clean lookups and read unnecessarily on both
+machines. Every response had a visual, with text labels and rendering
+provided by code. Aggregate accuracy can conceal regressions. Keep both
+tasks as joint tests before claiming reusable control. A transferable
+self-directed procedure across unfamiliar problems remains a hypothesis.
 
 ## Three gates in order
 

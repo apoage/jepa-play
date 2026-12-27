@@ -321,6 +321,13 @@ Try [Two dials](demos/dials.html) locally to see the text and visual stream toge
 
 ## Status
 
+**Round 75 · Gate B remains open.** After [one demonstrated inspection](notes/results/tail-transfer.md),
+the controller solved 570/576 shallow pairs and 313/576 deeper pairs.
+[Two of three fits](notes/results/retention.md) preserved familiar memory
+use to criterion on both machines. Every response had an ordered visual.
+The [audit](ideas/10-research-path.md#seventy-five-round-trajectory-audit)
+explains why repeated investigation and reliable stopping must pass together.
+
 **Round 70 · Gate B remains open.** The [trajectory audit](ideas/10-research-path.md#seventy-round-trajectory-audit)
 separates improvements in action selection from changes to the word interface.
 A [two-parameter adapter](notes/results/word-match.md) improved synonym
