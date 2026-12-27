@@ -32,7 +32,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import jax
 import jax.numpy as jnp
@@ -96,6 +96,7 @@ def _fit_single(
     epochs: int,
     batch_size: int,
     lr: float,
+    loss_fn: Optional[Callable[..., jax.Array]] = None,
 ) -> Tuple[Dict[str, jax.Array], Dict[str, Any]]:
     read_action = _get_read_action()
     memory_fit = _get_memory_fit()
@@ -117,6 +118,8 @@ def _fit_single(
 
     def _loss_fn(p, obs_b, act_b, val_b, rst_b, key_b):
         with jax.default_matmul_precision("highest"):
+            if loss_fn is not None:
+                return loss_fn(p, obs_b, act_b, val_b, rst_b, key_b)
             return chain_stability.loss(p, obs_b, act_b, val_b, rst_b, key_b, arm=arm)
 
     @jax.jit
