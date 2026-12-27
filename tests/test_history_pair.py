@@ -51,7 +51,7 @@ def test_make_pair_contract_and_invariants(
     assert not np.array_equal(clean["obs"][:-2], conflict["obs"][:-2])
 
 
-def test_witness_uses_visible_evidence_only() -> None:
+def test_witness_uses_preview_and_supplied_action() -> None:
     clean, conflict = make_pair(seed=1402, delay=2, order=0, goal=1)
     fork_idx = 2 + 3
 

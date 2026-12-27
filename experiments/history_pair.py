@@ -22,8 +22,8 @@ from jepa_play.read_action import READ
 def _witness_from_visible(obs: np.ndarray, fork_action: int) -> int:
     """One-bit witness comparing visible first-preview match to executed fork.
 
-    Uses only policy-visible evidence: obs[1] (current_vec at PREVIEW_0 and
-    goal_vec) and the executed fork action id (1 or 2).
+    The preview and goal come from obs[1]. Only this control receives the
+    executed fork action separately. Packed observations hide that action.
     """
     preview_0 = obs[1, :VEC_DIM]
     goal_vec = obs[1, VEC_DIM : 2 * VEC_DIM]
