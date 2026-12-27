@@ -122,6 +122,10 @@ worlds with a fixed set of seven actions. General reasoning remains open.
   of 384 changed cases. None solved a two-miss case. The
   [round 55 audit](ideas/10-research-path.md#fifty-five-round-trajectory-audit)
   separates learned backtracking from evidence-based stopping.
+- [Learning when to stop (J400–402)](notes/results/evidence.md).
+  With two-miss demonstrations the policy tried both sides and stopped
+  immediately in 189–191 of 192 cases, up from 109–167 without them.
+  All six fits still made invalid moves and stopped early on other cases.
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
