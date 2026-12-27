@@ -73,6 +73,9 @@ worlds with a fixed set of seven actions. General reasoning remains open.
 - [Matched echo decisions (J358–359)](notes/results/echo-pairs.md).
   At the unseen time all three frozen fits ranked the correct side first
   among the two inspections on every echo. None solved a matched action pair.
+- [Authored timing circuit (J360–361)](notes/results/echo-circuit.md).
+  Written weights solved all 2,048 ordinary episodes and failed all 512
+  deliberate partial matches. Learning the comparison remains open.
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
