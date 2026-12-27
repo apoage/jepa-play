@@ -69,3 +69,11 @@ To support a genuine transformation arm and clean provenance in a future offline
 5. **Deployment accounting** for every adapter and lookup row. A dense 6,656 × 32 projection alone would require 212,992 values. Keep it offline and charge the compressed representation to whichever component stores it.
 
 The token audit used only the four files above. It cannot certify tokenizer provenance or model identity. No weights or exported rows are included in this note.
+
+## 6. Glimmer operator access on 27 December 2026
+
+The J567 follow-up checked the [existing RO02 extraction script](../tools/ro02_probe/run.sh) and the [benchmark record](results/glimmer.md). The Q4_K model directory is still on RO02. The old script fetched the GGUF reader at llama.cpp revision `b3c478156041f545dc4f36a036e1a283ccac62b2` inside temporary scratch. The reader did not persist in the project directories checked. Python could not locate `gguf` in the checked system environments and the remote shell could not locate a llama.cpp CLI, embedding executable or server on PATH.
+
+For a reproducible offline export of attention or feed-forward weights we need access to a compatible, pinned GGUF reader and dequantizer. Confirm the file digest, tensor names, per-tensor types, dimensions and normalization before selecting any block. Existing token rows, final embeddings and completions cannot reconstruct a block. Keep this arm unavailable under the existing-library constraint. No new dependency was installed.
+
+The local [MiniLM access check](results/layer-capture.md) uses a separate JAX model. It does not provide Glimmer activations. A useful teacher must first show the proposed behavior in a test with a simpler baseline. See the [transfer reading](papers/answer-containment.md).
