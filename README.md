@@ -321,7 +321,11 @@ Try [Two dials](demos/dials.html) locally to see the text and visual stream toge
 
 ## Status
 
-**Round 66 · Gate B remains open.** In the [combined task](notes/results/composed.md),
+**Round 67 · Gate B remains open.** With [synonyms for familiar goals](notes/results/aliases.md),
+the aligned controllers solved 571 of 1,728 answerable episodes, down from
+1,702 with exact names. They reached the right goal and abstained 667 times.
+
+In the round 66 [combined task](notes/results/composed.md),
 all three controllers solved offline revision. Across 1,728 online gap
 episodes they solved zero. Every time they reached the gap by the expected
 route they abstained instead of reading.
