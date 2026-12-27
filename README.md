@@ -36,7 +36,7 @@ repository root.
 xdg-open roadmap.html
 ```
 
-The roadmap covers the first 40 rounds of the revised research plan through J356.
+The roadmap covers the first 50 rounds of the revised research plan through J382.
 The latest controller has 15,727 FP32 entries. It operates in synthetic branch
 worlds with a fixed set of seven actions. General reasoning remains open.
 
@@ -98,6 +98,10 @@ worlds with a fixed set of seven actions. General reasoning remains open.
 - [Starting a new search from internal state (J377–379)](notes/results/branch-rearm.md).
   A written controller solved 1,536 paired searches with no reset cue.
   Resetting memory after each return cut that to 192.
+- [Learning when to resume (J381–382)](notes/results/resume-fit.md).
+  All three fits solved every paired search. Nine training states covered
+  every noninitial detector input. The [round 50 audit](ideas/10-research-path.md#fifty-round-trajectory-audit)
+  explains why the next test returns to learned branch choice.
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),

@@ -3,7 +3,7 @@
 Research direction, 26 December 2026. Evidence snapshot at `2980318` (J252).
 See [the knot](09-the-knot.md) for the architecture and
 [weight-space programming](11-weight-space-programming.md) for a construction strategy.
-The original gates below are preserved. The [forty-round audit](#forty-round-trajectory-audit) records progress through J356.
+The original gates below are preserved. The [fifty-round audit](#fifty-round-trajectory-audit) records progress through J382.
 
 **The next milestone is one frozen core that changes its own next action when the
 evidence changes.** Give it the same problem with memory disconnected, available,
@@ -298,6 +298,49 @@ packet objective. Require the model to act on ordinary cases without
 a probe. A pass earns a test of two requests under continuous state.
 The milestone remains one controller that handles timing, retention and
 revision together. Expanding the knowledge store would not fix this failure.
+
+### Fifty-round trajectory audit
+
+The last ten rounds tested two different controllers with the same
+15,727-entry FP32 layout. They do not form one trained model. The first
+decides when to inspect and which side to remember. The second follows
+a written tree search and has to start again after a terminal decision.
+
+| Round | What happened | What the harness or author supplied |
+| --- | --- | --- |
+| [41](../notes/results/echo-pairs.md) | The correct side ranked first even when every fit advanced past the echo. | A frozen probe measured the preference at a specified step. |
+| [42](../notes/results/echo-circuit.md) | The written circuit solved 2,048 ordinary cases and failed all 512 partial matches. | It compares only 14 coordinates of consecutive frames. |
+| [43](../notes/results/echo-plastic.md) | All three fits learned timing and readout on ordinary cases with 260 trainable entries. | The comparator and side memory were written. |
+| [44](../notes/results/echo-latch.md) | With 293 entries trainable, every fit always chose the same side. | Expanding the trained subset exposed a retention failure. |
+| [45](../notes/results/latch-probe.md) | The initial side was readable, then tied on 762 of 768 longest opposite-side pairs. | The diagnostic inspected one designated coordinate. |
+| [46](../notes/results/gate-start.md) | Two starting values helped, but the three fits completed 128, 38 and 128 groups out of 128. | The structured start failed the reliability criterion. |
+| [47](../notes/results/echo-rearm.md) | One written connection recovered all 4,096 switches of side. | The next request arrived immediately after a correct inspection. |
+| [48](../notes/results/rearm-fit.md) | Training 32 inputs recovered all 8,192 pairs in each fit. Blocking timing cost 2,048 switches. | Both inspection times and both action outcomes were given in training. |
+| [49](../notes/results/branch-rearm.md) | A new written transition solved 1,536 paired searches. Reset after return cut this to 192. | The simulator supplied bookmarks and the next tree. The author supplied search order, comparison and restart wiring. |
+| [50](../notes/results/resume-fit.md) | All three 33-entry detectors recovered 1,536/1,536 pairs from single-tree training. Initial and shuffled controls solved 288 each. | Supervised terminal labels and written restart outputs. Nine training vectors cover every noninitial detector input. |
+
+**Trajectory decision.** Stop tuning the written search machine. The
+round 50 result earns a joint test of branch choice and resumption. It
+does not show that the learned component generalizes to a new decision
+state. The architecture compressed new observations into familiar symbols.
+This is useful for execution but makes the benchmark weak evidence for
+general learning.
+
+**Next test.** Return to the learned seven-action cell with 7,104 frozen
+comparison entries and 8,623 trainable entries. Make one frozen fit choose
+a route from a remembered cue, answer or abstain and then handle another
+request. Hold out history combinations. Compare continuous practice with
+reset training, fixed routes, a script and a nearest-neighbor policy on
+training states. Count exact overlap and distances to training states.
+A positive distance alone could be noise. Require correct decisions on
+paired changes of evidence and measure the cost of erasing memory.
+
+**What stays open.** Gate B needs learned control across unfamiliar
+problems. Gate C still needs that same core with missing, misleading
+and contradictory memory and asynchronous visual expression. There is
+no evidence yet for emergent organization or a minimum model size.
+The 16M and 250M hypotheses and 2B ambition remain untested here.
+
 
 ## Three gates in order
 
