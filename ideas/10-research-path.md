@@ -687,3 +687,38 @@ value of another observation changes? Hold out combinations of costs
 and evidence, compare fixed stopping rules and a scripted reference,
 and require memory safety and retention. Prefer this over additional
 edits to frozen action scores. Autonomous discovery remains a hypothesis.
+
+## Round 95 trajectory audit
+
+The clearest progress since round 90 is a decision the model now makes
+during inference. It can pay to inspect another item or stop. On both
+machines, seed 2901 beat every fixed inspection depth at all four tested
+prices. Only two of six fits did so. The strategy came from supervised
+labels for every possible prefix. Python supplied the task, payoff, input
+channels and optimal actions during training. During evaluation the cell
+chose each next action from all seven logits.
+
+- **Learned and measured.** [Active inspection](../notes/results/active-probe.md)
+  changed only 48 entries of the 15,727-entry controller. All six fits
+  retained the sampled earlier routes and visual segments. This test did
+  not stream visuals during the new inspection episodes.
+- **Hand-engineered.** [Counting](../notes/results/authored-count.md)
+  succeeded on all 4,064 finite cases with replacement weights. The
+  [channel repair](../notes/results/channel-replay.md) preserved both
+  earlier behaviors by separating inputs after the [first update](../notes/results/input-probe.md)
+  overwrote live feedback. Round 94 started from J500 independently.
+  No single checkpoint has demonstrated all these skills together.
+- **Unresolved.** The [clock test](../notes/results/clock-witness.md)
+  found different decisions after different histories at equal depth
+  and current input. The two selected fits beat the best reactive rule
+  with a perfect clock in seven of eight comparisons. The joint gate
+  failed. The new prices also preserved the optimal action labels.
+  Reliable transfer to new decision rules remains open.
+
+**Next architectural decision.** Test whether prediction can reduce the
+number of labeled decisions needed by a single controller. A correct
+prediction of the next independent random bit cannot teach useful search.
+Use a domain with predictable action consequences. Compare equal budgets
+and identical held-out decisions, include an action-shuffled control,
+and keep an explicit learning signal for selection. Check retention and
+expression on the same fit. Avoid further tuning on the four known prices.
