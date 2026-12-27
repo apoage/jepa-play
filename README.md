@@ -134,6 +134,9 @@ worlds with a fixed set of seven actions. General reasoning remains open.
   Two stable fits solved all 576 offline revision episodes. Every fit gave
   unsupported answers with the memory task. All 2,049 sampled visual
   segments matched their latents.
+- [Where unsupported answers start (J410–412)](notes/results/route-repair.md).
+  Supplying the correct branch recovered 51 of 90 cases but introduced
+  four new unsupported answers. Of the 42 left, 39 involved no read.
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
