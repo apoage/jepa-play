@@ -321,11 +321,12 @@ Try [Two dials](demos/dials.html) locally to see the text and visual stream toge
 
 ## Status
 
-**Round 60 · Gate B remains open.** One supervised 15,727-entry controller
-chooses operations on both offline revision and memory tasks. Two of six
-fits solved every offline revision case. All six made unsupported claims
-on the memory task. The [sixty-round audit](ideas/10-research-path.md#sixty-round-trajectory-audit)
-separates the learned decisions from the scripted controls and environment.
+**Round 65 · Gate B remains open.** One of three frozen controllers
+passed the [integrated test](notes/results/integrated.md) with an authored
+answer check. All three solved offline revision, and all 102 sampled
+runs produced ordered visuals. Two missed memory reliability thresholds.
+The [round 65 audit](ideas/10-research-path.md#sixty-five-round-trajectory-audit)
+explains why the next test changes task structure.
 
 ### Earlier evidence through round 20
 

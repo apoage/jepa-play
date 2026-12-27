@@ -3,13 +3,11 @@
 Research direction, 26 December 2026. Evidence snapshot at `2980318` (J252).
 See [the knot](09-the-knot.md) for the architecture and
 [weight-space programming](11-weight-space-programming.md) for a construction strategy.
-The original gates below are preserved. The [sixty-round audit](#sixty-round-trajectory-audit) records progress through J416.
+The original gates below are preserved. The [round 65 audit](#sixty-five-round-trajectory-audit) records progress through J433.
 
-**The next milestone is a core that checks how it reached an answer.**
-Hold the final observation fixed and change the route that produced it.
-Can the recurrent controller distinguish a valid continuation from a
-contradiction and act on that distinction? Then retest offline revision
-and all memory conditions with the same weights and no teacher.
+**Next milestone.** Test whether the same core can combine operations
+when the problem structure changes. Keep the existing tasks as regression
+tests and score the entire unassisted trajectory.
 
 ## What we have earned
 
@@ -410,6 +408,38 @@ keys. Expression uses operation templates and asynchronous latent tiles.
 A blocked or misleading store remains a separate test from expression.
 The 16M and 250M working hypotheses remain untested here. These results
 give no size threshold.
+
+### Sixty-five-round trajectory audit
+
+**Decision.** Park optimization of the two familiar task layouts. Preserve
+the same frozen controllers, failure cases and replay machinery. Gate B
+remains open. One fit can meet an integration criterion on familiar
+structures. That does not establish a transferable reasoning procedure.
+
+| Round | Evidence | What it changes |
+|---|---|---|
+| [61](../notes/results/history-pair.md) | Only 1/2,304 pairs correct with forced routes. Opposite actions could produce identical complete observations. | Check what the policy can observe before blaming retention. |
+| [62](../notes/results/feedback.md) | Giving previous inspection feedback raised correct pairs from 28 to 1,098 of 1,152 but lowered free memory success. | Keep forced and autonomous decisions separate. |
+| [63](../notes/results/coordinate-view.md) | Signed coordinate augmentation improved free memory success against both controls at fixed size. | Representation matters. The archived and identity final weights still differ for unresolved reasons. |
+| [64](../notes/results/dense-view.md) | Re-encoding changed 65 of 8,064 routes after augmentation and 1,177 without. Six of seven unsupported answers after augmentation occurred offline. | Consistency can preserve a bad decision. |
+| [65](../notes/results/integrated.md) | The authored comparison removed five unsupported answers but gained one memory success. All 102 sampled streams passed. | Keep the integration test. Stop tuning the answer penalty. |
+
+**Accounting.** The 8,623 supervised entries update state and choose
+actions alongside 7,104 fixed comparison entries. The final comparison
+adds 64 fixed connections. Neither the operations nor the training
+demonstrations emerged. Python provides the task cues, branch dynamics,
+bookmark, exact lookup, operation text and renderer. One set of weights
+per fit works across both tasks, with a reset between episodes. No teacher
+runs. Evidence for language reasoning, self-directed internal computation
+and general query formulation remains absent from these tests.
+
+**What would change the architecture?** Give a frozen policy a new
+combination of familiar operations within a single episode. Check whether
+it revises when evidence changes and whether a fixed script that ignores
+the change can match it. Distinguish unavailable information from a
+failure to use available information. Require unassisted success before
+claiming transfer. A failure would motivate training for composition at
+the same size before any scaling claim.
 
 ## Three gates in order
 
