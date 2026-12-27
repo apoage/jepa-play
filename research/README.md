@@ -1,6 +1,6 @@
 # Reading list
 
-66 papers from arXiv, grouped by the question they answer. Metadata comes from the arXiv API on 2026-12-21 and 2026-12-26. available abstracts are in `papers.json`. 11 pinned versions have a linked reading note, which states what was covered. The other 55 are metadata only - not read. `status` in the JSON says which is which.
+66 papers from arXiv, grouped by the question they answer. Metadata comes from the arXiv API on 2026-12-21 and 2026-12-26. available abstracts are in `papers.json`. 13 pinned versions have a linked reading note, which states what was covered. The other 53 are metadata only - not read. `status` in the JSON says which is which.
 
 The 9 sources of the video are marked 'Dec-2026 story'. `search/arxiv_candidates_2026-12-21.json` holds the wider 165 hits from 20 keyword searches (JEPA, world model, latent dynamics, language-conditioned, distillation, platonic), uncurated.
 
@@ -10,8 +10,8 @@ The 9 sources of the video are marked 'Dec-2026 story'. `search/arxiv_candidates
 
 | arXiv | date | title | why here |
 |---|---|---|---|
-| [2605.23315](https://arxiv.org/abs/2605.23315v1) | 2026-05-22 | Convergence Without Understanding: When Language Models Agree on Representations but Disagree on | Can similar representations conceal divergent reasoning? |
-| [2606.03280](https://arxiv.org/abs/2606.03280v3) | 2026-06-02 | Auditing Answer Containment under Cross-Model Activation Replacement: A Pythia Case Study | How much answer information is already in a transplanted state? |
+| [2605.23315](https://arxiv.org/abs/2605.23315v1) | 2026-05-22 | Convergence Without Understanding: When Language Models Agree on Representations but Disagree on | Can similar representations conceal divergent reasoning? ([reading note](../notes/papers/answer-containment.md)) |
+| [2606.03280](https://arxiv.org/abs/2606.03280v3) | 2026-06-02 | Auditing Answer Containment under Cross-Model Activation Replacement: A Pythia Case Study | How much answer information is already in a transplanted state? ([reading note](../notes/papers/answer-containment.md)) |
 | [2608.09521](https://arxiv.org/abs/2608.09521v1) | 2026-08-10 | One Adapter Pair per Model: A Universal Activation Interface for Language Models | Which recipients can use a shared activation interface after compatibility screening? ([reading note](../notes/papers/knot-extraction.md)) |
 | [2612.33762](https://arxiv.org/abs/2612.33762v1) | 2026-12-21 | Plato's Key: The Shared Geometry of Language Models | Does a mapped entity state retain what the receiving model needs to act? ([reading note](../notes/papers/weight-space-and-transfer.md)) |
 ## Dec-2026 story

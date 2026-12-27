@@ -102,6 +102,8 @@ NOTES = {
     "2607.26056v2": "notes/papers/intact-control.md",
     "2612.28528v1": "notes/papers/action-dynamics.md",
     "2608.09521v1": "notes/papers/knot-extraction.md",
+    "2606.03280v3": "notes/papers/answer-containment.md",
+    "2605.23315v1": "notes/papers/answer-containment.md",
     "2612.33762v1": "notes/papers/weight-space-and-transfer.md",
     "2603.19312v3": "notes/papers/rollout-failures.md",
     "2607.05966v1": "notes/papers/rollout-failures.md",
