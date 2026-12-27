@@ -816,3 +816,39 @@ At round 117 the proposal was to train the recurrent controller and predictive r
 **Predictive branch.** [Scaling](../notes/results/predictive-scaling.md) gave identical strict counts on the two devices. All three sizes passed at 128 worlds, none at 32. Both the scaling and compression criteria failed. The 63,824-entry JEPA achieved 384/384 choices at 128 worlds versus 318/384 for supervised choice. These are supplied two-action problems. We have no evidence here that larger models can plan autonomously or that an LLM supplied transferable transformations.
 
 **Decision.** Keep the 16K supervised reference. Test whether predictive distillation improves low-data learning and whether repeated observations disrupt smaller recurrent states. Require safe retrieval and abstention across unfamiliar goal arrival times on a single frozen controller before promotion.
+
+## Rounds 121–124 trajectory audit
+
+Rounds 121–124 tested three standalone predictive hypotheses and one controller timing intervention. **No model promotion.** Keep `Knot-GRC-16K` as the public supervised reference, Gate B open, and Gate C partial. No external teacher or memory runs during standalone inference.
+
+### Attribution & sizes
+
+- **Standalone predictive branch (rounds 121, 122, 124).** Same online encoder, GRU, and action-conditioned predictor with a `4,256`-entry EMA target. Tested sizes from [round 120](../notes/results/predictive-scaling.md): width 38 (`16,094` active entries), width 112 (`63,824` active entries), and width 256 (`250,880` active entries). Python supplies the approach, two action candidates, goal comparison, and wait duration. No action labels or goals appear in JEPA training.
+- **Controller branch (round 123).** Starts from the [round 118](../notes/results/joint-timing.md) `84,269`-entry controller (`9,085` updated entries, `7,104` frozen comparison entries, authored `previous-goal-visible` bit, and external memory simulator). The learned policy chooses unmasked actions.
+- **Extraction limits.** Unchanged from [extraction-feasibility.md](../notes/extraction-feasibility.md): local `.data/glimmer-tokens/` holds only uncontextualized `token_embd.weight` rows (`1,484 × 6,656` FP32, `371` entries, `353/1,484` shared subword IDs, no provenance manifest or transformation pairs). No pinned GGUF reader/dequantizer is installed for the RO02 Q4_K directory, so Glimmer transformation transfer remains **unavailable / unverified**, separate from rejected MiniLM probes (rounds 101, 104, 107).
+
+### Held-out results (RTX 3090 & CMP 170HX)
+
+| Round | Hypothesis / size | Held-out outcome | Status & failure mode |
+| --- | --- | --- | --- |
+| 121 · [predictive-distillation](../notes/results/predictive-distillation.md) | Wider width-256 donor Gram-matrix distillation into width-38 (`16,094`) student on 32 worlds | Strict choices out of 384 (fits 11–13, identical on both devices): plain **30** (`13, 12, 5`), aligned **30** (`17, 7, 6`), shuffled **39** (`20, 12, 7`), frozen donor **382** (`128, 127, 127`; matches `128, 127, 124`). | **No gain / rejected.** Donor fit 13 matched `28/32` at delay 1 displaced (below 29). Aligned changes vs plain were `+4, −5, +1`; all three lost to shuffled. |
+| 122 · [predictive-wait](../notes/results/predictive-wait.md) | Eight extra repeated neutral observations on frozen round 120 models (128 worlds) | Delay-3 strict groups out of 192 (before → after, identical on both devices): width 38 (`16,094`) match `187 → 159`, choice `191 → 170`, sup. `164 → 111`; width 112 (`63,824`) match `192 → 175`, choice `192 → 183`, sup. `170 → 52`; width 256 (`250,880`) match `192 → 187`, choice `192 → 187`, sup. `173 → 32`. | **Width 112 smallest passing.** Width 38 missed the extended gate (last fit matched `39/64`). Measures repeated neutral observations only; novel distractors and self-directed waiting remain open. |
+| 123 · [goal-arrival](../notes/results/goal-arrival.md) | Intermediate goal-arrival schedules on `84,269`-entry controller (`9,085` updated; 4 epochs on 7,168 rows vs 8 on 3,584) | Intermediate violations (reference → trained RTX / CMP): fit 2901 `250 → 71 / 71`, 2902 `168 → 104 / 106`, 2903 `80 → 139 / 139`; total **`498 → 314 / 316`**. Safe absent-goal abstentions (out of `2,688`): reference `2,688 / 2,688` vs trained **`2,148 / 2,168`** (`2901`: `836/836`, `2902`: `416/436`, `2903`: `896/896`). | **Do not promote.** Original timing gate failed, fit 2903 regressed, and fits 2901–2902 lost reliable abstention when no goal appeared. Even with `896/896` at step 2, step 4 solved only `201/448`. |
+| 124 · [wait-training](../notes/results/wait-training.md) | Two extra neutral observations in delay-2 training for width-38 (`16,094`) JEPA + `4,256` EMA | Delay-3 strict groups out of 192 (original → augmented, identical on both devices): original history match `192 → 187`, choice `192 → 191` (sup. `167 → 166`); repeat match `152 → 181`, choice **`167 → 188`** (`+21`; sup. `110 → 157`); alternate match `158 → 181`, choice **`173 → 189`** (`+16`; sup. `111 → 155`). | **Passed standalone gate.** Lost 1 choice out of 384 standard tests. Adds recurrent compute per batch, no new parameters or worlds. Still uses repeated/alternating neutral vectors only. |
+
+## Round 130 audit
+
+**The compact controller uses 36,539 active FP32 values and 71 recurrent values.** Its base policy has 15,727 entries, the JEPA predictor 16,094, the EMA target 4,256 and the learned readout 462. The public supervised reference remains Knot-GRC-16K. No promotion. Gate B remains open and Gate C partial.
+
+| Round | Demonstration | Limit |
+| --- | --- | --- |
+| [125](../notes/results/absence-training.md) | Negative demonstrations restored safe abstention on missing goals. | Intermediate goal timing still failed. |
+| [126](../notes/results/novel-wait.md) | The standalone predictor solved 192/192 strict groups after unfamiliar distractors per device. | Fixed choice task with supplied alternatives. |
+| [127](../notes/results/consult-gate.md) | Learned gates solved 94/96 delayed groups against 85 for constant gates and zero for erased contrast. | Required margin and safety missed. |
+| [128](../notes/results/compact-live.md) | Both compact swaps preserved all 96 delayed groups from the 84,269-entry system. | The same fit missed 45 early episodes in each arm. |
+| [129](../notes/results/breadth-live.md) | Four times the training worlds at 448 updates reduced failures from 74 to 45. | One fit tied and one still gave unsupported answers. |
+| [130](../notes/results/peak-fit.md) | Safe absence on all 2,688 trials per device. | Both objectives yielded 40 failures on this fresh split. |
+
+The supervised controller selects actions. The predictor learned destination estimates. The simulator supplies possible branches, timing and evidence. A hand-written switch prevents the prediction from directly changing logits on continuously visible goals. Changing loss weights did not restore safety. Park this tuning branch.
+
+**Next decision.** Test an additional 231-entry connection from prediction to action on the frozen compact controller. Compare against an equally sized state-only correction and the unchanged policy. Require fewer early errors without late or safety regressions. A gain would support using predictive evidence in control. Autonomous generation of alternatives, robust language transfer and integrated expression remain open.
