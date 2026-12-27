@@ -2,7 +2,7 @@
 
 Knot is an experimental family of compact recurrent intelligence models exploring how much reasoning, memory and autonomous control can emerge within a small parameter budget.
 
-Our latest experimental controller occupies approximately **64 KB** and demonstrates learned working-memory operations and delayed decision-making in controlled synthetic environments. The project is developing toward predictive world modelling, expandable external knowledge and simultaneous textual and visual expression.
+Our compact working-memory controller occupies approximately **64 KB** and demonstrates learned working-memory operations and delayed decision-making in controlled synthetic environments. The project is developing toward predictive world modelling, expandable external knowledge and simultaneous textual and visual expression.
 
 [Download the flagship](https://huggingface.co/apoage/Knot-GRC-16K) · [Open the roadmap](roadmap.html) · [Research journal](RESEARCH-JOURNAL.md) · [Experiment results](notes/results/)
 
@@ -26,8 +26,9 @@ Use the [six-case example and checkpoint](https://huggingface.co/apoage/Knot-GRC
 | [Knot-GRC-16K](https://huggingface.co/apoage/Knot-GRC-16K) · public reference | 15,727 FP32 values, 32 state values. Chooses seven operations with memory connected or offline. | [Selected seed 2902](notes/results/persistence.md) passed 1,344 memory episodes. Four of six fits passed the full test. |
 | [Learned memory controller](jepa_play/memory_controller.py) · research candidate | 16,023 stored FP32 values (64,092 bytes), 64 state values. A learned scalar writes observations. A learned readout uses a supplied similarity to adjust seven action scores. | [384/384 delayed groups](notes/results/learned-read.md) at fixed preview timing. [Moving the start marker](notes/results/shifted-start.md) reduced success to 1/384. Missing goals can trigger unsupported answers. |
 | [Recurrent JEPA](jepa_play/predictive.py) · experimental | Encodes observation history, predicts future representations for two possible actions and compares predictions with a goal. | [384/384 grouped choices](notes/results/predictive-choice.md) on each device, supervised comparison 373/384. Python supplies the approach and two possible continuations. The destinations repeat earlier previews. |
+| [Live predictive controller](notes/results/live-predictor.md) · experimental | Combines a frozen recurrent predictor with a seven-action policy. Uses 84,038 FP32 values and 144 state coordinates. | Passed 384/384 late-goal groups across two machines. One early-goal timeout blocked promotion. |
 
-The two controllers use supervised action demonstrations. Their results belong to different checkpoints. Neither demonstrates general reasoning or language understanding. Storage counts exclude the simulator, runtime and external knowledge.
+The controllers use supervised action demonstrations. The JEPA learns from observed consequences. The results belong to different checkpoints. These tasks have yet to demonstrate general reasoning or language understanding. Storage counts exclude the simulator, runtime and external knowledge.
 
 ## How the predictive model works
 
@@ -36,6 +37,8 @@ A shared observation encoder feeds a recurrent context encoder. An action-condit
 The [paired environment](experiments/predictive_world.py) executes both branches from the same history. A supervised comparison trains on the same batches and receives the correct actions. The [evaluation](experiments/predictive_eval.py) checks strict paired choices, representation collapse, reversed actions and action averaging. The target encoder and unused comparison head are accounted for separately.
 
 The predictor uses 63,824 active online parameters plus a 4,256-value target encoder. Correct choices on this task demonstrate action-specific recall. A hand-written rule that saves both previews also succeeds.
+
+In a [second environment](notes/results/mixed-destinations.md), the destination combines two earlier observations. Changing only the other observation shifted the prediction toward the correct new destination. A rule using only the selected observation also solved the choice task, so choosing correctly alone cannot show whether the model used both.
 
 With the locked environment and local GPU lease, choose fresh output directories and run from the checkout root.
 
