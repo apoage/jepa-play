@@ -105,6 +105,10 @@ worlds with a fixed set of seven actions. General reasoning remains open.
 - [Remembering a branch across two problems (J384–387)](notes/results/chain-preview.md).
   The continuous fits solved 504–512 of 512 familiar-delay pairs.
   Longer delays cut this to 348–417. All three gave unsupported answers.
+- [Locating the first wrong action (J388–390)](notes/results/chain-effects.md).
+  On long pairs 76–98% of first errors happened during distractors.
+  Removing one from the second problem repaired 63–95% of failures
+  that followed a correct first problem.
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
