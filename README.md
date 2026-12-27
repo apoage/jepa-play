@@ -4,6 +4,8 @@ Knot is an experimental family of compact recurrent intelligence models explorin
 
 Our compact working-memory controller occupies approximately **64 KB** and demonstrates learned working-memory operations and delayed decision-making in controlled synthetic environments. The project is developing toward predictive world modelling, expandable external knowledge and simultaneous textual and visual expression.
 
+**Experimental result.** A larger controller with a frozen recurrent JEPA learned to retrieve evidence after a delayed goal. Two of three fits solved all 1,792 early and late episodes on each device. The third made an unsupported answer, so the public flagship stays unchanged. [See the joint training results](notes/results/joint-timing.md).
+
 [Download the flagship](https://huggingface.co/apoage/Knot-GRC-16K) · [Open the roadmap](roadmap.html) · [Research journal](RESEARCH-JOURNAL.md) · [Experiment results](notes/results/)
 
 ## Try the flagship
