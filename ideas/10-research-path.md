@@ -605,3 +605,29 @@ switching consumers. Avoid a directory-wide move while rounds are active.
 At each milestone update this evidence table and the [HTML roadmap](../roadmap.html).
 For each follow-up name the decision its result could change. Park diagnostics
 that cannot change the next gate.
+
+## Eighty-round trajectory audit
+
+The key distinction is whether the controller can use a plan and revise
+it on its own. Each fit still has 15,727 parameter entries and carries
+32 FP32 values. These experiments use synthetic environments.
+
+| Round | What changed | What the evidence supports |
+| --- | --- | --- |
+| [76](../notes/results/persistence.md) | Added a persistence loss during training | All 2,880 inspection episodes succeeded per machine. Four of six fits also met familiar memory requirements. |
+| [77](../notes/results/state-carry.md) | Transplanted an entire state between worlds | Both choices followed the donor in 188/192 distinct groups on each machine. Python selected the donor and timing. |
+| [78](../notes/results/choice-edit.md) | Applied a difference from other worlds | Branch edits preserved lookup in 766/768 cases on each machine. Lookup edits preserved branch in 765 and 764. A two-bit control suffices. |
+| [79](../notes/results/revisit.md) | Allowed an extra edge after the first mismatch | Every fit returned immediately and missed all 96 hidden branch goals. The 75% terminal score concealed zero complete groups. |
+| [80](../notes/results/investigate.md) | Taught investigation and removed the persistence term | All fits solved all short groups. At delay 6 they solved 88/96 and 90/96. No fit passed all requirements. |
+
+**Decision.** Keep Gate B open. The same weights can now investigate,
+return, retrieve and abstain within one episode. Identical observations
+require different decisions. Supervision supplies the policy examples
+and a script remains sufficient. The evidence supports use of history.
+It leaves spontaneous exploration and general planning unresolved.
+
+**Next milestone.** Hold the world fixed while changing only waiting
+time. Check whether extra neutral observations cause the early returns
+and whether a simple delay-invariant control removes them. Preserve the
+established memory tests and check expression on the same weights.
+Do this before adding capacity or another training objective.

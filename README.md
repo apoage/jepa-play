@@ -36,9 +36,17 @@ repository root.
 xdg-open roadmap.html
 ```
 
-The roadmap covers the first 70 rounds of the revised research plan through J449.
+The roadmap covers the first 80 rounds of the revised research plan through J481.
 The latest controller has 15,727 FP32 entries. It operates in synthetic branch
 worlds with a fixed set of seven actions. General reasoning remains open.
+
+**[Round 80 audit](ideas/10-research-path.md#eighty-round-trajectory-audit) · Gate B remains open.**
+The [new fits](notes/results/investigate.md) learned to investigate a mismatch,
+return and later abstain on the same input. They solved all 96 short-delay
+groups on each machine. At the longest delay the counts fell to 88/96
+and 90/96. No fit passed every investigation and memory requirement.
+The [previous policy](notes/results/revisit.md) missed every hidden branch
+goal even though its state supported [selective edits](notes/results/choice-edit.md).
 
 - [Written revision rule (J327–328)](notes/results/authored-revision.md).
   The authored controller matched a simple script on 4,608 live episodes.
