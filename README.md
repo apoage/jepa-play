@@ -91,7 +91,10 @@ worlds with a fixed set of seven actions. General reasoning remains open.
   completed zero. The reliability criterion failed.
 - [Continuous memory across two requests (J372–373)](notes/results/echo-rearm.md).
   An authored change solved all 4,096 switches of side. The original
-  solved zero. Learning this update remains open.
+  solved zero.
+- [Learning the memory update (J374–375)](notes/results/rearm-fit.md).
+  All three supervised fits solved 8,192 pairs each. Blocking timing at
+  the memory gate cost every fit 2,048 switches in one direction.
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
