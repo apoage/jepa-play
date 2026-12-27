@@ -86,6 +86,9 @@ worlds with a fixed set of seven actions. General reasoning remains open.
   The side was readable initially. After six distractors the designated
   value tied in 762/768 opposite-side pairs across connected fits.
   See the [round 45 audit](ideas/10-research-path.md#forty-five-round-trajectory-audit).
+- [Two initial gate values (J370–371)](notes/results/gate-start.md).
+  Three fits completed 128, 38 and 128 of 128 groups. The random baseline
+  completed zero. The reliability criterion failed.
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),

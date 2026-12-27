@@ -30,7 +30,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import jax
 import jax.numpy as jnp
@@ -224,6 +224,7 @@ def _fit_single_arm_seed(
     epochs: int,
     batch_size: int,
     lr: float,
+    initial_fn: Optional[Callable[[int], np.ndarray]] = None,
 ) -> Tuple[np.ndarray, Dict[str, jax.Array], Dict[str, Any]]:
     if arm not in ARMS:
         raise ValueError(f"Unknown arm: {arm!r}")
@@ -236,9 +237,10 @@ def _fit_single_arm_seed(
     disconnected = arm == "disconnected"
 
     echo_latch = _import_echo_latch()
+    init_fn = echo_latch.initial if initial_fn is None else initial_fn
     base_params = _expected_base_params(disconnected=disconnected)
 
-    init_theta = _validate_theta(echo_latch.initial(int(fit_seed)))
+    init_theta = _validate_theta(init_fn(int(fit_seed)))
     init_theta_fp = theta_fingerprint(init_theta)
     init_params = echo_latch.assemble(init_theta, disconnected=disconnected)
     read_action.validate_params(init_params)
@@ -337,6 +339,9 @@ def run_fit(
     epochs: int = DEFAULT_EPOCHS,
     batch_size: int = DEFAULT_BATCH_SIZE,
     lr: float = DEFAULT_LR,
+    initial_fn: Optional[Callable[[int], np.ndarray]] = None,
+    experiment_id: str = EXPERIMENT_ID,
+    protocol: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Run J366 latch fits sequentially (connected then disconnected)."""
     root = Path(root)
@@ -347,6 +352,7 @@ def run_fit(
     seeds_tuple = tuple(int(s) for s in train_seeds)
     arms_tuple = tuple(str(a) for a in arms)
     fit_seeds_tuple = tuple(int(s) for s in fit_seeds)
+    active_protocol = dict(PROTOCOL if protocol is None else protocol)
 
     obs, actions, packets, valid = echo_fit._validate_dataset_arrays(
         *echo_world.training_data(seeds=seeds_tuple)
@@ -369,6 +375,7 @@ def run_fit(
                 epochs=int(epochs),
                 batch_size=int(batch_size),
                 lr=float(lr),
+                initial_fn=initial_fn,
             )
             key = _entry_key(arm, seed)
             filename = _ckpt_filename(arm, seed)
@@ -385,9 +392,9 @@ def run_fit(
             fits[key] = record
 
     manifest: Dict[str, Any] = {
-        "experiment": EXPERIMENT_ID,
+        "experiment": str(experiment_id),
         "frozen": True,
-        "protocol": dict(PROTOCOL),
+        "protocol": active_protocol,
         "arms": list(arms_tuple),
         "train_seeds": list(seeds_tuple),
         "num_train_examples": int(obs.shape[0]),
@@ -408,7 +415,13 @@ def run_fit(
     return manifest
 
 
-def load_frozen(root: Path) -> Dict[Tuple[str, int], Dict[str, jax.Array]]:
+def load_frozen(
+    root: Path,
+    *,
+    initial_fn: Optional[Callable[[int], np.ndarray]] = None,
+    experiment_id: str = EXPERIMENT_ID,
+    protocol: Optional[Mapping[str, Any]] = None,
+) -> Dict[Tuple[str, int], Dict[str, jax.Array]]:
     """Load and strictly verify frozen J366 checkpoints.
 
     Returns ``dict[(arm, seed), params]`` with arm strings
@@ -420,11 +433,12 @@ def load_frozen(root: Path) -> Dict[Tuple[str, int], Dict[str, jax.Array]]:
         raise FileNotFoundError(f"Missing manifest: {manifest_path}")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
-    if manifest.get("experiment") != EXPERIMENT_ID:
+    expected_protocol = dict(PROTOCOL if protocol is None else protocol)
+    if manifest.get("experiment") != str(experiment_id):
         raise ValueError(f"Unexpected experiment: {manifest.get('experiment')!r}")
     if manifest.get("frozen") is not True:
         raise ValueError("Manifest is not marked frozen")
-    if manifest.get("protocol") != PROTOCOL:
+    if manifest.get("protocol") != expected_protocol:
         raise ValueError("Protocol mismatch in manifest")
     if manifest.get("arms") != list(ARMS):
         raise ValueError(f"arms mismatch; expected {list(ARMS)}")
@@ -468,6 +482,7 @@ def load_frozen(root: Path) -> Dict[Tuple[str, int], Dict[str, jax.Array]]:
         )
 
     echo_latch = _import_echo_latch()
+    init_fn = echo_latch.initial if initial_fn is None else initial_fn
     loaded: Dict[Tuple[str, int], Dict[str, jax.Array]] = {}
     for arm in ARMS:
         disconnected = arm == "disconnected"
@@ -490,7 +505,7 @@ def load_frozen(root: Path) -> Dict[Tuple[str, int], Dict[str, jax.Array]]:
             if not ckpt_path.is_file():
                 raise FileNotFoundError(f"Missing checkpoint file: {ckpt_path}")
 
-            init_theta = _validate_theta(echo_latch.initial(int(seed)))
+            init_theta = _validate_theta(init_fn(int(seed)))
             init_theta_fp = theta_fingerprint(init_theta)
             if (
                 entry.get("initial_theta_fingerprint") != init_theta_fp
