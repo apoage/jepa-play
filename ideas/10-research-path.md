@@ -631,3 +631,27 @@ time. Check whether extra neutral observations cause the early returns
 and whether a simple delay-invariant control removes them. Preserve the
 established memory tests and check expression on the same weights.
 Do this before adding capacity or another training objective.
+
+## Eighty-five-round trajectory audit
+
+The [waiting control](../notes/results/matched-wait.md) and subsequent
+stability comparison kept the focus on recurrent control. The
+[disconnection test](../notes/results/disconnect.md) exposed a more
+basic failure. With retrieval unavailable, J480 skipped local exploration.
+The [paired replay](../notes/results/prefix-collision.md) showed why
+perfect adherence to both exact routes is impossible given identical
+histories. This conclusion concerns those routes only.
+
+[Changing demonstrations](../notes/results/unified-demonstrations.md)
+at the same 15,727 entries transferred inspection to offline hits.
+Complete groups rose from zero to 351/384 and 359/384. The model
+chose its actions, with a fixed comparison penalizing ANSWER and
+a simulator providing observations, bookmarks and lookup. A script
+still suffices. Invalid reads, unsupported answers and missed deadlines
+block adoption. Keep Gate B open and retain J480 as the comparison.
+
+Next isolate the shared policy step and require identical trajectories.
+Then test whether perceived resource limits can guide investigation.
+Vary the available time within tasks and hold out combinations so a
+deadline cannot simply name the task. Require evidence safety and
+retention alongside progress on unfamiliar cases.
