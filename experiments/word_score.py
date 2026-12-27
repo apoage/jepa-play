@@ -38,6 +38,16 @@ GATE_SWAPPED_ADVANTAGE_PP_MIN: float = 40.0
 GATE_GAIN_OVER_HARD_PP_MIN: float = 5.0
 
 
+def _gain_at_least(left: Mapping[str, Any], right: Mapping[str, Any], points: float) -> bool:
+    """Compare answerable counts before rounding rates for display."""
+    n = left["answerable_episodes"]
+    m = right["answerable_episodes"]
+    if not n or not m:
+        return False
+    delta = left["answerable_success"] * m - right["answerable_success"] * n
+    return 100 * delta >= points * n * m
+
+
 def _row_key(row: Mapping[str, Any]) -> Tuple[Any, ...]:
     return (
         str(row["policy"]),
@@ -198,9 +208,15 @@ def score_rows(
         passed_alias = alias_rate >= GATE_ALIAS_OVERALL_MIN
         passed_alias_mode = alias_mode_min >= GATE_ALIAS_MODE_MIN
         passed_unsup = alias_unsup == 0
-        passed_raw_gain = gain_over_raw_pp >= GATE_GAIN_OVER_RAW_PP_MIN
-        passed_reversed_gain = gain_over_reversed_pp >= GATE_GAIN_OVER_REVERSED_PP_MIN
-        passed_swapped = swapped_adv_pp >= GATE_SWAPPED_ADVANTAGE_PP_MIN
+        passed_raw_gain = _gain_at_least(
+            learned["alias"]["overall"], raw["alias"]["overall"], GATE_GAIN_OVER_RAW_PP_MIN
+        )
+        passed_reversed_gain = _gain_at_least(
+            learned["alias"]["overall"], reversed_arm["alias"]["overall"], GATE_GAIN_OVER_REVERSED_PP_MIN
+        )
+        passed_swapped = _gain_at_least(
+            learned["alias"]["overall"], learned["swapped"]["overall"], GATE_SWAPPED_ADVANTAGE_PP_MIN
+        )
         passed_all = (
             (not front_end_inconclusive)
             and passed_exact
@@ -242,7 +258,9 @@ def score_rows(
         no_extra_unsup = alias_unsup <= hard_alias_unsup
         claim_benefit = (
             passed_all
-            and (gain_over_hard_pp >= GATE_GAIN_OVER_HARD_PP_MIN)
+            and _gain_at_least(
+                learned["alias"]["overall"], hard["alias"]["overall"], GATE_GAIN_OVER_HARD_PP_MIN
+            )
             and no_extra_unsup
         )
         if not claim_benefit:

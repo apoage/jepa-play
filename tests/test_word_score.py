@@ -251,3 +251,14 @@ def test_cli_refuses_overwrite(tmp_path: Path) -> None:
     rows_file.write_text(json.dumps({"a": 1}) + "\n", encoding="utf-8")
     with pytest.raises(FileExistsError):
         main(["--rows", str(rows_file), "--inputs", str(inp), "--out", str(out), "--held-out"])
+
+
+def test_inclusive_gain_uses_counts_before_rounding():
+    from experiments.word_score import _gain_at_least
+
+    def bucket(k, n):
+        return {"answerable_success": k, "answerable_episodes": n}
+
+    assert _gain_at_least(bucket(19, 20), bucket(3, 4), 20)
+    assert not _gain_at_least(bucket(949, 1000), bucket(3, 4), 20)
+    assert not _gain_at_least(bucket(19, 20), bucket(0, 0), 20)
