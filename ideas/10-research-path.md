@@ -342,6 +342,41 @@ no evidence yet for emergent organization or a minimum model size.
 The 16M and 250M hypotheses and 2B ambition remain untested here.
 
 
+### Fifty-five-round trajectory audit
+
+**What the core learned.** [Continuous practice](../notes/results/chain-preview.md)
+produced decisions on new recurrent states, but long sequences exposed
+unsafe answers. [Matched replay](../notes/results/chain-effects.md)
+located most first errors during distractors.
+[Stability training](../notes/results/chain-stability.md) improved longer-pair
+accuracy by 11–13 percentage points over plain imitation at 15,727 parameters,
+8,623 trainable. In [revision worlds](../notes/results/revise.md) the same
+training method let new fits save, inspect, return and choose the other side.
+Resetting memory after return cut efficient success from 575–576 to 377–384
+of 576. That supports a role for recurrent state in choosing the next action.
+
+**What did not transfer.** [Frozen transfer](../notes/results/absence.md)
+changed which edge was missing. The stable fits immediately abstained
+after a tentative miss on 378–384 of 384 changed cases. None demonstrated
+exhaustive search on a two-miss problem. Round 54 established backtracking
+after a wrong landing. It did not establish that the policy knows when
+the available evidence justifies stopping.
+
+**What we supplied.** Demonstrations, aligned comparison features,
+training-only distractor indices, the fork landmark, restricted outcomes,
+bookmark mechanics and budgets all came from the harness. A fixed-left
+exhaustive script solved the entire transfer set. These are supervised
+control results. They leave predictive JEPA learning, emergence and
+the single-core memory and expression milestone open.
+
+**Next decision.** Keep Gate B open. Test whether a model shown that
+a first miss can require another inspection composes that behavior with
+abstention after exhaustion. Hold out consecutive misses for one training
+condition and explicitly teach them in a matched control. Require retention
+of early answers and backtracking in the same frozen fits. The result
+should determine whether to prioritize training coverage or a reusable
+representation of evidence. No parameter increase is justified yet.
+
 ## Three gates in order
 
 ### A · Establish a reliable action primitive
