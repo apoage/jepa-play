@@ -3,9 +3,9 @@
 Research direction, 26 December 2026. Evidence snapshot at `2980318` (J252).
 See [the knot](09-the-knot.md) for the architecture and
 [weight-space programming](11-weight-space-programming.md) for a construction strategy.
-The [round 75 audit](#seventy-five-round-trajectory-audit) records progress through J462.
+The [round 90 audit](#round-90-trajectory-audit) records progress through J512.
 
-**Next milestone.** Preserve reliable stopping and selective reads on familiar
+**Earlier milestone.** Preserve reliable stopping and selective reads on familiar
 problems while learning to investigate a second mismatch. Require both in
 the same frozen fit. Separate default inspection from evidence-sensitive control.
 
@@ -655,3 +655,35 @@ Then test whether perceived resource limits can guide investigation.
 Vary the available time within tasks and hold out combinations so a
 deadline cannot simply name the task. Require evidence safety and
 retention alongside progress on unfamiliar cases.
+
+## Round 90 trajectory audit
+
+**Learned control.** The seven-action controller still uses 15,727 FP32
+entries, 8,623 trainable and 7,104 frozen, with 64 fixed penalty connections.
+Across rounds 81–85, repeated waits exposed premature returns. Rollout
+stability met absolute criteria but missed the required advantage over
+doubling. Better coverage did not give one fit all the required skills.
+
+**Harness and transfer.** In round 86 a scripted opposite-first search
+succeeded without copying the original route. Supervised imitation then
+reached 375/384 offline groups locally and 377/384 on RO02, with premature
+abstentions and uneven evidence handling. The search strategy came from
+the demonstrations. No fit passed the combined gate.
+
+**Negative evidence.** [Constant offsets](../notes/results/action-bias.md)
+cannot satisfy all recorded constraints for seed 2902. A
+[state edit](../notes/results/side-transfer.md) flipped 766/768 and 765/768
+within tasks. Across tasks the positive edit flipped 413/768 and 419/768.
+A transferable branch code remains unproven. Keep the recurrent interface.
+
+**Integrated engineering.** [Frozen replay](../notes/results/stream-replay.md)
+matched all 12,782 actions and tiles across six fits. Python supplies the
+world, comparison scaffolding, access to memory, limits, labels and renderer.
+The [viewer](../demos/route-viewer.html) includes a failure from the same
+weights as its successes. Gate B stays open and Gate C partial.
+
+**Next decision.** Can a single fit change investigation depth when the
+value of another observation changes? Hold out combinations of costs
+and evidence, compare fixed stopping rules and a scripted reference,
+and require memory safety and retention. Prefer this over additional
+edits to frozen action scores. Autonomous discovery remains a hypothesis.

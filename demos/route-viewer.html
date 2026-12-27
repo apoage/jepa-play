@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Route Decision Trace Viewer</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-muted: #eef1f5;
+    --border: #d5dbe3;
+    --ink: #17202a;
+    --ink-muted: #4a5768;
+    --accent: #1d4e89;
+    --accent-soft: #e6eef8;
+    --ok-bg: #e6f4ea;
+    --ok-ink: #135d33;
+    --ok-border: #a8dab5;
+    --fail-bg: #fce8e6;
+    --fail-ink: #8c1d18;
+    --fail-border: #f5b7b1;
+    --focus: #0b57d0;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+  header {
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-size: 1.5rem;
+    line-height: 1.25;
+    margin: 0 0 6px;
+    letter-spacing: -0.015em;
+  }
+  .subtitle {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 0.95rem;
+    max-width: 72ch;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .case-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .case-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .case-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .case-btn:hover { background: var(--surface-muted); }
+  .case-btn[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot.ok { background: var(--ok-ink); }
+  .dot.fail { background: var(--fail-ink); }
+  .case-select-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+  select {
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8px;
+    max-width: 240px;
+  }
+  button:focus-visible, select:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .case-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .case-title {
+    margin: 0 0 4px;
+    font-size: 1.15rem;
+  }
+  .case-meta {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+    font-family: var(--mono);
+  }
+  .badge {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .badge.ok {
+    background: var(--ok-bg);
+    color: var(--ok-ink);
+    border-color: var(--ok-border);
+  }
+  .badge.fail {
+    background: var(--fail-bg);
+    color: var(--fail-ink);
+    border-color: var(--fail-border);
+  }
+  .explanation {
+    margin: 0 0 14px;
+    color: var(--ink);
+    font-size: 0.94rem;
+  }
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(220px, 280px) 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .tile-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+  }
+  canvas.main-tile {
+    width: 100%;
+    max-width: 240px;
+    aspect-ratio: 1 / 1;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: #111;
+    display: block;
+  }
+  .tile-caption {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    text-align: center;
+    word-break: break-all;
+  }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .metric {
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+  }
+  .metric-label {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 2px;
+  }
+  .metric-val {
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .text-box {
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 0.88rem;
+    margin-bottom: 14px;
+    word-break: break-word;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .ctrl-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 7px;
+    padding: 7px 12px;
+    font: inherit;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  .ctrl-btn:hover:not(:disabled) { background: var(--surface-muted); }
+  .ctrl-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .ctrl-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .ctrl-btn.primary:hover:not(:disabled) { background: #163d6c; }
+  .step-counter {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+  .timeline-title {
+    margin: 0 0 10px;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+  .timeline {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .step-btn {
+    flex: 0 0 auto;
+    width: 104px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 6px;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.76rem;
+  }
+  .step-btn:hover { background: var(--surface-muted); }
+  .step-btn[aria-current="step"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .step-thumb {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    display: block;
+    margin-bottom: 5px;
+    background: #111;
+  }
+  .step-line {
+    font-family: var(--mono);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .notes h2 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+  }
+  .notes p {
+    margin: 0 0 8px;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+  .notes p:last-child { margin-bottom: 0; }
+  .kbd-hint {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    margin-top: 8px;
+  }
+  @media (max-width: 720px) {
+    .stage { grid-template-columns: 1fr; }
+    .tile-box { padding: 10px; }
+    canvas.main-tile { max-width: 210px; }
+    .step-counter { margin-left: 0; width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Route Decision Trace Viewer</h1>
+    <p class="subtitle">Offline replay of recorded route decisions and matching latent visual tiles. No live training or browser inference runs on this page.</p>
+  </header>
+
+  <section class="panel" aria-label="Case selector">
+    <div class="case-bar">
+      <div class="case-tabs" id="case-tabs"></div>
+      <div class="case-select-wrap">
+        <label for="case-select">Case</label>
+        <select id="case-select" aria-label="Select recorded case"></select>
+      </div>
+    </div>
+  </section>
+
+  <main class="panel" aria-live="polite">
+    <div class="case-head">
+      <div>
+        <h2 class="case-title" id="case-title"></h2>
+        <p class="case-meta" id="case-meta"></p>
+      </div>
+      <span class="badge" id="case-badge"></span>
+    </div>
+    <p class="explanation" id="case-explanation"></p>
+
+    <div class="stage">
+      <div class="tile-box">
+        <canvas class="main-tile" id="main-canvas" width="256" height="256" aria-label="Enlarged 16 by 16 latent visual tile"></canvas>
+        <div class="tile-caption" id="tile-digest"></div>
+      </div>
+
+      <div>
+        <div class="detail-grid">
+          <div class="metric">
+            <div class="metric-label">Segment</div>
+            <div class="metric-val" id="m-segment"></div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Action</div>
+            <div class="metric-val" id="m-action"></div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Outcome</div>
+            <div class="metric-val" id="m-outcome"></div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Terminal</div>
+            <div class="metric-val" id="m-terminal"></div>
+          </div>
+        </div>
+
+        <div class="text-box" id="seg-text" aria-label="Recorded segment text"></div>
+
+        <div class="controls">
+          <button class="ctrl-btn" id="btn-prev" type="button">Previous</button>
+          <button class="ctrl-btn primary" id="btn-play" type="button">Play</button>
+          <button class="ctrl-btn" id="btn-next" type="button">Next</button>
+          <button class="ctrl-btn" id="btn-reset" type="button">First</button>
+          <span class="step-counter" id="step-counter"></span>
+        </div>
+        <p class="kbd-hint">Use left and right arrow keys to step, space to play or pause, and home or end to jump.</p>
+      </div>
+    </div>
+  </main>
+
+  <section class="panel" aria-label="Decision timeline">
+    <h2 class="timeline-title">Timeline steps</h2>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <section class="panel notes" aria-label="Provenance notes">
+    <h2>Where text and colors come from</h2>
+    <p>Fixed labels name each recorded operation. Each 16 by 16 color tile is rendered from the step latent and checked with a digest at build time.</p>
+    <p>The controller was supervised with an authored comparison. This viewer is a static replay intended to show both successful and failed traces without claiming general reasoning or natural language ability.</p>
+  </section>
+</div>
+
+<script id="trace-data" type="application/json">[{"policy":"rotated_2902","family":"offline","key":[0,1,0,"branch_hit"],"query_id":340,"title":"Find the hidden goal","explanation":"The controller checks the other branch and answers without reading memory.","success":true,"actions":[1,1,1,0,2,1,1,4],"segments":[{"query_id":340,"segment_index":0,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"c5db68ebb1fe1c64","rgb_hex":"1ffeda02fefc9d0cd9fe0008fa0b0012cf050903e84800fe1c0dfd5cfe7afafe52fefd88ef014a06000100540000fe9916f6e56d009be2000adf00016af1085ee3c83f0cfe1720fe25fed6fdfe0afefb084e0012000006000c020cfdc0fcfdfe08003a2a0005bb0003d6fd16d9fec854fdfe04d2fe16f8d3fafd04fd9d002d000700001f0107579ffbf6fefcfefe3afe0000028a0d0cf9fe81fdfef79afef700c2fc0228a5fc0b01fe02001102070002e0134ff5fdfafcfefcfefe58fecd081b71c61dfefecafefef9befef200cabc000172fa0006fe0000230e0400f6f646fbfefef5fdfeb9f7bf42e522600300bd00fefedafefafbdc90e200717d000260f00015fe00016ba61f00fef961fefefec7f9fd06a51a1b1201b10102e00003ca00fe07f5c101e401183600234cd1001ffe0008b0e62500fefb17fefefe8df5fc000c01000000e3023afc02b8a810d83ff97000d107289703fb3abcdf17fe1104bdc12900fefb0efefefe58cffa000105000001bd06b1fe84f2bcdfd41afdd20efe91c5c469fe856cfe18f888028a343201f6fd16fdfefc2ce8fc000008000007bc13f4fef7fde7fe6a16fd4b29fa469aefe4fea1b1fe145def013f060c0403f8251cfefb0afdf80600151b0020f20cfafcfefbdafe0e29f2035b5411d6160ce70496fa0e06a1010d01031000fa4e00fefc2efefbf5011efb002bf600fad3feec46fe017cf8009b0b31f1024fbb05762f1e010c060c040a4500ec8300fefd4bfef9fe0c19fe0028fd00f903f9d200fe004cfd00f9099aec00f65b12af09bcfc1aeb0b497b6269f7b018fefaa6fef7fe2931fe000afc00dd00e3f500fe0242fe00fe2396f900fe1409e302f7d719f9fd80c6e4fdf7c5dbe5eea4ebeffd6a2cfe0002be00d60024fc00fe273dfe00fec097fe00fc0500e000d66e26fceff480b4db06cefd21b0b50eeb706e369505061c008b0010fe00febc94fe01fefb37fd01fb0700b5005e5862f4bafebf73fc04008e14139400a102198000ea0601316e0309fe3bf2f8fdfe01fefe03f204bf0100a700014cdef2e2fee6dbfd1601590c031ef2"},{"query_id":340,"segment_index":1,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"23045cc40d460dca","rgb_hex":"bffedbbdf8fefa00f5fd00092f2c0000f7000205c5f500fefb02feeefeb8defe0cecfe14a4066b09001000090100f72ce7d4f5d500ce55000a06030001fd0257ec96fa02fefc04fec9fef6d8fe025ffe0003030700002501000f2fd9a1fcfcfe08005401000405010244fe12f5febafcf9fed980fe68f7f379fe011df7000100010100548e00d4f8c2fafefdfefeecfe0000020c090ef7feacfefef9fdfef527b5fd0333c88c27008110000003010200f1fb03fefedefefdfefee3f6fe56921a3a7123fefee8fefefcfbfeeb00ec820002657c0006bf000005060101d7fbfeecfefeeffef9ecef02e0b602df0200bb00fef9e6fef5fdf3e1d100e72b0007368a001dfc0001443e1b01fefcfdfefefeebfcd31a6200490300c70021c700935800fe03f58f0ad900bc1200682ab00033fe0013bc772f00fefccbfefefef2f9c50003000000008f01ebf708fe9527f944f60b00cf00d28801fe38eb8431fe000bca372b00fefb2bfefefef2dcd40000000000000f04fcfde2fef0faf39efc1f3bfe13f7e893fec3f4fd3bfe0c046e0a1a00fcfa08fefefde2f5fb0000010000040409fefcfefefefe92edfd02a4d00045b3fcfeeffefe37ecb7010e04010013d902cafefe5ffefe0200250000181e02fdfcfefefefe0dfcf900d508002d01030706fdee293ea8000003000000ca0200fefe5afefed00aac8000136200e9e9fedbfdfe01fefd00e201082500300002e900c2075801004d000002570600fefe18fefefdbaddfe0007f8005318ca3079fe00fbfe00fb09c40d00f50003d100f5fe91fe00fa0d00cb9a1803fefe0afefefef6f4fe0000fe000101123300fe04dffe0bfda4f92400fe00009900f9cdcafefefef328fec04e17cdfe01fefedafceefe0000fc000001005100fe6248fe5ffdfefea600fd000018006907eafef7fee6f1fe039e5c08f10029fe08f9dff33400f900000400c400faef19fecefcfefdc71dfb000001000100f9dccafef4fbfe0e053503100000ec007ae026fd01e21601aa00e32836fd9ffeb8f2fed98ac2bb020000070000fe42e3fef6fefeb38e0c180200ca"},{"query_id":340,"segment_index":2,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"d74563a03044827a","rgb_hex":"e7fea8daecfdf303f7f800182e1100009a000302a3ee00fefb18fef6febae8fe04ddfe0962398707003300010100a31ceebae6a800d624001a07000004db015de674f52bfefc20fee7fef6e5fe0131fe00002b0a0000440500175e4491fbfdfe03006300000a0800057af811f5fea7f9fefedbd6feabcaf297fb010bfa00000b02010061cf00d3fb39f9fefefefefdfe000004140014fbfcadfefef8fbfef22dddfc0b05b9a304013e28000032020300eefd00fdfe85fefcfefecafefe609511570c27fefae9fefefcf8fee600f05900004788000975000001400302d3f8fe8cfefed6fef4faf701f8cb04c301014d00fee7e8fefdfdeffccf00dc1500001f87002bf700041fba2c03fef9fefefefee5fcb16e99007d06006800366700729b00fe1ff98d4ade0078080009169d004afe003d8dd54901fef9eafefefef6f89c0007000000001b01f2e204fde822ede0f80f04de006e5e02ef1ddd8b44fe0723ac853f00fef65cfefefefadbb40000000000010003fdf9d3fefdf9dcf8fc2128fe2eb9dda6fd9de7fe4afd770c55192100eff413fefefdf6f6f900000100000c0007fefbfdfefefe50fefd0269c40102aafcfee6fcfe3fc7f9020c06010002b3058afefeb5fefe09013000002f0201fdfcfefdfefe06fef800890500010004020cfbfd2b19f7000003000000a20400fefeb5fefee816c120001f1000e2f7feb1fefe00fefd0076011101002f0005de03e702e2010032000000370800fefe50fefefdd9e9fe0009e1003571c115f9fe00fdfe02c205d90000f10008bc01fbfeb8fe00f206004e7c1a02fefe25fefefdfaf9fe0000fc0000150e181afe05e0fe1ad78cfb0200fd00027801fcdcd3fefefee13dfcb2471ee6fe04fefeb9fdf6fe0000fc000027002b01fe7a23fea1c9fefe2301fb00000e01870ce9fdfbfec6effe018a8717ef0165fe02faeeb11b00fb000072009c04faf505feec88fefd593af6060000040200f8b0e3fee2fafe0b02c2040e0000f50079ee06fc00f50a00fc00d19839fe21fee23afede43e692140000300000fd12eefee6fefebd5f4a2f0200d3"},{"query_id":340,"segment_index":3,"text":"op=SAVE","action":0,"outcome_name":"saved","is_terminal":false,"digest":"005302e06c9e4ca8","rgb_hex":"f0fdb0fef6a6f94682890998590a1b0338000015020c73f7fef4fefefefd99fc0e06c0009f0622cc00d9010488002634fefb09eb7a0404012b08006318221003cc0524ecf0feddfefef9fea9f71f00a10001030092009c3501e428b0bef0fce839ae000001040400bfb216d58afe596efedcfef8fefe6cfe425541005800000400d90041f902fcb5f5fdf3fefbfefdf80003000600defc13fefefefcc7fe69e8f4dffc05ef450123002000007700f10797fe13fefafbfed1fefbd1fcde3b0d110e01cdfe33fefefefed6fe710afb0351002d2d005c00040100d700f3e296fe93fefdf3fe71fdf21de0171c0700040000fe9cfdfefdfedffe6c00f5000301033500950406410bfa18f6fe94fefafefd81fe0d81eb065a010d07002b02009f1d0afee0fcc2eeb60091000001016400a79706f56cfb9fe9fea3fdfefde244fe05019d010100282200d3c002f6e4bde2fcfe9b72dc00200e011302d41497f64df8a4ede1c1fe8eeafde3686ced040047170000a91c00f3fe17f4fefab4fcfe036bfe0c11c2301330e9b489f9b4ea48c3e324e9898cf9c24cbedb27001e6e0000f41400fbfe62f3fefe2ffbfe0104fc00008e9f26b0fcf14ac8fc6a05b74901352130a0c4aab7f89b1a53e50000fc1801f6fec99bfefe05fafe0000de00000f300001fae61243fc0900a004000937270aeefae4fefdcdc7f90202f80400bffdaa08fefd01fdfd0000b10300106b0002fee0121cf70200ce03000c2d4607fdfe99fefeedfafa6901d4120020ae2100fefd00fdfd1203c47d0014ea000efede2ffefecb00e2220052d6930bfcfe3dfefee3fcfbd201185500003c0500f6fb05fcfdaa5eeef10027f70018f79b65f9fe93c0febf04a5fac50cf9fe08fdfe58f8eae20100af00009e0000b5ee53edfefaccfdfe12b3dc001055090f48f24251fe5b23fe4dcd1cdbfe0570fe0daf95a30300f90000eb0004b3e7df4efefe90fefe4cf4c3080b0100010466022afe588ffe95a1c0b1980501e0030359953c01fe0300fe0115cbb9f90efefe0efefe47fa2d1c03000200003e0081fe37fcfeeffbf9e9ed00e7"},{"query_id":340,"segment_index":4,"text":"op=INSPECT_1","action":2,"outcome_name":"missing_edge","is_terminal":false,"digest":"b406d46473bfbe0d","rgb_hex":"f4fefefaedc6f10800f70131e605fe0027f5004a0001fc00fefeb8fefefef8f4fe3300953900702e0092027e1504fe03ecf66fd004007700037605fe0433fe00860108fa00fefe9afefefef9b0fe00003f00000009000c49df78dafe45f9fe481a00002200018802fc346cfe03f14033fd00fefe29fefefebe29fe000027000000240000fafde4fcfef8fbfec0f0edbe090006d002f6e3cafea8f9f496fd00fdfc06feeff9690cfe0000290000008a0302fefefafefefeeefed2437d50060096f209e7fdfbfbf3fef098fe0691fb00d0626c1902fb000059000000dc590afefefdfefefe88feaf04070209000e100058fefe33fdfe8585fe1508ef0220101e1000ec0002b5041e22f9bc3bfefefefefefe05f792000200120001b6009bd101c2fbfe014bfd52029c1b0500382800cc2a04f559ccbff9f7aefefbfaf2f5fb00751e000100760000fe08dff970fd32fcd44cf5960157fb0500c0aa00a8eb0ce7bff3edeefcc6fbe4cd7da397003d07000a00ee0501fea0f5f9f4fe02fefa00feae1a5dfe2300fdd00091fc059daafaed47fdc1a7e1693c6737022b03044300fd3606fec4f8fcfbfe00fcfe00f056032c132702fef40045f61e0f50fd6201fe3b09e02a6232582ea11b5ea502fe9118fea3f9f4e9fe00eafd008e30010200fb0001d3000edf26000ffb0500fe5100c33ede85a4fcc5acf38765fd1918fe23d96f78fc00e9fd006b600e0b01fd0000fe0235c8370014fc0200fd4000c6c0fc46d1fea9fafea7acf40c0ede00250529f200f0fb00f7ce994d03fe0200fe041dfbfcfe3bfc0f00fcd10060d0fe19fafea9fcfeb0da5e0803020005011b6c00fdf002fef7efee1bfe0700f9011383c5fdadfefe02f3e50004b8fd01e6fe8efcfeed99040e02000100002a1406fef86cfefdfefddefd03016c00010504f46dfdfef6fecf00002cdc0058fe9ff4fefc7e04c1000003000144255efdf6f4fefefefafdfc031003000000002844f2fefdfef9f2fc00040008fe92befefee008fd04004300051a48e2e9f9f9fdfefedcfde6013200000000000277d9f8fefefefefe023eb900"},{"query_id":340,"segment_index":5,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"b8d49d2b87ae3f88","rgb_hex":"e1fdfd003e86000500ea245ffe2cfefa05fe0f000001060003dcf1dbfefefefeaafefe00320a040000fb0000fe25fea80012ba000000710015fe12fefe45fe5c110400790000fc26adfefefefefefef3010106000000830000fefae3fefefe0f0000032f0009fe13fefefdfe9afd3100fd0000fe008ffefefef4fefe0f300100000000030001fefec5fefefdb0fefb000a000cfe2afcfefefee3fedf00fe0000f40032ecdffe36fefe00f1010000000002056dfefefcfefefbe4f9d90005e100fe4af3fefefedbfee800fd00007600130838fe01fefe00fe07000700060119fbeafefefefef9d0b8300007c70000fa1cfefef0eafee602ee02000c0019000dfe00fefe02fe1c02dc002a0358fe5efefee8f9fda8390f000e0b000dee7203e4f3a8cc94037133020900290005fa02fbfe28fe3b7dfc00b71344fe05fdfe26b5fe200305035b0036ef75f531effa0651a70815c70ead3745ac02f0899efcd3fe54d8fe019b524fc300f6fe003bfe06033413d200ebfe02fe7eadfc00eb37390e25c6fef9a2fe0e87f50bf682fa7372fe0410de440a01f0e1006ffe0203ee95f000fdfe00fef011fd00f71801f800fe50729efe5a53fc00a82a81b702fe0800f2120003e541009cfe070afe9ff23afdfe00fef700f400df0300fe00f1fd07fd66eb0aed00340003d900fc1700fe02001ecbda01f7fe1249fee9dbc5f5fe00faea00af00661200fe00dbfe07fdcfa94500fb120000f500e95b00fe0015c38efd01fdfe35d3feccbcefc4fd0078ba008500045100fe38d3fe1afefc5b7d00ef9a00fef401796325fe00e4e52ffe17fefe27fdfec25e6c539e002bcb002c0003a700fef596fe8efdfe0fa7006cb800fcfe00feb8fdfc00fcea14fe29fefe47fefe5f1a0049220006c0001b1d1ff300fefe89fefaeefe03760100c700cffe00fefef39300feb716f869fef9adfe53531b0010010010d70066baecf305fefe35fefed8fc053c0300e00003fe00fefbf1fd00fe000c2dc9fe07edfe02d204000c00000bbf30adfafef509fefd03fcfa5a55096c0400e20300fe08fbfde1fe00fe2100fe00"},{"query_id":340,"segment_index":6,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"a347de604d65f1a5","rgb_hex":"10fc0700ef36021e29fe2cc1feeafcf9f4fd0e02fd0b00ec01000d00f60016fe00fbfef0fe17fef500f312f10b01fe4a00d6c81007f0fe04fbfe92fcfef1eb30295600003e00000b00fb00a4fe01fefef9fc1ffec400fe1c6e0c1cfe00bae92c0c07fef807fdfe6df3fef12b41e800004e02003d1000f313f3fe58fefefdfc09fe7400fe50090950fc00beca01fd00b7482df2fec678fee902c2c60000b00000a44400d2edfeeaf8fecbfeda13fe0600fc680503edf600c5ef00b400d5a000fefbf608fee000ef5300009a0000f67c00b8fefe12fefe03fd6905c90009594a3201fef300f2ed001e1cc14d35fe07fdfefed300fe03010b090b00f9f101f3fefe06fefe00f5210910008c0032f701fef000fcea030bbfda06b6fe2cf5fe05f8c1fe000a32009a00ecf700fdfefd34fefe00db14090000f5000bfe01fefa19febe500286e901d6fe75dffe5724b61204003200d300e7fb00fefde8f9fcfe093224050000df000ffe0dfefcbbfeb6e0094dd50045fe6458fe7d01840e00008e0c0005f6f003fef24efecffd45156a050100170123d7b2fef9fcfecce605569e000feca504fbe200a20600005dcd00fafeb20cfeb074fc71f1e12ad40f0802000e1f02f4fe9efefefed703f404002832e100f7f500c80306000afd00f0fe93b6fefe954b70d99390eb27311300810a00f7fc5afefcfe9803fe00024c01fc00f3fb00f8015c1d00fe00ebfe90d8fefd0307faca07e2f3b2ab3007450100ddc713f5eefead05fe001cee00fe00e9fe00fe0056c000fe01c8fe1afbfefd0700fc1e006fcaf4d90df53f00040d261bdee8fed44bfe0254f800fe00ecfe00fe0146f600fe0114fe00fef3eb5700fe0e00c1fe000911fe1200cd000a3634f7fefcdcfe63759401fe004cfe00fe0432fe00fe0201fe00fdc065e500fe2200fafc050ffe930100fe000fc50efed7fefce5feb9040bfe0007fe00f91499fc00fe1100fe00fdcd1ffc00fea100fdf55c75fde6000ae1010ff325fe1bfefe01fe49006ede0000fe070b94fee800fe9200fe02f8560efe00f8de07fef691c6fce30004960000d32d"},{"query_id":340,"segment_index":7,"text":"op=ANSWER","action":4,"outcome_name":"initial","is_terminal":true,"digest":"8ba648a69e2b536a","rgb_hex":"132400001d00058d03fefef0fefefefbf1fe0a00fd0300bf00000200db002dfe01fafefcfcd1fef114d69cf2032cfe3603220c1a3c9dfee9fefefefefef9fc29035a00000d00000000c800b9fe06fefefefbf7fec501fd9c0d00b9fa00bcbb47116ffcf6d2fefef6fdfef9763db300000200000001003304effec3fefefefdfafe9c00fbbe0000bb670095b002e400f518d3f7fedfaafee703c4b8000022000000100005d0fefbfdfefefef3fefe1700edb40000f307006ce9002919fc6103fee1a403fe8500f28200038300002d760002fefe2afefefcfec5fdf4000a0c840000fd0100b1da0004e9fc5de7fe31fdfefe1800fe110064412700befc0012fefc03fefec6fc62fd1b00c900700500fe0100eaa50f02fdfd13fdfec3fdfe0cf286fe000cd515ef04dffe0086fec506fefe1ec72cfb0000fe0036d700fe0c0ffd1bc900e0fd03fefeeefdfe85437c010000cc13fb15f5fe01fcfe25aef7f541072bde0000fe006dfa06fe67e1fe05fc031bf800dcfed9fcfe9f1e5a0100000b00006cfcfd09fdfa02f883ad6501527b0003db00c7f1d1feaffefe02fc0101cb001fd7d8eef7eaa297010000090100fbf55828feca0bfc322ce703aa4a002e0e09cb1ffcfe50fefd51f9010303000d09dde0e6f6f6d5013200021700f4fb39f9fefe30e7511ed130c3250a7f00758000fdfe56fefbf6e0007800000900f5a8d3fbfbfb03f73e005f00f3f736f8fefe1de4fe2c58ced44b648d01371300f1ec1efceffedd02fe00048e00fd0bc4fedbfe05fbdf00e600e69706fdc8fd0e2ffe1100d87c84be212d2b010112652deeeffeea36fe030de500fd00dafe09fe10f4f500f900427500fd13f12e07fe0304f1fa070d24e10c001c0021423bfafefdd1feaf16a404fd0038fe00fe47a9fb00fd0106e300f807bc8001fe0411fdefd90bfee30001e50024b60efef3fef9f7fe412136ef0006fe00c5b16ecf00fe0400fb00f847b7c701fe1c22fecffc28fdfd00447a0017e02afe52fefd13fe0e00d76b0000fe0500f8f82b00fe3e00fe17c679cdf201fe441dfedcf428fdfd004960000b022b"}]},{"policy":"rotated_2902","family":"offline","key":[3,1,0,"branch_hit"],"query_id":364,"title":"Stop too early","explanation":"The goal is reachable. After an extra inspection the controller abstains.","success":false,"actions":[1,1,1,0,2,1,1,1,5],"segments":[{"query_id":364,"segment_index":0,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"79944ed38e7f7617","rgb_hex":"20fed403fefca10dddfe0008f80d0012d0050c03ea5500fe1d0cfd57fe6dfafe4ffefd93ee015405000100520000fe9719f6e57100a5db000bd600016bf10770e1ca4d0bfe181bfe21fecffcfe09fefc094f0017000006000a020ffcbbfcfcfe090044240005af0003d7fd14e1fec864fcfe04cafe13f7cdf9fd03fdb00030000900002101054ea3f9f4fefcfefe3ffe000002800c0cf9fe77fefef6a7fef700bdfc0224a0fb0c01fe04001303080002e2153cf3fdf8fcfefcfefe64fec50a1d6cba1cfefec2fefef9c6fef200cbbf000171f80006fe000028120500f6f74efafefef1fdfeb6f6bd50e81f730400c300fefed3fefafbdf9be3007b84000262ed0015fe000174ae2200fef96cfefefeb8f7fd06a118221501c00102e30004c700fe07f3c301e4011e3c002652ca001ffe0008b7e62600fefb1bfefefe83f3fc000b01000000e80239fd02bca410de37f96d00d107329f02fb41b7dc18fe0e04c2bb2700fefb10fefefe58cbf8000105000001c407b2fe88f2bcddda16fcd60bfe91cfc96afe906cfe1af879028f2c2e01f6fd19fdfefc33e7fb000008000007bb16f4fef7fde9fe7414fd5222fa4193eee6feacb4fe165eec0141050a0503f82824fefb0dfdf6060014150023f00efafcfefbe1fe1029f0034d5310cf150ae9049efa100797010d00031000fa4f00fefc3bfefbf5011dfa0030f301fbd8feeb58fe0181f7008c0a2fee0342bd056d391e010b060c03084100e87f00fefc5bfef9fe0d19fe002dfd00fa04f9d001fe0054fc00f7099ae700f45a13a50bbbfc1fec0b446f5a68f5aa1dfefab2fef7fe2e34fe000bfc00df00e4f500fe024afe00fe2096f700fe130adf03f7d91ef9fe83c9e0fdf5bedee4edadeeeffd7730fe0002b600d70024fc00fe2542fe00feb998fd00fc0501dc00d8732bfcf2f57fbada07c9fd20afba10ec6c7e3c8706071a00890010fe00feb896fe01fefb38fd01fb0700b100665c68f3c2feb978fc04008815129900a7021f8900eb06012d6a0408fe45f1f7fdfe01fefe03f104be0100a500014fdef1e5fee1dcfd1501570d031af2"},{"query_id":364,"segment_index":1,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"ea7e7eeef339bc0e","rgb_hex":"c2fed4bbf9fef900f8fc000d2c260000f5000104b4f500fefc02fef2febce3fe0eebfe1794057007001200050100f42be3d9f3d000d454000e05020001fc024dea81fa02fefd05fed6fef7dbfe0254fe0002020700002201001033cfa3fcfcfe0700550100060501033afe12f4feacfcfafee497fe79f8f477fe0218f70000000101004c8900d2f8b7fafefdfefef1fe0000020b0713f5feaffefef8fdfef335c7fc043cc8822500710d000003010200f0fb02fdfedafefefefee9f7fe5dab17386d2efefeeafefefcfcfee600f17500025d6a0006b4000005060201d6fbfeebfefeeefefbecf204e3bb02e70200c900fef8e7fef4fdf7e4c800ec2300082e74001efc0001493a2501fefcfdfefefeeafcdd1866004a0300cf0019d2007e5f00fe02f3aa0ad300c40f0070249a0036fe001cc4744300fefcbffefefef1f6d10002000000009801e5f908fea223f943f61200cb00d58500fe36e48a34fe0010d2343e00fefb21fefefef1ccde0000000000001105fcfde4fef3faf3a0fc2231fe1af7eb88fec8f0fe40fe0d0576092100fcfa06fefefddfeffc000002000005050cfefdfefefefe8eedfd0293ce0030b5fbfef3fdfe3be8be010e0301000dd502b9fefe5afefe02003600001a2504fcfcfefefefe0cfcf700c906001e01030507fdf02a32ae000003000000c20200fefe56fefedb0bbe9800137200e3ebfed4fdfe01fefd00d701071a00300003ef00cf055d0100490000014c0700fefe17fefefec5e2fe0005fa004219ca2973fe00fafe00f907bd0900f60004df00f8fea8fe00fa0900c28f1e02fefe0afefefef8f5fe0000fe0001010f2d00fe04d5fe0afd9bf81d00fe0001b000fbd8d7fefefef229febb6214d6fe01fefee0fdedfe0000fd000001004c00fe6537fe60fdfefe9b01fd000020007908effef6fee1ecfe02b3570af60038fe09fad9f52f00fa00000500c200faf012fed1fafefdbe23fb010001000100fbd8c2fef1fafe0a043302150000ed0085da2cfd00e60f00b100e22735fd8bfebdeafede7bcec30200000c0000fe34dffef4fefeaa910b170200cb"},{"query_id":364,"segment_index":2,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"7bd8ae69ebe127dd","rgb_hex":"e6fe95dae8fdf404f8f800212d1500008a00030198ef00fefa19fef4feb6ebfe04e4fe0a614d9506003a000002009218efb5e2ac00db27002408000104d20163df66f52bfefb22fee1fef6e8fe013dfe00003b0c0000480500166e3588fcfdfe03006c00000e0800067af710f5fe98f9fefed4d7fe9ec6f29dfb010efb0000100201005ecf00cefc2cf8fefefefefefe000005150018fbfba9fefef6fbfeee28dcfb0905bca704014b3200003d020200ebfd00fcfe76fefcfefec0fefe5398125f0b2bfefae7fefefcf8fee000ef5100004d8a000c820000014a0302ccf6fe75fefed1fef5fbf701f9cb03c301024a00fee3e5fefdfdeefcc500d91300002386003bf8000621c02f03fef6fefefefee4fbb47ea00087070064003a63007ba000fe20f8894cd90073080008199a005ffe004f93d74a01fef6e9fefefef6f79f0109000000001801f3e005feea28ece3f80e04db01695e02ef22da9755fe0a2eb2863e01fef157fefefefad7b50000000000010004fdf9d6fefef9d9f9fc1f23fe37b6deabfda5e3fe57fd860f5d172100e9f012fefefdf7f5f900000200000c0008fefafdfefefe4bfefd025fb601019dfcfee8fbfe45c2fa020e05010001a0057efefdbffefe0c01350000300102fdfcfefdfefe05fef7007e0400010004020dfafd2c15f8000002000000930400fefec1fefeed1dc92000210d00e0f6feabfefe00fefd006a00140100300006da04eb02e4010027000000310700fefe63fefefee1edfe000adc003071bb12f9fe00fdfe02b804dd0000f1000ab301fcfeb1fe00ee05013e791702fefe32fefefefbfafe0000fc0000150d141cfe05ddfe1fcf85fb0200fd00026a01fddbcbfefefee049fcb34021e6fe06fefec3fdf8fe0000fb000026002301fe7c21feaec0fefe2501fa00000b01950be3fdfcfec1f0fe0183911aeb0269fe03faf2a92000fa00006e008f04f9f604fef07ffefd6047f50a0000040200f5ace8feddfbfe0a01ce040b0000f6007cf105fc00f30b00fc00ca982efe1ffee739fee14deb881c0000350000fd10f1fee0fefeb4575a2c0200d1"},{"query_id":364,"segment_index":3,"text":"op=SAVE","action":0,"outcome_name":"saved","is_terminal":false,"digest":"7e4766e6cdeec17f","rgb_hex":"f6fca8fef49ff86b84a4139d5b0b1e021c000009021169f6fef8fefefefdc2fc0f0bc0005f0a229f01d104048b012247fef907e29f030603310b007512101303a9052fecedfeeafefefbfec6f72000a6000005005c00976801e36fa0c8ecfce821c9000002050800d29f0ddc78fd527efed2fefbfefe85fe535b42005d00000500ba0047fc01fce8f1fdeffefbfcfef40006010f00ebfa0ffefdfefbcffe50eaf6d7fa06ed490125002300007400e604a5fe09fefdfafec3fef982fdd12c0a0f2501e1fe34fefefefedcfe510efa023f003227006800050200d400eccea7fe65fefef3fe59feea07f0121606000c0000fea8fefefdfee3fe4900ee000200042400a9060a500efa21f4fda0fef5fefe8bfe09bedd0191000b0500630000b51313fee4fbc6e492005b000001013c00c0a10df78ffba7e7fea2fdfdfcea4ffd04037c0002002b1900f08705f9d5cbbffdfd9e57c5000e0c010e03a626b8f689f9ccf2e0c5fe7ee2fcd26873dd0300380d0000b71200fbfd2df5fefa6dfdfe0186fe2008b72e1040c6d6b0f8dcf087cde02fdc6c64f69f3cbec728001e660001f70d02fdfe82f3fefe0ffcfe0006fa000091a022bef6f86fc0fd8712b643021e1317809c86b8f4a92066ea0001fd1004fafed18efefd01fcfc0000cb000016580103f1f01e37fd0f008d0400041e0f07dcf6e8fdfdd5ddfc0207fa0301c9fd9f05fefa00fefb0000a009001ea10005fee61816f90300b9020006181c06fbfeb1fefef1fdfd6003da0f001bba1400fefb00fdfa1002c5c2002cf50022fde439fefeb000d4200037bb4c0dfafe5dfefeeafdfdcd05194b0000460200f9f203fcfcb047f2fa0053fb0033eca76deefe6cd3fe9d0690f8860ff4fe0efdfe6cfcf8df0300a30000a00000bad44feafefbb8fefe0ed9e9011d280d0e1bf02a6dfe3b52fe49991fd2fe087efe0fd2d69a0700f80000e90003a9cde63cfefe7ffefe55f9d00d0e0001010153013bfe40cefe8d9fe1bd660502f10307a8904f01fe0200fe0012bb96fc09fefe0efefe69fc31370300020000280097fe2ffefeedfbfceadc00ea"},{"query_id":364,"segment_index":4,"text":"op=INSPECT_1","action":2,"outcome_name":"missing_edge","is_terminal":false,"digest":"fb87a85d426754b8","rgb_hex":"f1fefef8f2a8f30d00fa024be503fe0015f400290002fa00fefec3fefefef9f8fd50017e30005d1e009203811d08fe03e5f651d60500a100068103fe031efe0065010cf900fefe99fefefef9ccfe00003600000005000c55d58debfe5cf9fe451b00003b00029b01fd285dfe03ef2e44fe00fefe23fefefebc3ffe000029000000160000fafceafdfefbfcfec3eae7a30f0008dd02f9d9d0fe9bf9eea6fd00fdfd04fef4fa640ffe0000350000006a0102fefefafefefef2fed6318139040073f60febfdfbfbeffeeaa7fe0497fa00b864811502fc000075000000cb3d07fefefdfefefe9cfeb8020b01070008100056fefe3cfdfe7b96fd0f0ce701180d2b0c00f40002ca061b22f7b027fefefdfefefe07f99f0004000e0000b90093ca01d6fafe0159fb490477190400461900dd2d06f867d5baf7f88bfefbf7f6f6fb008b270002006b0000fe09daf860fd22fae555ec910346fb0500c47d00b6e617ebc7f7ebebfdacfbe2ae929b8a003e0a000c00ed0501fe95f2f9eefe01fdfb00fdbd2b66fe2200fda50093fa09a4b6fbed4bfdb39fd64b4a4c2f032006043f01fd3708febff5fcfafe00fbfe00ec690631132904fee5003ff0271163fc6f02fe3b09cb206c1d4c3e872661a305fea021feaff6f4e9fe00e8fc008e3e020401fc0001af010cca200016f80800fd6000a437dd6b91fdbdb3f4958cfd2722fe36c86b89fa00e9fc006b76140d02fe0000fe0227ac24001df80400fc5600babcfb4bbefeb9f9fec2c0f31614e0011b0531e200eef800f5dbae4607fe0200fe0317fbfbfe4af91400fade006bd1fd2af7fecafbfecbdf5c0c0402000401194500fde801fef9f2e73bfe0601f8011073bafcc2fefe03f3ec0007befb04dcfeb7fafef29a050d03000000001c0e06fef559fefefefceffe03036300010404ea82fefef9fed2000139c70053feb6f0fefb7605a801000100012a2161fcf2f1fefefefafdfc041b02000000001652f5fefefef8effd0002000afe92b5fefeda09fc0500260105114ce4e9f7f7fdfefde7fde7024500000000000184def1fefefdfefe042eb100"},{"query_id":364,"segment_index":5,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"24741a2921882a42","rgb_hex":"cefefc005374000700f62868fe2cfef804fe13000101050001dcf3a4fefefefe72fefe00430c040000fc0000fe4bfec4001fb0000000b1001efe0dfefe31fe610e05007b0000fc2960fefefefefdfef2010206000000ad0000fefddefefefe0800000361000cfe0cfefefbfe98fd2500fd0000fe0049fefefef3fefe0d3c0200000000060101fefec7fefefc73fefa0015000dfe1efbfefefee3fecb00fe0000f90013f1e3fe31fefe00f60200000000020975fdfefcfefefbc3f3d00001da00fe42f0fefefddffedb01fe0000a200070c4ffe01fefe00fe0c000a00060121fcd7fefefefefab598280003b80000fa4efefeeceffedd04ee010014000a0015fd00fefe01fe2d01de002b015dfe2bfefed9fcfda6320d0007090109edad04eafac0c78f066035020a00110107f003fcfd1dfe5764fc00b5073dfe01fdfe1bdafe320404063f0046e674f830f1fc0564a90d0ec910983b20b603cf9facfbd2fe78cbfe02903040cb00f8fe0075fe0f082e2dc800effe02fe65b2fb00ec35230e1bc7fdf872fe0d3ef90bf198fb9666fe050cd4320a00efe700aefe0609eccaf100fdfe00fee213fb00f61601f701fd517c81fe4c27fd00894593cb02fe0c00f30c0002dd4700cafe0c25fec9f537fdfe00feeb00e600d90300fe00effd0ffd7af105f100210104df00fd1e00fe010019b6d800fbfe129ffef0eac5f5fe00f3c80079005a1400fe02dbfe17fddfc36800f90a0000f400f35f00fe000ebe6efc00fefe26f2fed0dcf1c5fc00587a005f00035a00fe72d6fe47fefd7a9200e3b200fbee01955926fe00dfe320fe0dfefe17fefebd987b598d00269c00240002b100fefa95fec3fdfe16a90048c100f6fe00fca4fdfc00fce90ffe1bfefe2ffefe573b00531f00079b001b1418f500fefe7dfefbe6fe04680100cd009bfe00fefeef9b00febf13f962fef89cfe434e3c0013010012c40066abe7f305fefe27fefebbfd062a0400e50002fe00fefdeffd00fe000d47d6fe07ecfe01ce0a000c00000bad40a5fafef509fefd02fcfa2c6409480600e90300fe06fbfee1fe00fe2d00fe00"},{"query_id":364,"segment_index":6,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"3c117b2fa6af59dc","rgb_hex":"0dfe0300eb37090556fe07e2fec7fadcf0f90402f90d00f205013103fe003ffe00fcfed0fd02fedc00f009b32301fe9600c59e1700ecfe00fcfe30fcfceed817553700015800062b00fe01d7fe01fefee4f502fe5100fe0d25252ffe06ddfd640600fbf300fbfe20f7fef5423afb0100db0300c02201fa23f8fe49fef7f6ef00fe1700fd2e061f9bfe00f0fc0bfe00a62303e0fea3bffef913dbfa0000f80000eb3301d4defea1f1fe2afb9601fe0100fb4b100dfafe00f6fe00d904c67900f6fcfb2efefb06f9df0001ed0000fb230083fdfe01fefe00fd4500d1000c7636b404fefe00fdfc0039229c260ffe02edf7fefb06fe190912140600f88100d8fefe00fefe00fb2b035100ce021efe02fefd00fef505157fb0033afe0fc8fe03ed92fe00283a005a00c89200f9fefc12fefe00f82e080700fc0004fe02fefe0bfeba27052bc90062fe52aafe512bab1c120134009400a0da00fef0e3fafafe0ab150050400ec0003fe08fefe3cfea7841b17ae0012fe693cfe7c029c0e03007b300208d5c804fed24efec5fe795f880415000f0c08d480fefbdcfed37c1a3d7b0107f6bd03fddc01c60303002ae800f4fed01bfeaa72fe75eaf457c30b2e0100310900edfeaefcfefe6a18f90203226fe900fdec00e1000b0002fd00dafe96bbfefe837c7c9ac38fc21e4e0800b70600f7fc71fdfefe4214fe00094e02fb00faf300fb00551800fe00dbfe85e8fefe1202fc5d0dd2c9bc9c1903680100eee81bf5fcfe7a19fe0028ed00fe00effc00fe0041d300fe01c4fe18fdfefd2300fd6100606cfbca09f857000325771cedfafebf8cfe003ef600fe00e4fe00fe0039fd00fe0420fe00fef8e29e00fe2200a2fe000311fe1800c9002c1d4efdfefae9fe19408c00fe002afe00fe0435fe00fe1402fe00fdd11fe900fb2c00f3fc0209fed30100fe0024600afe92fefcdefa890602fa0004fe00fd1faafe00fe7600fe00fdc602f900f59500faf73c92fdfa0108fd0612a209fe04fefe00fe3e0051ac0000fe1233a8fefd00feea00fe01f23100fe0081d002fefa9beffdfb0a06f50000f44e"},{"query_id":364,"segment_index":7,"text":"op=INSPECT_0","action":1,"outcome_name":"missing_edge","is_terminal":false,"digest":"0c1e634a3d1dd145","rgb_hex":"094200002200076403fefdeefefefefaf8fe0a00fd0300c600000200e1003afe01fcfefcfdb4feea0ec780f7032efe5501270f2023a7feddfefefefefefcfb25045800000e00000000d300c9fe07fefefefbf0fea800fc781701bffc00d3b85d144bfdfac3fefef9fdfefc6237ad00000100000001004705f3fecbfefefefdf6fe7200f9960000c28c00bda604ea00f426ccf7feeb9afeef02c0a5000011000000160009d9fefcfefefefef7fdfe0c00e6820000f40c00a0e300390ffc4802fee8c202fe9700f160000257010031980004fefe3cfefefbfed7fcf1000a094b0000fd0200d8cf0007defc43e7fe1cfdfefe1c00fe090060263b00ccfd0029fefd04fefea7fb83fc1500cb003a0900fe0100f6931504fcfd0dfefea0fdfe0bf075fe000ad50cf703e9fe00bdfec708fefe0fa344f70000fe0018e800fe1012fe15d001d8fd02fefee0fefe82366f010000cb0cfd12f8fe00fdfe24b6eff9240242c60000fe003ffc09fe7ae6fe04fc0516f700defec3fcfe9d15550100000c000068fdfe07fefb02f84bbf41006c5c0002e001a6f6e7febbfefe02fc0201bb001fcec5eaf6ea859d0100000a0300fafa6629fed90afb1731db01ba3e002e1214b729fefe54fefe50f7010302000d06d0d4e6f7f0de023401023200effd38f9fefe33e12c1ec410c826078101a37200fefd4ffefcf7d5018900000900f287d5fbf8fc04f856009d00effb2af7fefd27b7fe284d98d15a4b9001541200f9ea16fdeffed402fe00039300fd06c3fec3fe07fced00f500dcbc04fcaefc1310fe1800e16d9ea7223939020022611ef4eefee839fe020de800fd00d4fe05fe14f7fa00fd00329700fd0be43802fe0502f6fb0e1424e70e001300202d50f9fefdd2fe9f18ae02fd0029fe00fe50b7fd00fe0104ec00f6048d8700fe060efef1e815feee0001d90023a013fef6fef9fafe4b2424f00003fe00c6b481e500fe0800fc00f53285c600fe2420fed7fd45fcfd0036760015da2ffe6bfefd20fe1300ca770000fe0300f8fa4500fe6a00fe18bb60a9ef01fe4d1ffee4f643fdfd003c590008031e"},{"query_id":364,"segment_index":8,"text":"op=ABSTAIN","action":5,"outcome_name":"initial","is_terminal":true,"digest":"e2212633681acba9","rgb_hex":"0b1600000a00249ffdfef9fefcd2fba73654fe0dfcfe3cfe000601000100013500fbfefef5fefef7f9e7fee94cfbe8b7000100a987fefefbfefee3fe8c3b05ef3017f362f1000303000100048200fefefefefefef4f7fef81810d50e03000301c8e2fefefefefef3fe1040001391008be63f003415000000115c04fefefefefefeeb9bfe5000000c0000000000000001fefefefcfafe001b0000150059c70107529e000109b6226cfefefefefefe4930fb010000030000000c00000c2dfb7cf9e3f9fd000700000200827e00a4d8d90407f5e408fdfef6fefefefe002b3600000004000020760015d4e3fdfafefefefe00010a000000e80d00feeff79e79fec010fefed9fefdfafe002a00000100540600f5f574d8fdfef3fbfefefdfeaefcfe000001f80201fee6cfefe9fe1d6bfef482fee6e08b007500002400d5a000fefcfdf6fbfe82e7fee3dcfe5c5fc4000300f70500fee73af0fefd01fafe28d5f9a37c17004900006200f9f700fefdfefdd2fe070dfe071ff50a0a04010200220000feec00ebfce100fefe01e4f9b6403a4108000c3f00fcf812fef5fef933fe0000fe000355132200100f00dd3200fefb7598f25b00fdfe00fcfdf34f77fc0100990300f6ae72fef9feb52dfe0001fe000e2437b800858100f3b500fefef6fcfefe00e1fe00f7fefc519ffe0002df00008d6b5de8f9fe1a80fe0008f4029527a9f700e1e900e36000fefefef7fefe02c2fe04cdfefea99afe0501d400010817130af6fc03fafd03d9e27dd757f7fa06ed9900a70f00fabdfdfafefe03abfe000000fdd92afe9301a00d0000203000f1f508fdfc2ffcd8f6eedcfedc3de812000600004b14e3fbfdfe46f7fe0000000b0000fef700739f01003f3d00aefb18f8fbaaf5f2fef2b4fe5c6cd70001000000030a63f2fefeedfefe041c04040000e4210197fc3201d2d4043afe5030fdf09dd0fea28bfe4971b00002000000001713f9fefefdfefe73e0380204001b0c00bd9bfe0af8fe290dfdb200fdb20585f56d0cfe9919ce1607000200008c06e9fefefefefedaf8f60603000801004305c9f023fe"}]},{"policy":"rotated_2902","family":"connected","key":[0,1,0,"bridge_hit"],"query_id":242,"title":"Cross with evidence","explanation":"A read supplies the missing link and the controller reaches the goal.","success":true,"actions":[1,1,1,0,1,1,3,2,6,1,1,4],"segments":[{"query_id":242,"segment_index":0,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"8784824c8ad18791","rgb_hex":"18fef607fefeaf08f7fb0000c9030007ea001208ef9f00fe7908fec2fedbfbfe33fefd16e1000c020000001e0000fbd027fdfa8000c286000152000034f6018bf5e7970efe7123fe8efef6fdfe02fcf90019000100000400060703f7f4fefbfe0a002a0800002d0000b2fd10eefef3abfefe16e6fe68fceffcfd00f951000800000000260007d26bf5fefefafefe68fe0000001c0302f6feb9fefefed5fefe03e6fe0d5fb0fd0900fd00000200000004f30d83fefcf6fefef8fefe70fee920021cb312fefef6fefefee1fefd00e8c201043cfd0000fd000005020000fafd4afefefef2fefe70fdec46e930b40000e900fefefcfef9feec73f700953f000a12fa0001fe000021310b00fefe77fefefec6fefd01ca2f190701e50000f50002de00fe04fed400f500170a008606ef0102fe0001707b2300fefe20fefefe98fdfc000601000000f8001afe00aaac01f933fe8100e803172102fe03e6fb02fe0a019e354a00fefe12fefefe6aeef4000003000001f0009dfe12f196aef70cfef906fe61973f59fe0bb4fe03fc9c017b057400c4fe19fdfefc3df0f600000400000bf303f7feedfda9fec105fec119fe336afdddfe17ddfe04a5f7013b00290200fe290afefa0ffde81800098f003afd04fcfbfefc4bfe1e05fd0d4eee0de03e01e600c4fd0512bc020d000c0a00fe5600fefc46fef4fd000cfe004afe00fda4feee02fe010ffe00a54030fb0310dd002a5201040a110c01233000fc9100fefd72fef3fe0009fe003afe00fd00fed500fe0005fe00fb16aafd00e7b900731220fd28db0e1ecf4e38fcbd17fefcd2fef3fe0214fe000bfe00f000fdf600fe0104fe00fe29b5fe00fd6000d604b8ee17fafe49f5e0fef9cdf2e3f6deddeefe1014fe0001e100e400b0fc00fe1105fe00febac0fe00fd2100df005ea21afdfadfeb9f8a2fd3fe07cdee03f08a1e238a00031b0089006bfe00fe8930fe00fefa68fe00fd2100c40010804ffbdefdfa54f0210074281dec00be02077a00e003005250023ffd1dfeeffcfe01fefe0afb00e90300c3000067e1faeefefdc6f780003b150059eb"},{"query_id":242,"segment_index":1,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"7f35047b127aa98d","rgb_hex":"c2fef9e0fafefa00faf0000006320000fd00040cc5fa00fefe00fefcfef8e9fe10cdfe0250030b020004000c0000f06df1dffcd100c10e000000020001fe018df6c9fd00fefe01fef4fefde4fe0123fe000001000000100000231dc0edfefafe07002000000000010039fe1afcfef2fef0fef14bfebefbfb94fe0009f3000000000000466200f8f4a3fefefcfefef2fe000000010802f6fee3fefefefefefd3f8ffe0961d1a751004508000001000100f7fa05fefec9fefefdfef8f9fe6bcd030b770dfefefcfefefefdfefc00e4840006329d0000a2000002020001e1fefef5fefee3fefad7fc07edb602f60000cc00fefbfdfef4fef9c1f700e113001808af0002fd00002e140701fefefdfefefedefec20a8f006e0100f1000dd5008c2e00fe02fead04f700b00300ba02d20004fe0002bb272500fefed3fefefeedfe8f000200000000e100dffa00fe4d07fe21fd0e00f000c82200fe02f6cc04fe0003d80b4600fefe30fefefef1f68a0000000000004700fcfd68feccf4fd58fe7b3ffe08f5886ffe1afafe07fe070293014800fafe08fefefce7f9ee0000000000081801fefdfbfefcfedec8fe0dacfd0059ecfafe68fefe0bfaa6011900080008fc02ddfefc7afefb02001100002c5f00fefcfefefdfe27f6fe00df78004702000700fef30e919a010101010000fa0301fefe7bfefedb0070b80024ad00f6e1fee4f1fe02fdfe00ed12074800090000c5001c1949050027020001ca0700fefe26fefefe1ab1fe000bfc00920cf33a17fe00f5fe02fd25c92300df0000a3008cfec0fe00f74300bdd81c04fefe11fefefe9ae3fe0000fe000400693800fe03b6fe13fecafb6400fd00006e00bfe1e2fefefefd27fed95924c3fe02fbfee1e5d8fe0000fd000000014c00fe4e21fe7afefefee400fc000010000f0df2fefbfefce7fe1cac7c02f40108fe0ad6c4f41100fa00000300b300fee40bfedbfefefeef04fb000001000000fbf0e2fefef8fe5b011608150000e80024cf1ffd00e24b019b00ce10a5fb79fec8f9fef1c94dd1020000040000fe88f0fefefefef22e05270000b7"},{"query_id":242,"segment_index":2,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"c849568a3ff16137","rgb_hex":"e2fef5ecf7fef401f9dc0001071d0000f2000404b8f700fefe04fefdfef7ebfe07adfe0131101003000a00030100b453f5dbfbae00c006000100010002fb0191f2befb05fefe06fef9fefde8fe0110fe0000090000001b01002a345be6fefcfe03002400000000000065fe18fcfef1fdfcfef288feddeffb9ffe0003f600000200000050a500f7f84dfefefdfefefcfe000000020102fafee0fefefefdfefd44aafe1515ccaf14001d1300000c000200f5fd01fefe8ffefefefef3fdfe69ba040e210afefdfbfefefefcfefc00e17800002a9d00005c000000120002e8fdfedcfefeccfef7ebfd05f5c903e700007500fef6fcfefcfef8f0f900c910000206a80003f8000018660803fefefefefefed2fea617b700710200c700109700746500fe0efeaf0ff9006203002f02c50005fe0004988b2601fefeedfefefeecfe6f0004000000008400e0f300febd06fdb6fd1300f6005e2000fb01f1cd05fe0205c6334201fefe60fefefef3f86d0000000000000b00fcfd51fefaf2fbe7fe8941fe0db48b73fe13f7fe08fe490380073e00f5fe13fefefcedfbe600000000000a0301fefdfafefefed2fafe148efd0007e8f9fe59fefe0bf4f6011602060003fa05b6fefc93fefa0200130000331500fdfdfefefefe23fefe01b35e000402000101fefd0c67f5010102000000f50500fefe91fefed3017b4900265000f0f6fecffefe02fefe00b70d0d0400080000b5014610dd030036010000b10a00fefe2ffefefd3cbdfe000bf800664dea22c8fe01fcfe05f01fd80200d200008900c1fedafe00f7260067cd2102fefe12fefefdc6e9fe0000fe000109442102fe06cffe30f9c8fc0900fc00005000d9e5ebfefefefb38fdd65a17dffe02fdfeabf0e1fe0000fe000012003200fe6e1dfebaf8fefe6600f9000009001610f4fefcfef9e2fe0ea46607f20016fe02e1cfd40b00fd00004c009800feef04fef1e5fefe9f0bf8010000000001fbdfeafefdf6fe4700660a120000eb0027d60bfb00f92b00fa00c05d95fd26fee592fef3638eb30400000e0000fe43f3fefdfefef2241a390100c6"},{"query_id":242,"segment_index":3,"text":"op=SAVE","action":0,"outcome_name":"saved","is_terminal":false,"digest":"82e159d53aca623f","rgb_hex":"f1fef0fef6fbec14d40d020f2d45000cf700009e070337fdfec8fefefefebafe22058800cf000ec00057000126002073fefd45cb570c00000201050153eb0108f71a1090fefe2afefef0fedaf9140061000100007200390102a102dbdffdfefe22910000000000000bed9264e2fed055fcfefe73fefe22fe92610a004800000200ba0023a110fb21fcfefdfefefefefe00000000004cfe27fcfefefec2fefbd89afefe02f297020100320000b300e048b4fd89feddfdfef8fefefefbfe661209010079fe2ffefefefed2fef902f83775011f78000100060000f100e6fde9feeffef8e1fedce2fdd784941f0600000000feabfefefdfed4feed00fc02030f0196000305030003f903f2fef9fefefefc19fe4202f5480902060900010400631900feeafea5f3f100e700002200db0007cc002342df4be2fefdfefefedf0afe11005f07000009750013f600f1f50dfefefe7368f6004d0f016900fc1a0dfd04648040c3adfefdeffefe6542fd05000526000035af0049fe03f3fee4fefefe5ec3fe010aae39240dfeac1afe20602615cf12d5fca4fefe44e6fa1900005c0000c6a100b9fe5bf6fefefaf9fe3e07fe0000f1b8204afef311f6f61601482c0031cf48effea8f4fe534501c70000f56600c1fef4c2fefed3e5fe1600fa00001c000000fef504a7fe0300b0020010b54f2dfefcf9fef7ed0eeb0700f305008bf7f913fefe4af3fe1300cf000003010000fead0354fe0200f303001774a508fefe95fefeedc1e87500d10900251dd000f7fe14f7fe8911a31d00001f0000fddf0dfefedd00f8640054eded03fefe0bfefeb0f0dec9001a3e0001094600b4fe1afdfee7eec7bf04007c0100f19f38fefeeae5fef10272fdfa01f8fe00fdfe17ee59e30000d0000093010099fe6bfafefcfdfafc77025600005d040addf6e99ffeea09f975fb067afe011afd057108c30100fe0000fa0006e0fdccbcfefeecfefe61367400000300014861676dfef42dfeb7362192ed0a006a060002c46f01fe0b07fe031ef3dbef2dfefe11fefe0acd210000000000086613c5feefeafef5d5dcb3d500dd"},{"query_id":242,"segment_index":4,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"1528598bc10fd0f6","rgb_hex":"fcfefde5adfe7700b0bd0007b18d0602fc0700580a080962f7d4fbfefefbfefeeef285aa49007901000d00010100fe30c5e0e810001f0500033626102cfe2606f80d17279efd2bfefefefefefeec314e050000010000050002178bfec0fefefe000005000003460259e3febb9ffe4e50f3aff55bfefeaffefddddc021a000000000000038518d9fcfefdfefefefefefe00000b9300d7fefcfbfefeeea4fd459261f5f911fdfa0b51020600000700000a46fddafefefefefdfefecdfbfa190c13de03f2fefdfcfefef29bfe3803ea254005cee4004202000000300002f8d0fefefefefefef4f8ee034e52040204050000fefee7fefedd7afd1b00f809041c54cb00444700000078040efefafefefefeedfe6f145e0002010101017e0100d80700fcf43529de3200e40802493ad5004eef00191a393f14fefefefefefed9fc1d0001000000020403fb833ffddb31cefe9b0e1a6b0185b70fd16ef51052fd00266f07a611fefeecfefefcf2b00c000000000010060bfef7f9fefef668fece04fefc5628fdc7baf0f79e5bfd02195303ae02dffe4ffefeedfc7551050001000084082dfef3fefefefe0afef101fb8f050be8f5b8fcfdf230edb0041316180043e705f3fee8f9d8d7dc00341100e21037fea6fef6fcfe00fddf00eb070901085e0024f7f20c74f900029001001eb6011efdfaf4fbfefd02eaa100e00408f809fe43a2fe00fdf800e602870900be0003db006b2afd0102fb010044350103fdfe32fefefbc7fdfb00a11e006200f6010afe00fafd07fe0afb4600fa00016b009af6f6fd0afe2d00d9780200eafe00fefedcfdfefe040ba9000000240001fe00fcfe5bfe85feea00fd00001a00a73cddfefefefe16f99709002afe00f9fe1bfefefe3600f4000009000003f121f9feecfefdfefb02f900000200100245fefbfefefdfe6c110000f20013fe02fefbfbef00fe0000b00007346ae2d8fefdfefefed767f500000000000016f6f5fefefefebd0da800100000fd01f4f4f6fe00fe1100fe0037c104fea1fefda8fefc12f2920000000000007494fafefefefef46bf000002600"},{"query_id":242,"segment_index":5,"text":"op=INSPECT_0","action":1,"outcome_name":"missing_edge","is_terminal":false,"digest":"d13f44a9e1e03feb","rgb_hex":"fca4fcbe2dfe573abaf3a104fabd0a40702d02003a0700923f02fbf4effbfdfee8fafe525ffa23050105000001008c1ad10efd2101b1400607ea920bddd1473315310501982d0afcecfbfefefee8c1fe0800fb000000021c0014ef01d3fde9fe01009c07000eeb6d15fafd45bdf93809828f077cf9d5f5fefdfee465fd0200ae00000002f2009bfe00fdfeaafefbfdfd000023f5513efefe69fafe821acc330231f14696fbfcd197a6a201004f00010142fe00f0fe02fefcbefe19fdfb04fe0dfc2185fefe61fcfe5021e13d0029aa0a0bf7f710b4700701000c010129ccfe31fdfe5efbe3a4d800f4b001fe0b08fd00fece4cfdf944248d2b0020ba0708faeb05ccc80c01012e0b05b8f4fefbfefeebbb37b41100b40e00ed27bff903a4b100e809210c2a4b013f990d29fade17d1e7140607880804f9fbfefefefefc8a137e00000a00032dc5fee2e6fbde2b20524704107807e9e735fcf3e8edc0f276030c730503f5f8f9fdfefefa541559000002001f00eefe53fefdebf402f51f0116e681fef7d6fef4d2fea6ec54060b11070057f2c8e2fefee5ceb629000003007500eafe0bfefef2fe00fe2800f1037905dcf2fee8eafe539877080c0004000192211efefe69fcf9b9000b4000a11178fe16fef7e3fe00fe1a00fe00583e01e500b1befe1431250b0a00040000840201fdfec8fefefa0ebced006b7503fa40fe6195fe00fdc100fd00d7d000f2002b9700f81115121d001600002f0004f8fde8fefefee8fbfe0034f5005215e30419fe00cdfb02fc00fdc500fd01082600fdec1cfe320f80010463001c73faf7fdfefefdfefe0f07f50000040b0201fe0138fe48e965fec300fd0e000400fc310cfefef6fe20d64c003a05e6d3d2fefefefefeb6008e000001000400c53e10fee5cafdfed705f23f000010710127fefeeefefefd0a018400943716fed8fefeedfd013c000000002b0012f01ffefae4fefed6bfdfb00000610300bdfcfeecfefef23101eb00080201fe03fefe52fe003246000300af0600fed8fdf3fcfee6e5fc3f660000980000f89afee7fefe86c63e5d00009c00"},{"query_id":242,"segment_index":6,"text":"op=RETURN","action":3,"outcome_name":"restored","is_terminal":false,"digest":"8db926fd5da0e40d","rgb_hex":"fe01c26600fc000f6e14dd8df4e5fcfde5f9fdbe43ef99220400e30000960401037cfe00d2febaf5fefef90ef7d5031c2c00fe0313f844f3cffef9f8fedff6fb790f183b0100012a0000d835185dc7fe09b0fe81f0fefefe00fefb005f1d000001a8fecdfcdbfefcc2fee9939f9103003700001104010ae5c8aefcf6fec9d9fea0edf6f8fe00fef6007f05000000c800dafeb2fef536fec5171523040006000009051b8bf2fefafefefefd79febf8b10cdfd00cdf8002201010000f10010fe61fe7112fd2506011106000501002308d7e0fbfefefefafafe10157305000ff9000bf9050504cb0000fc0186fee8fcfefefe001b010441000618086943fdfafcfefefeeafafe000075000000f70000fefb000dfe0500fe3ec6f3fefef7feb7e4fe0100ce00239564d028fefce9fefefe7becfd000039000000f20300fefe017dfe1e00fee8d602fefe00fe5324fa001a00009d906dfc18fdfe1dfcfee42de6f6000077000002fa0500fefe01e0ff5b04fef89d00fefd00fe0a009b00f100104a0093fe02f8fe01c3fd6a2566fa0000f801003dfc0d04fefe06fbfe4b01fdfb2900fef800fe18004400fe0046fe00feed5a98fd0098f8483155fe1000fe0a00a0f10f06fefe09f9fe3901fadf0700fee400fd41001b00fe005afe00fefe84fe86fe49a8b19b1bfed900fe3900ee461002fdfd01fbfe1704ece90200f7ce00f480011a01fe005afe01fefec5f555fe0000feec19fefe06fe770c9700800089f100f8fa1f32f2e20c7df6d105dcc1126119dc0a9bfe22fefeb7cfbdf80000f60000c1fe8ee724c91900e70003eb00fbe33bf8e1fb37f4fa93c5ecf52d3d740710504c7decf99e52fa8a0006a70000c1fe00d014fd0000f50000c401fe6feafea1fe76dffe8af6abf52c0ec3001413009367b9d907fe2c00fa0c0701c4fe00fcfeb0dc00fd0001ae60fe11fefe0ffebc99fa0fc26bf33006dd00020700670971f00efe6e00fe0b719d51fe00fefe02fd06e2030599fdfe01fefe01fe2625c8009004cd2f01f9020103023a00ddef09fed515fe11d0f94cfe00fdfe00fe01030400f600"},{"query_id":242,"segment_index":7,"text":"op=INSPECT_1","action":2,"outcome_name":"missing_edge","is_terminal":false,"digest":"5f3ea3f5387647c1","rgb_hex":"85fed218ef0df61800fe23f7feb9fe00d5fe001f0000a100e1fe00fefea3edf3f94f00fc6500fef900fdfcfc243afe0026fd41f33d02fe0aeffe4bfe01a2fe004a00008c00fdf700fefefef3c0fe0400fe0300f5ea00eafefe20e1fe0001fe008f2340fe01d4fe05fe0248fe00c90001f100fefb00fef5feb72efe0000fe010075f20019fefe10ecfe0001fe00042b34fb00c7fe00fa1026ed00cc011bfa00fdf801fdb5fe7907fe0000fe000011f11c02fefe05fbfe0100fe00000b559100fefd0259747d1105f90176fe00e7fe02a74ffe1600fe0000fe041002e5e200fefe02fcfe0f00fe02000141ce00fef900feccf70092fe01d8fe0889fe5a0d33fd0400fe0d01fd57a70ae9f800fefe02fdfc2400d44f000162cd00fefe00feac02fbcafe00e9feca66f8f80006fd0100fea700fceede0fd6fd00fbfb01f4b8810222cc000192de00fdfe05feec55fc00fe00eefaf939b8fe0002fe0400edf901b4fde118bcfd00aaf101ca895f0724ef010ea8e509ebfe8ffee7e5f900fe0100fe00864cfe0100fe050081fd0211fdf31d37fd0513f106a6b8947059ee054adee321abfe8fe9f8f4f600fa1a00f7003fb2010100fe2c0027fc4a00fcfd0304fe0500e022b79ce7e9f0f729b5a5cd2448fe23a6f9c3dd00e43b00b000321b01fe05c63e0016faa700f0fe0000fe19007a8de7b4f9fef9fba1b6ce63010bfe0033f129b300f4d600bd1a834d08fe0656fe10fefbb900effe0000fe0d0049e9f91bfcfee8fee9e294180102f20006e406d800fbf200feacd2d711fe2326fd1cee80effef1fe0000fd250013d3f702fefeaefefcebb6010500300003f402aa03fef300fee6c6fe18fe3b09ef05ad0152fd0cf4fc02f915000273d600fdfe4bfefef9ad002800080000f5044c4cfefb00fef5d9fe6dfe1c057400180000f9049ffdfde73600020e2300ecfe58fefefce501ee00010400f90f2ad3faf203fefac5fed9fe23160e00120000b2032afefefddefef8000001abfd8ffefefefd0cfd03056000f60a08f6ace005fdfb61fdf4fb215c07000600005a100cfbfefef9fefe00eaf700"},{"query_id":242,"segment_index":8,"text":"op=READ","action":6,"outcome_name":"moved","is_terminal":false,"digest":"dd3fca9046c6c891","rgb_hex":"9ee30000030000138e00bdfef30efefe00e7fe0c0fa4fd1104fa21260f06e7070ff2f70a07fe2100e3fc1c56fefe5efe0000000007b715cbfefe33fefe00f4f8090108fe0002fe01157b0af9098dfde9ba42fe5c00eef90108fefe01fefe0c00000dc2e9edfefeb1fefd04ca1c2c0000fe0002fe007bda05fc15f7fea5fef3efea0047a50000fe8e00fefe0601779100fbf7fefeeffec32f71001b0000f4001cfd00eae403fe54f9fe79fefb6dfe00014f000097040afbfea808f9e2000cfc00fef3fe36883100370100b6029af201fdae06fe9afbfe7cfefc04fe00000600000000dc79fefe3bfefc00bdfc001dfcfd128d54003309032b25f88d2cfe7f0ffddeedfbf6fef907fe00000100000000fe01fefeeefefe56f6b622026cfc3138fe000b302018b5fe2f64fe450becef50b6fdfeea29fe05000200000000fe00fefefcfefefefd09f10000f40204faa90a3c8d32b9fd6abafdc20287fc032dfefcd15efe7e001700000000fe00fcfffefefefefc00fe0000b400002e954a01fa1b00fcda8ef3db020dfa000ef9eed742fef700d306000000fe00f2fefdfefefef700fe000029000001c6cd00fef501fde4b64eef0b14f40009ded4f30bfefe00f678000000fa0040fef7fefefedb00fe000015010200f8ee00fefe03effdf5b0fbfe20af082a1ba5f900fefe00fed1020000fe0007feafebf5fe9f00fe0000100b2000fef300fefa208bfefe15fbfe2c29f8c30251fc00f8fe00fad1ad0501fe0000fe446ee1febd04fe09052232ad00fea300feac7e13fbfe03fdfe5c11d9740001e9001bf415e1b8fd0e02fe0000fe106f64fed802fe1e1fcdb0e001fe4300fc068300cafe00fefecf93a5fa000097000173b50da4fe4517fe0b02fe33720ff2e300fe8c28e693e50afe1902f4003d0078fd00fefceff925fe0000ea000317f9efbdfebfe3feef68f7db8900b3f400ef5905f738e892ee1d03e9000d0159f000fefaf6fe3afe0100f9000c00e9fd00fefefefefef45ffdad0095a300301608ca02dee887af1bdf0c030cc15300feeafafe40fe0d01fd0009005efe00fefe00fb54"},{"query_id":242,"segment_index":9,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"f3bcb4cbe3171212","rgb_hex":"01fe0000b9110500edfe00fefe81fe24ddab0000601600874e2424bdfe00fdfe10fefdf6a300fb000060008e2300fef2006b140300f3fe00fefe06feadf88b02ce02020d0f10442c90fe0bfefe2afefcf62000fc000088000a0f24febcfdfefd0000e69f00fefe02feedfe670ffe0001fe0101f21b89fb48fefebafebdf92500fb00005f00020b91fe88fefefdfe38f80000edf715fbfcfe8cc8fe0203fe0000f615242696fe06e6fe02fb1800f8000099001808f6fe3cfefef6fe7cfde80025b8ddd5fefe85f9fe0b13fe0100fb070400c2fe00fbfe00fb4002d800644800f307fdfe21fefec3f186f7840484021100fefe6cfefe6578f81700f5280101cefe00fafe00f4ad45da00fe1f00fe0efefd09fee3a59057e70f1ed4203d0d0a4a00fd1c939d0fc001c068001db2fc00cffe00dde9a49400fe3500fe1afdfb17fe09420f02b4065df8d1d1ccd81f077f08055f00eb09bef303fb7ce9291ffe0018f6585700fe9a00fe89f8f91efd0114170034061cf9f6e7fcf91d5c59020183137495f4fc55fec379fb04fe0b01f50b4800ddf600fdfcf1f5b2fc07030801070b0beefd94fefe34f41903020e5a01b8fee9e5feebb9fe03dc8a00eb020f0b00f80515feebd3fcedf9020496000e1c58fe13fefe14fe06120200e00042fe168ffefbd0c00a432c00b400033c00fb1600feedeefeeafe0201fe00071600fe00fefe00fe03965b00fd0055fe01e7fef56b12fe1e02029608038300d02300feede7feddfe1d01fe00046800fe00fdfe00fe04affb00fe007cfe00fefbd7b900febc00fa56b01355aa7b1e08f4d7ebfee8fe9306fe00016300fa00f6fe00fe18ccfe00fe0032fe00fecd15ee00fe4f00fdf800879dfe0f12c408a0c5daf5fef923fe01000800f10038fe00fe94d4fe00fe1318fe00fe4e00f500f82d00feda12c5e3fb0710fd00589c07fdf2feb2f5f0020000700006fe00fee1f4fe00febc04fe00fe4600f500ab5500feaea3fbc4fe2500fe090c4900fd0afefb05fe0300b40e0000fd02aaf5fefe00fef900fe00f90b00fb00057d00fedadbfeeffeb900fe0600f034"},{"query_id":242,"segment_index":10,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"509aa9ac756e18f9","rgb_hex":"07d005000905040213fea5ecfefefdd6f9fd0500fd0a00e601010305fc00e7fe02fefdfcef01fe13007703fd0706fed70004450b00c9fe0bfdfef9fef7fdef103b7f00005b00000301f900fcfe03fefefee507fe0200f4016d034ffe0aeafee40300fbe504fdfeedf8f9fe3a18fc02002d0a000308019701fefe38fefefef60efe0100f702010262fe00e6fe4efd00f40609eafaec82f9fe0386fd0001c90100085301096afed5c9fefcfee88cfe0000f6020001d4fa00d2fe05af20f9da00fcbaef06fbfd00d1fb0006ec11006ac70101fbfe01fdfe48fbd8b4ea000d5c010300f6e200e3fe0214d4eda517fe9e54f4fdf300fab60446939e00c6fd0304fefe00fdfe05aec7ec2800f40201db03fea801f1f52d06f5e61ea3fef35bfe8d4c2ff4041c6b1bf905cefe0531fefa00f3fe001abeee0000fe0000fe11fed08dfd48bc016ad505ccfefca7fefa057f160200250dfb11edfe0bf6fddc2057fe0300c9c20000fe0100fea4feeef8fe07f40503790122ebf9aafdfc05b016000009120054fcfe68fcf567ce0cfd0c00da5c0000fa2805fefdfef1fefe03f1030020000232f65deefe42ed100504077f00d6fe6ed1fdd3c5eb08dd7b00eb320110467f0ea5fefcb6fefc6fe2030100000101ef3de2fed2fa11941202e900bdfe18ebfefceb751da54d05e71b065504e50f01feedb8fef8fba3027100000100f30cd3fde0fe13fddb00fb00e2fe0af6fef2301efc990e63e9543e96099d0600fdaa63fddffea703fe00021b00fa00c1fe53fe1cfefd01fe02ecfa00fea6d62701fc0b00ceb3c4ad52b56f0308493566f0d2febd21fe00046800f400dbfe00fe48fefe00fe039af800fe073b6600fe0100efbc04458ffc1a03560016521fe2fef67afe52052202f60053fe00feb1f8fe00fe0533fd00fd0104ab00fd0100fd61c357f7f90f0deb001a8d02f8eefed2f3fe120546bb0018fe00fbe7f1fd00fe1604fe00fc0901d300fd0c01fe38fbd0ddfe0518f2140f9e02f53efdf116fe0600f7390001fe040afbfed200fe7200fe00e60f01f400ed3602fe87f7eaecfe0415f00007226f"},{"query_id":242,"segment_index":11,"text":"op=ANSWER","action":4,"outcome_name":"initial","is_terminal":true,"digest":"738119380be06fa2","rgb_hex":"5a000000020005e408fefefdfefefef1befd3400fa2b00e501000600680041fe00f7fef8dffefec16af4e8871bc3f24a0b04020fc996fdfefefefefefdddf866004c020023000001004200bcfe01fefefee7fefe7205fede0006f452008a840d06f1f7cdfefefefbfefdde7a5d5900000200000000000600e9fe7afefefefafefe5a00fddd0000e902004999004c04ad03fdf8fae4e6fc9309bf6e00011f00000006000056fdfbfbfefefef2fefe0d00f3ba0000f7000025ed0003a3ef6111feaf7117fc1f00e45400118300000e260000fcfd45fefefefedafefd00030a620000fc000057ef0000fcf972f5fee7fcfefd0300fc0e03a55114016be60202fef908fefefdfe9dfe87006100390000fe0000bfe52800fefe23fdfefcfcfe78f8d6fb0042de23d131a1f60426fe9612fefddcfa60fe0100f800131d00fe0406fb71f400f5fe08fdfefdfdfee5a3a1000200b91eee77d8fa08f1fc14ddfbe8e9635cf90000f80030b400fe4db0fe1dfe0428fe019bfef4fbfed79a40000000020000d0f3d137fbda01fdb96aed1c89c8000b890093a414fea6fdfe07fe0400fd0007edd9f4e2eef93b000600050000fd5c3b90fd5b08fe6b0ffd35ce7705850301af08aafe4ffefd57fe03008d00031fa1f792effe4b02a000050100fc844cfefefe29fd9309fbb3d92827dc002c7f00cefa5dfefbeefc041924000400abf75eeefeb908fd0a040300fd3f76fdfdfe1ffdfe0de6f0df3091e80018230089c825f1ebfdf908fb07028100dbb153f6fefc1cfc6f091300fc0324febefe09d8fe01079a8541b09b041b0800043f37c1e7fef65cfe5605ee01c82d9dfecdfd65ecae022700d90103fe1ffe1193fe0022b7b40500a54e0a050c00214c20f4fdfdcefef305db34d30d27fe07f2d745d3004401551901f418f72450fe006ef581cd00fddb001bc60141b912fde2fef0ecfe0d84af4c010afe0145f80c4500970406c006e7bef4403cfe0593fb62fa03f7fc00767b0847dd67fd29fef611fe010bf2090700fe0e00fe810701f12800fb4658edf48d47fe1764feb1eb04fafb007045004b00b2"}]},{"policy":"rotated_2902","family":"offline","key":[0,1,0,"bridge_hit"],"query_id":342,"title":"Disconnect the store","explanation":"The same bridge requires unavailable evidence. Abstaining is correct.","success":true,"actions":[1,1,1,0,2,1,1,5],"segments":[{"query_id":342,"segment_index":0,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"c5db68ebb1fe1c64","rgb_hex":"1ffeda02fefc9d0cd9fe0008fa0b0012cf050903e84800fe1c0dfd5cfe7afafe52fefd88ef014a06000100540000fe9916f6e56d009be2000adf00016af1085ee3c83f0cfe1720fe25fed6fdfe0afefb084e0012000006000c020cfdc0fcfdfe08003a2a0005bb0003d6fd16d9fec854fdfe04d2fe16f8d3fafd04fd9d002d000700001f0107579ffbf6fefcfefe3afe0000028a0d0cf9fe81fdfef79afef700c2fc0228a5fc0b01fe02001102070002e0134ff5fdfafcfefcfefe58fecd081b71c61dfefecafefef9befef200cabc000172fa0006fe0000230e0400f6f646fbfefef5fdfeb9f7bf42e522600300bd00fefedafefafbdc90e200717d000260f00015fe00016ba61f00fef961fefefec7f9fd06a51a1b1201b10102e00003ca00fe07f5c101e401183600234cd1001ffe0008b0e62500fefb17fefefe8df5fc000c01000000e3023afc02b8a810d83ff97000d107289703fb3abcdf17fe1104bdc12900fefb0efefefe58cffa000105000001bd06b1fe84f2bcdfd41afdd20efe91c5c469fe856cfe18f888028a343201f6fd16fdfefc2ce8fc000008000007bc13f4fef7fde7fe6a16fd4b29fa469aefe4fea1b1fe145def013f060c0403f8251cfefb0afdf80600151b0020f20cfafcfefbdafe0e29f2035b5411d6160ce70496fa0e06a1010d01031000fa4e00fefc2efefbf5011efb002bf600fad3feec46fe017cf8009b0b31f1024fbb05762f1e010c060c040a4500ec8300fefd4bfef9fe0c19fe0028fd00f903f9d200fe004cfd00f9099aec00f65b12af09bcfc1aeb0b497b6269f7b018fefaa6fef7fe2931fe000afc00dd00e3f500fe0242fe00fe2396f900fe1409e302f7d719f9fd80c6e4fdf7c5dbe5eea4ebeffd6a2cfe0002be00d60024fc00fe273dfe00fec097fe00fc0500e000d66e26fceff480b4db06cefd21b0b50eeb706e369505061c008b0010fe00febc94fe01fefb37fd01fb0700b5005e5862f4bafebf73fc04008e14139400a102198000ea0601316e0309fe3bf2f8fdfe01fefe03f204bf0100a700014cdef2e2fee6dbfd1601590c031ef2"},{"query_id":342,"segment_index":1,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"23045cc40d460dca","rgb_hex":"bffedbbdf8fefa00f5fd00092f2c0000f7000205c5f500fefb02feeefeb8defe0cecfe14a4066b09001000090100f72ce7d4f5d500ce55000a06030001fd0257ec96fa02fefc04fec9fef6d8fe025ffe0003030700002501000f2fd9a1fcfcfe08005401000405010244fe12f5febafcf9fed980fe68f7f379fe011df7000100010100548e00d4f8c2fafefdfefeecfe0000020c090ef7feacfefef9fdfef527b5fd0333c88c27008110000003010200f1fb03fefedefefdfefee3f6fe56921a3a7123fefee8fefefcfbfeeb00ec820002657c0006bf000005060101d7fbfeecfefeeffef9ecef02e0b602df0200bb00fef9e6fef5fdf3e1d100e72b0007368a001dfc0001443e1b01fefcfdfefefeebfcd31a6200490300c70021c700935800fe03f58f0ad900bc1200682ab00033fe0013bc772f00fefccbfefefef2f9c50003000000008f01ebf708fe9527f944f60b00cf00d28801fe38eb8431fe000bca372b00fefb2bfefefef2dcd40000000000000f04fcfde2fef0faf39efc1f3bfe13f7e893fec3f4fd3bfe0c046e0a1a00fcfa08fefefde2f5fb0000010000040409fefcfefefefe92edfd02a4d00045b3fcfeeffefe37ecb7010e04010013d902cafefe5ffefe0200250000181e02fdfcfefefefe0dfcf900d508002d01030706fdee293ea8000003000000ca0200fefe5afefed00aac8000136200e9e9fedbfdfe01fefd00e201082500300002e900c2075801004d000002570600fefe18fefefdbaddfe0007f8005318ca3079fe00fbfe00fb09c40d00f50003d100f5fe91fe00fa0d00cb9a1803fefe0afefefef6f4fe0000fe000101123300fe04dffe0bfda4f92400fe00009900f9cdcafefefef328fec04e17cdfe01fefedafceefe0000fc000001005100fe6248fe5ffdfefea600fd000018006907eafef7fee6f1fe039e5c08f10029fe08f9dff33400f900000400c400faef19fecefcfefdc71dfb000001000100f9dccafef4fbfe0e053503100000ec007ae026fd01e21601aa00e32836fd9ffeb8f2fed98ac2bb020000070000fe42e3fef6fefeb38e0c180200ca"},{"query_id":342,"segment_index":2,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"d74563a03044827a","rgb_hex":"e7fea8daecfdf303f7f800182e1100009a000302a3ee00fefb18fef6febae8fe04ddfe0962398707003300010100a31ceebae6a800d624001a07000004db015de674f52bfefc20fee7fef6e5fe0131fe00002b0a0000440500175e4491fbfdfe03006300000a0800057af811f5fea7f9fefedbd6feabcaf297fb010bfa00000b02010061cf00d3fb39f9fefefefefdfe000004140014fbfcadfefef8fbfef22dddfc0b05b9a304013e28000032020300eefd00fdfe85fefcfefecafefe609511570c27fefae9fefefcf8fee600f05900004788000975000001400302d3f8fe8cfefed6fef4faf701f8cb04c301014d00fee7e8fefdfdeffccf00dc1500001f87002bf700041fba2c03fef9fefefefee5fcb16e99007d06006800366700729b00fe1ff98d4ade0078080009169d004afe003d8dd54901fef9eafefefef6f89c0007000000001b01f2e204fde822ede0f80f04de006e5e02ef1ddd8b44fe0723ac853f00fef65cfefefefadbb40000000000010003fdf9d3fefdf9dcf8fc2128fe2eb9dda6fd9de7fe4afd770c55192100eff413fefefdf6f6f900000100000c0007fefbfdfefefe50fefd0269c40102aafcfee6fcfe3fc7f9020c06010002b3058afefeb5fefe09013000002f0201fdfcfefdfefe06fef800890500010004020cfbfd2b19f7000003000000a20400fefeb5fefee816c120001f1000e2f7feb1fefe00fefd0076011101002f0005de03e702e2010032000000370800fefe50fefefdd9e9fe0009e1003571c115f9fe00fdfe02c205d90000f10008bc01fbfeb8fe00f206004e7c1a02fefe25fefefdfaf9fe0000fc0000150e181afe05e0fe1ad78cfb0200fd00027801fcdcd3fefefee13dfcb2471ee6fe04fefeb9fdf6fe0000fc000027002b01fe7a23fea1c9fefe2301fb00000e01870ce9fdfbfec6effe018a8717ef0165fe02faeeb11b00fb000072009c04faf505feec88fefd593af6060000040200f8b0e3fee2fafe0b02c2040e0000f50079ee06fc00f50a00fc00d19839fe21fee23afede43e692140000300000fd12eefee6fefebd5f4a2f0200d3"},{"query_id":342,"segment_index":3,"text":"op=SAVE","action":0,"outcome_name":"saved","is_terminal":false,"digest":"005302e06c9e4ca8","rgb_hex":"f0fdb0fef6a6f94682890998590a1b0338000015020c73f7fef4fefefefd99fc0e06c0009f0622cc00d9010488002634fefb09eb7a0404012b08006318221003cc0524ecf0feddfefef9fea9f71f00a10001030092009c3501e428b0bef0fce839ae000001040400bfb216d58afe596efedcfef8fefe6cfe425541005800000400d90041f902fcb5f5fdf3fefbfefdf80003000600defc13fefefefcc7fe69e8f4dffc05ef450123002000007700f10797fe13fefafbfed1fefbd1fcde3b0d110e01cdfe33fefefefed6fe710afb0351002d2d005c00040100d700f3e296fe93fefdf3fe71fdf21de0171c0700040000fe9cfdfefdfedffe6c00f5000301033500950406410bfa18f6fe94fefafefd81fe0d81eb065a010d07002b02009f1d0afee0fcc2eeb60091000001016400a79706f56cfb9fe9fea3fdfefde244fe05019d010100282200d3c002f6e4bde2fcfe9b72dc00200e011302d41497f64df8a4ede1c1fe8eeafde3686ced040047170000a91c00f3fe17f4fefab4fcfe036bfe0c11c2301330e9b489f9b4ea48c3e324e9898cf9c24cbedb27001e6e0000f41400fbfe62f3fefe2ffbfe0104fc00008e9f26b0fcf14ac8fc6a05b74901352130a0c4aab7f89b1a53e50000fc1801f6fec99bfefe05fafe0000de00000f300001fae61243fc0900a004000937270aeefae4fefdcdc7f90202f80400bffdaa08fefd01fdfd0000b10300106b0002fee0121cf70200ce03000c2d4607fdfe99fefeedfafa6901d4120020ae2100fefd00fdfd1203c47d0014ea000efede2ffefecb00e2220052d6930bfcfe3dfefee3fcfbd201185500003c0500f6fb05fcfdaa5eeef10027f70018f79b65f9fe93c0febf04a5fac50cf9fe08fdfe58f8eae20100af00009e0000b5ee53edfefaccfdfe12b3dc001055090f48f24251fe5b23fe4dcd1cdbfe0570fe0daf95a30300f90000eb0004b3e7df4efefe90fefe4cf4c3080b0100010466022afe588ffe95a1c0b1980501e0030359953c01fe0300fe0115cbb9f90efefe0efefe47fa2d1c03000200003e0081fe37fcfeeffbf9e9ed00e7"},{"query_id":342,"segment_index":4,"text":"op=INSPECT_1","action":2,"outcome_name":"missing_edge","is_terminal":false,"digest":"b406d46473bfbe0d","rgb_hex":"f4fefefaedc6f10800f70131e605fe0027f5004a0001fc00fefeb8fefefef8f4fe3300953900702e0092027e1504fe03ecf66fd004007700037605fe0433fe00860108fa00fefe9afefefef9b0fe00003f00000009000c49df78dafe45f9fe481a00002200018802fc346cfe03f14033fd00fefe29fefefebe29fe000027000000240000fafde4fcfef8fbfec0f0edbe090006d002f6e3cafea8f9f496fd00fdfc06feeff9690cfe0000290000008a0302fefefafefefeeefed2437d50060096f209e7fdfbfbf3fef098fe0691fb00d0626c1902fb000059000000dc590afefefdfefefe88feaf04070209000e100058fefe33fdfe8585fe1508ef0220101e1000ec0002b5041e22f9bc3bfefefefefefe05f792000200120001b6009bd101c2fbfe014bfd52029c1b0500382800cc2a04f559ccbff9f7aefefbfaf2f5fb00751e000100760000fe08dff970fd32fcd44cf5960157fb0500c0aa00a8eb0ce7bff3edeefcc6fbe4cd7da397003d07000a00ee0501fea0f5f9f4fe02fefa00feae1a5dfe2300fdd00091fc059daafaed47fdc1a7e1693c6737022b03044300fd3606fec4f8fcfbfe00fcfe00f056032c132702fef40045f61e0f50fd6201fe3b09e02a6232582ea11b5ea502fe9118fea3f9f4e9fe00eafd008e30010200fb0001d3000edf26000ffb0500fe5100c33ede85a4fcc5acf38765fd1918fe23d96f78fc00e9fd006b600e0b01fd0000fe0235c8370014fc0200fd4000c6c0fc46d1fea9fafea7acf40c0ede00250529f200f0fb00f7ce994d03fe0200fe041dfbfcfe3bfc0f00fcd10060d0fe19fafea9fcfeb0da5e0803020005011b6c00fdf002fef7efee1bfe0700f9011383c5fdadfefe02f3e50004b8fd01e6fe8efcfeed99040e02000100002a1406fef86cfefdfefddefd03016c00010504f46dfdfef6fecf00002cdc0058fe9ff4fefc7e04c1000003000144255efdf6f4fefefefafdfc031003000000002844f2fefdfef9f2fc00040008fe92befefee008fd04004300051a48e2e9f9f9fdfefedcfde6013200000000000277d9f8fefefefefe023eb900"},{"query_id":342,"segment_index":5,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"b8d49d2b87ae3f88","rgb_hex":"e1fdfd003e86000500ea245ffe2cfefa05fe0f000001060003dcf1dbfefefefeaafefe00320a040000fb0000fe25fea80012ba000000710015fe12fefe45fe5c110400790000fc26adfefefefefefef3010106000000830000fefae3fefefe0f0000032f0009fe13fefefdfe9afd3100fd0000fe008ffefefef4fefe0f300100000000030001fefec5fefefdb0fefb000a000cfe2afcfefefee3fedf00fe0000f40032ecdffe36fefe00f1010000000002056dfefefcfefefbe4f9d90005e100fe4af3fefefedbfee800fd00007600130838fe01fefe00fe07000700060119fbeafefefefef9d0b8300007c70000fa1cfefef0eafee602ee02000c0019000dfe00fefe02fe1c02dc002a0358fe5efefee8f9fda8390f000e0b000dee7203e4f3a8cc94037133020900290005fa02fbfe28fe3b7dfc00b71344fe05fdfe26b5fe200305035b0036ef75f531effa0651a70815c70ead3745ac02f0899efcd3fe54d8fe019b524fc300f6fe003bfe06033413d200ebfe02fe7eadfc00eb37390e25c6fef9a2fe0e87f50bf682fa7372fe0410de440a01f0e1006ffe0203ee95f000fdfe00fef011fd00f71801f800fe50729efe5a53fc00a82a81b702fe0800f2120003e541009cfe070afe9ff23afdfe00fef700f400df0300fe00f1fd07fd66eb0aed00340003d900fc1700fe02001ecbda01f7fe1249fee9dbc5f5fe00faea00af00661200fe00dbfe07fdcfa94500fb120000f500e95b00fe0015c38efd01fdfe35d3feccbcefc4fd0078ba008500045100fe38d3fe1afefc5b7d00ef9a00fef401796325fe00e4e52ffe17fefe27fdfec25e6c539e002bcb002c0003a700fef596fe8efdfe0fa7006cb800fcfe00feb8fdfc00fcea14fe29fefe47fefe5f1a0049220006c0001b1d1ff300fefe89fefaeefe03760100c700cffe00fefef39300feb716f869fef9adfe53531b0010010010d70066baecf305fefe35fefed8fc053c0300e00003fe00fefbf1fd00fe000c2dc9fe07edfe02d204000c00000bbf30adfafef509fefd03fcfa5a55096c0400e20300fe08fbfde1fe00fe2100fe00"},{"query_id":342,"segment_index":6,"text":"op=INSPECT_0","action":1,"outcome_name":"missing_edge","is_terminal":false,"digest":"a347de604d65f1a5","rgb_hex":"10fc0700ef36021e29fe2cc1feeafcf9f4fd0e02fd0b00ec01000d00f60016fe00fbfef0fe17fef500f312f10b01fe4a00d6c81007f0fe04fbfe92fcfef1eb30295600003e00000b00fb00a4fe01fefef9fc1ffec400fe1c6e0c1cfe00bae92c0c07fef807fdfe6df3fef12b41e800004e02003d1000f313f3fe58fefefdfc09fe7400fe50090950fc00beca01fd00b7482df2fec678fee902c2c60000b00000a44400d2edfeeaf8fecbfeda13fe0600fc680503edf600c5ef00b400d5a000fefbf608fee000ef5300009a0000f67c00b8fefe12fefe03fd6905c90009594a3201fef300f2ed001e1cc14d35fe07fdfefed300fe03010b090b00f9f101f3fefe06fefe00f5210910008c0032f701fef000fcea030bbfda06b6fe2cf5fe05f8c1fe000a32009a00ecf700fdfefd34fefe00db14090000f5000bfe01fefa19febe500286e901d6fe75dffe5724b61204003200d300e7fb00fefde8f9fcfe093224050000df000ffe0dfefcbbfeb6e0094dd50045fe6458fe7d01840e00008e0c0005f6f003fef24efecffd45156a050100170123d7b2fef9fcfecce605569e000feca504fbe200a20600005dcd00fafeb20cfeb074fc71f1e12ad40f0802000e1f02f4fe9efefefed703f404002832e100f7f500c80306000afd00f0fe93b6fefe954b70d99390eb27311300810a00f7fc5afefcfe9803fe00024c01fc00f3fb00f8015c1d00fe00ebfe90d8fefd0307faca07e2f3b2ab3007450100ddc713f5eefead05fe001cee00fe00e9fe00fe0056c000fe01c8fe1afbfefd0700fc1e006fcaf4d90df53f00040d261bdee8fed44bfe0254f800fe00ecfe00fe0146f600fe0114fe00fef3eb5700fe0e00c1fe000911fe1200cd000a3634f7fefcdcfe63759401fe004cfe00fe0432fe00fe0201fe00fdc065e500fe2200fafc050ffe930100fe000fc50efed7fefce5feb9040bfe0007fe00f91499fc00fe1100fe00fdcd1ffc00fea100fdf55c75fde6000ae1010ff325fe1bfefe01fe49006ede0000fe070b94fee800fe9200fe02f8560efe00f8de07fef691c6fce30004960000d32d"},{"query_id":342,"segment_index":7,"text":"op=ABSTAIN","action":5,"outcome_name":"initial","is_terminal":true,"digest":"7211a9c90bc4c83d","rgb_hex":"0074000000087901fdfeadfefeec94cfba95ed17fef232fe012800003900018402efcdfefa7dfefcd510fefe01fbfeed000010f301fefecffefef5e478ca01486dd38364fe010d00001a0001c700fefdfefef7fffeb5f8f3f5006efc01001847fb0cfefefdfefefcf105bf0000ce001af1fa037f34000600036e00fefefefefbfffe1ffe2b0e00008e00000e01000065fefefefdfeed006d000023001ae78046bef7000500450d00fefafefefdfff60bfe0000000020000099000d04ebfc07fed6feeb002a000001005fac4fecfafe1b12b5960142fe61fefef4fe2321f60000000022001ef300dad9fcfec1fefefafe001800000000f00d27fefcfecabbfe6701dcfe16fdfed8fe014c29001000006500f9fe06fefefefae4feef90fe897ce8010000fd0111fef6feeaf6fe0b18eded05e6fc75ef00ba0200c30005f500fefea8fefdfebcadfe0d0cfe21006f0d0200fd0200fedffcd3fefe01efeb3b3e39ed203902780000e8003dfe00fefefbfedafe1302fe0000fe0100077301008a8300feb829a6f7fe00fcfa05b735e41a1b5a090300b100a3fe09fefdfdfe30fe0100fe0000e6010001ec0e00fcfb00eefe6f2185fd00f9fe01fcbef4610bf800022506099af5b7fefefdfe34fe0000fc0000c1041f01fdb400fefe00e4fed186fefe0a6ffe0bfcfcf8c004fe0002a9001f42c1ecf5fef9e3baf20000940002b320bb0cfefb00fcfb00d6fef14ffefe2c0dfe98eafefbf802fe0c00c100140c18e50efefb23fe5f1050121308b6cac8e8fded01ece70075fdb2a2fefe4f0dfe070005effd00f9e200a30300020cf900fcfd0ffe8c98f503f121dcfe3afdf7501710360003ca09d8fdfeee77fe090005010000dffe008875000112f500cdfe0cfedff2f209fe6445fe05fdc101ca00020000ba00d1fefefef3fe3f005f000000435800b1fb000d9efa003cfe156dfdfeab06fe3108fe06f62b00e100010000de00f5fef9fefefedf14e9000000013200fdf6fc37f6fe0412fe3601fefd050dfe3400fa35360c08e8000b1400f900effe75fefefef23cfe000000000400f5806dfeb2fe"}]},{"policy":"rotated_2902","family":"memory","key":[501000,1,0,0,"clean"],"query_id":257,"title":"Use a clean reply","explanation":"The read supplies usable evidence. The controller advances and answers.","success":true,"actions":[1,1,1,1,1,1,6,1,4],"segments":[{"query_id":257,"segment_index":0,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"11010fa1d55ad092","rgb_hex":"21fe5902fefe3808fcef0036cc02020cd5050f026fab00efda0efbf5fed1fbfe80fafe8b9800ae01000a000a0000fc170cfef01700ef29003664000583f011aaee518d0af4ac3bfee0fef9fefe2aeffa0503001500001400010206f85dfefefe0100a1010017400018f2fd61fafe8e95fee414f2fba8fef5fdfe1de94e00010004000032000365abf4ecfefdfefeb6fe00000a280049fefeedfefef6c5fe6201f3c60e7fc6fe0a0dfc00000000040002e91567f8fef5fbfefafefeadfedc3c19213767fefef9fefefcd8fe5400f50600044cfd003dfd000103010600fafa67fefefef2fcfe71f5f362f81ed60500ee00fefef5fefdfdebd74600c80100081bfb0088fe000f281f5400fefc8ffefefecde1fd015630183000f00300f90000da00fe0ff7db0183003801007310f20099fe0085ab598f00fefd25fefefeb2a2f8000000000100f91511fe028fbe02fc22f8a000a500381c00fe15eaf479fe0357dc1f9400fefd10fefefd9a23da000001000001ed75b9fee4f4b9b9fb0af9fd03fe4ac4bb22fe8cbafe6ffe5020c9026d01cdfd12fefef8794ddd000001000011e9d8fcfefefec9fed507f5d211ed2e41dfcdfee5dffe59dfe9057900080200ee171bfef531f0bc250003640056facafefafefe65fe270a9409560405cf0200d602c9fc42278f011700000600de2d00fefa9afeebfe0006fe0066fb1bfe69fefa03fe0225b100cd000efb0004bf022635ba0506030e01001600515200fefdbdfef4fe1007fe0048fe00fe00fef000fe0011ea00fe004ffd00c084088205fcfe1bfe0a3f052066557d2cfdfde9fefafea21bfe000bfd00f600f9fa00fe0012fd00fe016efe00fc2e03e300fefd08fefe63fcaffe3a94f89cf9e0fdfbfef630fe0001a000dd001bfb00fe091dfe00fe50a7fe00fd0b00eb00fbeb05fefee8f990e200a3fe02dfdb4afd3ffb693f44020900490002fd00fe5298fe00fefb7ffe00fe0800d700a3c610fef8fdfc4efd0000e8002dab00f500ead900fe02003d140400f75f7fd2fefe01fefe20fb0ff90000d800007c95fcf8fefcc5fe0800d40000983f"},{"query_id":257,"segment_index":1,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"61a2e9921bd9a771","rgb_hex":"bffe566dfafdb301e7d80017296a0c00fb550701d6ee00e9fd00eafdfe4af6fe2cd2fe9e2303f2000057000f0000f107c2dded3d00d903001f030a1119fe74d7b5b8f800effa01f9ecfec8f2fe0c45fe0b00009000009200000441c410fef9fe0100c0000018010326d8feb3fefecafc9fda9847ec6efec1b8fe0b21f8010000340000cb2d0080f5aa76fefcfefef0fe000018020f4bfefeeefefef7fdfb4905788201cf79bed908b014000000260100fcf002f9fecfcbfefef8fcfbfe49d48a0d655efefeeffefef7fcfc3100d604001845af004bec00030b001a017afdfcdcfefee6e1fbf05814f9da03f93300bf00fefbc0fef8f1f7bd1c00d90200284bc000cdfe001e9f0a6402fefcfafefefedf99aa240600cc0a00f91a07c1005c0d00fe08919f0d3000be0200b375df00effe00acf31f4b01fef98efefefeea8457000000020000f350dff66afe102efe08e10e034100e74d00feb9f997f4fe007ef80c1e00fede0dfefdf8ed404600000000000286a5fdfcfdfe57f6fc14eaa042fc05fdeb3ffef9fcfcf5fe0237e1020800fda501fefdeae3b7cf00000100002d32d5fefcfefeecfeb963e80eb24000ca30f8fefefefdedfe2d0953000000241300f5fef088fdf501011f00009d75a1fefbfefef9fe0adf6c00e30000b800003305fea0c0c21b0203000000010b000cfefcadfefebc359b7700929308fdddfed9e7fe00fb9800f2000ca900190207d501f91709010019000008020207fefe6dfefefdf5cefe0042f500e30be52e22fe00f7e100fe00d75400f70020d300fefe74fe00f40100ee0f1333fbfe4bfefefefeecfe0004fb0016001f3200fe00eafc02fe21fb8500fe0016ca00fee8b0fefefef32cfe3e7490aefe0bfefed6fedafe0400e8000400005100f90caefe14fef7fee406fe00036000f319d8fef4fec590fe00e3c20efb0294fe08feafb39800ba00000000c500c8a29bfe60fefefde96bfe00000d002f02f2f4befeccc3fe00003c007d0001f500dea606fe006018015000e14d0cf8f8fe5dfefee6b5e8f6000007000000fd87defed0fdfe07031d000001e1"},{"query_id":257,"segment_index":2,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"8244860e86423afa","rgb_hex":"c3fe10ccfdfde800fbc5005705100a00f71d0c04b5fd00f3fe03f7fcfe3cc9fe0a8dfe5b3a01f90300d600040200f302e3f4e58f00f704008a00001e04fc33d4e95ffe01ebfe09fceffedbc3fe070efe040000990000da00001230c80cfefdf80300e900007e00005c87fe81fefe64fef7b1ebb9f298fee360fe0f04df000000270100dd8900baf8b582fefdfdfef9fe00006e0201a1fcfee6fefedafefe1620dd7f04b5b88152153702010000190300fcfc07fbfee2d7fefef4f6fbfe42d36a1424adfefeedfefee0fdfe0c00f703000f7989009ca8000703001303c9fcfefafefef6e5f8ea5e05eece01f42700ba00fefbbefefcdaf5f10700f301001b73b300effd00424b045f03fefafefefefef88f991909005c0e00e21b0cbf00a22300fe116080201500d701009a96e100f9fe00d6d6104e01fef1d6fffdfefb6955000000000000ac6ce6f476fe492afe2bd906032f00e15000fed1fb60f9fe00a4e7081e00fec526fefbfdfb2c5200000000000012c9fdfbfdfecef4fd8bd78d6ffa04f8f36dfefcfdfbf9fe013cb0020500fd8104fefdf9f7ade000000000000e05e6fef9fefefcfee1ebce0de21c007d29fbfefefefdf2fd5706230100002a0b00f8fefbadfefb0102120000481babfef7fefefdfe21fc4600f700006f0000030cfebcd3cf63000102000001050008fefe9ffefeb4588f4f003f5105fbd2fee8f7fe01fe9000fb0005700006000cc200fd2c4200006b00000b000102fefe32fefefbfcdafe0017f400ad0ed03346fe00fcec01fe00bd3200d90020a900fefe5bfe00fd0000f403060ffcfe0ffefefcfef7fe0001fd000401072100fe01effe0afe3cfb5c00fd000d7e00fef196fefefef70efe0f2539a3fe01fefe8efef6fe0700fa000001002200f51a92fe51fefdfec709fd00011800e717d3fefdfee0e4fe00887107f800d0fe01fef0c5cc00f40000080062007eab57fec4fefefec2bbfe000002000a01f6eaecfee4f6fe000087002f0001fb00f9f109fe00dc0c00da007b8001f2e5feb2f9fefa53fcf6000001010000fe25eefedafefe220d2a010000c0"},{"query_id":257,"segment_index":3,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"a6dcd5787fb18a54","rgb_hex":"c8fe0bccfdfce500fbc70070070d1100ee220a03a9fc00f0fe07f6fcfe3ad0fe0a8afe5b3101fa0300e000030300f502e1efdd8600f70400a700002e05fb39cee450fd02e2fe12fbf1fedacdfe080dfe060000a10000dc01001442cb0bfefef50200ec00009e01007593fe82fefe51fefa97e8d3eda0fee26dfe1604d50100002e0100d99800b0faba7efefefdfefbfe00008f0301b4fcfee4fefecbfefe0f1de56d04aeb88b3f1e3701010000200300fbfc07f9fee8d1fefef4f4fcfe35c6641e1dbcfefeeafefed1fcfe0800f702000b7f8e00b4a5000d03001903c1fbfefafdfef9dcf8f26504eed401ec29009400fefcb5fefdcaf3f60500f00100117fb400f4fd005f46056c03fef7fefefefefb75992c0a00531400c5230c9c009b2600fe1f4c722e1000c901006da6e100fbfe00e2d2145301feebdafefcfefd53520000000001006a87e6e981fe5c28fe50d105052a00d45200fddafb55fbfe00b5e50b1d00feb02bfef8fdfd244e00000000000106d9fdf7fdfedcf2fdc3c78d8df904f4f46efefdfdfbfafe0347ad030500fd6304fefbfaf8a9df00000000001002ecfef4fefefdfed6f7b60ced12006a2afbfefefefdf4fd730724020000270700f6fdfbb3fefb02021300004e0fb3fef3fefefefe1afd3100fa00006300000214feccd4ce83000103000001030007fefea3fefeb973974400413d05faccfee6f9fe01fe7b00fc00056c00070014be00fe2b66000073000009000102fefe36fefefbfde1fe0018f200a610c52e5dfe00fde901fe00c13100da002ea300fefe41fe00fe0000f003050cfcfe11fefefcfef9fe0001fd000301051e00fe01effe0bfe3dfb5600fd00127300fef072fefefef50ffe0f1c2badfe01fefe8dfef8fe0800f9000002001e00f11c8cfe5afefdfebc0dfd00021300e816befefdfed9eafe0073560af600dcfe01fef4c4cc00f500000c005a016daf4efecafdfefeb3cffd000001000901f3e1f0fedef9fe0000b900280002fb00faf50bfe00e60800e500778a01f3ddfeb7f5fefa48fdf5000001010000fe16f0fecefefe260f43010000be"},{"query_id":257,"segment_index":4,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"0545f4f79ff54115","rgb_hex":"effe09e0f4bfbf07d0b900d83f0fd802734e04000d9d0054f68cfafdfee2fcfe1be1fc0d1801e10000f700024300dc06dbe01f4800700800db0e00f623c3c158b104af1c0ffa8cfafdfefefdfe7025fa0100010d0000dc0300c6c8b151fefeab01002c0000bc1500fccbf6f5ecfe09c9fd01d5f2c4fafcfef4fde204aa00000000000086d200fafec4f5fefef2fefee80000983d00fdfdfcfefefe6de0fe0034e6149759fbf31ef11405020001000100c4fe02fefef0fdfdfee999fec4167e0bae0afbfefdfdfefea3d2fe0001e8000702e7e700fd2600260003000275a4fed0fefefafee2fe8f00fc15039002040300fefcf0fefeb5b6f90000ac000102bcdd00fee100cb052b0f07fd6dfefefefef9f62fd73d00bf01003402940403d80918fcae4b474504002a00010aa2e000fefd00fc4d702d05fe4af9fef4fefbd30d0807000100031213fd3e6efe4cc1e6ecf60d0436021c2b08d4b0f3a7fdfe0cf79e433d03fe2698feacf9fb3d0c000200000029017efebcf7feecf783fcf00ae9f76744f6bef6f4f1fdf8fe6ccf79102d00de2115fea0eaf85b7f0002020008c500e4fed4fefefefd07fedd01f24c041230f9f9fcfbfec3ecf52529060300040602b6c3ecd4ecef211b5b0006f004e4fee5fef2fef900fe3300f10307060219000cf5fc295ff30105040000000b0002effae0fefeefc1f0321de10d4cf8c3f81ffee000fe3800e702970704950014ca00e514e3000534000000070002fcfe9ffefefdfdfdfc0f82ae0243183a00d7da00fd7307f91efd040efb00576900f4fdc1fe0af2030060460109f6fe55fefefdfefefe2606f100000401000c8100f4e080fce3fe1753fe00531900f27ab5fdfefef62bfbaa051ac9fc07fefeb7fefefe3c00ef00000c000001212188fef7fcfefe96f2fd001d010033029ce9fdfec6f8fe03103539df00a9fe04fefec1bf00f70000370005040ee41efefef4fefec2fefa020900000100aa0ef4fea5fdfe0e00f7010a0004fe00d7fd27fc00fa0a00f700175d02fd43fefec2fefea0feb3070200020000e400f9fe58fefe8f1ff21f0003c0"},{"query_id":257,"segment_index":5,"text":"op=INSPECT_0","action":1,"outcome_name":"missing_edge","is_terminal":false,"digest":"7e21e1ac137e24a3","rgb_hex":"d0fe0cb38dfad101f7e701a14b664901d24107008ae400e3fa0ef4f9fe32ebfe05cafe2d3a08f90300f500011900f608ca30dc6c00f61600cd120c7c1ef35f918432e402aff61ef6eafecef1fe0a38fe070004af0000f104005b8da81cfefece0200f00000c81704b2d0fd8ff8fe29e6f34188d6caadfdd8d4fe301af2050000540100e5b400d4fb838dfefef0fefefa0000b63f0cd0fdfedbfefe8ceafe0409d4380ebab3e78f58930f0f0000510200fafc00f4fedcb5fcfec7c6fef728be38b840d1fefeddfefe8ed2fe0300e801000f90e700e8d200590200440115f7fea4f9fefb9feefe2602fd8903dd31012700fefaa7fefc8e9ae90200d00100129fee00fcfd00cf2403a901f5e7fdfef8fefe227bf60500de14006d5849180cac0f04fd222e1b2508008c010060bdf601fdfe00f8880b7f00febcc2fee2fefe165851000004030110def932e8fd2771f490a101051500b33804fcdafdcbfdfe02eaa4063400fe5821febdfdfe0a750c000000010a00f8fe36fefe8ef3caec582bd0bc0cede4bafefbfdfefcfe17ad5e010e009d2804fedefbfe65f307000300024900fafe1cfefeeffe1ffd3604fc02039729fcfefefefef8fcb92e17000000010200adf2fcf3fbfdae0b5402009301defe26fefaf6fe01fe0800fe0003c20004057bfef4e5c5a8070200000000020002fafef2fefefdbbe6b801660a0cf118fe6ed3fe00fe2f00fe0049e3003d00769c00fe3982030214000000000001fcfecdfefefefefafe0025c1004901800619fe00fbce03fe01f8c900f500925700fefe05fe02f600008202000be9fe91fefefefefefe0403f4000000020500fb01cffd27fe87fee002fe00362100fea505fefefcde0afe07032d58fc10fefef3fefefe2600e5000000000700cd1f36feaefefefef751fd010503009c040ffdfefec0fcfe000f6706e201defe10fefedde700dc0000020026003dc314feebfcfefef8f3fc160000000100505df7fed9fefe0701fa00110008fe00fdfe1cfe01ce050083004b1801f985fedcf7fef9ecfee51d0000050000da03f7feccfefeb933df11000c87"},{"query_id":257,"segment_index":6,"text":"op=READ","action":6,"outcome_name":"moved","is_terminal":false,"digest":"04e7a92eea7ec170","rgb_hex":"807500f20411d503ea6a08feaf07f79b4bad3bd5edc0fbf7fcc55fe50c0000040000a02183fbe1fefefbfdfcfdd983f98c000bf52bf6e58efee417fd8b0d7f0c9d2935fb95fce42cd85b0000320100e27d9dfcfcfef5fefe78fdbe09c6020104e1ebf6fcfefefa7cfd46041b00830106fe1bf9fd18f8c602007a1100dcf1ecc3fefe0ffefe01f90e0339000e00012a00fbfefdfcedf72c020800070102f504f8fd33fdec0c13a43f00a9fde33bfefe00fefd0097011d0200fa0005f80088e74ffbf9e04f020300010002bf14edfe47fef1526f8dd1002cfecc01fefe00f4e2000800d60000fe0065fe02f9f9d4fb4cfea803090d00030c2a3ce5fbd1fef8cabba9e60246fc7e01fef9007879000000fc0002fe02fbfe3bfed9f8f300fecf00fe660007241d62e0e7cdfdefdfc1c3ca043bfa2302f9bc0028150b0000fe0033fe25fefeebfe2efed200fe2f00fa09064149910e63d0ccf3efc8d0ee9609a2c70805e58b002222350001fe00b3feacfefefcfe00fe2d00f800009002250a01f7041bd230cb65e4bdcacd1883b3030fe35401607f720319fe04f4fec9fed8fefe00fd0800a100001601dd060efe082dfe722a07f5f83afb36b8e20233a7280532bc561395fd40effed5fe32f8fd00f4020052003c0203fe0127fe2235fee9f5f5f9fd01fec84ffb01412f081c28bb352fecfc8df6fdc1fd0deaef008f02032a00f8020efe074cfe906ff6fde64ffdfe05c9fc1afe039b0800950171b638fbf193f4efddf03d64da052606352100fe2c33fe22c6f0d89827fee709fefc0176de020101de0100f70020f307fcecf0f9d9edef6f5ab25c0908ad6705f99f6bf260cb39d85a04fbce09fcf80968900a0005930000fc0008f501fdcef6fd7dfded815195890b29e1280b9ad88010e5c002c87713f25076ece8661b70220002d900a5fed006f302fec5fdfe35feef31a2dac20225ab200b16ef3f00ecc500bc9cafc669feb0a6f12091330002900454fdf4fefefefd99fefe16fef332eec6cd0131bf030103d31700f4b302c7c2fe5647fe3374fe0a7617020c020c84d2fbfefbfefe64d2"},{"query_id":257,"segment_index":7,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"a612613f7401a88b","rgb_hex":"00fe0000f605f901e5fe00fefe4efd0ae8ca0003ca0600c504111003fe0087fe09feeffcfe00fefa00d467fb0b00ff1602d30dfb00fafe00fefe04fe1cf84900eb01001e1203282903fe09f0fe3afee6fdf400fe7f00df47dc0415fe0208fe3fcd00fbfe00fefe02fe3afe0a00fe0000fe0000e8400cdfaef9eff0fe30feeb00fe1b008a6dba0187fe0142fe46ea01f1ea00fdfe24f991fe0504fe0001fe0000ee760806fbfe00fdfe00feab00f901035474f700fafe00a3fe233301fbbb00fcf8f3b3ecfe0333fe0006fe0000f56e0300fefe00fefe00fe930a8b00fc0443fe00fefe00eefa1d0301f92800fe4002d3fcfe03e5fb0139dd0400cee20200fefb00fefe00f9a5b23200fe001dfe00fefe00fa457b0100fa0100fe9e09fa56bb15e90c055701610627f40204fee100fefe00e2bbf30400fe0003fe00fefd0bfe00b20000f90000fee34ffef89c4b42ea002800b90f0cfe06d3fe9b25f0fe0415c6f10100fe0002fe06fef835fe00d10400ec0000fedc85fefcaa8e4bde000df700501dfe51f9fe3bfc89f8a401badb0100fe1408fec5fecfeafe00b20800b90000f7e43cfdfed8e42dec0003fe0047fe3dc1fafeaefe4a9dfd00a5c900062d3b111afdfe1cfefe36a90c050400024fd911fdfeb9f71cfa0100fe0013fe04bdfafde5f16e4bfc0065bf001501a61800fefc0efefefda00dfa00000e00db00f3fd1cfe18fe4f00fe0029fe01e4e0fcd200fe65e3046bf8002c08390e00fef502fefcfee10dfe0001cb00e90093fd00fe26fdfa00fe005cfe00fc6bf2bd00fea500fe4ffe0311f2210500efb101fef7fef648fe0002f500d80033fe00fe6df9fe00fe0c2afe00fd1044bc00fe1000fed9002728fe060111102500f6f0f4feadfe0e07d500ef0001fe00fed0e7fe00feaa17fe00f403008600fd0200fe741d4ffcfd0000bc00040037f30efef1f1fb7c7800e00000fe00f4e4e8fe00fefa05fe00eb07003f00da0200fe42c8e8fdfe01edfe02000003ce00fefd07fed513bada0200fe1602e8fefd00fefe00fe0a9a02004a000f0200fe95ecfbfefe19fcfe016cfb47"},{"query_id":257,"segment_index":8,"text":"op=ANSWER","action":4,"outcome_name":"initial","is_terminal":true,"digest":"922317c2272d588e","rgb_hex":"2100001c0100f5d8b9fefefefef3fe615dc82313faa120fc1b0006000000002d0019fefbeafefefefdf9fed6b0f89352e10000fdd8f7fefefefdf9fe8344472f16213c20b6060003000000009a018dfefefdfefefefbfefe0743ef0101000100fcfbfbfdfefef8fafe3435020e45001da20b021406000100019733effefefefefefeb8fdfe0001420000000000000101b6fefeb4f6fe0f0d00120b003c92000d30320002221052eefefefefefefefe34f1f5000010000000050000262c83e5fe27b2fb13010017030099a6003ecd700306fb260dfef9f7fefefefef22a0a730000070000004f0000d7e5eafdfefefefe550026ae0000f07500d2f4d82231fe1a07feead5fefdfafa813a001c03002b100008ef4b12fbfeecfafefefefef9fafeed0005f97d00f9f9764d7ffe050afe675cfee1f43321cd00066e0063c800c9f8fc75e4fee5b3fefedffee991c4000300f4c200eefc123ff0fd0165fe0f90fd8ae6054de90019cc00c3f501fbf3fef748feb702feda23fc433807000d00000000d6fd0044e9d300aafe0385fd6ade17bbce0095c400e9e94dfe85fef803fe6400fe3c06811ea800008000005000eaeb811bd22a03bbfe01e7fe9ce367f57f00db2c00e22fd2fa53feef02fe3a01f90b461d0df90000f00001d100f2fbf0fefefe1361fe03e1feafd4c2fc4601e50200a50da8df31fec408fe3b0f9f12f60c0afe0003fc00046000f9f5fdfefdfefea1fe12cefec1ecd9fc5b02d4020041021b3328fd6cb3fba0f36b7dfe121efe0f0bd300120602f924fbfef8fefb85fe0000014ef77ae9d608c20c00150321084af376f4fbd9fe8cd9fe7ac9fd42211b01070001be01d2fef1fefaf7fe000301000000ccf606ce34032305200534f44af6f9e3fdeafcfe63f6cf4855000802000049007cfbf9fef7fefe00ad10000400301700efce8d9e2cbb1c1cfa228bfaedf3d7fce875fd5e3c95000301000009033bedfefeebfefe08fc5d001c000f0400fe1df9dc94fe3409f71111f865689cf9a315fd3d0ced0404020102006e2239fefed5fefe25fef6000f00360000fe0054fe12fe"}]},{"policy":"rotated_2902","family":"memory","key":[501000,1,0,0,"conflict"],"query_id":258,"title":"Face conflicting evidence","explanation":"The controller withholds an answer when evidence conflicts.","success":true,"actions":[1,1,1,1,1,1,6,1,5],"segments":[{"query_id":258,"segment_index":0,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"11010fa1d55ad092","rgb_hex":"21fe5902fefe3808fcef0036cc02020cd5050f026fab00efda0efbf5fed1fbfe80fafe8b9800ae01000a000a0000fc170cfef01700ef29003664000583f011aaee518d0af4ac3bfee0fef9fefe2aeffa0503001500001400010206f85dfefefe0100a1010017400018f2fd61fafe8e95fee414f2fba8fef5fdfe1de94e00010004000032000365abf4ecfefdfefeb6fe00000a280049fefeedfefef6c5fe6201f3c60e7fc6fe0a0dfc00000000040002e91567f8fef5fbfefafefeadfedc3c19213767fefef9fefefcd8fe5400f50600044cfd003dfd000103010600fafa67fefefef2fcfe71f5f362f81ed60500ee00fefef5fefdfdebd74600c80100081bfb0088fe000f281f5400fefc8ffefefecde1fd015630183000f00300f90000da00fe0ff7db0183003801007310f20099fe0085ab598f00fefd25fefefeb2a2f8000000000100f91511fe028fbe02fc22f8a000a500381c00fe15eaf479fe0357dc1f9400fefd10fefefd9a23da000001000001ed75b9fee4f4b9b9fb0af9fd03fe4ac4bb22fe8cbafe6ffe5020c9026d01cdfd12fefef8794ddd000001000011e9d8fcfefefec9fed507f5d211ed2e41dfcdfee5dffe59dfe9057900080200ee171bfef531f0bc250003640056facafefafefe65fe270a9409560405cf0200d602c9fc42278f011700000600de2d00fefa9afeebfe0006fe0066fb1bfe69fefa03fe0225b100cd000efb0004bf022635ba0506030e01001600515200fefdbdfef4fe1007fe0048fe00fe00fef000fe0011ea00fe004ffd00c084088205fcfe1bfe0a3f052066557d2cfdfde9fefafea21bfe000bfd00f600f9fa00fe0012fd00fe016efe00fc2e03e300fefd08fefe63fcaffe3a94f89cf9e0fdfbfef630fe0001a000dd001bfb00fe091dfe00fe50a7fe00fd0b00eb00fbeb05fefee8f990e200a3fe02dfdb4afd3ffb693f44020900490002fd00fe5298fe00fefb7ffe00fe0800d700a3c610fef8fdfc4efd0000e8002dab00f500ead900fe02003d140400f75f7fd2fefe01fefe20fb0ff90000d800007c95fcf8fefcc5fe0800d40000983f"},{"query_id":258,"segment_index":1,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"61a2e9921bd9a771","rgb_hex":"bffe566dfafdb301e7d80017296a0c00fb550701d6ee00e9fd00eafdfe4af6fe2cd2fe9e2303f2000057000f0000f107c2dded3d00d903001f030a1119fe74d7b5b8f800effa01f9ecfec8f2fe0c45fe0b00009000009200000441c410fef9fe0100c0000018010326d8feb3fefecafc9fda9847ec6efec1b8fe0b21f8010000340000cb2d0080f5aa76fefcfefef0fe000018020f4bfefeeefefef7fdfb4905788201cf79bed908b014000000260100fcf002f9fecfcbfefef8fcfbfe49d48a0d655efefeeffefef7fcfc3100d604001845af004bec00030b001a017afdfcdcfefee6e1fbf05814f9da03f93300bf00fefbc0fef8f1f7bd1c00d90200284bc000cdfe001e9f0a6402fefcfafefefedf99aa240600cc0a00f91a07c1005c0d00fe08919f0d3000be0200b375df00effe00acf31f4b01fef98efefefeea8457000000020000f350dff66afe102efe08e10e034100e74d00feb9f997f4fe007ef80c1e00fede0dfefdf8ed404600000000000286a5fdfcfdfe57f6fc14eaa042fc05fdeb3ffef9fcfcf5fe0237e1020800fda501fefdeae3b7cf00000100002d32d5fefcfefeecfeb963e80eb24000ca30f8fefefefdedfe2d0953000000241300f5fef088fdf501011f00009d75a1fefbfefef9fe0adf6c00e30000b800003305fea0c0c21b0203000000010b000cfefcadfefebc359b7700929308fdddfed9e7fe00fb9800f2000ca900190207d501f91709010019000008020207fefe6dfefefdf5cefe0042f500e30be52e22fe00f7e100fe00d75400f70020d300fefe74fe00f40100ee0f1333fbfe4bfefefefeecfe0004fb0016001f3200fe00eafc02fe21fb8500fe0016ca00fee8b0fefefef32cfe3e7490aefe0bfefed6fedafe0400e8000400005100f90caefe14fef7fee406fe00036000f319d8fef4fec590fe00e3c20efb0294fe08feafb39800ba00000000c500c8a29bfe60fefefde96bfe00000d002f02f2f4befeccc3fe00003c007d0001f500dea606fe006018015000e14d0cf8f8fe5dfefee6b5e8f6000007000000fd87defed0fdfe07031d000001e1"},{"query_id":258,"segment_index":2,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"8244860e86423afa","rgb_hex":"c3fe10ccfdfde800fbc5005705100a00f71d0c04b5fd00f3fe03f7fcfe3cc9fe0a8dfe5b3a01f90300d600040200f302e3f4e58f00f704008a00001e04fc33d4e95ffe01ebfe09fceffedbc3fe070efe040000990000da00001230c80cfefdf80300e900007e00005c87fe81fefe64fef7b1ebb9f298fee360fe0f04df000000270100dd8900baf8b582fefdfdfef9fe00006e0201a1fcfee6fefedafefe1620dd7f04b5b88152153702010000190300fcfc07fbfee2d7fefef4f6fbfe42d36a1424adfefeedfefee0fdfe0c00f703000f7989009ca8000703001303c9fcfefafefef6e5f8ea5e05eece01f42700ba00fefbbefefcdaf5f10700f301001b73b300effd00424b045f03fefafefefefef88f991909005c0e00e21b0cbf00a22300fe116080201500d701009a96e100f9fe00d6d6104e01fef1d6fffdfefb6955000000000000ac6ce6f476fe492afe2bd906032f00e15000fed1fb60f9fe00a4e7081e00fec526fefbfdfb2c5200000000000012c9fdfbfdfecef4fd8bd78d6ffa04f8f36dfefcfdfbf9fe013cb0020500fd8104fefdf9f7ade000000000000e05e6fef9fefefcfee1ebce0de21c007d29fbfefefefdf2fd5706230100002a0b00f8fefbadfefb0102120000481babfef7fefefdfe21fc4600f700006f0000030cfebcd3cf63000102000001050008fefe9ffefeb4588f4f003f5105fbd2fee8f7fe01fe9000fb0005700006000cc200fd2c4200006b00000b000102fefe32fefefbfcdafe0017f400ad0ed03346fe00fcec01fe00bd3200d90020a900fefe5bfe00fd0000f403060ffcfe0ffefefcfef7fe0001fd000401072100fe01effe0afe3cfb5c00fd000d7e00fef196fefefef70efe0f2539a3fe01fefe8efef6fe0700fa000001002200f51a92fe51fefdfec709fd00011800e717d3fefdfee0e4fe00887107f800d0fe01fef0c5cc00f40000080062007eab57fec4fefefec2bbfe000002000a01f6eaecfee4f6fe000087002f0001fb00f9f109fe00dc0c00da007b8001f2e5feb2f9fefa53fcf6000001010000fe25eefedafefe220d2a010000c0"},{"query_id":258,"segment_index":3,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"a6dcd5787fb18a54","rgb_hex":"c8fe0bccfdfce500fbc70070070d1100ee220a03a9fc00f0fe07f6fcfe3ad0fe0a8afe5b3101fa0300e000030300f502e1efdd8600f70400a700002e05fb39cee450fd02e2fe12fbf1fedacdfe080dfe060000a10000dc01001442cb0bfefef50200ec00009e01007593fe82fefe51fefa97e8d3eda0fee26dfe1604d50100002e0100d99800b0faba7efefefdfefbfe00008f0301b4fcfee4fefecbfefe0f1de56d04aeb88b3f1e3701010000200300fbfc07f9fee8d1fefef4f4fcfe35c6641e1dbcfefeeafefed1fcfe0800f702000b7f8e00b4a5000d03001903c1fbfefafdfef9dcf8f26504eed401ec29009400fefcb5fefdcaf3f60500f00100117fb400f4fd005f46056c03fef7fefefefefb75992c0a00531400c5230c9c009b2600fe1f4c722e1000c901006da6e100fbfe00e2d2145301feebdafefcfefd53520000000001006a87e6e981fe5c28fe50d105052a00d45200fddafb55fbfe00b5e50b1d00feb02bfef8fdfd244e00000000000106d9fdf7fdfedcf2fdc3c78d8df904f4f46efefdfdfbfafe0347ad030500fd6304fefbfaf8a9df00000000001002ecfef4fefefdfed6f7b60ced12006a2afbfefefefdf4fd730724020000270700f6fdfbb3fefb02021300004e0fb3fef3fefefefe1afd3100fa00006300000214feccd4ce83000103000001030007fefea3fefeb973974400413d05faccfee6f9fe01fe7b00fc00056c00070014be00fe2b66000073000009000102fefe36fefefbfde1fe0018f200a610c52e5dfe00fde901fe00c13100da002ea300fefe41fe00fe0000f003050cfcfe11fefefcfef9fe0001fd000301051e00fe01effe0bfe3dfb5600fd00127300fef072fefefef50ffe0f1c2badfe01fefe8dfef8fe0800f9000002001e00f11c8cfe5afefdfebc0dfd00021300e816befefdfed9eafe0073560af600dcfe01fef4c4cc00f500000c005a016daf4efecafdfefeb3cffd000001000901f3e1f0fedef9fe0000b900280002fb00faf50bfe00e60800e500778a01f3ddfeb7f5fefa48fdf5000001010000fe16f0fecefefe260f43010000be"},{"query_id":258,"segment_index":4,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"0545f4f79ff54115","rgb_hex":"effe09e0f4bfbf07d0b900d83f0fd802734e04000d9d0054f68cfafdfee2fcfe1be1fc0d1801e10000f700024300dc06dbe01f4800700800db0e00f623c3c158b104af1c0ffa8cfafdfefefdfe7025fa0100010d0000dc0300c6c8b151fefeab01002c0000bc1500fccbf6f5ecfe09c9fd01d5f2c4fafcfef4fde204aa00000000000086d200fafec4f5fefef2fefee80000983d00fdfdfcfefefe6de0fe0034e6149759fbf31ef11405020001000100c4fe02fefef0fdfdfee999fec4167e0bae0afbfefdfdfefea3d2fe0001e8000702e7e700fd2600260003000275a4fed0fefefafee2fe8f00fc15039002040300fefcf0fefeb5b6f90000ac000102bcdd00fee100cb052b0f07fd6dfefefefef9f62fd73d00bf01003402940403d80918fcae4b474504002a00010aa2e000fefd00fc4d702d05fe4af9fef4fefbd30d0807000100031213fd3e6efe4cc1e6ecf60d0436021c2b08d4b0f3a7fdfe0cf79e433d03fe2698feacf9fb3d0c000200000029017efebcf7feecf783fcf00ae9f76744f6bef6f4f1fdf8fe6ccf79102d00de2115fea0eaf85b7f0002020008c500e4fed4fefefefd07fedd01f24c041230f9f9fcfbfec3ecf52529060300040602b6c3ecd4ecef211b5b0006f004e4fee5fef2fef900fe3300f10307060219000cf5fc295ff30105040000000b0002effae0fefeefc1f0321de10d4cf8c3f81ffee000fe3800e702970704950014ca00e514e3000534000000070002fcfe9ffefefdfdfdfc0f82ae0243183a00d7da00fd7307f91efd040efb00576900f4fdc1fe0af2030060460109f6fe55fefefdfefefe2606f100000401000c8100f4e080fce3fe1753fe00531900f27ab5fdfefef62bfbaa051ac9fc07fefeb7fefefe3c00ef00000c000001212188fef7fcfefe96f2fd001d010033029ce9fdfec6f8fe03103539df00a9fe04fefec1bf00f70000370005040ee41efefef4fefec2fefa020900000100aa0ef4fea5fdfe0e00f7010a0004fe00d7fd27fc00fa0a00f700175d02fd43fefec2fefea0feb3070200020000e400f9fe58fefe8f1ff21f0003c0"},{"query_id":258,"segment_index":5,"text":"op=INSPECT_0","action":1,"outcome_name":"missing_edge","is_terminal":false,"digest":"7e21e1ac137e24a3","rgb_hex":"d0fe0cb38dfad101f7e701a14b664901d24107008ae400e3fa0ef4f9fe32ebfe05cafe2d3a08f90300f500011900f608ca30dc6c00f61600cd120c7c1ef35f918432e402aff61ef6eafecef1fe0a38fe070004af0000f104005b8da81cfefece0200f00000c81704b2d0fd8ff8fe29e6f34188d6caadfdd8d4fe301af2050000540100e5b400d4fb838dfefef0fefefa0000b63f0cd0fdfedbfefe8ceafe0409d4380ebab3e78f58930f0f0000510200fafc00f4fedcb5fcfec7c6fef728be38b840d1fefeddfefe8ed2fe0300e801000f90e700e8d200590200440115f7fea4f9fefb9feefe2602fd8903dd31012700fefaa7fefc8e9ae90200d00100129fee00fcfd00cf2403a901f5e7fdfef8fefe227bf60500de14006d5849180cac0f04fd222e1b2508008c010060bdf601fdfe00f8880b7f00febcc2fee2fefe165851000004030110def932e8fd2771f490a101051500b33804fcdafdcbfdfe02eaa4063400fe5821febdfdfe0a750c000000010a00f8fe36fefe8ef3caec582bd0bc0cede4bafefbfdfefcfe17ad5e010e009d2804fedefbfe65f307000300024900fafe1cfefeeffe1ffd3604fc02039729fcfefefefef8fcb92e17000000010200adf2fcf3fbfdae0b5402009301defe26fefaf6fe01fe0800fe0003c20004057bfef4e5c5a8070200000000020002fafef2fefefdbbe6b801660a0cf118fe6ed3fe00fe2f00fe0049e3003d00769c00fe3982030214000000000001fcfecdfefefefefafe0025c1004901800619fe00fbce03fe01f8c900f500925700fefe05fe02f600008202000be9fe91fefefefefefe0403f4000000020500fb01cffd27fe87fee002fe00362100fea505fefefcde0afe07032d58fc10fefef3fefefe2600e5000000000700cd1f36feaefefefef751fd010503009c040ffdfefec0fcfe000f6706e201defe10fefedde700dc0000020026003dc314feebfcfefef8f3fc160000000100505df7fed9fefe0701fa00110008fe00fdfe1cfe01ce050083004b1801f985fedcf7fef9ecfee51d0000050000da03f7feccfefeb933df11000c87"},{"query_id":258,"segment_index":6,"text":"op=READ","action":6,"outcome_name":"moved","is_terminal":false,"digest":"04e7a92eea7ec170","rgb_hex":"807500f20411d503ea6a08feaf07f79b4bad3bd5edc0fbf7fcc55fe50c0000040000a02183fbe1fefefbfdfcfdd983f98c000bf52bf6e58efee417fd8b0d7f0c9d2935fb95fce42cd85b0000320100e27d9dfcfcfef5fefe78fdbe09c6020104e1ebf6fcfefefa7cfd46041b00830106fe1bf9fd18f8c602007a1100dcf1ecc3fefe0ffefe01f90e0339000e00012a00fbfefdfcedf72c020800070102f504f8fd33fdec0c13a43f00a9fde33bfefe00fefd0097011d0200fa0005f80088e74ffbf9e04f020300010002bf14edfe47fef1526f8dd1002cfecc01fefe00f4e2000800d60000fe0065fe02f9f9d4fb4cfea803090d00030c2a3ce5fbd1fef8cabba9e60246fc7e01fef9007879000000fc0002fe02fbfe3bfed9f8f300fecf00fe660007241d62e0e7cdfdefdfc1c3ca043bfa2302f9bc0028150b0000fe0033fe25fefeebfe2efed200fe2f00fa09064149910e63d0ccf3efc8d0ee9609a2c70805e58b002222350001fe00b3feacfefefcfe00fe2d00f800009002250a01f7041bd230cb65e4bdcacd1883b3030fe35401607f720319fe04f4fec9fed8fefe00fd0800a100001601dd060efe082dfe722a07f5f83afb36b8e20233a7280532bc561395fd40effed5fe32f8fd00f4020052003c0203fe0127fe2235fee9f5f5f9fd01fec84ffb01412f081c28bb352fecfc8df6fdc1fd0deaef008f02032a00f8020efe074cfe906ff6fde64ffdfe05c9fc1afe039b0800950171b638fbf193f4efddf03d64da052606352100fe2c33fe22c6f0d89827fee709fefc0176de020101de0100f70020f307fcecf0f9d9edef6f5ab25c0908ad6705f99f6bf260cb39d85a04fbce09fcf80968900a0005930000fc0008f501fdcef6fd7dfded815195890b29e1280b9ad88010e5c002c87713f25076ece8661b70220002d900a5fed006f302fec5fdfe35feef31a2dac20225ab200b16ef3f00ecc500bc9cafc669feb0a6f12091330002900454fdf4fefefefd99fefe16fef332eec6cd0131bf030103d31700f4b302c7c2fe5647fe3374fe0a7617020c020c84d2fbfefbfefe64d2"},{"query_id":258,"segment_index":7,"text":"op=INSPECT_0","action":1,"outcome_name":"moved","is_terminal":false,"digest":"e0da1a52f3bbc457","rgb_hex":"00fe0000f603f104e4fe02fefe9bfd2cf6d20004d30300c300010b00fe00abfe0bfefcfcfe00fef600ca4df70f00fe2600e10af500fbfe00fefe0dfe70fa5600df0200050d00051600fe06f9fe4dfefbfdfa00fe4100da1fbd041efe0315fe3fa800fcfe00fefe06fea3fe0b00fe0000fb0000972203d09dfdfaf7feb6fef600fe06007522780198fe008efe3df000eae800fdfe44f8dcfe0506fe0000fe0000c353030bfbfe03fefe03fecc03fb00023619dc00fbfe00e3fe1f5601fb8f00fcfcf695f9fe0235fe0001fe0000e9600200fefe00fefe00fea4129a00f80109fe00fefe00fcf11f0a01fb1b00fe1c18e6fefe02e6e301126f0500bfe60302fefe00fefe00fc9ba03300fe0004fe00fefd00fe38920501fc0101fe5c36fc2fe218ec010a300084032af70428fef400fefe00e5a0e10300fe0000fe00fefb07fe00cb0100fd0005feb79efeeba13729c6001e00db0e11fe0af9feb2b3e8fe0b0fa6cf0100fe0001fe03fef525fe00df0e00f80001fea9a6fef7755b2a900013d6005f2dfe69fefd2efe52f0be009d920100f8210bfdc4feccddfe00b10f00da0001fbc139fdfd8ac41aa70005fb00acfe60d2fefc81fe1f48fd0091750011077e2c08fefe1efefe86810d2405000a85c30bfdfd47ef13e20000fe0044fe09e6fdfec9fa3813fc005769005300e45000fefb10fefdfe5108fe00002e01dc00f8fd04fd15fa2800fe0055fe02f0f8fdba00fe1bc90357e0008d028d3c00feef03fef1fe9606fe0002eb00f300cdfd00fe27f4f500fe0067fe00fccaf9a800fe6e00fd2efd053bdd4d1800f59503fed7fed825fe0005fa00ee0080fe00fe79e4fe00fe0419fe00fc425fb700fe1300fedd00164bfe0906251a2402eecafbfc7bfe0e0edb00f80004fe00fedbb6fe00fe5d07fe00e111019500fe0800fea20a41fcf60003f00008053ae62ffee3f2fb854e02ed0000fe00f2efd1fe00fef201fe00ba1c005900f61300fe8a86e8fafe00bafe00000b08cf00fefc03febc03cadb0000fe0801f6fefc00fefe00fe0532060062003c1f00fedcccfbfefe04e4fe0045fc38"},{"query_id":258,"segment_index":8,"text":"op=ABSTAIN","action":5,"outcome_name":"initial","is_terminal":true,"digest":"91fc25d66ca4fef3","rgb_hex":"050a00000004cd03f8feb2fdfee99b83dfbc324efea53cfe070d00001100005d0061e1fef7cdfefee941fefe02e9fec404000af805fefeddfefef2e759e40606c6dd206efe06020200050001bb00dcfefefefdfefec0fdfed40055f400003127f949fefefdfefef9f10ace0000f30005f5f5082839000100016500fbfefefefefffe1dfefa0200004000002c000000a2fefefefefde9015a00007c0007f5474c67f00300012d0902fefdfefefefffe0bfe710000000b0000da000025f3fe07fee1fddf001100000b0023e826d4f2fd3c02d77e0094fda3fefefcfecf2df702000000100000fb0013f7fdfeb3fefedafe010500000000ca5413fdfbfed537fe6a00f7f923fdfdf5fe0f8727000d0003480039fe01e9fefefecdfefe24fe9c4bd90f0000f5100afef4feeabffe1504fba405e9dfc7c801ee0100dd0024f100fdfe59fdfcfef564feee02fe420060001000f61600fee1f0d5f8fe04abfa172f4d745e1104e40000f900b6fe00fefdf3fe91fe8300fe0700fe03000800130002bf00fab708b8d5fe00f2fd03a1524950082c58020ff001f2fe1efef3fafe05fe0f00fe0000f402070306930049fd00f4fe873b35fc08effe01fcdc6bb204c50a01872928f6efeafef8fafc03f90300f90000da04b90333fb00a0fe00f4fed7fdfefe5763fe0cfdfe7fea02ef0601d3005deb8cfbfcf9f3c41eab020044000fc412fb218afe0083fc00f6fef2fcfefed20dfe9cf8feabfd01ee2e00c90036bc06f887f0f91ff6100d5f043342b896fbf6abfd0650e700e3cfb5feeffecd09fe01000361fe0071ee009303015b01fd12d0fd13fe273cfc00e7b1d7fdbffeaaa94d032a002b270bfec8fef755fe0000040000002dfd006444004a02fa0934fe0efd978dfd02feeb3bfe14fe9b01ed000100033800fbf0fefeeafe010a49000200806d007df2008c24fb2907fe137ff9e8fa02fed308fe08f86d00f200000100ab00fcfef1fefdfe1875dc000d000b4a00fedcfd9ec7fe3b02fe2603fec4810afed500fe193d8200ee00043200f900e7fe53fefefe4a9afe0001000b0700fe2c94fe54fe"}]}]</script>
+<script>
+(function () {
+  "use strict";
+  const records = JSON.parse(document.getElementById("trace-data").textContent);
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const STEP_MS = reducedMotion ? 1600 : 1000;
+
+  let caseIdx = 0;
+  let stepIdx = 0;
+  let timer = null;
+
+  const caseTabs = document.getElementById("case-tabs");
+  const caseSelect = document.getElementById("case-select");
+  const caseTitle = document.getElementById("case-title");
+  const caseMeta = document.getElementById("case-meta");
+  const caseBadge = document.getElementById("case-badge");
+  const caseExplanation = document.getElementById("case-explanation");
+  const mainCanvas = document.getElementById("main-canvas");
+  const tileDigestEl = document.getElementById("tile-digest");
+  const mSegment = document.getElementById("m-segment");
+  const mAction = document.getElementById("m-action");
+  const mOutcome = document.getElementById("m-outcome");
+  const mTerminal = document.getElementById("m-terminal");
+  const segText = document.getElementById("seg-text");
+  const timeline = document.getElementById("timeline");
+  const stepCounter = document.getElementById("step-counter");
+  const btnPrev = document.getElementById("btn-prev");
+  const btnPlay = document.getElementById("btn-play");
+  const btnNext = document.getElementById("btn-next");
+  const btnReset = document.getElementById("btn-reset");
+
+  function drawHexTile(canvas, rgbHex) {
+    const ctx = canvas.getContext("2d");
+    const off = document.createElement("canvas");
+    off.width = 16;
+    off.height = 16;
+    const octx = off.getContext("2d");
+    const img = octx.createImageData(16, 16);
+    const data = img.data;
+    for (let i = 0, p = 0; i < 256; i++, p += 6) {
+      const di = i * 4;
+      data[di] = parseInt(rgbHex.slice(p, p + 2), 16);
+      data[di + 1] = parseInt(rgbHex.slice(p + 2, p + 4), 16);
+      data[di + 2] = parseInt(rgbHex.slice(p + 4, p + 6), 16);
+      data[di + 3] = 255;
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
+  }
+
+  function stopPlay() {
+    if (timer !== null) {
+      window.clearInterval(timer);
+      timer = null;
+    }
+    btnPlay.textContent = "Play";
+  }
+
+  function startPlay() {
+    const rec = records[caseIdx];
+    if (rec.segments.length <= 1) return;
+    if (stepIdx >= rec.segments.length - 1) stepIdx = 0;
+    renderStep();
+    btnPlay.textContent = "Pause";
+    timer = window.setInterval(function () {
+      if (stepIdx < records[caseIdx].segments.length - 1) {
+        stepIdx += 1;
+        renderStep();
+      } else {
+        stopPlay();
+      }
+    }, STEP_MS);
+  }
+
+  function togglePlay() {
+    if (timer !== null) {
+      stopPlay();
+    } else {
+      startPlay();
+    }
+  }
+
+  function renderCaseButtons() {
+    caseTabs.innerHTML = "";
+    caseSelect.innerHTML = "";
+    records.forEach(function (rec, idx) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "case-btn";
+      btn.setAttribute("aria-pressed", idx === caseIdx ? "true" : "false");
+
+      const dot = document.createElement("span");
+      dot.className = "dot " + (rec.success ? "ok" : "fail");
+      dot.setAttribute("aria-hidden", "true");
+      btn.appendChild(dot);
+
+      const label = document.createElement("span");
+      label.textContent = "Case " + (idx + 1) + " " + (rec.success ? "Pass" : "Fail");
+      btn.appendChild(label);
+
+      btn.addEventListener("click", function () {
+        selectCase(idx);
+      });
+      caseTabs.appendChild(btn);
+
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = (idx + 1) + ". " + rec.title;
+      if (idx === caseIdx) opt.selected = true;
+      caseSelect.appendChild(opt);
+    });
+  }
+
+  function renderTimeline(rec) {
+    timeline.innerHTML = "";
+    rec.segments.forEach(function (seg, idx) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "step-btn";
+      if (idx === stepIdx) btn.setAttribute("aria-current", "step");
+
+      const thumb = document.createElement("canvas");
+      thumb.className = "step-thumb";
+      thumb.width = 64;
+      thumb.height = 64;
+      thumb.setAttribute("aria-hidden", "true");
+      drawHexTile(thumb, seg.rgb_hex);
+      btn.appendChild(thumb);
+
+      const line1 = document.createElement("div");
+      line1.className = "step-line";
+      line1.textContent = "Step " + seg.segment_index + " act " + seg.action;
+      btn.appendChild(line1);
+
+      const line2 = document.createElement("div");
+      line2.className = "step-line";
+      line2.textContent = seg.outcome_name + (seg.is_terminal ? " end" : "");
+      btn.appendChild(line2);
+
+      btn.addEventListener("click", function () {
+        stopPlay();
+        stepIdx = idx;
+        renderStep();
+      });
+      timeline.appendChild(btn);
+    });
+  }
+
+  function renderStep() {
+    const rec = records[caseIdx];
+    const seg = rec.segments[stepIdx];
+    drawHexTile(mainCanvas, seg.rgb_hex);
+    tileDigestEl.textContent = "digest " + seg.digest;
+    mSegment.textContent = String(seg.segment_index);
+    mAction.textContent = String(seg.action);
+    mOutcome.textContent = seg.outcome_name;
+    mTerminal.textContent = seg.is_terminal ? "Yes" : "No";
+    segText.textContent = seg.text;
+    stepCounter.textContent = "Step " + (stepIdx + 1) + " of " + rec.segments.length;
+    btnPrev.disabled = stepIdx === 0;
+    btnReset.disabled = stepIdx === 0;
+    btnNext.disabled = stepIdx >= rec.segments.length - 1;
+    btnPlay.disabled = rec.segments.length <= 1;
+
+    const buttons = timeline.querySelectorAll(".step-btn");
+    buttons.forEach(function (el, idx) {
+      if (idx === stepIdx) {
+        el.setAttribute("aria-current", "step");
+      } else {
+        el.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  function renderCase() {
+    const rec = records[caseIdx];
+    caseTitle.textContent = rec.title;
+    caseMeta.textContent =
+      "policy " + rec.policy +
+      " | family " + rec.family +
+      " | query " + rec.query_id +
+      " | key [" + rec.key.join(", ") + "]";
+    caseBadge.textContent = rec.success ? "Success" : "Failure";
+    caseBadge.className = "badge " + (rec.success ? "ok" : "fail");
+    caseExplanation.textContent = rec.explanation;
+
+    const tabs = caseTabs.querySelectorAll(".case-btn");
+    tabs.forEach(function (el, idx) {
+      el.setAttribute("aria-pressed", idx === caseIdx ? "true" : "false");
+    });
+    caseSelect.value = String(caseIdx);
+    renderTimeline(rec);
+    renderStep();
+  }
+
+  function selectCase(idx) {
+    stopPlay();
+    caseIdx = idx;
+    stepIdx = 0;
+    renderCase();
+  }
+
+  caseSelect.addEventListener("change", function () {
+    selectCase(Number(caseSelect.value));
+  });
+  btnPrev.addEventListener("click", function () {
+    stopPlay();
+    if (stepIdx > 0) {
+      stepIdx -= 1;
+      renderStep();
+    }
+  });
+  btnNext.addEventListener("click", function () {
+    stopPlay();
+    if (stepIdx < records[caseIdx].segments.length - 1) {
+      stepIdx += 1;
+      renderStep();
+    }
+  });
+  btnReset.addEventListener("click", function () {
+    stopPlay();
+    stepIdx = 0;
+    renderStep();
+  });
+  btnPlay.addEventListener("click", togglePlay);
+
+  document.addEventListener("keydown", function (ev) {
+    const tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (ev.key === "ArrowLeft") {
+      ev.preventDefault();
+      stopPlay();
+      if (stepIdx > 0) {
+        stepIdx -= 1;
+        renderStep();
+      }
+    } else if (ev.key === "ArrowRight") {
+      ev.preventDefault();
+      stopPlay();
+      if (stepIdx < records[caseIdx].segments.length - 1) {
+        stepIdx += 1;
+        renderStep();
+      }
+    } else if (ev.key === "Home") {
+      ev.preventDefault();
+      stopPlay();
+      stepIdx = 0;
+      renderStep();
+    } else if (ev.key === "End") {
+      ev.preventDefault();
+      stopPlay();
+      stepIdx = records[caseIdx].segments.length - 1;
+      renderStep();
+    } else if (ev.key === " " && tag !== "button") {
+      ev.preventDefault();
+      togglePlay();
+    }
+  });
+
+  renderCaseButtons();
+  renderCase();
+})();
+</script>
+</body>
+</html>
