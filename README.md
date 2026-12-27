@@ -36,7 +36,7 @@ repository root.
 xdg-open roadmap.html
 ```
 
-The roadmap covers the first 30 rounds of the revised research plan through J326.
+The roadmap covers the first 40 rounds of the revised research plan through J356.
 The latest controller has 15,727 FP32 entries. It operates in synthetic branch
 worlds with a fixed set of seven actions. General reasoning remains open.
 
@@ -66,6 +66,10 @@ worlds with a fixed set of seven actions. General reasoning remains open.
   With continuous training, the three fits switched correctly on 3,062 of
   3,072 attempts. Matched restart controls never switched. The harness
   still scheduled both decisions.
+- [Choosing when to inspect (J354–356)](notes/results/echo-timing.md).
+  All three fits missed every case at the unseen delay. The
+  [round 40 audit](ideas/10-research-path.md#forty-round-trajectory-audit)
+  separates timing from remembering which side to inspect.
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),

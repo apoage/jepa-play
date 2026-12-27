@@ -3,7 +3,7 @@
 Research direction, 26 December 2026. Evidence snapshot at `2980318` (J252).
 See [the knot](09-the-knot.md) for the architecture and
 [weight-space programming](11-weight-space-programming.md) for a construction strategy.
-The original gates below are preserved. The [thirty-round audit](#thirty-round-trajectory-audit) records progress through J326.
+The original gates below are preserved. The [forty-round audit](#forty-round-trajectory-audit) records progress through J356.
 
 **The next milestone is one frozen core that changes its own next action when the
 evidence changes.** Give it the same problem with memory disconnected, available,
@@ -241,6 +241,33 @@ at fixed size and training budget. Test both reuse and retention. A pass
 would justify testing transfer to a new layout, with branch choice,
 return and stopping still under the controller. The integrated memory
 and expression test remains downstream.
+
+### Forty-round trajectory audit
+
+**Retention remains fragile.** [Mixed-depth practice](../notes/results/depth-practice.md)
+gained 79 repeated-query groups but lost 96 single-query groups and added
+1,426 unsupported answers. We parked this approach.
+
+**Learned choice and reuse.** The 15,727-entry FP32 cell includes 7,104 frozen
+comparison entries and 8,623 trainable entries. All three [single-request
+fits](../notes/results/sensor-choice.md) made 1,536/1,536 correct choices.
+On a [second request](../notes/results/probe-pair.md) each repeated the first
+choice even when the answer changed. [Practicing across the boundary](../notes/results/boundary-practice.md)
+restored 3,062 of 3,072 switches across three new fits. Training state and
+gradient continuity changed together. The simulator still set both decision times.
+
+**Timing failed.** In [round 40](../notes/results/echo-timing.md) the core
+chose whether to advance or inspect on every frame. All three new fits
+missed every case at the unseen middle delay. A comparison script solved
+all 128 joint groups. The environment supplied the echo convention and
+made packet presence a direct signal of useful action.
+
+**Gate B remains open.** Hold the decision time fixed and vary only the
+last observation. Test whether the frozen fits distinguish a repeat from
+a new frame and separately rank the correct side. If the side survives,
+prioritize learning a reusable comparison across time. Otherwise address
+state interference first. Require timing and reuse in one frozen controller
+before claiming progress toward integrated memory and expression.
 
 ## Three gates in order
 
