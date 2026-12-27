@@ -59,6 +59,9 @@ worlds with a fixed set of seven actions. General reasoning remains open.
 - [Choosing a sensor from sampled outcomes (J345–347)](notes/results/sensor-choice.md).
   Each fit made 1,536 correct choices from 1,536 fresh cases without expert
   action labels. The harness still determines when the model acts.
+- [Two successive probes (J348–350)](notes/results/probe-pair.md).
+  The same frozen fits repeated their first choice in every case. Resetting
+  state between requests restored perfect performance. Reuse remains open.
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
