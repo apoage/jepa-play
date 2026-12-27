@@ -113,6 +113,10 @@ worlds with a fixed set of seven actions. General reasoning remains open.
   Penalizing state changes between consecutive distractors lifted long-pair
   success by 11–13 percentage points over plain training with the same
   15,727 parameters. All three fits still gave unsupported answers.
+- [Learning when to backtrack (J394–396)](notes/results/revise.md).
+  The stability-trained fits solved 575–576 of 576 cases within budget.
+  Resetting memory after returning cut that to 377–384. The task used
+  supervised demonstrations and a fixed fork landmark.
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
