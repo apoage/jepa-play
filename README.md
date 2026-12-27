@@ -130,6 +130,10 @@ worlds with a fixed set of seven actions. General reasoning remains open.
   Two of three fits trained to track which routes they tried passed both
   tasks. Tracking route identity gained at most one immediate stop in 192
   over tracking the distinct count. Neither approach passed across seeds.
+- [One controller for revision and retrieval (J406–409)](notes/results/joint-control.md).
+  Two stable fits solved all 576 offline revision episodes. Every fit gave
+  unsupported answers with the memory task. All 2,049 sampled visual
+  segments matched their latents.
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
