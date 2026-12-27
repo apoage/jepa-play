@@ -355,11 +355,19 @@ def evaluate_fit(
     test_seeds: tuple[int, ...] = TEST_SEEDS,
     delays: tuple[int, ...] = TEST_DELAYS,
     layouts: tuple[int, ...] = TEST_LAYOUTS,
+    world=None,
 ) -> dict[str, Any]:
     """Evaluate all checkpoints under fit_dir and write scores.json and audit.npz."""
-    world = _load_predictive_world()
+    if world is None:
+        world = _load_predictive_world()
     dataset = world.build(list(test_seeds), list(delays), list(layouts))
 
+    from itertools import product
+
+    expected = set(product(test_seeds, delays, layouts, (0, 1)))
+    observed = list(zip(*(dataset[k] for k in ("seed", "delay", "layout", "order")), strict=True))
+    if len(observed) != len(expected) or set(observed) != expected:
+        raise ValueError("Expected both orders exactly once for every test cell")
     labels = np.asarray(dataset["labels"], dtype=np.int32)
     seed_arr = np.asarray(dataset["seed"], dtype=np.int32)
     delay_arr = np.asarray(dataset["delay"], dtype=np.int32)
