@@ -109,6 +109,10 @@ worlds with a fixed set of seven actions. General reasoning remains open.
   On long pairs 76–98% of first errors happened during distractors.
   Removing one from the second problem repaired 63–95% of failures
   that followed a correct first problem.
+- [Training the core to hold a decision (J391–393)](notes/results/chain-stability.md).
+  Penalizing state changes between consecutive distractors lifted long-pair
+  success by 11–13 percentage points over plain training with the same
+  15,727 parameters. All three fits still gave unsupported answers.
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
