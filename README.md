@@ -95,6 +95,9 @@ worlds with a fixed set of seven actions. General reasoning remains open.
 - [Learning the memory update (J374–375)](notes/results/rearm-fit.md).
   All three supervised fits solved 8,192 pairs each. Blocking timing at
   the memory gate cost every fit 2,048 switches in one direction.
+- [Starting a new search from internal state (J377–379)](notes/results/branch-rearm.md).
+  A written controller solved 1,536 paired searches with no reset cue.
+  Resetting memory after each return cut that to 192.
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
