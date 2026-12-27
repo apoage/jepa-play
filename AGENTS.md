@@ -82,6 +82,8 @@ inference see [teacher GPU settings](notes/teacher-gpu.md) and `.venv-teacher-gp
 
 ## Remote training on RO02
 
+See the [verified native GPU library versions and smoke check](notes/ro02-native.md).
+
 Use `~/bin/orch-ro02` (source `~/orch-kit/ro02.sh` on terminus). The wrapper's
 `HOST` identifies the SSH destination. Read the remote `~/HOUSE-RULES.md`
 before running jobs. It is authoritative for scheduling, services and storage.
