@@ -36,7 +36,7 @@ repository root.
 xdg-open roadmap.html
 ```
 
-The roadmap covers the first 60 rounds of the revised research plan through J416.
+The roadmap covers the first 70 rounds of the revised research plan through J449.
 The latest controller has 15,727 FP32 entries. It operates in synthetic branch
 worlds with a fixed set of seven actions. General reasoning remains open.
 
@@ -321,7 +321,19 @@ Try [Two dials](demos/dials.html) locally to see the text and visual stream toge
 
 ## Status
 
-**Round 67 · Gate B remains open.** With [synonyms for familiar goals](notes/results/aliases.md),
+**Round 70 · Gate B remains open.** The [trajectory audit](ideas/10-research-path.md#seventy-round-trajectory-audit)
+separates improvements in action selection from changes to the word interface.
+A [two-parameter adapter](notes/results/word-match.md) improved synonym
+answers from 465 to 1,331 of 1,728 on new words. Unsupported answers
+rose from 8 to 67 across all synonym modes.
+
+[Mixed practice](notes/results/combination.md) brought exact handling of a
+withheld conflict after backtracking from 0 to 414/576. Only one fit across
+two machines cleared every criterion. [Adding feedback alone](notes/results/feedback-transfer.md)
+did not restore the missing behavior. Next we test whether extra time helps
+the model stop autonomously.
+
+In round 67, with [synonyms for familiar goals](notes/results/aliases.md),
 the aligned controllers solved 571 of 1,728 answerable episodes, down from
 1,702 with exact names. They reached the right goal and abstained 667 times.
 

@@ -3,11 +3,11 @@
 Research direction, 26 December 2026. Evidence snapshot at `2980318` (J252).
 See [the knot](09-the-knot.md) for the architecture and
 [weight-space programming](11-weight-space-programming.md) for a construction strategy.
-The original gates below are preserved. The [round 65 audit](#sixty-five-round-trajectory-audit) records progress through J433.
+The original gates below are preserved. The [round 70 audit](#seventy-round-trajectory-audit) records progress through J449.
 
-**Next milestone.** Test whether the same core can combine operations
-when the problem structure changes. Keep the existing tasks as regression
-tests and score the entire unassisted trajectory.
+**Next milestone.** Test whether extra actions let the same controller
+stop after detecting a contradiction. Keep evidence, time and read costs
+visible. Preserve the original deadline as a control.
 
 ## What we have earned
 
@@ -440,6 +440,37 @@ the change can match it. Distinguish unavailable information from a
 failure to use available information. Require unassisted success before
 claiming transfer. A failure would motivate training for composition at
 the same size before any scaling claim.
+
+### Seventy-round trajectory audit
+
+**Decision.** Gate B remains open. Keep the 15,727-entry controller and
+test stopping before increasing capacity. A fixed-size training change
+improved composition. It did not establish reliable independent search.
+
+| Round | Demonstrated | Limit |
+|---|---|---|
+| [66](../notes/results/composed.md) | Offline revision stayed intact. | Zero of 1,728 online gaps solved when revision and lookup shared one trajectory. |
+| [67](../notes/results/aliases.md) | Nearest projected cosine found 30/32 synonyms. | Answerable success fell from 1,702 to 571 of 1,728. |
+| [68](../notes/results/feedback-transfer.md) | Feedback changed the route. | All 162 online recoveries skipped backtracking. Efficient offline revision fell to 17/1,728. |
+| [69](../notes/results/combination.md) | Mixed practice improved exact withheld conflict routes from zero to 414/576 locally and 493/576 on RO02. | Only one of six fits passed. Training diverged between machines on the same worlds. |
+| [70](../notes/results/word-match.md) | Two learned scalars improved synonym answers on fresh words from 465 to 1,331 of 1,728. | Unsupported answers rose from 8 to 67. A hard threshold solved more and made more errors. |
+
+**Accounting.** Round 69 retrained 8,623 entries by imitation alongside
+7,104 frozen comparisons and used 64 fixed answer-penalty connections at
+evaluation. Python supplies the demonstrations, landmarks, memory lookup,
+bookmark, deadline and seven operations. Weights choose each action. A
+script solves the same problems. Round 70 used older frozen J425 fits and
+a separate adapter with authored interpolation. The two results cannot
+be combined into a claim about a single checkpoint. Round 65 remains
+the last joint expression check. General language, independent subgoal
+formation and transfer to new task families remain unresolved.
+
+**Next decision.** In 150 of 162 local mixed failures the route was exact
+through the conflicting evidence. The policy then used the last action to
+continue. Compare four extra actions on fresh worlds with a rule that
+abstains at timeout. If extra computation fails, test whether the recurrent
+state retains the evidence needed to stop. Park single-candidate word
+interpolation. Preserve both alternatives in future connector tests.
 
 ## Three gates in order
 
