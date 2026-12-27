@@ -48,7 +48,7 @@ comparison with the intended branch suffices on these forced histories.
 The result does not establish a general representation of provenance.
 
 The paired test forces the route through the read and last inspection.
-Only the final action is learned at evaluation. In the two autonomous
+The frozen model chooses only the final action. In the two autonomous
 tests the recurrent policy chooses all seven-way actions, with no masks.
 The environment supplies a task marker, fork landmark, bookmark and
 exact lookup. No teacher runs. We did not test expression in this round.
