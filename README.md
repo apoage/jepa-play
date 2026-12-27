@@ -61,7 +61,11 @@ worlds with a fixed set of seven actions. General reasoning remains open.
   action labels. The harness still determines when the model acts.
 - [Two successive probes (J348–350)](notes/results/probe-pair.md).
   The same frozen fits repeated their first choice in every case. Resetting
-  state between requests restored perfect performance. Reuse remains open.
+  state between requests restored perfect performance.
+- [Training across requests (J351–353)](notes/results/boundary-practice.md).
+  With continuous training, the three fits switched correctly on 3,062 of
+  3,072 attempts. Matched restart controls never switched. The harness
+  still scheduled both decisions.
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
