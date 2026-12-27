@@ -102,6 +102,9 @@ worlds with a fixed set of seven actions. General reasoning remains open.
   All three fits solved every paired search. Nine training states covered
   every noninitial detector input. The [round 50 audit](ideas/10-research-path.md#fifty-round-trajectory-audit)
   explains why the next test returns to learned branch choice.
+- [Remembering a branch across two problems (J384–387)](notes/results/chain-preview.md).
+  The continuous fits solved 504–512 of 512 familiar-delay pairs.
+  Longer delays cut this to 348–417. All three gave unsupported answers.
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
