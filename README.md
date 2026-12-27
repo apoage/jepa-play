@@ -79,6 +79,9 @@ worlds with a fixed set of seven actions. General reasoning remains open.
 - [Learning when to inspect (J362–364)](notes/results/echo-plastic.md).
   Training 260 entries on top of a written comparison and side memory
   solved every ordinary case in three fits. All partial matches still failed.
+- [Learning the side update (J365–367)](notes/results/echo-latch.md).
+  All six fits inspected at the correct time on ordinary cases but always
+  chose side 2, giving 50% accuracy and zero complete groups.
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
