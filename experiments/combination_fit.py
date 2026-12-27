@@ -243,6 +243,15 @@ def load_all(root: Path, arm: str) -> Dict[str, Dict[str, jax.Array]]:
     if int(manifest.get("num_train_examples", -1)) != int(expected_batch["obs"].shape[0]):
         raise ValueError("num_train_examples mismatch in manifest")
 
+    return _load_checkpoints(root, arm, manifest)
+
+
+def _load_checkpoints(
+    root: Path, arm: str, manifest: Mapping[str, Any]
+) -> Dict[str, Dict[str, jax.Array]]:
+    """Validate checkpoint files after the caller verifies its own training batch."""
+    _validate_manifest_header(manifest, arm)
+    chain_fit = _get_chain_fit()
     expected_keys = {f"{CHECKPOINT_ARM}_{s}" for s in FIT_SEEDS}
     ckpts = manifest.get("checkpoints", {})
     fits = manifest.get("fits", {})

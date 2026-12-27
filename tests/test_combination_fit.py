@@ -155,3 +155,25 @@ def test_load_all_detects_manifest_fingerprint_and_file_corruption(
     np.savez(ckpt_path, **arrays)
     with pytest.raises(ValueError, match="Final fingerprint mismatch"):
         combination_fit.load_all(out_dir, arm="separate")
+
+
+@pytest.mark.parametrize("curriculum", ["probe", "stop"])
+def test_tail_loader_validates_its_own_batch_then_real_checkpoints(tmp_path, monkeypatch, curriculum):
+    from experiments import tail_fit
+
+    _install_mock_deps(monkeypatch, {"mixed": _tiny_batch(0)})
+    batch = _tiny_batch(1)
+    monkeypatch.setattr(tail_fit, "EXPECTED_ROWS", len(batch["obs"]))
+    monkeypatch.setattr(tail_fit, "_get_tail_batch", lambda: types.SimpleNamespace(
+        training_batch=lambda arm: batch
+    ))
+    root = tmp_path / curriculum
+    manifest = tail_fit.run_fit(root, curriculum)
+    assert set(tail_fit.load_all(root, curriculum)) == set(manifest["checkpoints"])
+    with pytest.raises(ValueError, match="Training batch"):
+        combination_fit.load_all(root, "mixed")
+
+    manifest["checkpoints"]["rotated_2901"]["fingerprint"] = "0" * 64
+    (root / "manifest.json").write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="Final fingerprint"):
+        tail_fit.load_all(root, curriculum)
