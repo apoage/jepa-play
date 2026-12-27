@@ -114,3 +114,7 @@ When present, read `orch/PROFILE.md` for project restrictions and
 gitignored files. Dispatched workers stay in their worktree and designated
 hand-back, leave commits and pushes to the lead, and avoid unrequested installs.
 Never print secrets or include them in logs or reports.
+
+## Capability delivery
+
+Keep a runnable flagship and a versioned experimental challenger. Preserve historical checkpoints and benchmark gates. Pair each cycle with a capability to deliver. Maintain the recurrent controller and an independent JEPA track with context and target encoders, action-conditioned latent prediction and collapse checks. Gate B does not block predictive experiments. Start with the 16K reference and measure justified 64K, 256K and 1M comparisons, including active and stored parameter counts. Keep teacher, external memory and evaluator contributions explicit. Lead README and release cards with working examples and tested capabilities. Record failure history in the research journal and retain deployment-relevant limits on each card.

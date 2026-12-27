@@ -10,7 +10,7 @@ The shared architecture stores 68,530 online FP32 values and 4,256 EMA values pe
 
 ## Frozen protocol and results
 
-Use the [README commands](../../README.md#how-the-predictive-model-works) and run `python -m experiments.predictive_integrity --root .data/knot` on the resulting directories. FP32 highest, Adam 0.001, 1,500 steps, batch 128 with replacement, initialization seeds 11, 12, 13. Fold zero-based step into seed + 1000. Train on 598000–598511, canonical delays 1 and 2. Test 599000–599031, both layouts. The displaced history moves the first neutral vector before the start. All policies run without teacher or store.
+Use the [README commands](../../README.md#how-the-predictive-model-works). Check the saved audit arrays against each reported cell. FP32 highest, Adam 0.001, 1,500 steps, batch 128 with replacement, initialization seeds 11, 12, 13. Fold zero-based step into seed + 1000. Train on 598000–598511, canonical delays 1 and 2. Test 599000–599031, both layouts. The displaced history moves the first neutral vector before the start. All policies run without teacher or store.
 
 Each cell requires both orders of the same world and both actions for matching or both goals for choice. Ties lose. Counts below are per seed in order, identical across machines. The same 32 test worlds recur throughout.
 
