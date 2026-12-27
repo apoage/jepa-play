@@ -1,5 +1,57 @@
 [
  {
+  "arxiv": "2608.09521",
+  "version": "2608.09521v1",
+  "date": "2026-08-10",
+  "title": "One Adapter Pair per Model: A Universal Activation Interface for Language Models",
+  "authors": [
+   "Su-Hyeon Kim",
+   "Jiwan Mun",
+   "Yo-Sub Han"
+  ],
+  "primary": "cs.AI",
+  "bucket": "Control and transfer",
+  "why": "Which recipients can use a shared activation interface after compatibility screening?",
+  "abstract": "",
+  "url": "https://arxiv.org/abs/2608.09521v1",
+  "code": "",
+  "status": "has reading note"
+ },
+ {
+  "arxiv": "2605.23315",
+  "version": "2605.23315v1",
+  "date": "2026-05-22",
+  "title": "Convergence Without Understanding: When Language Models Agree on Representations but Disagree on Reasoning",
+  "authors": [
+   "Muhammad Usama",
+   "Dong Eui Chang"
+  ],
+  "primary": "cs.CL",
+  "bucket": "Control and transfer",
+  "why": "Can similar representations conceal divergent reasoning?",
+  "abstract": "",
+  "url": "https://arxiv.org/abs/2605.23315v1",
+  "code": "",
+  "status": "metadata only - not read"
+ },
+ {
+  "arxiv": "2606.03280",
+  "version": "2606.03280v3",
+  "date": "2026-06-02",
+  "title": "Auditing Answer Containment under Cross-Model Activation Replacement: A Pythia Case Study",
+  "authors": [
+   "Peiyan Zhang",
+   "Jason Xin"
+  ],
+  "primary": "cs.AI",
+  "bucket": "Control and transfer",
+  "why": "How much answer information is already in a transplanted state?",
+  "abstract": "",
+  "url": "https://arxiv.org/abs/2606.03280v3",
+  "code": "",
+  "status": "metadata only - not read"
+ },
+ {
   "arxiv": "2612.33762",
   "version": "2612.33762v1",
   "date": "2026-12-21",

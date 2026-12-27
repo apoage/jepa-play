@@ -20,6 +20,9 @@ def get(aid):
 
 # (arXiv id, bucket, why it is in the reading list)
 CURATED = [
+    ("2608.09521", "Control and transfer", "Which recipients can use a shared activation interface after compatibility screening?"),
+    ("2605.23315", "Control and transfer", "Can similar representations conceal divergent reasoning?"),
+    ("2606.03280", "Control and transfer", "How much answer information is already in a transplanted state?"),
     ("2612.33762", "Control and transfer", "Does a mapped entity state retain what the receiving model needs to act?"),
     # --- the December story -------------------------------------------------------
     ("2611.21596", "Dec-2026 story", "SADL: collapse 5/10 seeds -> 0/10 on ViT-Tiny/Small, from the author of the viral post; code at github.com/zju3dv/SADL"),
@@ -98,6 +101,7 @@ CURATED = [
 NOTES = {
     "2607.26056v2": "notes/papers/intact-control.md",
     "2612.28528v1": "notes/papers/action-dynamics.md",
+    "2608.09521v1": "notes/papers/knot-extraction.md",
     "2612.33762v1": "notes/papers/weight-space-and-transfer.md",
     "2603.19312v3": "notes/papers/rollout-failures.md",
     "2607.05966v1": "notes/papers/rollout-failures.md",

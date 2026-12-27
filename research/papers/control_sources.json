@@ -12,5 +12,36 @@
    "Christopher Ré"
   ],
   "primary": "cs.LG"
+ },
+ {
+  "id": "2605.23315v1",
+  "title": "Convergence Without Understanding: When Language Models Agree on Representations but Disagree on Reasoning",
+  "published": "2026-05-22",
+  "authors": [
+   "Muhammad Usama",
+   "Dong Eui Chang"
+  ],
+  "primary": "cs.CL"
+ },
+ {
+  "id": "2608.09521v1",
+  "title": "One Adapter Pair per Model: A Universal Activation Interface for Language Models",
+  "published": "2026-08-10",
+  "authors": [
+   "Su-Hyeon Kim",
+   "Jiwan Mun",
+   "Yo-Sub Han"
+  ],
+  "primary": "cs.AI"
+ },
+ {
+  "id": "2606.03280v3",
+  "title": "Auditing Answer Containment under Cross-Model Activation Replacement: A Pythia Case Study",
+  "published": "2026-06-02",
+  "authors": [
+   "Peiyan Zhang",
+   "Jason Xin"
+  ],
+  "primary": "cs.AI"
  }
 ]

@@ -722,3 +722,21 @@ Use a domain with predictable action consequences. Compare equal budgets
 and identical held-out decisions, include an action-shuffled control,
 and keep an explicit learning signal for selection. Check retention and
 expression on the same fit. Avoid further tuning on the four known prices.
+
+## Parallel track · LLM initialization
+
+Opened 27 December 2026 alongside cognitive control. See the [transfer reading](../notes/papers/knot-extraction.md) and [export audit](../notes/extraction-feasibility.md). Connect [distillation](01-distil-llm-embeddings-into-jepa.md), [external knowledge](08-map-and-giant.md), [the Knot](09-the-knot.md) and [weight construction](11-weight-space-programming.md). The decision is whether inherited structure makes one small recurrent controller learn faster and choose better actions. The main control experiments continue independently.
+
+**Evidence boundary.** [Glimmer](../notes/results/glimmer.md) supplied selected frozen token rows without running its transformer. Similarity is evidence of geometry. Recovering a known fact is evidence of knowledge access. Neither alone establishes transfer of an operation. [Plato’s Key v1](https://arxiv.org/html/2612.33762v1), sections 4.1–4.2 and appendix B, tests contextual state translation between existing models. Its 256-component comparison projects back to full recipient width. The paper does not establish an initialization advantage for our 32-coordinate recurrent state.
+
+| Question | Required comparison | Disqualifying shortcut |
+|---|---|---|
+| Does token geometry help? | Frozen-row initialization versus shuffled identities and spectrum-matched random features | The treatment alone sees teacher vectors at test time |
+| Did a fact transfer? | New entities and counterfactual worlds that contradict familiar associations | Entity overlap or untouched access to a fact table |
+| Did an operation transfer? | Apply a fixed extracted map to new inputs and interventions, compare with matched random, shuffled pairs and an authored rule | Scoring only similarity or reconstruction of training examples |
+| Can the cell reuse it? | Compare one application and repeated applications at new depths, with equal inference budgets | Python chooses the operation sequence |
+| Does initialization help control? | Blind live decisions with teacher and store disconnected, followed by matched memory conditions | Improvement only in a readout, training loss or retrieval |
+
+**Comparison contract.** Use the same architecture, deployed parameter count, trainable mask, observation interface, examples, label budget, update count and paired seeds. Include random, conventional structured, authored, semantic and transformation initializations. Evaluate zero-update behavior separately. Cross initialization with the same predictive training where meaningful. Include identity shuffles, matched random controls and a simple non-neural baseline. Label any unavailable arm explicitly. Never substitute embedding similarity for an extracted transition. Freeze maps and splits before scoring. Count teacher acquisition, alignment examples and offline computation separately from core training. Count every deployed projection, cache and external table. Standalone inference gets no teacher calls or external memory.
+
+**Admission to the main core.** Predeclare per-round margins for learning curves, convergence, unfamiliar compositions, autonomous planning and repeated-step stability. Require a gain against the strongest matched control, no new unsupported answers and retention checks on the same fit. Measure gap recognition, disconnected operation and paired clean, missing, misleading and contradictory memory. Verify expression coverage and keep gradients from decoders and specialists isolated. Reject claims beyond the tested gates. A useful static map can remain external even if initialization fails.
