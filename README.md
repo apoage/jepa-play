@@ -82,6 +82,10 @@ worlds with a fixed set of seven actions. General reasoning remains open.
 - [Learning the side update (J365–367)](notes/results/echo-latch.md).
   All six fits inspected at the correct time on ordinary cases but always
   chose side 2, giving 50% accuracy and zero complete groups.
+- [Frozen side probe (J368–369)](notes/results/latch-probe.md).
+  The side was readable initially. After six distractors the designated
+  value tied in 762/768 opposite-side pairs across connected fits.
+  See the [round 45 audit](ideas/10-research-path.md#forty-five-round-trajectory-audit).
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),

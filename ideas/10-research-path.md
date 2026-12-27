@@ -269,6 +269,36 @@ prioritize learning a reusable comparison across time. Otherwise address
 state interference first. Require timing and reuse in one frozen controller
 before claiming progress toward integrated memory and expression.
 
+### Forty-five-round trajectory audit
+
+**What moved into the model.** The 15,727-entry cell can now decide on
+each frame whether to advance or inspect in one synthetic request.
+[Matched observations](../notes/results/echo-pairs.md) localized an
+earlier failure to timing. A [written comparison](../notes/results/echo-circuit.md)
+then solved all 2,048 ordinary episodes. [Learning 260 entries](../notes/results/echo-plastic.md)
+for timing and readout matched that result in three fits. All failed
+every deliberate partial match. The comparator sees only 14 coordinates.
+
+**What still comes from us.** We designed the frame store, signed
+differences, side memory and packet convention. The simulator makes
+the useful action produce a packet. An equality script solves even the
+partial matches. When we [trained the side update too](../notes/results/echo-latch.md),
+all six fits got the timing right and always chose the same side.
+The 293 trainable entries include one ineffective slot in the control.
+
+**Where retention breaks.** The [frozen probe](../notes/results/latch-probe.md)
+read the correct side from the first state in every case. At the longest
+delay the designated coordinate tied across opposite sides in 762 of
+768 connected pairs. No final probe passed a joint group. The harness
+provided the observation times and labels for calibration.
+
+**Gate B remains open.** Stop probing. Change the initialization of
+the side update gate while keeping all 293 slots trainable and the same
+packet objective. Require the model to act on ordinary cases without
+a probe. A pass earns a test of two requests under continuous state.
+The milestone remains one controller that handles timing, retention and
+revision together. Expanding the knowledge store would not fix this failure.
+
 ## Three gates in order
 
 ### A · Establish a reliable action primitive
