@@ -321,12 +321,17 @@ Try [Two dials](demos/dials.html) locally to see the text and visual stream toge
 
 ## Status
 
-**Round 65 · Gate B remains open.** One of three frozen controllers
+**Round 66 · Gate B remains open.** In the [combined task](notes/results/composed.md),
+all three controllers solved offline revision. Across 1,728 online gap
+episodes they solved zero. Every time they reached the gap by the expected
+route they abstained instead of reading.
+
+In round 65 one of three frozen controllers
 passed the [integrated test](notes/results/integrated.md) with an authored
 answer check. All three solved offline revision, and all 102 sampled
 runs produced ordered visuals. Two missed memory reliability thresholds.
 The [round 65 audit](ideas/10-research-path.md#sixty-five-round-trajectory-audit)
-explains why the next test changes task structure.
+explains why round 66 changed task structure.
 
 ### Earlier evidence through round 20
 
