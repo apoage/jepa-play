@@ -89,6 +89,9 @@ worlds with a fixed set of seven actions. General reasoning remains open.
 - [Two initial gate values (J370–371)](notes/results/gate-start.md).
   Three fits completed 128, 38 and 128 of 128 groups. The random baseline
   completed zero. The reliability criterion failed.
+- [Continuous memory across two requests (J372–373)](notes/results/echo-rearm.md).
+  An authored change solved all 4,096 switches of side. The original
+  solved zero. Learning this update remains open.
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
