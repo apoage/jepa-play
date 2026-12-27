@@ -6,6 +6,8 @@ Our compact working-memory controller occupies approximately **64 KB** and demon
 
 **Experimental result.** A larger controller with a frozen recurrent JEPA learned to retrieve evidence after a delayed goal. Two of three fits solved all 1,792 early and late episodes on each device. The third made an unsupported answer, so the public flagship stays unchanged. [See the joint training results](notes/results/joint-timing.md).
 
+[Watch the same experimental controller with a delayed or missing goal](demos/knot-goal-retention.html) · [Retention test and limits](notes/results/goal-retention.md)
+
 [Download the flagship](https://huggingface.co/apoage/Knot-GRC-16K) · [Open the roadmap](roadmap.html) · [Research journal](RESEARCH-JOURNAL.md) · [Experiment results](notes/results/)
 
 ## Try the flagship
