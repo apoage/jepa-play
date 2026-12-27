@@ -70,6 +70,9 @@ worlds with a fixed set of seven actions. General reasoning remains open.
   All three fits missed every case at the unseen delay. The
   [round 40 audit](ideas/10-research-path.md#forty-round-trajectory-audit)
   separates timing from remembering which side to inspect.
+- [Matched echo decisions (J358–359)](notes/results/echo-pairs.md).
+  At the unseen time all three frozen fits ranked the correct side first
+  among the two inspections on every echo. None solved a matched action pair.
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
