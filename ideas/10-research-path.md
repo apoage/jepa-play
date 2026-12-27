@@ -3,22 +3,24 @@
 Research direction, 26 December 2026. Evidence snapshot at `2980318` (J252).
 See [the knot](09-the-knot.md) for the architecture and
 [weight-space programming](11-weight-space-programming.md) for a construction strategy.
-The original gates below are preserved. The [fifty-round audit](#fifty-round-trajectory-audit) records progress through J382.
+The original gates below are preserved. The [sixty-round audit](#sixty-round-trajectory-audit) records progress through J416.
 
-**The next milestone is one frozen core that changes its own next action when the
-evidence changes.** Give it the same problem with memory disconnected, available,
-missing the requested item or returning a contradiction. Track what it decides to
-do, whether it finishes and how much work it spends. Keep the teacher offline.
+**The next milestone is a core that checks how it reached an answer.**
+Hold the final observation fixed and change the route that produced it.
+Can the recurrent controller distinguish a valid continuation from a
+contradiction and act on that distinction? Then retest offline revision
+and all memory conditions with the same weights and no teacher.
 
 ## What we have earned
 
-The snapshot contains 235 experiment Python files, 239 test Python files, 232 Markdown
+The historical J252 snapshot contains 235 experiment Python files, 239 test Python files, 232 Markdown
 result notes and 15 package Python files. These counts describe the repository.
 Several notes reuse the same generators, seeds and fits. Repeating a fit on the
 same seeds checks reproducibility and adds no independent worlds.
 
 | Question | Strongest relevant evidence | What remains supplied or unresolved |
 |---|---|---|
+| Does matching the goal justify answering? | [J414–416](../notes/results/answer-skip.md) removed 24 unsupported answers with an authored comparison and lost no success. | All 26 remaining errors of this kind reached the goal through a swapped reply. |
 | Can we extract teacher knowledge cheaply? | [Multi-piece retrieval](../notes/results/multitoken.md) missed both criteria. [Relations](../notes/results/relations.md) tests the association problem. | Keep these as benchmarks for the knowledge source. Factual recall alone cannot pass a planning gate. |
 | Can a latent state locate missing information? | [J234](../notes/results/missing-link.md) localized 3,072 gaps. A fixed cosine rule tied it. [J235](../notes/results/query-resume.md) recovered all 3,072 with clean memory. | The grammar, successor structure and maximum depth are known. A request scans keys. |
 | Can it trust a reply? | [J237](../notes/results/reply-collision.md) caught every shifted value but accepted 3,072 wrong answers when the false destination avoided a collision. | Without independent evidence a consistent lie can be indistinguishable from truth. Measure detectable conflict separately. |
@@ -376,6 +378,38 @@ condition and explicitly teach them in a matched control. Require retention
 of early answers and backtracking in the same frozen fits. The result
 should determine whether to prioritize training coverage or a reusable
 representation of evidence. No parameter increase is justified yet.
+
+### Sixty-round trajectory audit
+
+**Decision.** Gate B remains open. The strongest advance since round 50 is
+that the same supervised recurrent weights choose when to backtrack, read
+or stop across two tagged synthetic tasks. The model still begins each
+episode with its initial state. The evidence does not establish a general
+reasoner, autonomous discovery of operations or reliable verification.
+
+| Rounds | What changed | What the comparison tells us |
+|---|---|---|
+| 51–53 | [Stability loss](../notes/results/chain-stability.md) on neutral frames | Training can reduce drift under longer delays. The harness tells the loss which frames are neutral. |
+| 54–55 | [Offline revision](../notes/results/revise.md) followed by [missing-route transfer](../notes/results/absence.md) | Backtracking after a wrong landing transferred poorly when the first route was missing. |
+| 56–57 | [Coverage](../notes/results/evidence.md) and [state supervision](../notes/results/attempts.md) | Two identity fits passed both tasks. Tracking identity gained at most one immediate stop in 192 over counting distinct attempts. Park this narrow benchmark. |
+| 58 | [Joint controller](../notes/results/joint-control.md) | Two stable fits achieved 576/576 offline. Every fit gave unsupported answers on memory episodes. All 2,049 sampled visual segments matched detached latents. |
+| 59 | [Intervention](../notes/results/route-repair.md) on those same 32 worlds | Supplying actions through the fork converted 51 of 90 unsupported cases to successes. Of 42 residual unsupported answers, 39 involved no READ. The controller still needs to check when to answer. |
+| 60 | [Fixed answer comparison](../notes/results/answer-skip.md) on 32 fresh worlds | Full successes rose from 15,090 to 15,099 across six fits. A constant penalty gave 12,319. Four fits still gave unsupported answers. |
+
+**Direction.** Stop adjusting the answer penalty. A correct endpoint can
+hide an earlier mistake. Test whether prior choices change the decision
+when current evidence is identical. A forced history can diagnose that
+capacity. Only unassisted execution can establish autonomous recovery.
+
+**Accounting.** The joint checkpoint has 15,727 FP32 entries, 7,104 frozen
+and 8,623 trained by imitation with or without a stability term. A script
+solves both tasks. The environment supplies a bookmark, fork landmark, two
+branches, a memory availability signal, exact lookup and a reply mapping.
+The policy selects unmasked actions. It does not construct its own query
+keys. Expression uses operation templates and asynchronous latent tiles.
+A blocked or misleading store remains a separate test from expression.
+The 16M and 250M working hypotheses remain untested here. These results
+give no size threshold.
 
 ## Three gates in order
 

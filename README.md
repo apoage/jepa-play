@@ -36,7 +36,7 @@ repository root.
 xdg-open roadmap.html
 ```
 
-The roadmap covers the first 50 rounds of the revised research plan through J382.
+The roadmap covers the first 60 rounds of the revised research plan through J416.
 The latest controller has 15,727 FP32 entries. It operates in synthetic branch
 worlds with a fixed set of seven actions. General reasoning remains open.
 
@@ -137,6 +137,10 @@ worlds with a fixed set of seven actions. General reasoning remains open.
 - [Where unsupported answers start (J410–412)](notes/results/route-repair.md).
   Supplying the correct branch recovered 51 of 90 cases but introduced
   four new unsupported answers. Of the 42 left, 39 involved no read.
+- [Checking the goal before answering (J414–416)](notes/results/answer-skip.md).
+  A fixed comparison removed 24 of 50 unsupported answers without losing
+  a success. The other 26 followed swapped replies to the right destination
+  from the wrong branch.
 
 Earlier work on language, planning and retrieval includes
 [frozen planner transfer (J190)](notes/results/frozen-transfer.md),
@@ -317,6 +321,14 @@ Try [Two dials](demos/dials.html) locally to see the text and visual stream toge
 
 ## Status
 
+**Round 60 · Gate B remains open.** One supervised 15,727-entry controller
+chooses operations on both offline revision and memory tasks. Two of six
+fits solved every offline revision case. All six made unsupported claims
+on the memory task. The [sixty-round audit](ideas/10-research-path.md#sixty-round-trajectory-audit)
+separates the learned decisions from the scripted controls and environment.
+
+### Earlier evidence through round 20
+
 **A small recurrent controller learned to use a preview to choose a route.
 Its recovery strategy still depends on which branch it took.** In the
 [transfer test](notes/results/gap-transfer.md), teaching refusal on first-branch
@@ -329,8 +341,8 @@ The [15,694-entry FP32 cell](notes/results/comparison-features.md) uses
 It chooses every action. The environment supplies landmarks, reliable
 previews and transition outcomes. A [longer delay](notes/results/joint-route.md)
 exposed memory and decision errors. A [two-bias edit](notes/results/bias-rollout.md)
-improved delayed choices but missed the joint gate. The next milestone
-is a controller that can revise its plan as available resources change.
+improved delayed choices but missed the joint gate. At that point the next milestone
+was a controller that can revise its plan as available resources change.
 See the [twenty-round audit](ideas/10-research-path.md#twenty-round-trajectory-audit).
 
 The earlier planning result from learned transitions uses
