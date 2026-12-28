@@ -118,3 +118,23 @@ Never print secrets or include them in logs or reports.
 ## Capability delivery
 
 Keep a runnable flagship and a versioned experimental challenger. Preserve historical checkpoints and benchmark gates. Pair each cycle with a capability to deliver. Maintain the recurrent controller and an independent JEPA track with context and target encoders, action-conditioned latent prediction and collapse checks. Gate B does not block predictive experiments. Start with the 16K reference and measure justified 64K, 256K and 1M comparisons, including active and stored parameter counts. Keep teacher, external memory and evaluator contributions explicit. Lead README and release cards with working examples and tested capabilities. Record failure history in the research journal and retain deployment-relevant limits on each card.
+
+## Capability-first governance
+
+Track one flagship checkpoint and separate versioned challengers. Before a
+branch starts, name the reusable behavior it should add to the flagship,
+which decisions would move into the weights, and where to test transfer
+outside its development environment. Count a gain only when demonstrated.
+Three consecutive diagnostic rounds are the limit unless the ledger names
+the architectural decision that requires more evidence.
+
+Every 24 hours report the delta since yesterday, learned changes, decisions
+transferred from the harness, generalization, a runnable example, and work
+to abandon or redirect. Distinguish pending results from verified gains.
+Use [capability reports](notes/capabilities/README.md) for the comparison
+protocol. Keep predictive JEPA, autonomous control, teacher extraction,
+scaling and flagship integration independent. At each five-round audit
+and before promotion, replay the same frozen checkpoint across supported
+capabilities. Record regressions, missing tests, parameters, inference cost,
+and external dependencies. Treat transfer to a different task as a separate
+gate from held-out seeds. Preserve the previous flagship for comparison.

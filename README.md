@@ -8,7 +8,7 @@ Our compact working-memory controller occupies approximately **64 KB** and demon
 
 [Watch the same experimental controller with a delayed or missing goal](demos/knot-goal-retention.html) · [Retention test and limits](notes/results/goal-retention.md)
 
-[Download the flagship](https://huggingface.co/apoage/Knot-GRC-16K) · [Open the roadmap](roadmap.html) · [Research journal](RESEARCH-JOURNAL.md) · [Experiment results](notes/results/)
+[Download the flagship](https://huggingface.co/apoage/Knot-GRC-16K) · [Open the roadmap](roadmap.html) · [Research journal](RESEARCH-JOURNAL.md) · [Capability reports](notes/capabilities/README.md) · [Experiment results](notes/results/)
 
 ## Try the flagship
 
