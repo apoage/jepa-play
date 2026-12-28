@@ -41,7 +41,7 @@ coverage and text latency. Neither diffusion nor recognizable objects are requir
 Follow the [governance checklist](ideas/10-research-path.md#research-governance).
 Run independent lanes in isolated worktrees with disjoint files and output paths.
 Log dependencies, machine, resource allocation, baseline and status. Check live
-lanes, quota, load and memory first. Aim below load 15 locally. Bound Git,
+lanes, quota, load and memory first. Use the Terminus headroom checks below. Bound Git,
 compilation and numerical threads. Never overlap expensive full CPU suites.
 Only train concurrently on distinct physical GPUs under exclusive leases.
 Respect serialization by existing managers. Use RO02 for eligible independent
@@ -51,6 +51,28 @@ scored results or package changes. Audit after five research rounds and refresh
 the accounting and HTML roadmap every ten. Preserve historical entry points.
 
 ## Local development on terminus
+
+Terminus has an AMD EPYC 7643P (48 cores, 96 threads, 256 MiB L3),
+HUANANZHI H12D-8D board, 512 GB class RAM, 128 GiB swap, 4 TB combined
+NVMe and 15 TB nominal HDD capacity. Check the target filesystem's free
+space before staging. The GPU is a single 24 GB RTX 3090.
+
+Use measured headroom instead of a fixed load-average cutoff. Local
+starting defaults for new work are below. The private orchestration helper
+`orch/terminus-ready light` or `heavy` implements them when available.
+Add `--wait` to recheck. Revisit these defaults if responsiveness changes.
+
+| Additional workload | Minimum idle CPU over 2 s | Minimum available RAM | Maximum CPU some PSI (10 s) |
+|---|---:|---:|---:|
+| Small bounded worker | 10% | 32 GiB | below 35% |
+| Heavy local computation | 25% | 64 GiB | below 20% |
+
+For both require 10-second full I/O pressure below 5% and some memory
+pressure below 1%. Monitor interactive responsiveness and pause new work
+during sustained stalls. Keep Git and compilation bounded. Check actual
+leases separately, including heavy and CPU worker slots where applicable.
+Local CPU contention alone need not block an independent RO02 job when
+staging is lightweight. Keep one full local CPU suite at a time.
 
 The checkout is normally `~/jepa-play`. Run from the checkout root. Check
 `git status --short --branch` first and preserve existing work, including untracked experiments.
