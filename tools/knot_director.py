@@ -15,11 +15,15 @@ Read AGENTS.md, orch/RESEARCH.md top and latest checkpoint, ledger, compute queu
 latest handbacks and .data/director/handoff.md. Check tools/knot_director.py status
 before mutations. If paused or interactive owner has resumed, yield. Respect all
 resource limits, normal approval review and existing publication holds. No external
-publication, installs, deletions or changes to supervision. Within the time budget, keep
+publication, installs, general deletion or changes to supervision. Within the time budget, keep
 independent model lanes moving in parallel. Check actual availability and leases.
 Queue ready work before verification, process returned reviews and prepare the
 next experiment while jobs run. Record actual idle blockers. Avoid filler work.
-Use tools/knot_director.py dispatch for new jobs only. Never duplicate a queued,
+Use tools/knot_director.py dispatch for new agent assignments only. For experiments
+use existing leases directly, including orch-ro02 after the HOUSE-RULES checks.
+The wrapper cleans its own run scratch. Preserve any dedicated recovery copy
+until the return passes local hash and content verification. Only clean this
+run's exact verified recovery files under HOUSE-RULES. Never duplicate a queued,
 started or completed job. Record real progress, dependencies and next action in
 orch/ledger.md and handoff.md, otherwise report blocker without touching ledger.
 Do not wait for a finished job. Return within 10 minutes."""

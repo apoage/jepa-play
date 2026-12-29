@@ -59,6 +59,13 @@ prior launch rows prevent repeats. A capacity refusal before launch releases
 the claim. An ambiguous launch requires manual reconciliation against systemd,
 worktrees and artifacts. Legacy direct dispatchers do not take this lock.
 
+The dispatch command assigns agents. Experiments use the project resource
+managers directly. Check for an existing run, read the current remote rules
+and check occupancy before using the RO02 wrapper. It removes its temporary
+run directory on exit. Verify the returned contents and digests before
+removing only the matching run's dedicated recovery files. An uncertain
+return requires reconciliation before cleanup or a retry.
+
 For long verification and remote jobs, list their exact logs when arming.
 For example, use `arm 0 /tmp/j922-full.log /tmp/j926.log`. A completed
 pytest summary or the RO02 wrapper's final cleanup line adds a completion
