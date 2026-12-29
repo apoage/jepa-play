@@ -121,7 +121,7 @@ def _scripted_actions(
     return act
 
 
-def rollout(batch, params=None, control: str = "normal", *, env=None, emit=None):
+def rollout(batch, params=None, control: str = "normal", *, env=None, emit=None, step_fn=None):
     """Roll out a learned policy or scripted threshold control on corroborate.Env."""
     if params is None:
         if control not in SCRIPTED_CONTROLS:
@@ -132,6 +132,8 @@ def rollout(batch, params=None, control: str = "normal", *, env=None, emit=None)
     world = _world()
     if env is None:
         env = world.Env(batch)
+    if step_fn is None:
+        step_fn = model.step
     obs = env.reset()
     n = len(obs)
     prev = np.full(n, START_PREV, np.int32)
@@ -156,7 +158,7 @@ def rollout(batch, params=None, control: str = "normal", *, env=None, emit=None)
                 step_obs = obs.copy()
                 step_obs[:, -1] = 0
             h_in = np.zeros_like(h) if control == "reset" else h
-            h, logits = model.step(params, h_in, step_obs, prev)
+            h, logits = step_fn(params, h_in, step_obs, prev)
             if not np.isfinite(logits).all():
                 raise ValueError("Nonfinite action")
             act = np.asarray(logits).argmax(-1).astype(np.int32)

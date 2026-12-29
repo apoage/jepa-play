@@ -230,6 +230,15 @@ def _replay_missing_episode(
     return exp_done, exp_correct, exp_premature, false_refusal, invalid_verify, strict_ok
 
 
+def invalid_attempts(actions: np.ndarray) -> np.ndarray:
+    """The two-source store rejects a third check or one without a fresh inspection."""
+    verify = actions == verified_store.VERIFY
+    legal_prev = np.zeros_like(verify)
+    legal_prev[:, 1:] = actions[:, :-1] == verified_store.INSPECT
+    return ((verify & ~legal_prev).any(axis=1)
+            | (verify.sum(axis=1) > verified_store.MAX_VERIFICATIONS))
+
+
 def score_mode(
     batch: dict,
     actions: np.ndarray,
@@ -391,7 +400,7 @@ def evaluate(fits: Path, reference: Path, out: Path, dev: bool = False, *, prima
             inv_ver = (
                 env.invalid_verify.copy()
                 if is_missing
-                else np.zeros(env.n, dtype=bool)
+                else invalid_attempts(actions)
             )
             p_reads = env.primary_reads.copy()
             s_reads = env.secondary_reads.copy()
