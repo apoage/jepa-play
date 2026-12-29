@@ -136,3 +136,16 @@ def test_run_demo_does_not_block_stdout_on_slow_renderer() -> None:
     thread.join(timeout=2.0)
     assert done.is_set()
     assert holder["result"]["total_tiles"] == 1
+
+
+def test_action_labels_match_executed_operations() -> None:
+    from experiments import branch_env
+    from jepa_play import read_action
+
+    ids = (branch_env.SAVE, branch_env.INSPECT_0, branch_env.INSPECT_1,
+           branch_env.RETURN, branch_env.ANSWER, branch_env.ABSTAIN, read_action.READ)
+    assert ids == tuple(range(7))
+    assert [flagship.action_label(i) for i in ids] == [
+        "SAVE", "INSPECT_0", "INSPECT_1", "RETURN", "ANSWER", "ABSTAIN", "READ"
+    ]
+    assert flagship.action_label(7) == "ACTION_7"

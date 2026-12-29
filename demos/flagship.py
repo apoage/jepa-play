@@ -32,7 +32,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-from experiments import answer_skip, feedback_batch, feedback_eval
+from experiments import answer_skip, branch_env, feedback_batch, feedback_eval
 from jepa_play import read_action, recurrent
 from jepa_play.expression import ExpressionStream, LatentVisualRenderer, RenderedTile
 
@@ -55,13 +55,8 @@ MODES: Tuple[str, ...] = (
 )
 
 ACTION_LABELS: Dict[int, str] = {
-    0: "INSPECT_0",
-    1: "INSPECT_1",
-    2: "NEXT",
-    3: "PREV",
-    4: "ANSWER",
-    5: "ABSTAIN",
-    6: "READ",
+    **dict(enumerate(branch_env.ACTION_NAMES)),
+    read_action.READ: "READ",
 }
 
 ATTRIBUTION_TEXT: str = (

@@ -852,3 +852,24 @@ Rounds 121–124 tested three standalone predictive hypotheses and one controlle
 The supervised controller selects actions. The predictor learned destination estimates. The simulator supplies possible branches, timing and evidence. A hand-written switch prevents the prediction from directly changing logits on continuously visible goals. Changing loss weights did not restore safety. Park this tuning branch.
 
 **Next decision.** Test an additional 231-entry connection from prediction to action on the frozen compact controller. Compare against an equally sized state-only correction and the unchanged policy. Require fewer early errors without late or safety regressions. A gain would support using predictive evidence in control. Autonomous generation of alternatives, robust language transfer and integrated expression remain open.
+
+## Round 140 trajectory audit
+
+The flagship remains Knot-GRC-16K. The challengers reuse the compact controller with additional memory or change what the JEPA predicts in a separate training experiment.
+
+| Round | Intervention | Cost | Evidence |
+| --- | --- | --- | --- |
+| [131](../notes/results/visible-bridge.md) | Predictive readout | 36,770 active | Predictions recovered eight early decisions. The state-only control recovered none. |
+| [132](../notes/results/feedback-bridge.md) | Working memory update | 36,770 active | Two fewer delayed failures came with two more early failures. |
+| [133](../notes/results/goal-pulse.md) | Brief goals | 36,539 active | The compact policy made no branch inspection in 1,536 brief-goal trials. |
+| [134](../notes/results/goal-register.md) | Remembered goals | 36,604 active | A learned exposure gate recovered 725/768 corrections. Always exposing the register solved 268. |
+| [135](../notes/results/checkpoint-panel.md) | Retention | 32, 71 or 103 state values | The register passed 61/64 correction groups but lost 33 early successes. |
+| [136](../notes/results/name-choice.md) | Paired training targets | Widths 38, 112 and 256 | Frozen JEPA fits solved 0–6/92 exact groups. Direct cosine solved 92. |
+| [137](../notes/results/protected-memory.md) | Visible goals bypass memory | 36,604 active | Restored ordinary actions in fit 2902. Corrections fell from 64 to 21 strict groups on the same seeds. |
+| [138](../notes/results/single-target.md) | Individual training targets | 18 paired objective runs | All nine JEPA fits reached 92/92 exact, tying cosine. Alternate spellings scored 16–46 against a threshold of 69. |
+| [139](../notes/results/shadow-memory.md) | Goal withheld from second state | 36,539 active, 174 state values | Recovered 123/256 changes but passed zero strict groups. |
+| [140](../notes/results/dual-memory.md) | Two goal-aware states | 36,604 active, 175 state values | Fit 2902 kept all 5,376 ordinary action sequences and solved 255/256 visible changes on the first panel. All 256 hidden replacements led to unsupported answers. No fit passed every gate on fresh replication. |
+
+The learned components include the predictive readout, 65 exposure weights and the action-conditioned destination predictors. We supplied the latest-goal register, switch logic, candidate actions, graph and reveal schedule. The dual controller uses two recurrent updates per observation. Parameter sharing saves storage, while both updates still cost computation. No teacher runs at inference.
+
+The [replay builder](../demos/goal_correction.py) illustrates development examples with the original register. The [frozen panel](../experiments/checkpoint_panel.py) tests actual decisions across evidence conditions. Before changing the flagship, test unfamiliar correction times, multiple revisions and cases where the agent has already taken an irreversible step. Keep erased changes separate because identical observations cannot reveal a hidden change.

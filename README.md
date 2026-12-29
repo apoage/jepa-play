@@ -23,6 +23,12 @@ JAX_PLATFORMS=cpu .venv/bin/python -m demos.flagship \
 
 Use the [six-case example and checkpoint](https://huggingface.co/apoage/Knot-GRC-16K#run-one-checkpoint) or open the [earlier interactive controller replay](demos/learned-operations.html) without installing anything. Each replay step has a color tile derived from recurrent state.
 
+## Watch the controller change its mind
+
+[Open the interactive correction replay](demos/knot-dual-memory.html). Try a brief correction with **dual**, then **cold**. Both use the same weights. Dual keeps a second recurrent state ready before the correction arrives. Cold starts that state from the original plan at the moment of change. The switch is hand-written.
+
+On the first panel, the dual controller preserved all 5,376 ordinary action sequences and solved 255 of 256 visible replacements. **All three fits failed a fresh replication.** When a replacement was hidden, the primary fit continued to answer using the old goal. [Read the evidence and limitations](notes/results/dual-memory.md). The replay shows recorded development examples.
+
 ## Which model should I use?
 
 | Model | What it does | Evidence and limits |
