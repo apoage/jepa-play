@@ -238,6 +238,7 @@ def fit(
     lr: float = LR,
     *,
     num_actions: int = NUM_ACTIONS,
+    width: int = WIDTH,
 ) -> tuple[dict[str, jax.Array], dict[str, jax.Array], jax.Array]:
     """Train the causal GRU core on paired expert and intervention traces.
 
@@ -253,7 +254,7 @@ def fit(
 
     key = jax.random.PRNGKey(int(seed))
     k_init, k_loop = jax.random.split(key)
-    params = init_params(k_init, width=WIDTH, num_actions=num_actions)
+    params = init_params(k_init, width=width, num_actions=num_actions)
     ema = predictive.initial_target(params)
 
     opt = optax.adam(lr)

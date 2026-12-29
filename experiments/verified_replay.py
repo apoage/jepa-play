@@ -11,7 +11,7 @@ from experiments.live_inspect_replay import load
 from jepa_play.expression import ExpressionStream, LatentVisualRenderer, TextSegment
 
 
-def stream(batch, params, write, render):
+def stream(batch, params, write, render, *, env=None):
     labels = ("advance", "inspect", "same", "different", "refuse", "verify")
     with ExpressionStream(render) as tiles:
         def emit(tick, action, sign, latent):
@@ -19,7 +19,7 @@ def stream(batch, params, write, render):
             text = labels[action] + (f" {reply}" if reply else "")
             write(TextSegment(0, tick, text, action, str(tick), reply, action == 4 or reply == "0.0"))
             tiles.submit(0, tick, latent)
-        run.rollout(batch, params, env=verified_store.Env(batch), emit=emit)
+        run.rollout(batch, params, env=verified_store.Env(batch) if env is None else env, emit=emit)
     return tiles.results()
 
 
