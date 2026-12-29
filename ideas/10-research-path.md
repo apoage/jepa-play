@@ -873,3 +873,24 @@ The flagship remains Knot-GRC-16K. The challengers reuse the compact controller 
 The learned components include the predictive readout, 65 exposure weights and the action-conditioned destination predictors. We supplied the latest-goal register, switch logic, candidate actions, graph and reveal schedule. The dual controller uses two recurrent updates per observation. Parameter sharing saves storage, while both updates still cost computation. No teacher runs at inference.
 
 The [replay builder](../demos/goal_correction.py) illustrates development examples with the original register. The [frozen panel](../experiments/checkpoint_panel.py) tests actual decisions across evidence conditions. Before changing the flagship, test unfamiliar correction times, multiple revisions and cases where the agent has already taken an irreversible step. Keep erased changes separate because identical observations cannot reveal a hidden change.
+
+## Round 150 trajectory audit
+
+**The predictor remembers which observation a command saved. It still cannot reliably decide whether to act on a match.** Keep Knot-GRC-16K as the flagship and keep the two experimental systems separate.
+
+| Round | What changed | Decision |
+|---|---|---|
+| [141](../notes/results/change-time.md) | Shifted correction time | A single carried goal fell from 64/64 to zero. Timing remains part of the task. |
+| [142](../notes/results/alias-dual.md) | Swapped in the synonym predictor | One more late synonym answer cost two exact answers. Retain the original. |
+| [143](../notes/results/route-memory.md) | Five learned switching weights | Brief correction passed 64/64. Sustained correction passed zero. Reject the router. |
+| [144](../notes/results/mixed-signals.md) | Trained both durations | At tick two each duration passed 62/64. A constant matched the combined 124/128. |
+| [145](../notes/results/revision-memory.md) | Combined revision and evidence in a live rollout | 434/448 groups, 12 omitted reads and seven timeouts. Keep the demo, withhold promotion. |
+| [146](../notes/results/form-transfer.md) | Trained 212,992 spelling projector values | At most 46/92 alternate groups against 92/92 with raw cosine. Park this projector. |
+| [147](../notes/results/single-control.md) | Compared 103 and 175 recurrent values | Fewer recurrent values saved only 72 stored entries and lost ordinary successes. |
+| [148](../notes/results/return-prediction.md) | Trained a 16,222-value action-conditioned JEPA | All nine cells passed 64/64 on encoded destination discrimination. An explicit register also solved it. |
+| [149](../notes/results/return-choice.md) | Added a learned decision over a frozen forecast and query | 20,511 stored values including the query encoder. 148 unsupported returns on single-save histories. |
+| [150](../notes/results/bookmark-transfer.md) | Changed only the observation interface for those frozen weights | At best 9/23 exact and 1/23 alternate groups on historical Glimmer names. Reject transfer. |
+
+**Ownership.** The dual controller can revise a route and read within a single run, using an authored change rule. The independent JEPA challenger forecasts a destination from commands and makes one learned choice. Python supplies the command history, question and decision point. Neither result demonstrates autonomous investigation. Offline name exports remain an external cost.
+
+**Next decision.** Test whether learning when to write while preserving the original coordinates improves reliable memory on unfamiliar inputs. Require fresh overwrites and the same frozen weights across observation types. Treat an engineered copy pathway as scaffolding. Follow with model-selected writes before claiming autonomous memory control. Stop tuning the spelling adapter and correction timing.

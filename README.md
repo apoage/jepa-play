@@ -10,6 +10,8 @@ Our compact working-memory controller occupies approximately **64 KB** and demon
 
 [Download the flagship](https://huggingface.co/apoage/Knot-GRC-16K) · [Open the roadmap](roadmap.html) · [Research journal](RESEARCH-JOURNAL.md) · [Capability reports](notes/capabilities/README.md) · [Experiment results](notes/results/)
 
+[29 December capability report](notes/capabilities/2026-12-29.md) · [Inspect a learned bookmark decision](notes/results/return-choice.md#reproduce)
+
 ## Try the flagship
 
 **Knot-GRC-16K** navigates a small graph, saves its position, backtracks, requests evidence and decides whether to answer. In the six-case example the same checkpoint abstains when a link is missing offline, follows a valid reply after one read and abstains when replies conflict.
