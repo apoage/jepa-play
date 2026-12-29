@@ -1,0 +1,10 @@
+[Unit]
+Description=Knot local watch
+[Service]
+Type=oneshot
+WorkingDirectory=%h/jepa-play
+Environment=PATH=%h/.local/bin:%h/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 tools/knot_director.py tick
+Nice=15
+TimeoutStartSec=15min
+UMask=0077

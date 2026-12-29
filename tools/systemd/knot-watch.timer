@@ -1,0 +1,8 @@
+[Unit]
+Description=Knot local heartbeat
+[Timer]
+OnActiveSec=5s
+OnUnitInactiveSec=60s
+AccuracySec=5s
+[Install]
+WantedBy=timers.target
