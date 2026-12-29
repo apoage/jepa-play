@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import Path
+import subprocess
 import sys
 from types import SimpleNamespace
 
@@ -39,13 +41,19 @@ class StubTokenizer:
 
 
 def test_import_safe_no_optional_deps_loaded():
-    # Importing qwen_decide must not eagerly import tokenizers or qwen_forward/reader/reference
-    for mod in (
-        "experiments.qwen_forward",
-        "experiments.qwen_reader",
-        "experiments.qwen_reference",
-    ):
-        assert mod not in sys.modules
+    # Other tests import the model at collection time. Observe a clean interpreter.
+    probe = """
+import json, sys
+from experiments import qwen_decide
+print(json.dumps(sorted(sys.modules)))
+"""
+    modules = json.loads(subprocess.check_output(
+        [sys.executable, "-c", probe], cwd=Path(__file__).resolve().parents[1], text=True,
+    ))
+    assert "experiments.qwen_decide" in modules
+    optional = {"tokenizers", "experiments.qwen_forward", "experiments.qwen_reader",
+                "experiments.qwen_reference"}
+    assert optional.isdisjoint(modules), optional.intersection(modules)
 
 
 def test_model_specific_framing():
