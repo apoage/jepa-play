@@ -11,7 +11,8 @@ from experiments import exchange_control, exchange_fit, role_discrete, route_sen
 from jepa_play import predictive
 
 
-def rollout(op, head, sensor, w, x, goal, noise, other, event, which, mode):
+def rollout(op, head, sensor, w, x, goal, noise, other, event, which, mode,
+            *, sensor_score=route_sensor.logits):
     """Only the physical world uses event, which and other. The controller receives two readings."""
     b, n, _ = x.shape
     rows = jnp.arange(b)[:, None]
@@ -40,7 +41,7 @@ def rollout(op, head, sensor, w, x, goal, noise, other, event, which, mode):
         evidence = route_sensor.project(truth[rows, pair]) + perturb
 
         # No controller input identifies a redirection or the hidden location.
-        score = route_sensor.logits(sensor, prior, pair, evidence)
+        score = sensor_score(sensor, prior, pair, evidence)
         analytic = route_sensor.nearest(prior, pair, evidence)
         rollback = undo_fit.margin(w, route_sensor.project(prior[rows, pair]),
                                    route_sensor.project(prior[rows, pair[:, ::-1]]), evidence)
