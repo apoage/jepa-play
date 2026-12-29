@@ -967,3 +967,11 @@ The [4,435-value planner](../notes/results/exchange-plan.md) now chooses each ex
 **Extraction.** The [goal reader](../notes/results/reference-reader.md) can reject requests containing unknown objects but still admits some of them. [Three frozen token tables](../notes/results/static-address.md) increased refusal of valid goals. Retire this fixed reader and table combination. The experiment tested lexical compatibility. No teacher operation entered either model.
 
 **Next decision.** Test whether the same planner can notice that a chosen action failed, request evidence only when needed and revise its plan. Count missed changes and unnecessary reads. Keep one-step donor competence, causal extraction and standalone student gains as separate gates.
+
+## Round 185 trajectory audit
+
+The planner can now [reject its predicted state after a failed move](../notes/results/undo-move.md) using 64 new weights, bringing the active count to 4,499. On 1,686 missed actions per fit it kept the old state and chose again correctly. An identity comparison tied it. The model still receives two possible states and a sensor reading after every move. Previous efforts to [learn when to check](../notes/results/distortion-fit.md) led to checking every time. Selective investigation remains open.
+
+The [Qwen outcome test](../notes/results/exchange-outcomes.md) and [Mamba cue test](../notes/results/mamba-cues.md) both stopped before held-out evaluation. No donor computation entered Knot. A single decoded answer or localized intervention would still leave the [ordered process](../notes/papers/mamba-trajectory.md) unproven.
+
+**Architectural decision.** Keep the learned exchange dynamics. Test whether the same planner can use correction more than once, handle a changed goal and infer an unexpected outcome without being offered two alternatives. Preserve a deterministic geometric control. Keep the planner and the report controller separate until a frozen integrated checkpoint retains both capabilities.
