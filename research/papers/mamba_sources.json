@@ -1,0 +1,33 @@
+[
+ {
+  "id": "2405.21060v1",
+  "title": "Transformers are SSMs: Generalized Models and Efficient Algorithms Through Structured State Space Duality",
+  "authors": [
+   "Tri Dao",
+   "Albert Gu"
+  ],
+  "published": "2024-05-31",
+  "primary": "cs.LG"
+ },
+ {
+  "id": "2312.00752v2",
+  "title": "Mamba: Linear-Time Sequence Modeling with Selective State Spaces",
+  "authors": [
+   "Albert Gu",
+   "Tri Dao"
+  ],
+  "published": "2023-12-01",
+  "primary": "cs.LG"
+ },
+ {
+  "id": "2404.03646v2",
+  "title": "Locating and Editing Factual Associations in Mamba",
+  "authors": [
+   "Arnab Sen Sharma",
+   "David Atkinson",
+   "David Bau"
+  ],
+  "published": "2024-04-04",
+  "primary": "cs.CL"
+ }
+]

@@ -1,5 +1,57 @@
 [
  {
+  "arxiv": "2312.00752",
+  "version": "2312.00752v2",
+  "date": "2023-12-01",
+  "title": "Mamba: Linear-Time Sequence Modeling with Selective State Spaces",
+  "authors": [
+   "Albert Gu",
+   "Tri Dao"
+  ],
+  "primary": "cs.LG",
+  "bucket": "Control and transfer",
+  "why": "Does a frozen selective recurrence retain a requested binding among distractors?",
+  "abstract": "",
+  "url": "https://arxiv.org/abs/2312.00752v2",
+  "code": "",
+  "status": "has reading note"
+ },
+ {
+  "arxiv": "2405.21060",
+  "version": "2405.21060v1",
+  "date": "2024-05-31",
+  "title": "Transformers are SSMs: Generalized Models and Efficient Algorithms Through Structured State Space Duality",
+  "authors": [
+   "Tri Dao",
+   "Albert Gu"
+  ],
+  "primary": "cs.LG",
+  "bucket": "Control and transfer",
+  "why": "Which structured state transitions admit equivalent recurrent and matrix evaluations?",
+  "abstract": "",
+  "url": "https://arxiv.org/abs/2405.21060v1",
+  "code": "",
+  "status": "has reading note"
+ },
+ {
+  "arxiv": "2404.03646",
+  "version": "2404.03646v2",
+  "date": "2024-04-04",
+  "title": "Locating and Editing Factual Associations in Mamba",
+  "authors": [
+   "Arnab Sen Sharma",
+   "David Atkinson",
+   "David Bau"
+  ],
+  "primary": "cs.CL",
+  "bucket": "Control and transfer",
+  "why": "Can interventions distinguish restoring an answer from restoring the operation?",
+  "abstract": "",
+  "url": "https://arxiv.org/abs/2404.03646v2",
+  "code": "",
+  "status": "has reading note"
+ },
+ {
   "arxiv": "2608.09521",
   "version": "2608.09521v1",
   "date": "2026-08-10",

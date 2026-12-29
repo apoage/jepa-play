@@ -1,6 +1,6 @@
 # Reading list
 
-66 papers from arXiv, grouped by the question they answer. Metadata comes from the arXiv API on 2026-12-21 and 2026-12-26. available abstracts are in `papers.json`. 13 pinned versions have a linked reading note, which states what was covered. The other 53 are metadata only - not read. `status` in the JSON says which is which.
+69 papers from arXiv, grouped by the question they answer. Metadata comes from the arXiv API on 2026-12-21, 2026-12-26 and 2026-12-29. Available abstracts are in `papers.json`. 16 pinned versions have a linked reading note, which states what was covered. The other 53 are metadata only - not read. `status` in the JSON says which is which.
 
 The 9 sources of the video are marked 'Dec-2026 story'. `search/arxiv_candidates_2026-12-21.json` holds the wider 165 hits from 20 keyword searches (JEPA, world model, latent dynamics, language-conditioned, distillation, platonic), uncurated.
 
@@ -10,6 +10,9 @@ The 9 sources of the video are marked 'Dec-2026 story'. `search/arxiv_candidates
 
 | arXiv | date | title | why here |
 |---|---|---|---|
+| [2312.00752](https://arxiv.org/abs/2312.00752v2) | 2023-12-01 | Mamba: Linear-Time Sequence Modeling with Selective State Spaces | Does a frozen selective recurrence retain a requested binding among distractors? ([reading note](../notes/papers/mamba-trajectory.md)) |
+| [2404.03646](https://arxiv.org/abs/2404.03646v2) | 2024-04-04 | Locating and Editing Factual Associations in Mamba | Can interventions distinguish restoring an answer from restoring the operation? ([reading note](../notes/papers/mamba-trajectory.md)) |
+| [2405.21060](https://arxiv.org/abs/2405.21060v1) | 2024-05-31 | Transformers are SSMs: Generalized Models and Efficient Algorithms Through Structured State Spac | Which structured state transitions admit equivalent recurrent and matrix evaluations? ([reading note](../notes/papers/mamba-trajectory.md)) |
 | [2605.23315](https://arxiv.org/abs/2605.23315v1) | 2026-05-22 | Convergence Without Understanding: When Language Models Agree on Representations but Disagree on | Can similar representations conceal divergent reasoning? ([reading note](../notes/papers/answer-containment.md)) |
 | [2606.03280](https://arxiv.org/abs/2606.03280v3) | 2026-06-02 | Auditing Answer Containment under Cross-Model Activation Replacement: A Pythia Case Study | How much answer information is already in a transplanted state? ([reading note](../notes/papers/answer-containment.md)) |
 | [2608.09521](https://arxiv.org/abs/2608.09521v1) | 2026-08-10 | One Adapter Pair per Model: A Universal Activation Interface for Language Models | Which recipients can use a shared activation interface after compatibility screening? ([reading note](../notes/papers/knot-extraction.md)) |

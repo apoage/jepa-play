@@ -9,7 +9,7 @@ def load(p):
     return json.load(open(ROOT / p, encoding="utf-8"))
 
 by_id = {}
-for f in ["research/papers/control_sources.json", "research/papers/video_sources.json", "research/papers/roots_and_related.json", "research/search/arxiv_candidates_2026-12-21.json"]:
+for f in ["research/papers/mamba_sources.json", "research/papers/control_sources.json", "research/papers/video_sources.json", "research/papers/roots_and_related.json", "research/search/arxiv_candidates_2026-12-21.json"]:
     for d in load(f):
         by_id.setdefault(d["id"].split("v")[0], d)
 
@@ -20,6 +20,9 @@ def get(aid):
 
 # (arXiv id, bucket, why it is in the reading list)
 CURATED = [
+    ("2312.00752", "Control and transfer", "Does a frozen selective recurrence retain a requested binding among distractors?"),
+    ("2405.21060", "Control and transfer", "Which structured state transitions admit equivalent recurrent and matrix evaluations?"),
+    ("2404.03646", "Control and transfer", "Can interventions distinguish restoring an answer from restoring the operation?"),
     ("2608.09521", "Control and transfer", "Which recipients can use a shared activation interface after compatibility screening?"),
     ("2605.23315", "Control and transfer", "Can similar representations conceal divergent reasoning?"),
     ("2606.03280", "Control and transfer", "How much answer information is already in a transplanted state?"),
@@ -99,6 +102,9 @@ CURATED = [
 # Reading notes, keyed by the exact arXiv version each note covers. A later version does not inherit the note.
 # How much of the paper was read is stated in the note itself. Paths are relative to the repo root.
 NOTES = {
+    "2312.00752v2": "notes/papers/mamba-trajectory.md",
+    "2405.21060v1": "notes/papers/mamba-trajectory.md",
+    "2404.03646v2": "notes/papers/mamba-trajectory.md",
     "2607.26056v2": "notes/papers/intact-control.md",
     "2612.28528v1": "notes/papers/action-dynamics.md",
     "2608.09521v1": "notes/papers/knot-extraction.md",
@@ -135,8 +141,8 @@ json.dump(rows, open(ROOT / "research/papers.json", "w"), indent=1, ensure_ascii
 
 noted = sum(r["version"] in NOTES for r in rows)
 L = ["# Reading list", "",
-     f"{len(rows)} papers from arXiv, grouped by the question they answer. Metadata comes from the arXiv API on 2026-12-21 and 2026-12-26. "
-     f"available abstracts are in `papers.json`. {noted} pinned versions have a linked reading note, which states what was covered. "
+     f"{len(rows)} papers from arXiv, grouped by the question they answer. Metadata comes from the arXiv API on 2026-12-21, 2026-12-26 and 2026-12-29. "
+     f"Available abstracts are in `papers.json`. {noted} pinned versions have a linked reading note, which states what was covered. "
      f"The other {len(rows) - noted} are metadata only - not read. `status` in the JSON says which is which.",
      "", "The 9 sources of the video are marked 'Dec-2026 story'. `search/arxiv_candidates_2026-12-21.json` holds the wider "
      f"{len(load('research/search/arxiv_candidates_2026-12-21.json'))} hits from 20 keyword searches (JEPA, world model, "
