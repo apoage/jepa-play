@@ -894,3 +894,40 @@ The [replay builder](../demos/goal_correction.py) illustrates development exampl
 **Ownership.** The dual controller can revise a route and read within a single run, using an authored change rule. The independent JEPA challenger forecasts a destination from commands and makes one learned choice. Python supplies the command history, question and decision point. Neither result demonstrates autonomous investigation. Offline name exports remain an external cost.
 
 **Next decision.** Test whether learning when to write while preserving the original coordinates improves reliable memory on unfamiliar inputs. Require fresh overwrites and the same frozen weights across observation types. Treat an engineered copy pathway as scaffolding. Follow with model-selected writes before claiming autonomous memory control. Stop tuning the spelling adapter and correction timing.
+
+## Round 160 trajectory audit
+
+**The model now decides whether to seek corroboration.** The 12,808-value
+controller made 23,040 secondary requests per fit instead of 36,864 for an
+always-check policy. Both answered or refused correctly on all 20,736
+supported episodes. The threshold script matched the learned trajectories.
+When a primary source supplied an unmarked wrong sign, the model trusted it
+every time. The 15,727-value public reference remains separate.
+
+| Rounds | Demonstration | Boundary |
+| --- | --- | --- |
+| [151](../notes/results/write-gate.md)–[154](../notes/results/label-stream.md) | A learned 33-value matching rule transferred between reading and writing and ran on literal labels. | Soft bookmark preservation failed. Duplicate keys remain ambiguous. |
+| [155](../notes/results/selective-inspection.md)–[157](../notes/results/live-inspect.md) | A 12,737-value recurrent policy inspected and compared two signs or refused on absence. Frozen replay used zero lookups offline. | Python supplied conflict detection. No general offline problem solving follows. |
+| [158](../notes/results/effect-inspection.md) | Masking unpredictable fields in a stopped-target JEPA preserved the safety floor at 500 updates. | Failed the incremental gate. Pure imitation was already at ceiling. |
+| [159](../notes/results/corroborate.md)–[160](../notes/results/verified-store.md) | The six-action policy learned to verify provisional replies and revise the decision after a second read. Two real vector stores and ordered text and visual traces work. | Python supplies reliability magnitude, lookup keys and grading. The 30 visual checks are development examples. Missing primary and backtracking retention across checkpoints remain open. |
+
+**Release decision.** Keep Knot-GRC-16K as the graph controller. The
+five-action inspection candidate reproduced all 13,824 archived episodes
+after export of just its 12,737 active values. The six-action challenger is
+a different fit. Do not combine their capabilities on one card. The
+84,269-entry round 118 family needs a complete inference bundle, provenance
+and licence clearance. Choosing 2901 would not resolve 2903's failure.
+
+**Teacher branch.** The local Glimmer export is static. A donor must first
+answer paired binding questions with changed evidence and reversed queries.
+No generative operation transfer has been demonstrated. Keep the donor
+disconnected at inference. Compare matched student-only, random, shuffled,
+authored and extracted initialization with retention tests before attributing
+any gain to reusable computation.
+
+**Next decision.** Stop chasing inspection accuracy on marked synthetic
+replies. Test whether a frozen model can use evidence history when source
+reliability is uncertain and retain missing-primary refusal. Treat identical
+observations with different hidden truth as an information limit. Give the
+model an actionable alternative or let it abstain. Prioritize a competent
+teacher and a working candidate over another delay sweep.
