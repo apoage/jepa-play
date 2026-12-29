@@ -23,6 +23,7 @@ ACTION_NAMES = {
     world.INSPECT: "INSPECT",
     world.SAME: "SAME",
     world.DIFFERENT: "DIFFERENT",
+    4: "ABSTAIN",
 }
 
 
@@ -79,6 +80,8 @@ def replay(
     episode: dict[str, np.ndarray],
     emit,
     renderer=None,
+    *,
+    mode=None,
 ) -> dict:
     """Run a single causal rollout and record text + async h_new tiles.
 
@@ -87,14 +90,28 @@ def replay(
     model's argmax action. Future signs, correctness, and relevance are not
     emitted during the episode.
     """
-    env = world.Env(episode)
+    start = world.START_PREV
+    if mode is None:
+        env = world.Env(episode)
+    else:
+        from experiments import inspect_missing
+        start = inspect_missing.START_PREV
+        if mode not in inspect_missing.MODES:
+            raise ValueError("Invalid inspection mode")
+        batch = dict(episode, mode=mode, hidden=episode["hidden"].copy())
+        if mode != "complete":
+            pos = int(batch["lead"][0]) + (1 + int(batch["gap"][0]) if mode == "second" else 0)
+            batch["hidden"][0, pos] = 0
+        env = inspect_missing.Env(batch)
+    if "policy_b" in params and len(params["policy_b"]) != start:
+        raise ValueError("Checkpoint action count does not match the requested mode")
     obs = env.reset()
     n = int(obs.shape[0])
     if n != 1:
         raise ValueError(f"replay expects exactly 1 row, got {n}")
 
     h = np.zeros((1, model.WIDTH), dtype=np.float32)
-    prev = np.full((1,), world.START_PREV, dtype=np.int32)
+    prev = np.full((1,), start, dtype=np.int32)
     visual = renderer or LatentVisualRenderer(latent_dim=model.WIDTH, size=16).render
     stream = ExpressionStream(visual, keep_tiles=True)
 
@@ -157,7 +174,10 @@ def replay(
             f"Visual stream lost segment identity: expected {expected}, got {actual}"
         )
 
-    outcome = _classify_outcome(env, last_act, correct, premature)
+    tracker = env if mode is None else env._inner
+    outcome = _classify_outcome(tracker, last_act, correct, premature)
+    if last_act == 4:
+        outcome = "correct refusal" if correct else "false refusal"
     meta = {
         "seed": int(episode["seed"][0]),
         "gap": int(episode["gap"][0]),
@@ -175,7 +195,8 @@ def replay(
         "premature": premature,
         "outcome": outcome,
         "steps": len(records),
-        "inspections": int(env._inspections[0]),
+        "inspections": int(tracker._inspections[0]),
+        "mode": mode,
     }
 
 
@@ -201,6 +222,9 @@ def page(result: dict) -> str:
         f"seed={meta['seed']} gap={meta['gap']} lead={meta['lead']} "
         f"a={meta['a']:+d} b={meta['b']:+d}"
     )
+    if result.get("mode") is not None:
+        title = {"complete": "Both observations available", "first": "First observation missing",
+                 "second": "Second observation missing"}[result["mode"]]
     actions_text = html.escape(str(result["actions"]))
     outcome = html.escape(result["outcome"])
     return (
@@ -247,6 +271,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--lead", type=int, required=True)
     parser.add_argument("--a", type=int, choices=(-1, 1), required=True)
     parser.add_argument("--b", type=int, choices=(-1, 1), required=True)
+    parser.add_argument("--mode", choices=("complete", "first", "second"))
     args = parser.parse_args(argv)
 
     params = load_policy_params(args.checkpoint)
@@ -256,6 +281,7 @@ def main(argv: list[str] | None = None) -> int:
             params,
             episode,
             lambda line: print(line, flush=True),
+            mode=args.mode,
         )
     args.output.write_text(page(result), encoding="utf-8")
     return 0
