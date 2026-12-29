@@ -138,3 +138,22 @@ def test_run_inference_rejects_bad_reference_and_non_finite():
             lambda c, g, i: np.array([0.0, 1.1], dtype=np.float32),
             log_fn=None,
         )
+
+
+def test_exchange_lexicon_is_a_separate_gate():
+    class Tokenizer:
+        def encode(self, text, add_special_tokens):
+            code = {"YES": 1, "NO": 2}.get(text)
+            return SimpleNamespace(ids=[code or 10 + 2 * int(text) + text.startswith(" ")])
+
+        def decode(self, ids, skip_special_tokens):
+            return {1: "YES", 2: "NO"}[ids[0]]
+
+    items = {s: {"items": list(map(str, range(k, k + 12)))}
+             for s, k in [("calibration", 0), ("eval", 12)]}
+    with pytest.raises(ValueError):
+        qd.validate_items_and_labels(Tokenizer(), items)
+    assert qd.validate_items_and_labels(Tokenizer(), items, exchange=True) == {1: "YES", 2: "NO"}
+    items["eval"]["items"][0] = "0"
+    with pytest.raises(ValueError):
+        qd.validate_items_and_labels(Tokenizer(), items, exchange=True)

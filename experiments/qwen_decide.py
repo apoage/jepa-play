@@ -104,16 +104,15 @@ def encode_text(tok: Any, text: str) -> list[int]:
     return list(ids)
 
 
-def validate_items_and_labels(tok: Any, items_data: dict[str, Any]) -> dict[int, str]:
+def validate_items_and_labels(tok: Any, items_data: dict[str, Any], *, exchange=False) -> dict[int, str]:
     require(isinstance(items_data, dict), "Items data must be a JSON object")
     groups = [
         {i for word in group["items"] for pre in ("", " ") for i in encode_text(tok, pre + word)}
         for group in items_data.values()
     ]
-    require(
-        [len(g) for g in groups] == EXPECTED_GROUP_SIZES and groups[0].isdisjoint(groups[1]),
-        "Item token groups must have sizes [80, 82] and be disjoint",
-    )
+    expected = [24, 24] if exchange else EXPECTED_GROUP_SIZES
+    require([len(g) for g in groups] == expected and groups[0].isdisjoint(groups[1]),
+            f"Item token groups must have sizes {expected} and be disjoint")
 
     labels: dict[int, str] = {}
     for word in LABELS:
@@ -206,6 +205,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--manifest", required=True, type=Path, help="Path to <model>.sha256 manifest.")
     parser.add_argument("--items", required=True, type=Path, help="Path to items JSON file.")
     parser.add_argument("--prompts", required=True, type=Path, help="Path to prompts JSON file.")
+    parser.add_argument("--exchange", action="store_true", help="Use the round 168 lexical gate.")
     parser.add_argument("--output", required=True, type=Path, help="Fresh output JSON file path.")
     return parser.parse_args(argv)
 
@@ -225,7 +225,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     tok = load_tokenizer(model_root)
     items_data = json.loads(args.items.read_text())
-    labels = validate_items_and_labels(tok, items_data)
+    labels = validate_items_and_labels(tok, items_data, exchange=args.exchange)
 
     prompts = json.loads(args.prompts.read_text())
     seqs = render_prompts(tok, args.model, prompts)
