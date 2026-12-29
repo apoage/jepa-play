@@ -939,3 +939,21 @@ The [six-action controller](../notes/results/history-control.md) now uses rememb
 [Greater width](../notes/results/retention-scale.md) did not buy the proposed reduction in training worlds. [Forecasting a report](../notes/results/effect-choice.md) did not improve the choice against matched controls. Stop using small gains on already saturated verification tests to choose the architecture. Test whether a learned change of state can be applied repeatedly under new bindings, with direct construction and supervised comparisons.
 
 [Neither dense teacher](../notes/results/donor-screen.md) met the paired agreement gate. We have no evidence of an operation transferred into Knot. Keep donor competence, causal intervention and student gains separate. The immediate deliverable is an inspectable frozen controller that handles user-supplied records. The next control decision is which earlier reports apply when several subjects are interleaved.
+
+## Round 170 trajectory audit
+
+**Delivered.** The [12,808-parameter history controller](../notes/results/history-control.md) uses earlier disagreement to choose when to check evidence. The [named-record replay](../notes/results/record-transfer.md) shows its text and latent tiles on new labels. Python supplies the record structure. Invisible corruption still defeats the policy. The 15,727-entry public reference remains separate.
+
+**What changed the architecture.** A [63,634-parameter challenger](../notes/results/keyed-history.md) completed zero of 64 groups under new report orderings at every delay. Reading [predicted effects](../notes/results/forecast-choice.md) directly also introduced premature answers. Keep the smaller verification policy. Test explicit actor binding independently of width.
+
+**Learned primitive.** The [exchange predictor](../notes/results/role-operator.md) uses 4,337 active values and stores 8,593 with its target encoder. It tracked ownership and supported one-step choices across all 5,760 repeated evaluations. The harness assigned slots, supplied the actions and searched candidates. An authored operator tied both scores. Continuous prediction failed the error limit in 16 of 45 cells, so the component cannot yet be trusted for extended rollouts.
+
+**External knowledge.** Neither dense teacher qualified on [agreement](../notes/results/donor-screen.md) or [ownership](../notes/results/exchange-screen.md). No teacher operation reached the model. The next milestone is a single frozen predictor and controller that keeps the objects distinct, chooses a sequence and stops on a new goal without a simulator searching moves. Keep teacher qualification independent.
+
+## Round 175 trajectory audit
+
+The [4,435-value planner](../notes/results/exchange-plan.md) now chooses each exchange and STOP without a simulator searching actions. A learned continuous prediction becomes reliable [discrete transport](../notes/results/role-stability.md) through an authored sender choice. The controller still depends on a complete desired order, slot addressing, four cosine features and supervised training. It has no evidence advantage over a hand-written permutation algorithm.
+
+[Four-slot supervision](../notes/results/four-slots.md) improved all three fits at larger sizes within the same parameter budget. A timeout and two sub-threshold cells keep the gate open. [Learning from observed actions](../notes/results/recorded-moves.md) produced new wrong stops. Retire that unfiltered training recipe. Keep the supervised challenger and its offline replay separate from the public reference.
+
+[Alternate names](../notes/results/reference-words.md) exposed unsupported stops despite good performance with exact identities. Test whether an address reader can use the original semantic evidence and decline requests for absent objects. Count decisions supplied by the guard separately. The next architectural priority is to transfer selective updating into the controller that verifies live reports, where increasing width failed. No single checkpoint combines the planner and that controller.
