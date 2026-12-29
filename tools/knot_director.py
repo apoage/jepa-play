@@ -103,13 +103,21 @@ def snapshot():
     events = sorted(p.name for folder, pattern in (("jobs", "*.exit"), ("handbacks", "*.md"))
                     for p in (Path("orch") / folder).glob("J" + pattern)
                     if p.stat().st_mtime >= cfg["since"])
-    # A completed suite is a wake event even when no agent has updated the ledger.
+    # Explicitly watched completions can outlive all three idle attempts.
     for name in cfg.get("suite_logs", []):
         path = Path(name)
-        if path.is_file():
+        if path.is_file() and not path.is_symlink() and path.stat().st_uid == os.getuid():
             with path.open("rb") as stream:
                 stream.seek(max(0, path.stat().st_size - 2048))
-                if re.search(rb"\d+ (?:failed|passed|errors?).* in [0-9.]+s", stream.read()):
+                tail = stream.read()
+                if re.fullmatch(r"j[0-9]+[.]log", path.name):
+                    # An exit wakes triage, even on failure. Never interpret log text as a command.
+                    match = re.search(
+                        rb"(?m)^ro02: rc=[0-9]+ run=[0-9]{8}-[0-9]{6} out=[^\r\n]+ "
+                        rb"\(remote scratch removed\)\r?\n", tail)
+                else:
+                    match = re.search(rb"\d+ (?:failed|passed|errors?).* in [0-9.]+s", tail)
+                if match:
                     events.append(path.name)
     mark = [LEDGER.stat().st_mtime_ns, events]
     history = read("history.json", {})
@@ -180,14 +188,14 @@ def main(cmd, *args):
         if not start or status != "busy" or not (STATE / "handoff.md").is_file():
             raise SystemExit("need live lead and handoff")
         logs = list(args[1:])
-        if not all(re.fullmatch(r"/tmp/j[0-9]+-full\.log", name) for name in logs):
-            raise SystemExit("unexpected suite log path")
+        if not all(re.fullmatch(r"/tmp/j[0-9]+(?:-full)?\.log", name) for name in logs):
+            raise SystemExit("unexpected monitored log path")
         save("armed.json", dict(session=str(session), offset=offset, turn=start, suite_logs=logs,
                                 since=time.time() - 1800, until=time.time() + (int(args[0]) if args else 0)))
         save("history.json", {})
         return
     if cmd not in ("status", "tick", "run"):
-        raise SystemExit("status | arm [delay_seconds [suite_log ...]] | tick | run | dispatch lane brief")
+        raise SystemExit("status | arm [delay_seconds [completion_log ...]] | tick | run | dispatch lane brief")
     state = snapshot()
     print(json.dumps(state), flush=True)
     if cmd == "tick":

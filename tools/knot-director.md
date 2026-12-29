@@ -58,3 +58,11 @@ An atomic claim survives interruption. Successful exits, logs, handbacks and
 prior launch rows prevent repeats. A capacity refusal before launch releases
 the claim. An ambiguous launch requires manual reconciliation against systemd,
 worktrees and artifacts. Legacy direct dispatchers do not take this lock.
+
+For long verification and remote jobs, list their exact logs when arming.
+For example, use `arm 0 /tmp/j922-full.log /tmp/j926.log`. A completed
+pytest summary or the RO02 wrapper's final cleanup line adds a completion
+event even after earlier retries ran out. An unsuccessful exit also merits
+triage. Check exit status, files and digests before accepting a result.
+Ordinary progress lines cannot reset the retry count. Watch only fresh
+job-specific files owned by the current user. The monitor ignores symlinks.

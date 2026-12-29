@@ -126,3 +126,26 @@ def test_queued_pressure_does_not_claim_or_dispatch_twice(repo, monkeypatch):
     with pytest.raises(SystemExit) as ex:
         d.dispatch("gpt", str(p))
     assert ex.value.code == 0 and waits == [20] and len(calls) == 1
+
+
+@pytest.mark.parametrize("rc", [0, 1])
+def test_remote_exit_is_one_event_not_progress_or_a_busy_override(repo, monkeypatch, rc):
+    path = d.Path("session")
+    path.write_text(json.dumps({"type": "event_msg", "payload": {"type": "task_complete"}}) + "\n")
+    monkeypatch.setattr(d.time, "time", lambda: path.stat().st_mtime + 301)
+    remote = d.Path("j926.log")
+    d.save("armed.json", dict(turn="x", offset=0, session=str(path), since=0,
+                              suite_logs=[str(remote)]))
+    d.save("history.json", dict(d.snapshot()["history"], tries=3))
+    prefix = f"ro02: rc={rc} run=20261229-215021 out=.data/j926/result "
+    remote.write_text("16 complete\n100 passed in 1.0s\n" + prefix)
+    assert d.snapshot()["decision"] == "blocked-no-progress"
+    remote.write_text(prefix + "(remote scratch removed)\n")
+    with d.lock("director.lock"):
+        assert d.snapshot()["decision"] == "director-active"
+    ready = d.snapshot()
+    assert ready["decision"] == "ready"
+    d.save("history.json", dict(ready["history"], tries=3))
+    assert d.snapshot()["decision"] == "blocked-no-progress"
+    (d.STATE / "STOP").touch()
+    assert d.snapshot()["decision"] == "paused-or-new-turn"
