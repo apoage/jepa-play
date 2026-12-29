@@ -975,3 +975,11 @@ The planner can now [reject its predicted state after a failed move](../notes/re
 The [Qwen outcome test](../notes/results/exchange-outcomes.md) and [Mamba cue test](../notes/results/mamba-cues.md) both stopped before held-out evaluation. No donor computation entered Knot. A single decoded answer or localized intervention would still leave the [ordered process](../notes/papers/mamba-trajectory.md) unproven.
 
 **Architectural decision.** Keep the learned exchange dynamics. Test whether the same planner can use correction more than once, handle a changed goal and infer an unexpected outcome without being offered two alternatives. Preserve a deterministic geometric control. Keep the planner and the report controller separate until a frozen integrated checkpoint retains both capabilities.
+
+## Round 190 trajectory audit
+
+The [4,499-value planner](../notes/results/replan.md) combined goal revision and two corrections in one rollout. Its learned comparison tied an identity rule. The harness still supplies the timing and location of the readings and the two possible outcomes. [An unrequested exchange](../notes/results/route-recovery.md) exposes the missing third possibility. The [authored 65-value sensor](../notes/results/initialized-repair.md) reached every goal but corrupted one internal update. [Competing source estimates](../notes/results/competitive-repair.md) learned to discount unreliable channels, yet still produced wrong stops. Park sensor variants. The next planner should be able to request new evidence when no forecast is credible.
+
+The [frozen flagship replay](../notes/capabilities/2026-12-30.md) matched the old seed exactly and reproduced the late-goal problem on a wider panel. All 168 early goals succeeded. Fourteen late cases received unsupported answers. Neither that public controller nor the separate planners earn a promotion.
+
+The [Mamba screen](../notes/results/mamba-cues.md) failed calibration. [Both dense teachers](../notes/results/dense-cues.md) qualified for intervention on the same binding task. The next decision is whether ordered changes matter beyond a single update. Require stronger evidence before transferring anything to a small recurrent student. Replaying a trajectory, inheriting facts and independently generating useful actions remain distinct claims.

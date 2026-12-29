@@ -1,6 +1,6 @@
 # Knot capability reports
 
-[29 December 2026](2026-12-29.md) · [First report, 28 December 2026](2026-12-28.md) · [Run the flagship](../../README.md#try-the-flagship)
+[30 December 2026](2026-12-30.md) · [29 December 2026](2026-12-29.md) · [First report, 28 December 2026](2026-12-28.md) · [Run the flagship](../../README.md#try-the-flagship)
 
 Compare the previous 24 hours with the last verified checkpoint. Name the
 checkpoint, digest, training budget, test split, and simple control. Report

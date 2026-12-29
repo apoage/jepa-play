@@ -10,7 +10,7 @@ Our compact working-memory controller occupies approximately **64 KB** and demon
 
 [Download the flagship](https://huggingface.co/apoage/Knot-GRC-16K) · [Open the roadmap](roadmap.html) · [Research journal](RESEARCH-JOURNAL.md) · [Capability reports](notes/capabilities/README.md) · [Experiment results](notes/results/)
 
-[29 December capability report](notes/capabilities/2026-12-29.md) · [Inspect a learned bookmark decision](notes/results/return-choice.md#reproduce)
+[30 December capability report](notes/capabilities/2026-12-30.md) · [Inspect a learned bookmark decision](notes/results/return-choice.md#reproduce)
 
 **Experimental controller · 12,737 active parameters.** A recurrent policy learned when to inspect two hidden signs, compare them and abstain if evidence was missing. Each of three imitation-trained fits passed 6,912 controlled episodes. A hand-written rule tied them. Adding the predictive objective reduced reliability on longer gaps. [See the paired results and build the interactive replay](notes/results/missing-inspection.md) or [try a separate 33-weight rule on your own literal labels](notes/results/label-stream.md).
 
