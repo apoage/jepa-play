@@ -107,3 +107,22 @@ def test_paused_during_resource_check(repo, monkeypatch):
     with pytest.raises(SystemExit, match="handoff"):
         d.dispatch("gpt", str(p))
     assert not (d.STATE / "J799-fixture.claim").exists()
+
+
+def test_queued_pressure_does_not_claim_or_dispatch_twice(repo, monkeypatch):
+    p = d.Path("orch/tasks/J799-fixture.md")
+    p.touch()
+    monkeypatch.setenv("KNOT_QUEUE", "1")
+    waits, calls = [], []
+
+    def headroom(*a, **kw):
+        assert not (d.STATE / "J799-fixture.claim").exists()
+        if not waits:
+            raise d.sp.CalledProcessError(1, a)
+
+    monkeypatch.setattr(d.time, "sleep", waits.append)
+    monkeypatch.setattr(d.sp, "run", headroom)
+    monkeypatch.setattr(d.sp, "call", lambda *a, **kw: calls.append(a) or 0)
+    with pytest.raises(SystemExit) as ex:
+        d.dispatch("gpt", str(p))
+    assert ex.value.code == 0 and waits == [20] and len(calls) == 1

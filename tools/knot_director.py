@@ -15,8 +15,10 @@ Read AGENTS.md, orch/RESEARCH.md top and latest checkpoint, ledger, compute queu
 latest handbacks and .data/director/handoff.md. Check tools/knot_director.py status
 before mutations. If paused or interactive owner has resumed, yield. Respect all
 resource limits, normal approval review and existing publication holds. No external
-publication, installs, deletions or changes to supervision. Do one useful bounded
-step in the highest priority unblocked lane, including independent verification.
+publication, installs, deletions or changes to supervision. Within the time budget, keep
+independent model lanes moving in parallel. Check actual availability and leases.
+Queue ready work before verification, process returned reviews and prepare the
+next experiment while jobs run. Record actual idle blockers. Avoid filler work.
 Use tools/knot_director.py dispatch for new jobs only. Never duplicate a queued,
 started or completed job. Record real progress, dependencies and next action in
 orch/ledger.md and handoff.md, otherwise report blocker without touching ledger.
@@ -141,7 +143,19 @@ def dispatch(lane, brief):
                      if "Weekly Limit Remaining" in s)
         if quota < 10:
             raise SystemExit("weekly quota guard")
-    sp.run(["orch/terminus-ready", "light"], check=True)
+    # A queue request covers transient CPU/IO pressure as well as worker slots.
+    # Keep the per-job lock, but make no claim until headroom actually returns.
+    attempts = 7 if os.getenv("KNOT_QUEUE") == "1" else 1
+    for attempt in range(attempts):
+        try:
+            sp.run(["orch/terminus-ready", "light"], check=True, timeout=15)
+            break
+        except sp.CalledProcessError as err:
+            if err.returncode != 1 or attempt + 1 == attempts:
+                raise
+            if (STATE / "STOP").exists():
+                raise SystemExit("paused during resource check")
+            time.sleep(20)
     if (STATE / "STOP").exists() or (
         os.getenv("KNOT_AUTONOMOUS") and snapshot()["decision"] != "director-active"
     ):
