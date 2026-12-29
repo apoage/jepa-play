@@ -1,0 +1,9 @@
+# Round 163 · Forecasting did not improve the verification choice
+
+A small network chose which of two reports to verify. All three objectives chose the conflicting source in 8/8 held cases after both 25 and 200 updates for all three seeds. Swapping the two latent vectors before the decision head reversed every choice. The direct and shuffled controls also reversed every choice. This shows that the head used the vectors. It does not show that they encode a useful forecast.
+
+Python supplies the last observed agreement sign, a public change sign and the primary report for each source. Multiplying the first two signs identifies the conflict exactly. Fixed position and primary sign alone each scored 4/8. The policy sees neither secondary reply at decision time. Training supervises agreement only on a uniformly sampled source. The forecast arm also predicts the stopped moving-average encoding of that source's two signs, with a variance floor on the online outcome encoder. The shuffled control rotates target codes within each batch. This is a one-decision component with supplied history.
+
+The generator enumerated all 16 distinct inputs from seed 826. Eight equal-primary rows train the model. The eight opposite-primary rows recombine **familiar per-source features**. They test neither a new rule nor recurrent reasoning. The forecast needed two more correct choices than both controls by update 25 on every fit, 8/8 on both splits at 200, zero swapped wins, and mean channel standard deviation above 0.01. Dispersion ranged from 0.209 to 1.576. The gain gate failed at the first checkpoint. Keep the direct comparator.
+
+Run the Python module `experiments.effect_choice_run` under the GPU lease with JAX FP32 highest. Use `--dev` for seed 7 training rows only. Primary seeds were 11, 12 and 13, with data seeds 831000 plus fit seed, width 24 and batches of 64. No teacher or external store was used.
