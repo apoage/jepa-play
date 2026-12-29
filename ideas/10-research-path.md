@@ -931,3 +931,11 @@ reliability is uncertain and retain missing-primary refusal. Treat identical
 observations with different hidden truth as an information limit. Give the
 model an actionable alternative or let it abstain. Prioritize a competent
 teacher and a working candidate over another delay sweep.
+
+## Round 165 trajectory audit
+
+The [six-action controller](../notes/results/history-control.md) now uses remembered disagreement to decide whether to request corroboration. The same 12,808 active parameters retain the earlier checks for missing primary readings. A reset destroys the gain. The harness still supplies the reliability protocol, addresses and opportunities to act. A script ties it, and unmarked corruption still defeats every fit.
+
+[Greater width](../notes/results/retention-scale.md) did not buy the proposed reduction in training worlds. [Forecasting a report](../notes/results/effect-choice.md) did not improve the choice against matched controls. Stop using small gains on already saturated verification tests to choose the architecture. Test whether a learned change of state can be applied repeatedly under new bindings, with direct construction and supervised comparisons.
+
+[Neither dense teacher](../notes/results/donor-screen.md) met the paired agreement gate. We have no evidence of an operation transferred into Knot. Keep donor competence, causal intervention and student gains separate. The immediate deliverable is an inspectable frozen controller that handles user-supplied records. The next control decision is which earlier reports apply when several subjects are interleaved.
