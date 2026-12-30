@@ -27,6 +27,20 @@ JAX_PLATFORMS=cpu .venv/bin/python -m demos.flagship \
 
 Use the [six-case example and checkpoint](https://huggingface.co/apoage/Knot-GRC-16K#run-one-checkpoint) or open the [earlier interactive controller replay](demos/learned-operations.html) without installing anything. Each replay step has a color tile derived from recurrent state.
 
+## Try the evidence reader
+
+[Knot-Witness-5.7K](https://huggingface.co/apoage/Knot-Witness-5.7K) is a separate experimental specialist. Give it a chain of typed records. It can follow links, open an optional page, ask a second source about a key, then answer or decline. Each action has a visual tile showing its query state. The [release files](https://huggingface.co/apoage/Knot-Witness-5.7K/tree/4abe35f5357f9079d7a620ada05f8345d910d9db) include the weights, offline CPU runner and eight examples.
+
+From the downloaded model directory with its listed dependencies, try changing a single record.
+
+```bash
+python run.py --output agree.html
+python run.py --witness 'D = blue' --output conflict.html
+python check.py
+```
+
+The first run answers **green**. The second declines. The model learns when to ask. Python supplies the lookup and comparisons. A bad earlier link can redirect both the check and the answer. In synthetic trials where both sources repeated the same wrong answer, the released fit gave an unsupported answer in 3,066 of 3,072 cases. See the [scorecard and controls](https://huggingface.co/apoage/Knot-Witness-5.7K#evaluation-of-the-shipped-weights).
+
 ## Watch the controller change its mind
 
 [Open the interactive correction replay](demos/knot-dual-memory.html). Try a brief correction with **dual**, then **cold**. Both use the same weights. Dual keeps a second recurrent state ready before the correction arrives. Cold starts that state from the original plan at the moment of change. The switch is hand-written.
@@ -38,6 +52,7 @@ On the first panel, the dual controller preserved all 5,376 ordinary action sequ
 | Model | What it does | Evidence and limits |
 |---|---|---|
 | [Knot-GRC-16K](https://huggingface.co/apoage/Knot-GRC-16K) · public reference | 15,727 FP32 values, 32 state values. Chooses seven operations with memory connected or offline. | [Selected seed 2902](notes/results/persistence.md) passed 1,344 memory episodes. Four of six fits passed the full test. |
+| [Knot-Witness-5.7K](https://huggingface.co/apoage/Knot-Witness-5.7K) · public specialist | 5,721 FP32 values. Predicts a [next query](notes/results/foreign-reply.md) and can ask for corroboration. | On wrong first records with an honest second source it gave three unsupported answers in 3,072 trials. A scripted equality guard gave zero. |
 | [Learned memory controller](jepa_play/memory_controller.py) · research candidate | 16,023 stored FP32 values (64,092 bytes), 64 state values. A learned scalar writes observations. A learned readout uses a supplied similarity to adjust seven action scores. | [384/384 delayed groups](notes/results/learned-read.md) at fixed preview timing. [Moving the start marker](notes/results/shifted-start.md) reduced success to 1/384. Missing goals can trigger unsupported answers. |
 | [Recurrent JEPA](jepa_play/predictive.py) · experimental | Encodes observation history, predicts future representations for two possible actions and compares predictions with a goal. | [384/384 grouped choices](notes/results/predictive-choice.md) on each device, supervised comparison 373/384. Python supplies the approach and two possible continuations. The destinations repeat earlier previews. |
 | [Live predictive controller](notes/results/live-predictor.md) · experimental | Combines a frozen recurrent predictor with a seven-action policy. Uses 84,038 FP32 values and 144 state coordinates. | Passed 384/384 late-goal groups across two machines. One early-goal timeout blocked promotion. The same policies made [98 unsupported answers in 8,064 memory trials](notes/results/predictor-memory.md). |
