@@ -12,7 +12,8 @@ def test_gates():
     assert check(500, status="busy") == "busy"
     assert check(latest="b") == check(paused=True) == check(status="aborted") == "paused-or-new-turn"
     assert check(running=True) == "director-active"
-    assert d.progress_gate({"jobs": 10}, 2000) == "blocked-no-landing"
+    assert d.stalled({"jobs": 10}, 2000) and not d.stalled({"jobs": 9}, 2000)
+    assert d.progress_gate({"jobs": 10}, 2000) is None
     assert check(next=3000) == "backoff"
 
 
@@ -177,36 +178,50 @@ def test_tree_gate_and_single_assignment(repo):
 def test_landing_limit_cannot_be_reset_by_ledger(repo):
     progress = {"head": "abc", "since": 100, "jobs": 9}
     d.LEDGER.write_text("new report")
-    assert d.progress_gate(d.advance(progress, "abc", 1000), 43299) is None
-    assert d.progress_gate(progress, 43300) == "blocked-no-landing"
+    assert not d.stalled(d.advance(progress, "abc", 1000), 43299)
+    assert d.stalled(progress, 43300)
     progress["jobs"] += 1
-    assert d.progress_gate(progress, 120) == "blocked-no-landing"
-    assert d.progress_gate(d.advance(progress, "def", 43301), 43302) is None
+    assert d.stalled(progress, 120)
+    assert not d.stalled(d.advance(progress, "def", 43301), 43302)
     assert progress["jobs"] == 0
 
 
-def test_blocker_stops_cycle_and_alerts(repo, monkeypatch):
-    d.TREE.write_text("| B1 | Does it work? | open | — | link | host |\n")
-    d.QUEUE.write_text("J900\tB1\tbuild\ttask\n")
-    alerts = []
+def test_blocker_is_reported_and_set_aside(repo, monkeypatch):
+    d.TREE.write_text("| B1 | Does it work? | open | — | link | host |\n"
+                      "| B2 | Next? | open | — | link | host |\n")
+    d.QUEUE.write_text("J900\tB1\tbuild\ttask\nJ901\tB2\ttest\tcheck\n")
+    alerts, prompts = [], []
+
     def run(argv, **kwargs):
-        d.Path(argv[argv.index("--output-last-message") + 1]).write_text("BLOCKED missing input")
+        prompts.append(argv[-1])
+        last = "DONE verified" if "J901" in argv[-1] else "BLOCKED missing input"
+        d.Path(argv[argv.index("--output-last-message") + 1]).write_text(last)
         return d.sp.CompletedProcess(argv, 0)
+
+    monkeypatch.setattr(d, "landing", lambda: "same")
     monkeypatch.setattr(d, "alert", alerts.append)
     monkeypatch.setattr(d.sp, "run", run)
     d.run_task({})
+    progress = d.read("progress.json", {})
     assert len(alerts) == 1 and "missing input" in alerts[0]
-    assert d.progress_gate(d.read("progress.json", {}), 0) == "blocked-task"
+    assert list(progress["blocked_jobs"]) == ["J900"] and not progress.get("blocked")
+    assert d.progress_gate(progress, 0) is None
+    d.run_task(progress)
+    progress = d.read("progress.json", {})
+    assert len(alerts) == 1 and progress["completed"] == ["J901"]
+    assert "J901 B2" in prompts[1] and "J900" not in prompts[1]
     assert d.progress_gate({"running": "J9"}, 0) == "interrupted-task"
+    assert d.progress_gate({"blocked": "reconciled later"}, 0) == "stopped"
 
 
 def test_tenth_return_without_landing(repo, monkeypatch):
-    d.TREE.write_text("| D3 | Can it? | open | — | link | host |\n")
-    d.QUEUE.write_text("J930\tD3\ttest\tcheck\n")
+    d.TREE.write_text("| D3 | Can it? | open | — | link | host |\n"
+                      "| D4 | Then? | open | — | link | host |\n")
+    d.QUEUE.write_text("J930\tD3\ttest\tcheck\nJ931\tD4\ttest\tcheck\n")
     alerts = []
 
     def run(argv, **kwargs):
-        assert 600 < kwargs["timeout"] <= 43200
+        assert kwargs["timeout"] == d.STALL_SECONDS
         d.Path(argv[argv.index("--output-last-message") + 1]).write_text("DONE verified")
         return d.sp.CompletedProcess(argv, 0)
 
@@ -214,5 +229,28 @@ def test_tenth_return_without_landing(repo, monkeypatch):
     monkeypatch.setattr(d, "alert", alerts.append)
     monkeypatch.setattr(d.sp, "run", run)
     d.run_task(dict(jobs=9, head="same", since=d.time.time()))
-    assert alerts == ["No landing in 12 hours or 10 jobs."]
-    assert d.read("progress.json", {})["jobs"] == 10
+    progress = d.read("progress.json", {})
+    assert alerts == ["No landing in 12 hours or 10 jobs. Continuing with the next assignment."]
+    assert progress["jobs"] == 0 and progress["stall_alerts"] == 1
+    assert progress["completed"] == ["J930"]
+    assert d.progress_gate(progress, d.time.time()) is None and not d.stalled(progress, d.time.time())
+    d.run_task(progress)
+    assert len(alerts) == 1
+    assert d.read("progress.json", {})["completed"] == ["J930", "J931"]
+
+
+def test_tick_reports_a_stall_and_still_schedules(repo, monkeypatch):
+    path = d.Path("session")
+    path.write_text(json.dumps({"type": "event_msg", "payload": {"type": "task_complete"}}) + "\n")
+    monkeypatch.setattr(d.time, "time", lambda: path.stat().st_mtime + 301)
+    d.save("armed.json", dict(turn="x", offset=0, session=str(path), since=0))
+    d.save("progress.json", dict(jobs=0, head="abc", since=0))
+    alerts, calls = [], []
+    monkeypatch.setattr(d, "alert", alerts.append)
+    monkeypatch.setattr(d.sp, "run", lambda argv, **kwargs: calls.append(argv))
+    state = d.snapshot()
+    assert state["decision"] == "ready" and state["stalled"]
+    d.main("tick")
+    assert alerts == ["No landing in 12 hours or 10 jobs. Continuing with the next assignment."]
+    assert calls[-1][-1] == "knot-director.service"
+    assert not d.stalled(d.read("progress.json", {}), d.time.time())

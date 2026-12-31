@@ -43,8 +43,8 @@ and data handling. Record each approved assignment in `orch/tree-queue.tsv`
 on one tab-separated line, without a header. Fields are a fresh J number,
 node ID, kind (research, build, test or review) and a single-line task brief.
 Name a reviewer independent of the builder. The first unfinished row must
-refer to an open or unclear node whose prerequisites work. No implicit priority
-change or fallback to another task occurs on a blocker.
+refer to an open or unclear node whose prerequisites work. Completed and
+blocked jobs are skipped, so the next unfinished row runs.
 
 A future, explicitly authorized handoff needs a live owner turn and
 `.data/director/handoff.md`. The `arm` command binds it to the current session.
@@ -53,14 +53,19 @@ the template does not update a running user manager. Keep one director lock
 through completion. Check status and the service before any takeover.
 
 The last line of the worker reply must begin with `DONE ` and identify
-evidence. A blocker, invalid queue, interrupted task or missing receipt stops
-continuation. The supervisor writes `.data/director/owner-alert.json`, prints
-a notice and requests a local desktop notification. Consult the per-job reply
-and last.log. Reconcile any interrupted job with the owner before clearing its
-running marker. After ten jobs or twelve hours without a new main commit,
-stop and notify the owner. Ledger edits and received files cannot reset that
-limit. A running task keeps the lock until completion or the 12-hour limit.
-On timeout inspect leased work separately.
+evidence. A `BLOCKED` reply or a failed exit sets that job aside: the
+supervisor lists it under `blocked_jobs` in `progress.json`, writes
+`.data/director/owner-alert.json`, prints a notice and requests a local
+desktop notification, then takes the next assignment. Consult the per-job
+reply and last.log. The owner re-queues a set-aside job by removing it from
+`blocked_jobs`. An interrupted or ambiguous run, an invalid queue or a missing
+receipt still stops continuation. Reconcile any interrupted job with the owner
+before clearing its running marker. When nothing has landed on main for twelve
+hours or ten jobs, the owner is told once per window and work continues
+(owner, 31 December 2026: notify and keep going). The heartbeat reports the
+pending notice as `stalled`. A task that reaches the twelve-hour limit is
+interrupted for reconciliation and keeps the lock until then. On timeout
+inspect leased work separately.
 
 For new workers use `/usr/bin/python3 tools/knot_director.py dispatch agy orch/tasks/J123-example.md`
 with the actual new brief. A task-specific lock covers quota and capacity checks.

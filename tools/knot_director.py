@@ -27,8 +27,9 @@ STALL_SECONDS = 12 * 3600
 STALL_JOBS = 10
 
 
-def next_task(completed):
-    """Only explicit queued jobs on available nodes. A blocked head stays visible."""
+def next_task(skip):
+    """Only explicit queued jobs on available nodes. Completed and blocked jobs are
+    skipped; blocked ones stay listed in progress.json for the owner."""
     states = {}
     for line in TREE.read_text().splitlines():
         if line.startswith("| "):
@@ -44,7 +45,7 @@ def next_task(completed):
         job, node, kind, brief = line.split("\t")
         if not re.fullmatch(r"J\d+", job) or kind not in ("research", "build", "test", "review") or not brief.strip():
             raise ValueError("invalid task line")
-        if job in completed:
+        if job in skip:
             continue
         if node not in states:
             raise ValueError(f"{job} has no tree node")
@@ -74,12 +75,16 @@ def landing():
 
 
 def progress_gate(progress, now):
+    """Hard stops only: a task that was interrupted, or a stop already recorded."""
     if progress.get("blocked"):
-        return "blocked-task"
+        return "stopped"
     if progress.get("running"):
         return "interrupted-task"
-    if progress.get("jobs", 0) >= STALL_JOBS or now - progress.get("since", now) >= STALL_SECONDS:
-        return "blocked-no-landing"
+
+
+def stalled(progress, now):
+    """No landing for long. Advisory (owner, 2026-12-31): tell the owner, keep going."""
+    return progress.get("jobs", 0) >= STALL_JOBS or now - progress.get("since", now) >= STALL_SECONDS
 
 
 def advance(progress, head, now):
@@ -94,11 +99,27 @@ def block(progress, reason):
     alert(reason)
 
 
+def skip(progress, job, reason):
+    """A blocked task is reported and set aside. Other ready work continues."""
+    progress.pop("running", None)
+    progress.setdefault("blocked_jobs", {})[job] = reason
+    save("progress.json", progress)
+    alert(reason)
+
+
+def stall_notice(progress, now):
+    """Tell the owner once per window that nothing landed, then keep going."""
+    progress.update(since=now, jobs=0, stall_alerts=progress.get("stall_alerts", 0) + 1)
+    save("progress.json", progress)
+    alert("No landing in 12 hours or 10 jobs. Continuing with the next assignment.")
+
+
 def run_task(progress):
     try:
-        job, node, kind, question, brief = next_task(progress.get("completed", []))
+        job, node, kind, question, brief = next_task(
+            progress.get("completed", []) + list(progress.get("blocked_jobs", {})))
         if progress_gate(progress, time.time()):
-            raise ValueError("check the interrupted task or landing limit")
+            raise ValueError("check the interrupted task or the recorded stop")
         progress["running"] = job
         save("progress.json", progress)
         reply = STATE / f"{job}-{time.time_ns()}.txt"
@@ -107,22 +128,24 @@ def run_task(progress):
             result = sp.run(["codex", "exec", "--ephemeral", "--approve-for-me", "-C",
                              os.getcwd(), "--output-last-message", str(reply), prompt],
                             stdout=log, stderr=sp.STDOUT, stdin=sp.DEVNULL,
-                            timeout=max(1, progress.get("since", time.time()) + STALL_SECONDS - time.time()),
+                            timeout=STALL_SECONDS,
                             env=dict(os.environ, KNOT_AUTONOMOUS="1"))
         message = reply.read_text().strip() if reply.is_file() else ""
         if result.returncode or not message or not message.splitlines()[-1].startswith("DONE "):
-            block(progress, f"{job} exit {result.returncode}\n{message or 'Check last.log'}")
+            skip(progress, job, f"{job} exit {result.returncode}\n{message or 'Check last.log'}")
             return
         progress.pop("running")
         progress.setdefault("completed", []).append(job)
         progress["jobs"] = progress.get("jobs", 0) + 1
-        advance(progress, landing(), time.time())
-        if progress_gate(progress, time.time()):
-            block(progress, "No landing in 12 hours or 10 jobs.")
+        now = time.time()
+        advance(progress, landing(), now)
+        if stalled(progress, now):
+            stall_notice(progress, now)
         else:
             save("progress.json", progress)
     except sp.TimeoutExpired:
-        block(progress, "Twelve-hour landing limit. Reconcile any leased work before resuming.")
+        block(progress, f"{progress.get('running')} reached the twelve-hour task limit. "
+                        "Reconcile any leased work before resuming.")
     except (ValueError, OSError, sp.SubprocessError) as err:
         block(progress, str(err))
 
@@ -227,10 +250,12 @@ def snapshot():
                       (STATE / "STOP").exists(), guard is None)
     if guard:
         guard.close()
+    stalled_now = False
     if decision in ("ready", "backoff"):
         progress = read("progress.json", {})
         decision = progress_gate(progress, now) or decision
-    return dict(decision=decision, time=now, history=history, session=status)
+        stalled_now = decision in ("ready", "backoff") and stalled(progress, now)
+    return dict(decision=decision, stalled=stalled_now, time=now, history=history, session=status)
 
 
 def dispatch(lane, brief):
@@ -299,7 +324,8 @@ def main(cmd, *args):
         if old.get("running"):
             raise SystemExit("reconcile the interrupted task with the owner before arming")
         save("progress.json", dict(head=landing(), since=time.time(), jobs=0,
-                                   completed=old.get("completed", [])))
+                                   completed=old.get("completed", []),
+                                   blocked_jobs=old.get("blocked_jobs", {})))
         save("armed.json", dict(session=str(session), offset=offset, turn=start, suite_logs=logs,
                                 since=time.time() - 1800, until=time.time() + (int(args[0]) if args else 0)))
         save("history.json", {})
@@ -310,12 +336,14 @@ def main(cmd, *args):
     print(json.dumps(state), flush=True)
     if cmd == "tick":
         save("heartbeat.json", state)
-        if state["decision"] in ("interrupted-task", "blocked-no-landing"):
+        if state["decision"] == "interrupted-task" or state["stalled"]:
             guard = lock("director.lock")
             if guard:
                 progress = read("progress.json", {})
-                if progress_gate(progress, time.time()) == state["decision"]:
+                if progress_gate(progress, time.time()) == "interrupted-task":
                     block(progress, state["decision"] + " " + progress.get("running", ""))
+                elif stalled(progress, time.time()):
+                    stall_notice(progress, time.time())
         if state["decision"] == "ready":
             sp.run(["systemctl", "--user", "start", "--no-block", "knot-director.service"], check=True)
     elif cmd == "run" and state["decision"] == "ready":
@@ -337,6 +365,8 @@ def main(cmd, *args):
         if reason := progress_gate(progress, time.time()):
             block(progress, reason)
             return
+        if stalled(progress, time.time()):
+            stall_notice(progress, time.time())
         run_task(progress)
 
 
