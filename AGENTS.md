@@ -143,15 +143,28 @@ JAX_PLATFORMS=cpu .venv-dev/bin/python -m pytest -q
 ## Orchestration
 
 Keep the lead on main in the interactive session. Run bounded tasks as one-shot
-workers through `orch/dispatch.sh <claude|agy|glm|gpt>`; the glm and gpt lanes
-are hermes workers. Watch status with `swarmtop`, `orch/wait.sh` and the tick
-digest. Proposals and questions for hermes main go to `~/hermes/mailbox.md`:
-append one entry and never edit old ones. Workers stay in their worktree and
-leave commits and pushes to the lead. Never print secrets.
+workers, one brief per task in `orch/tasks/<ID>.md`, through
+`orch/dispatch.sh <claude|agy|glm|gpt>`; the glm and gpt lanes are hermes
+workers. The dispatcher holds the caps: 24 workers on the machine, 8 per
+provider for claude and agy, 4 for gpt and glm (owner, 28 December 2026). A full
+lane answers with exit 75; `WAIT=1 WAITMAX=<seconds>` waits for a slot.
 
-Gemini through agy for ML, GPT for second-family review, Claude for
-documentation and non-ML work only (owner, 25 December 2026). GLM reviews are
-welcome when its plan has quota (owner, 30 December 2026).
+One wake path per repo. A lead in an interactive session arms one
+`orch/wait.sh 1500` background job, never two. `orch/tick.sh` is for a headless
+lead under cron only. Do not run a waiter beside the knot-watch supervisor
+([director guide](tools/knot-director.md)). See the fleet with `swarmtop`.
+
+Anything meant for hermes main or another session goes to `~/hermes/mailbox.md`:
+append one entry and never edit old ones; jepa-play has no `orch/mailbox`.
+Workers stay in their worktree and leave commits and pushes to the lead. Never
+print secrets.
+
+Roles (owner, 21, 25 and 30 December 2026): GLM orchestrates and may be
+dispatched; GPT is the research director; Gemini through agy does the ML work;
+Claude is for reviews, tooling, data plumbing and documentation, never for
+training or modelling work. One review round per change, builder and reviewer
+from different model families, on a cheap model and never on the most expensive
+one.
 
 When present, read the local [worker profile](orch/PROFILE.md),
 [orchestration](orch/ORCH.md) and [dispatch](orch/DISPATCH.md) files for
