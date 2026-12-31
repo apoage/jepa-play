@@ -2,8 +2,12 @@
 import argparse
 import io
 import json
+import os
+import signal
+import subprocess
 import sys
 import tempfile
+import time
 from dataclasses import replace
 from pathlib import Path
 
@@ -19,6 +23,8 @@ from jepa_play import core_scale, quantize
 SMALL = core_scale.Config(width=64, depth=2, heads=4, state=48, thinking=2, dropout=0.0, vocab=64, dim=16,
                           outputs=16, steps=20, rate=3e-3, weight_decay=0.0)
 KEY = jax.random.key(0)
+ROOT = Path(__file__).resolve().parents[1]
+DATA = {"train.npz": "a"}  # a stand-in fingerprint for the checkpoint tests
 
 
 def device_data(train, answers, dim):
@@ -93,8 +99,9 @@ def test_twenty_steps_of_the_smallest_preset_train_on_the_cpu():
     assert moved > 0.0
 
 
-def test_a_kill_and_resume_gives_the_same_next_step(tmp_path):
-    config = replace(SMALL, dropout=0.0)
+def test_a_save_and_load_gives_the_same_next_step(tmp_path):
+    """In process, FP32. The real kill is test_a_killed_trainer_resumes_to_the_same_weights."""
+    config = replace(SMALL, dropout=0.0, bf16=False)
     data = row_data(32, [f"answer {i}" for i in range(6)], SMALL.dim)
 
     def part(params, opt, first, steps):
@@ -103,10 +110,10 @@ def test_a_kill_and_resume_gives_the_same_next_step(tmp_path):
     uncut, _, uncut_losses = part(*core_scale.start(config, KEY), 0, 12)
     params, opt = core_scale.start(config, KEY)
     params, opt, _ = part(params, opt, 0, 5)
-    trainer.save_checkpoint(tmp_path, 5, params, opt, config, 0, {"loss": None})
+    trainer.save_checkpoint(tmp_path, 5, params, opt, config, 0, 8, DATA, {"loss": None})
     params, opt, _ = part(params, opt, 5, 4)
-    trainer.save_checkpoint(tmp_path, 9, params, opt, config, 0, {"loss": None})
-    params, opt, step, _ = trainer.load_checkpoint(tmp_path, config, 0)
+    trainer.save_checkpoint(tmp_path, 9, params, opt, config, 0, 8, DATA, {"loss": None})
+    params, opt, step, _ = trainer.load_checkpoint(tmp_path, config, 0, 8, DATA)
     assert step == 9  # the newest, not the first
     params, opt, losses = part(params, opt, 9, 3)
     np.testing.assert_allclose(np.asarray(losses), np.asarray(uncut_losses)[9:], atol=1e-6)
@@ -118,25 +125,25 @@ def test_a_checkpoint_is_written_whole_and_only_the_newest_stay(tmp_path):
     config = replace(SMALL, dropout=0.0)
     params, opt = core_scale.start(config, KEY)
     for step in (5, 9, 12):
-        path = trainer.save_checkpoint(tmp_path, step, params, opt, config, 0, {"loss": None}, keep=2)
+        path = trainer.save_checkpoint(tmp_path, step, params, opt, config, 0, 8, DATA, {"loss": None}, keep=2)
         assert path.name == f"ckpt_{step:08d}.npz" and not list(tmp_path.glob("*.tmp"))
     assert [p.name for p in sorted(tmp_path.iterdir())] == ["ckpt_00000009.json", "ckpt_00000009.npz",
                                                             "ckpt_00000012.json", "ckpt_00000012.npz"]
-    trainer.save_checkpoint(tmp_path, 20, params, opt, config, 0, {"loss": None}, keep=0)
+    trainer.save_checkpoint(tmp_path, 20, params, opt, config, 0, 8, DATA, {"loss": None}, keep=0)
     assert trainer.step_of(trainer.newest_checkpoint(tmp_path)) == 20 and len(trainer.newest_checkpoints(tmp_path)) == 3
 
 
 def test_an_unreadable_newest_checkpoint_is_skipped_on_resume(tmp_path):
     config = replace(SMALL, dropout=0.0)
     params, opt = core_scale.start(config, KEY)
-    trainer.save_checkpoint(tmp_path, 5, params, opt, config, 0, {"loss": None}, keep=0)
-    trainer.save_checkpoint(tmp_path, 9, params, opt, config, 0, {"loss": None}, keep=0)
+    trainer.save_checkpoint(tmp_path, 5, params, opt, config, 0, 8, DATA, {"loss": None}, keep=0)
+    trainer.save_checkpoint(tmp_path, 9, params, opt, config, 0, 8, DATA, {"loss": None}, keep=0)
     newest = trainer.newest_checkpoint(tmp_path)
     newest.write_bytes(newest.read_bytes()[: len(newest.read_bytes()) // 3])  # a stop inside a write
-    _, _, step, _ = trainer.load_checkpoint(tmp_path, config, 0)
+    _, _, step, _ = trainer.load_checkpoint(tmp_path, config, 0, 8, DATA)
     assert step == 5  # the whole one, with a warning on stdout
     with pytest.raises(trainer.CheckpointMismatch):
-        trainer.load_checkpoint(tmp_path, config, 1)  # another seed is never skipped, it is refused
+        trainer.load_checkpoint(tmp_path, config, 1, 8, DATA)  # another seed is never skipped, it is refused
 
 
 def test_the_export_round_trips(tmp_path):
@@ -197,7 +204,7 @@ def test_the_drift_script_reports_cells(tmp_path):
     args = argparse.Namespace(
         corpus=str(directory), preset=None, loss="mse", precision="fp32", seed=0, batch=8, steps=3, hours=None,
         ckpt_dir=str(ckpts), ckpt_minutes=0.0, chunk=3, slots=64, width=64, depth=2, rate=None, weight_decay=None,
-        heads=4, thinking=None, dropout=None, temperature=None, sigreg_weight=None, goal_rule="", fresh=False)
+        heads=4, thinking=None, dropout=None, temperature=None, sigreg_weight=None, goal_rule="drift", fresh=False)
     trainer.train(args)
     drift_args = argparse.Namespace(corpus=str(directory), checkpoint=str(trainer.newest_checkpoint(ckpts)),
                                     out=str(tmp_path / "export.npz"), fp32=[], slots=64, strict=False)
@@ -211,3 +218,212 @@ def test_the_drift_script_reports_cells(tmp_path):
     report = json.loads((tmp_path / "export.drift.json").read_text())
     assert "all" in {row["cell"] for row in report["cells"]} and report["cells"][0]["rows"] > 0
     assert report["tolerances"] == {"flip_share": drift.FLIP_TOLERANCE, "top1_drop": drift.SCORE_TOLERANCE}
+
+
+# --- the changes asked by review M1R ---
+
+
+def trainer_args(corpus, ckpts, **changes):
+    values = dict(corpus=str(corpus), preset=None, loss="mse", precision="fp32", seed=0, batch=8, steps=4, hours=None,
+                  ckpt_dir=str(ckpts), ckpt_minutes=0.0, chunk=2, slots=64, width=64, depth=2, rate=None,
+                  weight_decay=None, heads=4, thinking=None, dropout=None, temperature=None, sigreg_weight=None,
+                  goal_rule="smoke", fresh=False)
+    return argparse.Namespace(**{**values, **changes})
+
+
+def matmul_dtypes(jaxpr):
+    """The operand dtypes of every matrix product of a jaxpr, inside scans and custom rules too."""
+    for eq in jaxpr.eqns:
+        if eq.primitive.name in ("dot_general", "conv_general_dilated"):
+            yield tuple(str(v.aval.dtype) for v in eq.invars[:2])
+        for value in eq.params.values():
+            for one in value if isinstance(value, (tuple, list)) else (value,):
+                inner = getattr(one, "jaxpr", one)
+                if hasattr(inner, "eqns"):
+                    yield from matmul_dtypes(inner)
+
+
+def training_matmuls(config):
+    """The matrix products of one forward and backward of the trainer's loss, with a text and a picture row."""
+    batch = {"tokens": jnp.array([[4, 5, 6], [7, 8, 0]]), "pictures": jnp.ones((2, config.dim), jnp.float32),
+             "is_picture": jnp.array([False, True]), "answer_id": jnp.array([0, 1]),
+             "targets": jnp.ones((2, config.outputs), jnp.float32)}
+
+    def loss_fn(p):
+        model = core_scale.with_parameters(config, core_scale.cast_for_compute(p, config.bf16))
+        return core_scale.loss_of(model, config, batch, KEY)
+
+    params = core_scale.start(config, KEY)[0]
+    return list(matmul_dtypes(jax.make_jaxpr(jax.value_and_grad(loss_fn))(params).jaxpr))
+
+
+def test_bf16_means_no_fp32_matmul_in_the_core():
+    config = replace(SMALL, dropout=0.1)
+    products = training_matmuls(config)
+    assert len(products) > 20 and set(products) == {("bfloat16", "bfloat16")}
+    assert set(training_matmuls(replace(config, bf16=False))) == {("float32", "float32")}
+    # InfoNCE's similarity table is the loss, not the core: exactly its own products run in FP32.
+    ids, ones = jnp.array([0, 1]), jnp.ones((2, config.outputs), jnp.float32)
+    loss_only = list(matmul_dtypes(jax.make_jaxpr(jax.value_and_grad(
+        lambda g: core_scale.info_nce(g, ones, ids, 0.1)))(ones).jaxpr))
+    products = training_matmuls(replace(config, arm="infonce"))
+    assert [p for p in products if p != ("bfloat16", "bfloat16")] == loss_only and loss_only
+
+
+def test_drift_scores_in_the_scaled_space():
+    from experiments import quantized_drift as drift
+
+    rng = np.random.default_rng(0)
+    teacher = (10.0 + rng.standard_normal((6, 16))).astype(np.float32)  # far from 0, so the space matters
+
+    def split(ids):
+        ids = np.asarray(ids, np.int32)
+        return {"answer_id": ids, "answer_vec": teacher[ids], "tokens": np.zeros((len(ids), 2), np.int32),
+                "level": ids * 0, "label_kind": ids * 0, "form_id": ids * 0}
+
+    data = {"meta": {"dim": 16}, "answers": list("abcdef"),
+            "splits": {"train": split(range(5)), "dev": split([0, 1, 2, 3, 4, 5])}}  # answer 5 is not in train
+    targets, mean, scale, _ = trainer.answer_targets(data)
+    candidates, ids = drift.dev_candidates(data)
+    np.testing.assert_allclose(candidates[:5], targets[:5], atol=1e-6)
+    np.testing.assert_allclose(candidates[5], (teacher[5] - mean) * scale, rtol=1e-5)
+    perfect = candidates.copy()  # a core that gives exactly what it was trained to give
+    rows = drift.drift_report(replace(SMALL, arm="mse"), perfect, perfect, data["splits"]["dev"], candidates, ids)
+    assert rows[0]["top1_fp32"] == 1.0 and rows[0]["cosine_fp32"] == pytest.approx(1.0, abs=1e-5)
+
+
+def test_only_checkpoint_names_are_checkpoints_and_exports_go_elsewhere(tmp_path):
+    corpus, ckpts = tiny_corpus(tmp_path / "corpus"), tmp_path / "ckpts"
+    trainer.train(trainer_args(corpus, ckpts))
+    newest = trainer.newest_checkpoint(ckpts)
+    (ckpts / "ckpt_00000009.int8.npz").write_bytes(b"an export somebody put here")
+    assert trainer.newest_checkpoint(ckpts) == newest
+    assert trainer.train(trainer_args(corpus, ckpts, steps=4))["resumed_from_step"] == 4  # resume still works
+    assert (ckpts / "ckpt_00000009.int8.npz").exists()  # and pruning leaves it alone
+    out = quantize.default_export_path(newest)
+    assert out.parent == tmp_path.resolve() / "ckpts-export" and ckpts.resolve() not in out.parents
+
+
+def test_fresh_refuses_a_directory_with_checkpoints(tmp_path):
+    corpus, ckpts = tiny_corpus(tmp_path / "corpus"), tmp_path / "ckpts"
+    trainer.train(trainer_args(corpus, ckpts, fresh=True))  # an empty place is fine
+    before = {p.name: p.read_bytes() for p in ckpts.iterdir()}
+    with pytest.raises(ValueError, match="fresh"):
+        trainer.train(trainer_args(corpus, ckpts, fresh=True, steps=2))
+    assert {p.name: p.read_bytes() for p in ckpts.iterdir()} == before
+
+
+def test_a_resume_with_another_batch_or_other_data_is_refused(tmp_path):
+    corpus, ckpts = tiny_corpus(tmp_path / "corpus"), tmp_path / "ckpts"
+    trainer.train(trainer_args(corpus, ckpts))
+    with pytest.raises(trainer.CheckpointMismatch, match="batch"):
+        trainer.train(trainer_args(corpus, ckpts, batch=4))
+    tiny_corpus(corpus, seed=4)  # same shapes, other rows
+    with pytest.raises(trainer.CheckpointMismatch, match="train.npz"):
+        trainer.train(trainer_args(corpus, ckpts))
+
+
+def test_a_reused_export_must_match_the_request(tmp_path):
+    from experiments import quantized_drift as drift
+
+    corpus, ckpts = tiny_corpus(tmp_path / "corpus"), tmp_path / "ckpts"
+    trainer.train(trainer_args(corpus, ckpts))
+    args = dict(corpus=str(corpus), checkpoint=str(trainer.newest_checkpoint(ckpts)), out=None, strict=False)
+    drift.main(argparse.Namespace(**args, fp32=[]))
+    drift.main(argparse.Namespace(**args, fp32=[]))  # the same request reuses it
+    assert (tmp_path / "ckpts-export" / "ckpt_00000004.int8.drift.json").exists()
+    with pytest.raises(ValueError, match="keep_fp32"):
+        drift.main(argparse.Namespace(**args, fp32=["step", "head"]))
+    checkpoint = Path(args["checkpoint"])
+    checkpoint.write_bytes(checkpoint.read_bytes() + b"x")  # another fit under the same name
+    with pytest.raises((ValueError, OSError), match="sha256"):
+        drift.main(argparse.Namespace(**args, fp32=[]))
+
+
+def test_slots_reach_the_table_and_no_id_is_clamped(tmp_path):
+    corpus = tiny_corpus(tmp_path / "corpus")
+    data = trainer.load_corpus(corpus, slots=128)
+    assert trainer.build_config(trainer_args(corpus, tmp_path, slots=128), data).vocab == 128
+    with np.load(corpus / "train.npz") as file:
+        arrays = {key: file[key] for key in file.files}
+    arrays["tokens"] = arrays["tokens"].copy()
+    arrays["tokens"][0, 0] = 64
+    np.savez(corpus / "train.npz", **arrays)
+    with pytest.raises(ValueError, match="slots"):
+        trainer.load_corpus(corpus, slots=64)
+    with pytest.raises(ValueError, match="word table"):
+        core_scale.run(core_scale.Core(SMALL, KEY), np.array([[SMALL.vocab]]), np.zeros((1, SMALL.dim)), np.zeros(1), 1)
+
+
+def test_unknown_is_an_empty_place():
+    model = core_scale.Core(SMALL, KEY)
+    # not a constant shift: the layer norms would hide that
+    other = eqx.tree_at(lambda m: m.words, model, model.words.at[3].set(5.0 * jax.random.normal(KEY, (SMALL.width,))))
+    tokens, picture = jnp.array([5, 3, 7]), jnp.zeros(SMALL.dim, jnp.float32)
+    z = model.encode(tokens, picture, jnp.bool_(False))
+    np.testing.assert_array_equal(z, other.encode(tokens, picture, jnp.bool_(False)))
+    np.testing.assert_allclose(z, model.encode(jnp.array([5, 1, 7]), picture, jnp.bool_(False)), atol=1e-6)
+
+
+def test_the_scoring_rule_and_the_loaded_fingerprint_are_written(tmp_path, monkeypatch):
+    corpus, ckpts = tiny_corpus(tmp_path / "corpus"), tmp_path / "ckpts"
+    loaded = trainer.fingerprint(corpus)
+    monkeypatch.setattr(trainer, "fingerprint", lambda *a, **k: pytest.fail("hashed again after the load"))
+    summary = trainer.train(trainer_args(corpus, ckpts))
+    assert "the last checkpoint at `steps_planned` is scored" in trainer.__doc__
+    assert summary["scoring_rule"] == "the last checkpoint at steps_planned is scored" and summary["finished"]
+    assert summary["data"]["fingerprint"] == loaded and "the last checkpoint" in (ckpts / "config.json").read_text()
+
+
+def test_an_empty_goal_rule_is_refused(tmp_path):
+    with pytest.raises(ValueError, match="goal-rule"):
+        trainer.train(trainer_args(tmp_path, tmp_path, goal_rule="  "))
+    done = subprocess.run([sys.executable, "-m", "experiments.train_core_scale", "--corpus", str(tmp_path), "--loss", "mse"],
+                          cwd=ROOT, capture_output=True, text=True, env={**os.environ, "JAX_PLATFORMS": "cpu"})
+    assert done.returncode == 2 and "--goal-rule" in done.stderr
+
+
+def test_a_stop_between_the_two_files_leaves_no_half_checkpoint(tmp_path, monkeypatch):
+    params, opt = core_scale.start(SMALL, KEY)
+    real, calls = os.replace, []
+
+    def stop_at_the_second_rename(*args):
+        calls.append(args)
+        if len(calls) == 2:
+            raise KeyboardInterrupt
+        real(*args)
+
+    monkeypatch.setattr(os, "replace", stop_at_the_second_rename)
+    with pytest.raises(KeyboardInterrupt):
+        trainer.save_checkpoint(tmp_path, 5, params, opt, SMALL, 0, 8, DATA, {"loss": None})
+    assert all(path.with_suffix(".json").exists() for path in trainer.newest_checkpoints(tmp_path))
+
+
+@pytest.mark.parametrize("precision", ["fp32", "bf16"])
+def test_a_killed_trainer_resumes_to_the_same_weights(tmp_path, precision):
+    """A real process, SIGKILL, the same command again: the weights of an uncut run."""
+    corpus = tiny_corpus(tmp_path / "corpus")
+
+    def command(ckpts):
+        return [sys.executable, "-m", "experiments.train_core_scale", "--corpus", str(corpus), "--preset", "none",
+                "--width", "64", "--depth", "2", "--heads", "4", "--slots", "64", "--loss", "mse", "--precision", precision,
+                "--batch", "8", "--steps", "1500", "--chunk", "10", "--ckpt-minutes", "0", "--goal-rule", "test",
+                "--ckpt-dir", str(ckpts)]
+
+    # NPROC keeps XLA's thread pools small: a child next to the pytest process can exceed a task limit of 1024.
+    env = {**os.environ, "JAX_PLATFORMS": "cpu", "NPROC": "4"}
+    uncut, cut = tmp_path / "uncut", tmp_path / "cut"
+    subprocess.run(command(uncut), cwd=ROOT, env=env, check=True, capture_output=True, timeout=600)
+    process = subprocess.Popen(command(cut), cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    deadline = time.monotonic() + 600
+    while not trainer.newest_checkpoint(cut) and process.poll() is None and time.monotonic() < deadline:
+        time.sleep(0.005)
+    process.kill()
+    assert process.wait() == -signal.SIGKILL, "the fit ended before the kill"
+    assert trainer.step_of(trainer.newest_checkpoint(cut)) < 1500
+    again = subprocess.run(command(cut), cwd=ROOT, env=env, check=True, capture_output=True, text=True, timeout=600)
+    assert "resumed from" in again.stdout
+    with np.load(uncut / "ckpt_00001500.npz") as a, np.load(cut / "ckpt_00001500.npz") as b:
+        assert a.files == b.files
+        for name in a.files:
+            np.testing.assert_array_equal(a[name], b[name])

@@ -8,9 +8,12 @@ Vectors (norms, biases, the start vector) stay FP32: they are a rounding of the 
 Named matrices can be kept in FP32 (--fp32 step head) when drift says the 8 bits hurt there - the predictor
 block ("the state") and the head are the candidates the brief allows to keep.
 
-    .venv/bin/python -m jepa_play.quantize --checkpoint CKPT.npz --out EXPORT.npz [--fp32 step head]
+    .venv/bin/python -m jepa_play.quantize --checkpoint CKPT.npz [--out EXPORT.npz] [--fp32 step head]
+
+Without --out the export goes next to the checkpoint directory, into <directory>-export, never into it.
 """
 import argparse
+import hashlib
 import json
 from dataclasses import asdict
 from pathlib import Path
@@ -64,6 +67,19 @@ def dequantize(entry):
     return entry["values"].astype(np.float32) * entry["scale"][:, None]
 
 
+def default_export_path(checkpoint):
+    """<dir>-export/ckpt_N.int8.npz: outside the checkpoint directory, where the trainer resumes and prunes."""
+    checkpoint = Path(checkpoint).resolve()
+    return checkpoint.parent.with_name(checkpoint.parent.name + "-export") / f"{checkpoint.stem}.int8.npz"
+
+
+def export_facts(checkpoint, keep_fp32):
+    """What an export was made from; a reused export must say the same."""
+    with open(checkpoint, "rb") as file:
+        digest = hashlib.file_digest(file, "sha256").hexdigest()
+    return {"checkpoint": str(checkpoint), "checkpoint_sha256": digest, "keep_fp32": sorted(set(keep_fp32))}
+
+
 def save_export(path, entries, config=None, extra=None):
     """EXPORT.npz (q/<path>, s/<path>, f/<path>) next to EXPORT.json with the manifest."""
     arrays, tensors = {}, []
@@ -73,6 +89,7 @@ def save_export(path, entries, config=None, extra=None):
         if entry["kind"] == "q":
             arrays[f"s/{entry['path']}"] = entry["scale"]
         tensors.append({key: value for key, value in entry.items() if key not in ("values", "scale")})
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
     np.savez(path, **arrays)
     manifest = {"format": FORMAT, "tensors": tensors, "byte_report": byte_report(entries)}
     if config is not None:
@@ -139,12 +156,13 @@ def load_training_checkpoint(path, key=0):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--checkpoint", required=True, help="ckpt_<step>.npz of train_core_scale")
-    parser.add_argument("--out", required=True, help="the export to write, .npz")
+    parser.add_argument("--out", help="the export to write, .npz; default <checkpoint dir>-export/")
     parser.add_argument("--fp32", nargs="*", default=[], help="path parts kept in FP32, e.g. step head")
     a = parser.parse_args()
     params, config = load_training_checkpoint(a.checkpoint)
     entries = quantize_leaves(params, keep_fp32=tuple(a.fp32))
-    save_export(a.out, entries, config=config, extra={"checkpoint": str(a.checkpoint), "keep_fp32": a.fp32})
+    a.out = a.out or default_export_path(a.checkpoint)
+    save_export(a.out, entries, config=config, extra=export_facts(a.checkpoint, a.fp32))
     report = byte_report(entries)
     print(f"export {a.out}: {report['bytes']:,} bytes for {report['fp32_bytes']:,} FP32 bytes ({report['share']:.3f})")
     for row in report["tensors"]:

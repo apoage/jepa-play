@@ -23,7 +23,7 @@ from jepa_play.core import info_nce, mse, scaled_targets
 from jepa_play.sigreg import sigreg
 
 ARMS = ("mse", "sigreg", "infonce", "classes")
-PAD, UNKNOWN = 0, 1
+PAD, BOS, UNK = 0, 1, 3  # the word table of SPEC-corpus v0
 SLOTS = 2048  # word-table slots, fixed: 0 pad, 1 bos, 2 eos, 3 unk, then the corpus words. A bigger corpus does not fit.
 NOMINAL_DIM = 768  # the teacher space the presets are tuned for
 
@@ -77,9 +77,10 @@ def _rotate(x):
     """Rotary positions, x [length, heads, d]. Only distances matter, so longer texts than in training are possible."""
     length, _, d = x.shape
     speed = 1000.0 ** (-jnp.arange(0, d, 2) / d)
-    angle = jnp.arange(length)[:, None, None] * speed
+    angle = jnp.arange(length)[:, None, None] * speed  # positions in FP32, only the terms take the dtype of x
+    cos, sin = jnp.cos(angle).astype(x.dtype), jnp.sin(angle).astype(x.dtype)
     a, b = x[..., ::2], x[..., 1::2]
-    return jnp.concatenate([a * jnp.cos(angle) - b * jnp.sin(angle), a * jnp.sin(angle) + b * jnp.cos(angle)], -1)
+    return jnp.concatenate([a * cos - b * sin, a * sin + b * cos], -1)
 
 
 class Block(eqx.Module):
@@ -107,7 +108,7 @@ class Block(eqx.Module):
         key_1, key_2 = (None, None) if key is None else jax.random.split(key)
         length, width = x.shape
         q, k, v = jnp.split(jax.vmap(self.to_qkv)(jax.vmap(self.norm_1)(x)).reshape(length, self.heads, -1), 3, -1)
-        scores = jnp.einsum("qhd,khd->hqk", _rotate(q), _rotate(k)) / np.sqrt(width // self.heads)
+        scores = jnp.einsum("qhd,khd->hqk", _rotate(q), _rotate(k)) / float(np.sqrt(width // self.heads))
         weights = jax.nn.softmax(jnp.where(real, scores, -1e9), -1)
         seen = jnp.einsum("hqk,khd->qhd", weights, v).reshape(length, width)
         x = x + self.dropout(jax.vmap(self.out)(seen), key=key_1, inference=key is None)
@@ -145,8 +146,10 @@ class Core(eqx.Module):
         """One question -> state. `tokens` [L] word numbers; `picture` [dim], zeros for a text question; `is_picture`
         False there. The picture vector takes the first place of the sequence, the caption words follow it."""
         keys = [None] * len(self.blocks) if key is None else jax.random.split(key, len(self.blocks))
-        # An unknown word is an empty place: its own vector would never be trained.
-        x = self.words[tokens] * (tokens > UNKNOWN)[:, None]
+        # Pad, bos and an unknown word are empty places: their own vectors would never be trained.
+        x = self.words[tokens] * ((tokens != PAD) & (tokens != BOS) & (tokens != UNK))[:, None]
+        # The picture takes the dtype of the weights: one FP32 input would promote the whole sequence.
+        picture = picture.astype(self.words.dtype)
         first = jnp.where(is_picture, self.pic_proj(self.pic_norm(picture)), self.start)
         x = jnp.concatenate([first[None], x])
         real = jnp.concatenate([jnp.ones(1, bool), tokens != PAD])
@@ -182,6 +185,8 @@ def loss_of(model, config, batch, key):
     else:
         states = jax.vmap(model.encode)(batch["tokens"], batch["pictures"], batch["is_picture"])
     guess = jax.vmap(lambda z: model.answer(model.think(z, config.thinking)[-1]))(states)
+    # The core ends here. The losses are accumulations and run in FP32, their matrix products included.
+    guess, states = guess.astype(jnp.float32), states.astype(jnp.float32)
     if config.arm == "classes":
         return optax.softmax_cross_entropy_with_integer_labels(guess, batch["answer_id"]).mean()
     if config.arm == "infonce":
@@ -195,6 +200,7 @@ def loss_of(model, config, batch, key):
 
 def cast_for_compute(params, bf16=True):
     """The forward of mixed precision: every trained number computes in BF16, the master weights stay FP32.
+    The core's inputs and rotary terms follow the weights' dtype (Core.encode, _rotate); the losses run in FP32.
 
     Everything is cast, norms and biases too: JAX promotes BF16 against FP32 to FP32, so a partly cast model
     would quietly run its matrix products in FP32. The gradients come back through the cast, so their values
@@ -267,12 +273,15 @@ def train_part(params, state, batch_data, key, first, config, steps, batch_size)
 def _forward(model, tokens, pictures, is_picture, thinking):
     states = jax.vmap(model.encode)(tokens, pictures, is_picture)
     answers = jax.vmap(lambda z: model.answer(model.think(z, thinking)[-1]))(states)
-    return states, answers
+    return states.astype(jnp.float32), answers.astype(jnp.float32)
 
 
 def run(model, tokens, pictures, is_picture, thinking, chunk=512):
     """No dropout. (states [N, state], answers [N, outputs]) as numpy. One compile per shape."""
     tokens, pictures, is_picture = np.asarray(tokens), np.asarray(pictures), np.asarray(is_picture)
+    slots = model.words.shape[0]
+    if tokens.size and (tokens.min() < 0 or tokens.max() >= slots):
+        raise ValueError(f"a token is outside the word table of {slots} slots")  # JAX indexing would clamp it silently
     states, answers = [], []
     for i in range(0, len(tokens), chunk):
         take = slice(i, min(i + chunk, len(tokens)))
