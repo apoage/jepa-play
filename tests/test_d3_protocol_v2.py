@@ -183,9 +183,24 @@ def test_score_refuses_an_eval_file_of_the_other_protocol(v1, v2):
 
 
 def test_stop_reason_is_v2_only():
-    assert screen.stop_reason("yew vale\n", "chains", "v2") == "line"
-    assert screen.stop_reason("yew vale", "chains", "v2") is None
+    # one link per line stays whole; a blank line ends the reply
+    assert screen.stop_reason(" leads to yew\nyew leads to vale", "chains", "v2") is None
+    assert screen.stop_reason(" leads to yew\nyew leads to vale\n", "chains", "v2") is None
+    assert screen.stop_reason(" leads to yew\nyew leads to vale\n\nSo the", "chains", "v2") == "blank"
     assert screen.stop_reason("2\nl + h = ", "sums", "v2") is None
     assert screen.stop_reason("2\nl = 8\n\n", "sums", "v2") == "blank"
-    assert screen.stop_reason("yew vale\n", "chains", "v1") is None
+    assert screen.stop_reason("yew vale\n\n", "chains", "v1") is None
     assert screen.stop_reason("2\n\n", "sums", "v1") is None
+
+
+def test_v2_null_alphabetical_order_fails_every_chain_item(v2):
+    """The names of a table in alphabetical order are a property of the names: no reshuffle could hide them."""
+    passed = 0
+    for job in v2:
+        if job.domain != "chains":
+            continue
+        start = screen.chain_start(job.prompt)
+        names = sorted(name for pair in screen.CHAIN_LINE.findall(job.prompt) for name in pair)
+        passed += screen.grade_reply_v2(" ".join(names), job)
+        passed += screen.grade_reply_v2(f"{start} " + " ".join(n for n in names if n != start), job)
+    assert passed == 0
