@@ -275,12 +275,9 @@ def grade_reply_v2(reply: str, job: Job) -> bool:
 
 
 def stop_reason(text: str, domain: str, protocol: str) -> str | None:
-    """Why generation ends on this text, besides the end of a turn: "line" or "blank", both v2 only."""
-    if protocol != "v2":
-        return None
-    if domain == "chains" and "\n" in text:
-        return "line"
-    if domain == "sums" and "\n\n" in text:
+    """Why generation ends on this text, besides the end of a turn: a blank line, v2 only. A trace written one
+    link per line stays whole; the prose that follows a trace usually starts after a blank line."""
+    if protocol == "v2" and "\n\n" in text:
         return "blank"
     return None
 
@@ -809,7 +806,7 @@ def run_qwen(
                 "stopped_on_eos": stop == "eos",
                 "token_ids": generated,
                 "seconds_per_token": (time.monotonic() - began) / forwards,
-                "stop": stop or "cap",  # "eos" | "line" | "blank" (v2) | "cap": no stop before the limit
+                "stop": stop or "cap",  # "eos" | "blank" (v2) | "cap": no stop before the limit
             }
 
         def generate_one(prompt: str) -> dict:
