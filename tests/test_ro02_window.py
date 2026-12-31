@@ -13,6 +13,7 @@ import importlib.util
 from pathlib import Path
 import subprocess
 import sys
+import zoneinfo
 
 import pytest
 
@@ -37,6 +38,11 @@ def at(iso: str) -> dt.datetime:
 
 def expected(kill: str, now: str) -> int:
     return int((dt.datetime.fromisoformat(kill) - dt.datetime.fromisoformat(now)).total_seconds()) - MARGIN
+
+
+def at_prague(iso: str) -> dt.datetime:
+    """A datetime in the real Prague zone, where a clock change moves the offset."""
+    return dt.datetime.fromisoformat(iso).replace(tzinfo=zoneinfo.ZoneInfo("Europe/Prague"))
 
 
 def test_holiday_set_is_exactly_new_year_2027(mod):
@@ -142,3 +148,21 @@ def test_cli_refuses_tuesday_noon_with_75(mod):
     )
     assert out.returncode == 75
     assert out.stdout.split()[0] == "0"
+
+
+def test_spring_forward_weekend_counts_elapsed_seconds(mod):
+    # Fri 2027-03-26 18:00 -> kill Mon 2027-03-29 07:20. That Sunday has 23 hours,
+    # so 60 h 20 min elapse, not 61 h 20 min. The kit wrapper's timeout used to end
+    # an hour after the slice was stopped (M0F, 31 December 2026).
+    off, secs = mod.window(at_prague("2027-03-26T18:00"))
+    assert off
+    elapsed = at_prague("2027-03-29T07:20").timestamp() - at_prague("2027-03-26T18:00").timestamp()
+    assert secs == int(elapsed) - MARGIN == 216600
+
+
+def test_fall_back_weekend_counts_elapsed_seconds(mod):
+    # Fri 2027-10-29 18:00 -> kill Mon 2027-11-01 07:20. That Sunday has 25 hours.
+    off, secs = mod.window(at_prague("2027-10-29T18:00"))
+    assert off
+    elapsed = at_prague("2027-11-01T07:20").timestamp() - at_prague("2027-10-29T18:00").timestamp()
+    assert secs == int(elapsed) - MARGIN == 223800

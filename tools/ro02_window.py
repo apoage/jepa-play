@@ -72,7 +72,9 @@ def window(now: dt.datetime, holidays: frozenset[dt.date] = HOLIDAYS) -> tuple[b
         or (now.hour, now.minute) < KILL
     )
     kill = next_weekday_kill(now)
-    secs = int((kill - now).total_seconds()) - MARGIN
+    # Elapsed seconds, not wall-clock: a weekend with a clock change has 23 or 25 hours
+    # (M0F found the one-hour overrun on the spring-forward weekend of 2027).
+    secs = int(kill.timestamp() - now.timestamp()) - MARGIN
     return off, secs
 
 
