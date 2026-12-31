@@ -85,9 +85,11 @@ was removed, how much, why and by whom. Preserve negative results and gates.
 **Terminus (this workstation) is usable while it stays stable** (owner, 31
 December 2026). Do not dispatch more work when the 1-minute load is over 130 or
 RAM in use is over 95 percent. `orch/terminus-ready light` checks exactly these
-two numbers. The dispatcher bounds its workers by itself. Run one full CPU suite
-at a time. Check `git status --short --branch` first and preserve existing work,
-including untracked experiments.
+two numbers. Day-to-day resource management follows the swarm tooling: the
+dispatcher's caps and guards, the `orch-res` leases and what `swarmtop` reports
+for this repo (owner, 31 December 2026: respect its recommendations to some
+extent). Run one full CPU suite at a time. Check `git status --short --branch`
+first and preserve existing work, including untracked experiments.
 
 Manage storage: clean up scratch, keep only the checkpoints you need, and tell
 the owner when free space runs low, locally or on the remote work disk.
