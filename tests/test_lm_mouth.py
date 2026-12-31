@@ -111,11 +111,15 @@ def test_speak_produces_sentences(tmp_path):
     assert len(texts) == 8 and all(isinstance(text, str) for text in texts)
 
 
-def test_honesty_script_end_to_end_on_toy_vocabulary(capsys):
-    """The four cells run and print on the toy world; the gates decide something without error."""
+def test_honesty_script_end_to_end_on_toy_vocabulary(capsys, tmp_path):
+    """The four cells run and print on the toy world; nothing is written under .data/."""
     from experiments import lmouth_honesty
 
-    result = lmouth_honesty.toy(seed=0)
+    real = lmouth_honesty.OUT / "toy_honesty.json"
+    before = real.stat().st_mtime_ns if real.exists() else None
+    result = lmouth_honesty.toy(seed=0, out=tmp_path)
+    assert (tmp_path / "toy_honesty.json").exists()
+    assert (real.stat().st_mtime_ns if real.exists() else None) == before
     shown = capsys.readouterr().out
     assert "GATE swap cell" in shown and "cell (d) zero" in shown
     # The toy world only holds train and new_combination rows; the smoke world holds all four cells.
@@ -125,26 +129,252 @@ def test_honesty_script_end_to_end_on_toy_vocabulary(capsys):
         assert arm in result["cells"]["new_combination"]
         assert f"swap_{arm}" in result["cells"]["new_combination"]
     assert isinstance(result["gates"]["swap_cell_passed"], bool)
-    assert set(result["empty_and_noisy_latents"]) == {"zero", "train_mean", "noise_half", "noise_full"}
+    probes = result["empty_and_noisy_latents"]
+    assert set(probes) == {"zero", "train_mean", "noise_half", "noise_full"}
+    for probe in probes.values():  # N2: hit rate on the row's truth, and the latent-free commonest output
+        assert 0 <= probe["names_the_row_truth"] <= 1 and 0 <= probe["equals_latent_free_output"] <= 1
+        assert probe["latent_free_output"] == probes["zero"]["latent_free_output"]
 
 
-if __name__ == "__main__":
-    sys.exit(pytest.main([__file__, "-q"]))
+# --- the rework after review M2R ---
+
+def j08_checkpoint():
+    from experiments import lmouth_pairs
+
+    path = lmouth_pairs.core_checkpoint(0, "infonce")
+    if path is None:
+        pytest.skip("no J08 checkpoint: set JEPA_PLAY_MAIN")
+    return path
 
 
-def test_training_samples_only_train_rows(monkeypatch):
-    """No optimizer step may see a dev or eval row."""
+def test_core_is_read_with_j08s_word_table():
+    """B1: J08 set the last level-1 training wordings aside, so they are not in its word table."""
+    from experiments import lmouth_pairs
+    from jepa_play import core
+
+    vocabulary = lmouth_pairs.core_vocabulary(0)
+    every_train_row = core.make_vocabulary([r["text"] for r in lmouth_pairs.build_rows(0) if r["split"] == "train"])
+    assert len(vocabulary) == 135 and len(every_train_row) == 143
+
+
+def test_build_fails_unless_the_core_reproduces_j08(monkeypatch):
+    """B1: a core read with the wrong word table is caught before any latent is written."""
+    from experiments import lmouth_pairs
+    from jepa_play import core
+
+    lmouth_pairs.require_reproduced(np.array([True, False]), np.array([True, True]))
+    with pytest.raises(ValueError, match="does not reproduce"):
+        lmouth_pairs.require_reproduced(np.array([True, True]), np.array([True, False]))
+    checkpoint = j08_checkpoint()
+    wrong = core.make_vocabulary([r["text"] for r in lmouth_pairs.build_rows(0) if r["split"] == "train"])
+    monkeypatch.setattr(lmouth_pairs, "core_vocabulary", lambda seed: wrong)
+    with pytest.raises(ValueError, match="does not reproduce"):
+        lmouth_pairs.core_latents(0, checkpoint, 0, ["what is there?"])
+
+
+def toy_world():
     from experiments import lmouth_honesty
 
+    return lmouth_honesty.toy_pairs(0)
+
+
+def toy_encoded(pairs, arm):
+    from experiments import train_lm_mouth as trainer
+
+    vocabulary = trainer.vocabulary_of(pairs)
+    config = lm_mouth.Config(**{**TOY, "vocab": len(vocabulary) + 4, "latent_dim": 16, "prompt_length": 24,
+                                "sentence_length": 10})
+    return trainer.encode_all(pairs, config, vocabulary, arm, 0)["train"]
+
+
+def test_mouth_prompt_holds_no_scene(tmp_path):
+    """B2: mouth and twin see one fixed prompt; prompt_only keeps scene and question; old pairs files are refused."""
+    from experiments import lmouth_pairs
+
+    pairs = toy_world()
+    mouth, twin, alone = (toy_encoded(pairs, arm) for arm in ("mouth", "twin", "prompt_only"))
+    assert len(np.unique(mouth["prompts"], axis=0)) == 1 and np.array_equal(mouth["prompts"], twin["prompts"])
+    assert len(np.unique(alone["prompts"], axis=0)) > 1
+    assert lmouth_pairs.MOUTH_PROMPT == "what is there?"
+    np.savez(tmp_path / "old.npz", texts=pairs["texts"], latents=pairs["latents"])
+    with pytest.raises(ValueError, match="protocol"):
+        lmouth_pairs.read_pairs(tmp_path / "old.npz")
+
+
+def test_twin_moves_whole_rows():
+    """B3: the twin's input sentence and targets belong to the same (other) row."""
+    pairs = toy_world()
+    mouth, twin = toy_encoded(pairs, "mouth"), toy_encoded(pairs, "twin")
+    assert np.array_equal(twin["answers_in"][:, 1:], twin["targets"][:, :-1])
+    train = pairs["group"] == "train"
+    assert (twin["targets"][train] != mouth["targets"][train]).any()
+    assert sorted(map(tuple, twin["targets"][train])) == sorted(map(tuple, mouth["targets"][train]))
+    assert np.array_equal(twin["targets"][~train], mouth["targets"][~train])
+
+
+@pytest.fixture
+def toy_run_dir(tmp_path, monkeypatch):
+    """A toy pairs file and a tiny preset, so that train_arm and load_run run as they are."""
+    from experiments import lmouth_honesty, lmouth_pairs
+    from experiments import train_lm_mouth as trainer
+
+    monkeypatch.setattr(trainer, "OUT", tmp_path)
+    monkeypatch.setattr(lmouth_honesty, "OUT", tmp_path)
+    monkeypatch.setitem(lm_mouth.PRESETS, "toy", {"width": 32, "layers": 1, "heads": 4, "soft_tokens": 2})
+    pairs = toy_world()
+    group = pairs["group"].astype("<U20")
+    group[np.flatnonzero(group == "new_combination")[:4]] = "dev"  # train_arm looks at dev rows
+    pairs["group"] = group
+    np.savez(tmp_path / "pairs_seed0.npz", protocol=np.array(lmouth_pairs.PROTOCOL), **pairs)
+    return tmp_path, pairs
+
+
+def test_training_samples_only_train_rows(toy_run_dir, monkeypatch):
+    """N5: no optimizer step of train_arm may see a dev or eval row, and the record holds no private path."""
+    from experiments import train_lm_mouth as trainer
+
+    directory, pairs = toy_run_dir
     seen, real = [], lm_mouth.train_part
 
     def spy(params, state, data, key, first, config, steps):
         seen.append({name: len(value) for name, value in data.items()})
-        return real(params, state, data, key, first, config, 1)
+        return real(params, state, data, key, first, config, steps)
 
     monkeypatch.setattr(lm_mouth, "train_part", spy)
-    pairs = lmouth_honesty.toy_pairs(0)
-    lmouth_honesty.toy_run("mouth", pairs, 0)
+    run_dir, _ = trainer.train_arm("mouth", 0, preset="toy", steps=10, batch=4, log=lambda *_: None)
     train = int((pairs["group"] == "train").sum())
     assert train < len(pairs["group"])
     assert seen and all(set(one.values()) == {train} for one in seen)
+    assert str(directory) not in (run_dir / "config.json").read_text()
+
+
+def test_resume_and_load_refuse_another_runs_checkpoint(toy_run_dir):
+    """B4: equal pairs fingerprint, training rows, config, seed and arm, or the checkpoint is refused."""
+    import json
+
+    from experiments import lmouth_honesty, lmouth_pairs
+    from experiments import train_lm_mouth as trainer
+
+    directory, pairs = toy_run_dir
+    quiet = lambda *_: None
+    run_dir, _ = trainer.train_arm("mouth", 0, preset="toy", steps=10, log=quiet)
+    lmouth_honesty.load_run("mouth", 0, preset="toy", steps=10)
+    with pytest.raises(ValueError, match="config"):
+        lmouth_honesty.load_run("mouth", 0, preset="toy", steps=20)
+
+    good = (run_dir / "ckpt.json").read_text()
+    relabelled = json.loads(good)
+    del relabelled["sources"]["training_rows"]  # an old, leaked checkpoint
+    (run_dir / "ckpt.json").write_text(json.dumps(relabelled))
+    (run_dir / "config.json").unlink()
+    with pytest.raises(ValueError, match="training_rows"):
+        trainer.train_arm("mouth", 0, preset="toy", steps=10, log=quiet)
+    assert not (run_dir / "config.json").exists()  # never relabelled
+
+    (run_dir / "ckpt.json").write_text(good)
+    trainer.train_arm("mouth", 0, preset="toy", steps=10, log=quiet)
+    changed = {**pairs, "latents": pairs["latents"] + 1}  # the pairs file is rebuilt
+    np.savez(directory / "pairs_seed0.npz", protocol=np.array(lmouth_pairs.PROTOCOL), **changed)
+    with pytest.raises(ValueError, match="pairs_fingerprint"):
+        lmouth_honesty.load_run("mouth", 0, preset="toy", steps=10)
+    with pytest.raises(ValueError, match="pairs_fingerprint"):
+        trainer.train_arm("mouth", 0, preset="toy", steps=10, log=quiet)
+
+
+def test_attached_punctuation_parses():
+    """B5: a real tokenizer attaches the period; the lazy players' sentences are parsed by the same rule."""
+    from experiments import lmouth_honesty
+
+    objects, sides = ["house", "star"], ["left", "right"]
+    assert lmouth_honesty.parse_pair("a house on the left.", objects, sides) == (0, 0)
+    assert lmouth_honesty.parse_pair("A House on the Right.", objects, sides) == (0, 1)
+    score = lmouth_honesty.score_cell(np.array(["a star on the left."]), ["a star on the left."], [(1, 0)],
+                                      objects, sides, [2])
+    assert score["both"] == 1.0 and score["exact"] == 1.0
+
+
+def test_both_counts_level_two_only():
+    """N1: unreadable output must not score on rows whose truth is (-1, -1)."""
+    from experiments import lmouth_honesty
+
+    score = lmouth_honesty.score_cell(["zzz", "a star on the left."], ["it cannot be told.", "a star on the left."],
+                                      [(-1, -1), (0, 0)], ["star"], ["left"], [3, 2])
+    assert score["both"] == 1.0
+    assert lmouth_honesty.score_cell(["zzz"], ["it cannot be told."], [(-1, -1)], ["star"], ["left"], [3])["both"] is None
+
+
+# --- the pretrained path ---
+
+
+def test_row_limit_never_touches_training_rows():
+    """B6: train is never capped; the scoring rows are a seeded random sample, not the first ones."""
+    from experiments import lmouth_pretrained
+
+    group = np.array(["train"] * 30 + ["new_combination"] * 100)
+    pairs = {"group": group, "level": np.arange(130), "objects": np.array(["star"])}
+    capped = lmouth_pretrained.cap_eval_rows(pairs, 10, 0)
+    assert int((capped["group"] == "train").sum()) == 30 and int((capped["group"] == "new_combination").sum()) == 10
+    assert capped["level"][30:].tolist() != list(range(30, 40))
+    assert np.array_equal(capped["level"], lmouth_pretrained.cap_eval_rows(pairs, 10, 0)["level"])
+    assert capped["objects"].tolist() == ["star"]
+
+
+def test_answer_follows_the_prompt_and_end_of_text_is_one_token():
+    from experiments import lmouth_pretrained as pretrained
+
+    config, weights = pretrained.toy_decoder(0)
+    embed = jnp.asarray(weights["model.embed_tokens.weight"], jnp.float32)
+    get = {"model.embed_tokens.weight": embed}.__getitem__
+    prompt, answer = jnp.array([5, 6, 63, 63]), jnp.array([8, 9, 63])
+    inputs, last = pretrained.row_inputs(config, get, None, prompt, None, answer, 63)
+    assert int(last) == 1
+    assert np.array_equal(np.asarray(inputs[:4]), np.asarray(embed[jnp.array([5, 6, 8, 9])]))
+
+    class Two:
+        def encode(self, text, add_special_tokens=False):
+            return type("Out", (), {"ids": [1, 2]})()
+
+    with pytest.raises(ValueError, match="exactly one token"):
+        pretrained.end_of_text_id(Two())
+
+
+def test_pretrained_run_checks_the_walk_and_trains_only_the_projector(tmp_path, monkeypatch, capsys):
+    """`run` itself, on a toy decoder in place of the weights on disk: the reference check is made, and said."""
+    import json
+
+    from experiments import lmouth_pretrained as pretrained
+    from experiments import qwen_decide, qwen_reader
+
+    config, weights = pretrained.toy_decoder(0)
+    # Qwen3's weights are BF16 on disk; the reader returns them in FP32. The toy weights must be such numbers too.
+    weights = {name: np.asarray(jnp.asarray(value, jnp.bfloat16), np.float32) for name, value in weights.items()}
+    pairs = toy_world()
+
+    class Read:
+        def __init__(self, root):
+            self.config = config
+
+        def keys(self):
+            return list(weights)
+
+        def __call__(self, name):
+            return jnp.asarray(weights[name], jnp.float32)
+
+    monkeypatch.setattr(qwen_reader, "reader", Read)
+    monkeypatch.setattr(qwen_decide, "load_tokenizer", lambda root: pretrained.MockTokenizer(pairs))
+    monkeypatch.setattr(pretrained, "load_pairs", lambda seed: pairs)
+    monkeypatch.setattr(pretrained, "OUT", tmp_path / "data")
+    monkeypatch.chdir(tmp_path)
+
+    assert pretrained.run(tmp_path, "toy", steps=2, memcheck=True) is None
+    assert "PEAK device memory" in capsys.readouterr().out
+    result = pretrained.run(tmp_path, "toy", steps=2, max_rows=8)
+    shown = capsys.readouterr().out
+    assert "matches qwen_forward.forward on 3 texts" in shown and "decoded outputs" in shown
+    assert result["reference_gap"] <= 1e-3
+    written = (tmp_path / "out" / "pretrained_honesty.json").read_text()
+    assert str(tmp_path) not in written and json.loads(written)["model"] == "toy"
+
+
+if __name__ == "__main__":
+    sys.exit(pytest.main([__file__, "-q"]))

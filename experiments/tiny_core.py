@@ -66,6 +66,18 @@ CHOSEN = {
 # --- cards ---
 
 
+def split_masks(cards, card, wording):
+    """J08's (train, tune) masks over rows; `wording` is the place of the question within its card.
+
+    The last wordings of the level-1 training cards are set aside for tune, so their words are not all in the core's
+    vocabulary. Whoever reads a J08 core needs exactly these rows to rebuild that vocabulary.
+    """
+    level, split = np.array([c["level"] for c in cards])[card], np.array([c["split"] for c in cards])[card]
+    known = len(next(c for c in cards if c["split"] == "train")["wordings"])
+    set_aside = (level == 1) & (split == "train") & (wording >= known - j07.TUNE_WORDINGS_1)
+    return (split == "train") & ~set_aside, (split == "tune") | set_aside
+
+
 def make_rows(seed):
     """One row per question text, in the order of J07. Same train and tune rows as J07."""
     cards = make_ladder(seed)
@@ -73,8 +85,7 @@ def make_rows(seed):
     card, wording, texts = np.array([r[0] for r in rows]), np.array([r[1] for r in rows]), [r[2] for r in rows]
     level, split = np.array([c["level"] for c in cards])[card], np.array([c["split"] for c in cards])[card]
     answers = sorted({c["answer"] for c in cards})
-    known = len(next(c for c in cards if c["split"] == "train")["wordings"])
-    set_aside = (level == 1) & (split == "train") & (wording >= known - j07.TUNE_WORDINGS_1)
+    train, tune = split_masks(cards, card, wording)
     with np.load(j07.OUT / f"predictions_seed{seed}.npz") as saved:  # J07 kept the teacher's answer vectors
         if saved["answers"].tolist() != answers:
             raise ValueError("J07's answers are not those of these cards")
@@ -82,7 +93,7 @@ def make_rows(seed):
     return {
         "cards": cards, "texts": texts, "card": card, "level": level, "split": split, "answers": answers,
         "answer_id": np.array([answers.index(c["answer"]) for c in cards])[card], "answer_vectors": vectors, "mean": mean,
-        "train": (split == "train") & ~set_aside, "tune": (split == "tune") | set_aside,
+        "train": train, "tune": tune,
     }
 
 

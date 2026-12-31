@@ -3,14 +3,27 @@
     build --seed S [--arm infonce]    pairs, latents and the record -> .data/lm_mouth/pairs_seedS.npz
     show  --seed S                    counts of every group, and a few example rows (CPU)
 
-The core is frozen: its latents are read out once with `core.run_core` (the encoded state z, before the predictor
-steps), and no mouth ever changes it. Without a J08 checkpoint, `--arm classes --train-core-steps N` trains a
-small core on answer classes only (no teacher files needed); the real J08 cores come from
-`experiments/tiny_core.py train --arm infonce`, which is the canonical path.
+A worktree has no checkpoints: set JEPA_PLAY_MAIN to the checkout that holds `.checkpoints/tiny_core` (J08),
+`.data/core` (J08's records) and `.data/solved` (J07's answer vectors).
 
-THE RULES, written before any mouth was trained or scored. They fix the splits, the twin and the cells of
-`experiments/lmouth_honesty.py`; the numbers under them decide G8's smoke claim.
+THE LATENTS are J08's `z`: the encoded state of the frozen core, read BEFORE the predictor (thinking) steps, from
+the full scene and question of the row (harness choice). No mouth ever changes the core. The core is read with
+J08's own word table, `core.make_vocabulary` over J08's train rows (`tiny_core.split_masks`, 135 words at seed 0);
+`build` fails unless the core, read this way, is right on every J08 train row it was right on in J08.
+Without a J08 checkpoint, `--arm classes --train-core-steps N` trains a small core on answer classes only (no
+teacher files needed) with the same word table; there is no J08 record to reproduce, so that core's train accuracy
+is recorded and not gated. The real J08 cores come from `experiments/tiny_core.py train --arm infonce`.
 
+THE RULES, protocol version 2, written before any mouth was scored under it. They fix the splits, the prompts, the
+twin and the cells of `experiments/lmouth_honesty.py`; the numbers under them decide G8's smoke claim.
+
+Version 1 gave the mouth the full scene and question, so the prompt already held the sentence and the cells could
+not show whether a mouth reads its latent (review M2R, B2). Version 2 changes the mouth's prompt and the twin. The
+gates, the splits, the caps and the sentences are unchanged.
+
+- The mouth and the twin see one fixed prompt, "what is there?", and no scene. Reason: a question that names a side
+  ("who stands at the top?") would give the side away, so only a fixed question leaves everything to the latent.
+- The prompt-only arm has no latent and keeps the full scene and question of the row.
 - Training uses only rows whose card split is "train", and only two wordings per card. `tune` is free to look at.
 - The cells score on rows the mouth never saw: the "test_combination" cards (held-out combinations and new pairs),
   the "test_wording" cards (known recipes, held-out wordings) and the "test_longer" cards.
@@ -18,8 +31,10 @@ THE RULES, written before any mouth was trained or scored. They fix the splits, 
   place of the answer object), level 1 as "goes with the {answer}.", level 3 as "the {x} is on the {side} of the
   {y}." or "it cannot be told.". These are the sentence forms of `experiments/tiny_mouth.py` and the ladder;
   the real sentences come with the corpus of M4.
-- The prompt-only arm and the twin see the same prompts and latents with the same steps and batch. The twin's
-  sentence targets are permuted within each level (seed 8000 + seed), so its latent says nothing.
+- All three arms take the same steps and batch.
+- The twin is a shuffled-pairs twin: whole training rows (input sentence, targets, mask) are permuted against the
+  latents, within each level, with one permutation (seed 8000 + seed). A twin permuting only latents would be the
+  prompt-keeping control; with one fixed prompt the two are the same thing.
 - Caps select which rows exist at all; they are fixed here, before scoring, not chosen after a look.
 """
 import argparse
@@ -33,6 +48,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from experiments import tiny_core
 from jepa_play.cards.ladder import CANNOT_TELL, make_ladder
 from jepa_play.cards.sides import SIDES, captions_for
 from jepa_play.cards.shapes import OBJECTS
@@ -42,6 +58,8 @@ OUT = ROOT / ".data" / "lm_mouth"
 MAIN = Path(os.environ.get("JEPA_PLAY_MAIN", ROOT))
 CORE_CHECKPOINT_DIRS = [ROOT / ".checkpoints" / "tiny_core", MAIN / ".checkpoints" / "tiny_core"]
 
+PROTOCOL = 2  # the version of THE RULES above; a pairs file of another version is refused
+MOUTH_PROMPT = "what is there?"
 DEFAULT_ARM = "infonce"
 WORDINGS_PER_CARD = 2  # training rows per card
 DEV_CAP = 1500
@@ -146,44 +164,112 @@ def read_core(path):
     return config, eqx.tree_deserialise_leaves(path, params), meta
 
 
+def public_path(path):
+    """A path fit for a published record: relative to the checkout that holds it, else the bare file name."""
+    for base in (ROOT, MAIN):
+        if Path(path).resolve().is_relative_to(base.resolve()):
+            return str(Path(path).resolve().relative_to(base.resolve()))
+    return Path(path).name
+
+
+def core_rows(seed):
+    """J08's rows in J08's order: (cards, card of every row, texts, J08's train mask)."""
+    cards = make_ladder(seed)
+    rows = [(i, w, text) for i, card in enumerate(cards) for w, text in enumerate(card["questions"])]
+    card, wording = np.array([r[0] for r in rows]), np.array([r[1] for r in rows])
+    return cards, card, [r[2] for r in rows], tiny_core.split_masks(cards, card, wording)[0]
+
+
+def core_vocabulary(seed):
+    """The word table of a J08 core, by J08's own rule: the words of its train rows, not of every train-split row."""
+    from jepa_play import core
+
+    _, _, texts, train = core_rows(seed)
+    return core.make_vocabulary([texts[i] for i in np.flatnonzero(train)])
+
+
 def train_small_core(seed, steps):
-    """The fallback when no J08 checkpoint exists: a classes core on answer numbers, no teacher files."""
+    """The fallback when no J08 checkpoint exists: a classes core on answer numbers, no teacher files.
+
+    It reads the same train rows and word table as J08.
+    """
     import jax
     import jax.numpy as jnp
 
     from jepa_play import core
 
-    rows = build_rows(seed)
-    texts = [row["text"] for row in rows if row["split"] == "train"]
-    answers = sorted({card["answer"] for card in make_ladder(seed)})
-    answer_id = np.array([answers.index(card["answer"]) for card in make_ladder(seed) if card["split"] == "train"])
+    cards, card, all_texts, train = core_rows(seed)
+    texts = [all_texts[i] for i in np.flatnonzero(train)]
+    answers = sorted({one["answer"] for one in cards})
+    answer_id = np.array([answers.index(one["answer"]) for one in cards])[card][train]
     config = core.Config(arm="classes", outputs=len(answers), steps=steps, rate=1e-3, batch=(64, 0, 0))
-    data = {"numbers": jnp.asarray(core.encode_words(texts, core.make_vocabulary(texts), CORE_LENGTH)),
+    vocabulary = core_vocabulary(seed)
+    data = {"numbers": jnp.asarray(core.encode_words(texts, vocabulary, CORE_LENGTH)),
             "answer_id": jnp.asarray(answer_id), "targets": jnp.zeros((len(answers), config.outputs), jnp.float32),
             "rows": jnp.asarray(np.stack([np.arange(len(texts))] * 3)), "count": jnp.asarray([len(texts), 0, 0], jnp.int32)}
     params, state = core.start(config, jax.random.key(1000 + seed))
     params, _, _ = core.train_part(params, state, data, jax.random.key(2000 + seed), 0, config, steps)
-    return config, params, {"arm": "classes", "fallback": True, "steps": steps}
+    guess = core.run_core(core.with_parameters(config, params), np.asarray(data["numbers"]), (config.thinking,))[1]
+    right = int((guess[config.thinking].argmax(1) == answer_id).sum())
+    return config, params, {"arm": "classes", "fallback": True, "steps": steps,
+                            "train_rows": len(texts), "train_rows_right": right}
+
+
+def require_reproduced(right_in_j08, right_now):
+    """Fails if a row the core answered in J08 is answered wrongly now: the core is then not read as it was trained."""
+    lost = int((np.asarray(right_in_j08) & ~np.asarray(right_now)).sum())
+    if lost:
+        raise ValueError(f"the core does not reproduce J08: {lost} of {int(np.sum(right_in_j08))} train rows it "
+                         "answered right in J08 are wrong now (wrong word table or wrong checkpoint)")
+
+
+def check_core(seed, checkpoint, config, params, vocabulary):
+    """The core's own answer (nearest teacher vector after thinking) on J08's train rows, against J08's record."""
+    from jepa_play import core
+
+    _, _, texts, train = core_rows(seed)
+    records = [base / ".data" / "core" / f"{checkpoint.stem}.npz" for base in (ROOT, MAIN)]
+    teachers = [base / ".data" / "solved" / f"predictions_seed{seed}.npz" for base in (ROOT, MAIN)]
+    record, teacher = (next((p for p in paths if p.exists()), None) for paths in (records, teachers))
+    if record is None or teacher is None:
+        raise FileNotFoundError(f"need J08's record {checkpoint.stem}.npz and J07's predictions_seed{seed}.npz; "
+                                "set JEPA_PLAY_MAIN to the checkout that has them")
+    rows = np.flatnonzero(train)
+    with np.load(record) as saved:
+        if saved["texts"].tolist() != texts or not np.array_equal(saved["train"], train):
+            raise ValueError("J08's record has other rows than these cards")
+        answer_id, answers = saved["answer_id"][rows], saved["answers"].tolist()
+        right_in_j08 = saved[f"trained, K={config.thinking}"][rows] == answer_id
+    with np.load(teacher) as saved:
+        if saved["answers"].tolist() != answers:
+            raise ValueError("J07's answers are not those of J08")
+        targets = core.scaled_targets(saved["answer_vectors"], saved["mean_answer"])[0]
+    numbers = core.encode_words([texts[i] for i in rows], vocabulary, CORE_LENGTH)
+    guess = core.run_core(core.with_parameters(config, params), numbers, (config.thinking,))[1][config.thinking]
+    right_now = tiny_core.pick(guess, targets, config.arm) == answer_id
+    require_reproduced(right_in_j08, right_now)
+    return {"train_rows": len(rows), "right_in_j08": int(right_in_j08.sum()), "right_now": int(right_now.sum())}
 
 
 def core_latents(seed, checkpoint, train_core_steps, texts):
-    """The frozen core's state z for every text, and the core's training vocabulary."""
+    """The frozen core's state z for every text (before thinking), its word table and the reproduction record."""
     from jepa_play import core
 
+    vocabulary = core_vocabulary(seed)
     if checkpoint is not None:
         config, params, meta = read_core(checkpoint)
+        record = check_core(seed, checkpoint, config, params, vocabulary)
     elif train_core_steps:
         config, params, meta = train_small_core(seed, train_core_steps)
+        record = {"train_rows": meta["train_rows"], "right_now": meta["train_rows_right"], "right_in_j08": None}
     else:
         raise FileNotFoundError(
-            f"no J08 checkpoint for seed {seed} in {[str(d) for d in CORE_CHECKPOINT_DIRS]}; "
-            "run experiments/tiny_core.py train, or pass --train-core-steps N for a fallback core")
-    train_texts = [row["text"] for row in build_rows(seed) if row["split"] == "train"]
-    vocabulary = core.make_vocabulary(train_texts)
+            f"no J08 checkpoint for seed {seed}; set JEPA_PLAY_MAIN, run experiments/tiny_core.py train, "
+            "or pass --train-core-steps N for a fallback core")
     numbers = core.encode_words(texts, vocabulary, CORE_LENGTH)
     model = core.with_parameters(config, params)
     states, _ = core.run_core(model, numbers, (config.thinking,))
-    return np.asarray(states, np.float32), config, vocabulary, meta
+    return np.asarray(states, np.float32), config, vocabulary, meta, record
 
 
 def fingerprint(paths):
@@ -207,31 +293,45 @@ def build(seed, arm, train_core_steps=0):
             texts.append(row["text"])
             sentences.append(row["sentence"])
     checkpoint = core_checkpoint(seed, arm)
-    latents, core_config, core_vocab, meta = core_latents(seed, checkpoint, train_core_steps, texts)
+    latents, core_config, core_vocab, meta, record = core_latents(seed, checkpoint, train_core_steps, texts)
     flat = {key: np.array([row[key] for row in sum((groups[n] for n in ("train", "dev", *EVAL_CELLS)), [])])
             for key in ("card", "wording", "level", "split", "held_out", "object", "side")}
     group = np.array(order)
     OUT.mkdir(parents=True, exist_ok=True)
     np.savez(OUT / f"pairs_seed{seed}.npz", **flat, group=group, texts=np.array(texts),
+             prompts=np.array([MOUTH_PROMPT] * len(texts)), protocol=np.array(PROTOCOL),
              sentences=np.array(sentences), objects=np.array(OBJECTS), sides=np.array(SIDES), latents=latents)
     (OUT / f"pairs_seed{seed}.json").write_text(json.dumps({
-        "seed": seed, "core_arm": arm, "core_checkpoint": str(checkpoint), "core_config": asdict(core_config),
-        "core_meta_fallback": meta, "core_vocab": len(core_vocab),
+        "seed": seed, "protocol": PROTOCOL, "mouth_prompt": MOUTH_PROMPT, "core_arm": arm,
+        "core_checkpoint": None if checkpoint is None else public_path(checkpoint), "core_config": asdict(core_config),
+        "core_reproduces_j08": record, "latents": "J08 z: the encoded state before thinking",
+        "core_meta_fallback": {k: v for k, v in meta.items() if k != "log"}, "core_vocab": len(core_vocab),
         "groups": {name: int(np.sum(group == name)) for name in np.unique(group)},
         "rules": {"wordings_per_card": WORDINGS_PER_CARD, "dev_cap": DEV_CAP, "eval_cap": EVAL_CAP,
                   "prompt_length": PROMPT_LENGTH, "twin_rng": TWIN_RNG, "eval_cells": EVAL_CELLS}}, indent=1, default=str))
     return groups
 
 
+def read_pairs(path):
+    """The arrays of a pairs file; a file of another protocol version is refused."""
+    with np.load(path, allow_pickle=False) as saved:
+        pairs = {key: saved[key] for key in saved.files}
+    if "protocol" not in pairs or int(pairs["protocol"]) != PROTOCOL:
+        raise ValueError(f"{Path(path).name} is not of protocol version {PROTOCOL}: build it again")
+    return pairs
+
+
 def show(seed):
     with np.load(OUT / f"pairs_seed{seed}.npz", allow_pickle=False) as saved:
+        print("protocol:", int(saved["protocol"]), "| fingerprint:", fingerprint([OUT / f"pairs_seed{seed}.npz"]))
         group = saved["group"]
         print("groups:", {name: int(np.sum(group == name)) for name in np.unique(group)})
         for name in np.unique(group):
             rows = np.flatnonzero(group == name)
             print(f"\n{name}: levels {dict(zip(*np.unique(saved['level'][rows], return_counts=True)))}")
             for i in rows[:2]:
-                print("  prompt:", saved["texts"][i])
+                print("  core reads:", saved["texts"][i])
+                print("  mouth prompt:", saved["prompts"][i])
                 print("  latent says:", saved["sentences"][i])
         print("\nlatent shape:", saved["latents"].shape if "latents" in saved else "missing")
 

@@ -3,10 +3,14 @@
     train --arm mouth --seed 0 --preset s5m [--steps N] [--set rate=1e-3 ...]
         one arm -> .data/lm_mouth/<arm>_seed<seed>/ with checkpoints, vocab and config json (CPU, under an hour)
 
-Arms: `mouth` reads the latent and the prompt; `twin` is the same model on the same prompts and latents with the
-sentence targets permuted within each level (seed 8000 + seed), so it can only learn the prompt or learn by
-heart; `prompt_only` has no projector at all (soft_tokens = 0). Everything else is identical, so the three runs
-differ only in what they may read.
+Arms: `mouth` reads the latent and the fixed prompt; `twin` is the shuffled-pairs twin: whole training rows (input
+sentence, targets, mask) permuted against the latents with one permutation within each level (seed 8000 + seed). A
+twin permuting only latents would be the prompt-keeping control (the same thing under protocol 2's fixed prompt).
+`prompt_only` has no projector (soft_tokens = 0) and reads the full scene and question. The rules are in
+experiments/lmouth_pairs.py. A checkpoint is resumed or loaded only if pairs fingerprint, training rows, config,
+seed and arm are equal to this run's; otherwise it is refused.
+
+A worktree has no checkpoints: set JEPA_PLAY_MAIN to the checkout that has them.
 
 Cross-entropy on the sentence tokens only; the latent enters through stop_gradient, so no gradient reaches the
 core. Dev perplexity and dev exact match are logged every tenth of the run on `tune` rows. The run checkpoints
@@ -24,7 +28,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from experiments.lmouth_pairs import OUT, PROMPT_LENGTH, fingerprint
+from experiments.lmouth_pairs import OUT, PROMPT_LENGTH, fingerprint, read_pairs
 from jepa_play import lm_mouth
 
 ARMS = ("mouth", "twin", "prompt_only")
@@ -39,36 +43,74 @@ def asdict(config):
     return {field: getattr(config, field) for field in config.__dataclass_fields__}
 
 
-def twin_targets(pairs, targets, seed):
-    """The twin's targets: sentence targets permuted within each level among the training rows."""
+def twin_source(pairs, seed):
+    """For every row the row whose sentence the twin learns: training rows permuted within each level."""
     group, level = pairs["group"], pairs["level"]
     train = np.flatnonzero(group == "train")
     rng = np.random.default_rng(seed + 8000)
-    moved = targets.copy()
+    source = np.arange(len(group))
     for one_level in np.unique(level[train]):
         rows = train[level[train] == one_level]
-        moved[rows] = targets[rng.permutation(rows)]
-    return moved
+        source[rows] = rng.permutation(rows)
+    return source
+
+
+def arm_texts(pairs, arm):
+    """The prompts of an arm: the full scene and question for prompt_only, the fixed prompt for the others."""
+    return pairs["texts" if arm == "prompt_only" else "prompts"].astype(str)
+
+
+def vocabulary_of(pairs):
+    """The mouth's word table: training rows only (and the fixed prompt, which is the same in every row)."""
+    train = pairs["group"] == "train"
+    return lm_mouth.make_vocabulary([*pairs["texts"][train].astype(str), *pairs["prompts"][train].astype(str)],
+                                    pairs["sentences"][train].astype(str))
 
 
 def encode_all(pairs, config, vocabulary, arm, seed):
     """Token ids for every row, the dev row numbers, and two leakage checks. Raises on unknown sentence words."""
-    prompts = lm_mouth.encode(pairs["texts"].astype(str), vocabulary, config.prompt_length)
+    prompts = lm_mouth.encode(arm_texts(pairs, arm), vocabulary, config.prompt_length)
     sentences = pairs["sentences"].astype(str)
     sentence_ids = np.stack([lm_mouth.encode_sentence(s, vocabulary, config.sentence_length) for s in sentences])
-    answers_in, targets = sentence_ids[:, :-1].copy(), sentence_ids[:, 1:].copy()
-    if arm == "twin":
-        targets = twin_targets(pairs, targets, seed)
     for name in np.unique(pairs["group"]):
         rows = np.flatnonzero(pairs["group"] == name)
         if name == "train":
             continue  # held-out wordings may bring words the training prompts never had
         if (sentence_ids[rows] == lm_mouth.UNKNOWN).any():
             raise ValueError(f"a sentence of {name} has an unknown word: the sentence vocabulary leaked out of training")
+    if arm == "twin":
+        sentence_ids = sentence_ids[twin_source(pairs, seed)]  # input, targets and mask move together
     return {
-        "train": {"prompts": prompts, "latents": pairs["latents"], "answers_in": answers_in, "targets": targets},
+        "train": {"prompts": prompts, "latents": pairs["latents"], "answers_in": sentence_ids[:, :-1].copy(),
+                  "targets": sentence_ids[:, 1:].copy()},
         "dev_rows": np.flatnonzero(pairs["group"] == "dev"),
     }
+
+
+def run_setup(arm, seed, preset, steps, batch=64, rate=1e-3, dropout=0.1):
+    """(pairs, vocabulary, config, sources) of a run: everything that says what a checkpoint of it was made from."""
+    path = OUT / f"pairs_seed{seed}.npz"
+    pairs = read_pairs(path)
+    vocabulary = vocabulary_of(pairs)
+    config = lm_mouth.config_of(preset, len(vocabulary) + 4, pairs["latents"].shape[1], prompt_length=PROMPT_LENGTH,
+                                steps=steps, batch=batch, rate=rate, dropout=dropout)
+    if arm == "prompt_only":
+        config = lm_mouth.Config(**{**asdict(config), "soft_tokens": 0})
+    sources = {"pairs": path.name, "pairs_fingerprint": fingerprint([path]),
+               "training_rows": int((pairs["group"] == "train").sum())}
+    return pairs, vocabulary, config, sources
+
+
+def require_same_run(saved, arm, seed, config, sources, where):
+    """Refuse a saved state made from other inputs than this run's. It is never relabelled."""
+    made = saved.get("sources", {})
+    expected = {"arm": arm, "seed": seed, "config": asdict(config),
+                "pairs_fingerprint": sources["pairs_fingerprint"], "training_rows": sources["training_rows"]}
+    found = {"arm": saved.get("arm"), "seed": saved.get("seed"), "config": saved.get("config"),
+             "pairs_fingerprint": made.get("pairs_fingerprint"), "training_rows": made.get("training_rows")}
+    wrong = [name for name in expected if found[name] != expected[name]]
+    if wrong:
+        raise ValueError(f"{where} was made by another run (differs in {', '.join(wrong)}): move it aside and train again")
 
 
 @eqx.filter_jit
@@ -133,20 +175,16 @@ def train_arm(arm, seed, preset="s5m", steps=2500, batch=64, rate=1e-3, dropout=
     import jax
     import jax.numpy as jnp
 
-    pairs_path = OUT / f"pairs_seed{seed}.npz"
-    if not pairs_path.exists():
+    if not (OUT / f"pairs_seed{seed}.npz").exists():
         from experiments.lmouth_pairs import build
 
         build(seed, "infonce")
-    with np.load(pairs_path, allow_pickle=False) as saved:
-        pairs = {key: saved[key] for key in saved.files}
-    train_texts = pairs["texts"][pairs["group"] == "train"].astype(str)
-    train_sentences = pairs["sentences"][pairs["group"] == "train"].astype(str)
-    vocabulary = lm_mouth.make_vocabulary(train_texts, train_sentences)
-    config = lm_mouth.config_of(preset, len(vocabulary) + 4, pairs["latents"].shape[1], prompt_length=PROMPT_LENGTH,
-                                steps=steps, batch=batch, rate=rate, dropout=dropout)
-    if arm == "prompt_only":
-        config = lm_mouth.Config(**{**asdict(config), "soft_tokens": 0})
+    pairs, vocabulary, config, sources = run_setup(arm, seed, preset, steps, batch, rate, dropout)
+    run_dir = (run_root or OUT) / f"{arm}_seed{seed}"
+    ckpt, resume_step = newest_checkpoint(run_dir)
+    for name in ("ckpt.json", "config.json"):  # checked before anything is written
+        if (run_dir / name).exists():
+            require_same_run(json.loads((run_dir / name).read_text()), arm, seed, config, sources, run_dir / name)
     data = encode_all(pairs, config, vocabulary, arm, seed)
     train = {key: jnp.asarray(value, jnp.float32) if key == "latents" else jnp.asarray(value)
              for key, value in data["train"].items()}
@@ -154,13 +192,9 @@ def train_arm(arm, seed, preset="s5m", steps=2500, batch=64, rate=1e-3, dropout=
     fit = training_rows(data, pairs)  # `train` above holds every row, for the dev evaluation only
     fit = {key: jnp.asarray(value, jnp.float32) if key == "latents" else jnp.asarray(value) for key, value in fit.items()}
 
-    run_dir = (run_root or OUT) / f"{arm}_seed{seed}"
     lm_mouth.with_vocabulary(vocabulary)
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / "vocab.json").write_text(json.dumps(vocabulary))
-    sources = {"pairs": str(pairs_path), "pairs_fingerprint": fingerprint([pairs_path]),
-               "training_rows": int(len(train_latents))}
-    ckpt, resume_step = newest_checkpoint(run_dir)
     key = jax.random.key(seed)
     if ckpt is not None:
         loaded = eqx.tree_deserialise_leaves(ckpt, {"params": eqx.filter(lm_mouth.Mouth(config, key), eqx.is_array),
