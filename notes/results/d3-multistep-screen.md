@@ -67,10 +67,38 @@ table is the lead's alone.
 ## What follows
 
 The thresholds do not change: same arms, at least 4 of 6 groups and 90 % of members on development, 10 of 12 and
-95 % on the held split, free arm, both domains. A reply protocol for chat models is being built: the answer shape
-fixed before generation, room for the reply, and a content reading reported beside the exact one. It is written down
-before any donor sees it. This run stays as the record of the first protocol. A diagnostic with the same prompts and
-a 256-token cap is running and is recorded separately; it gates nothing.
+95 % on the held split, free arm, both domains. A reply protocol for chat models is written before any further run
+(`--protocol v2`): the assistant turn starts the answer, the donor stops at the end of its turn or at a cap, and a
+reply is read for content, with exact match reported beside. Its text, its review and its own record are in the
+lead's hand-back of that night. This run stays as the record of the first protocol.
+
+## Two diagnostics (development prompts only; they gate nothing)
+
+**Room to write.** The same development prompts with a cap of 256 new tokens, stopped by the lead when the two
+control arms showed their shape.
+
+| Donor | Domain | Arm | Replies | Ended on a turn end | Tokens | Expected answer readable |
+|---|---|---|---:|---:|---|---|
+| 4B | chains | free | 24 | 24 | 5 to 94 | 22 by the content reading of the second table |
+| | | supplied | 24 | 23 | 4 to 256 | 23 |
+| | | format | 24 | 23 | 4 to 256 | 23 |
+| | sums | free | 17 | 17 | 34 to 218 | 15 as the last number of "=" lines; one line per step |
+| | | supplied | 17 | 10 | 228 to 256 | 16 hold the totals as a run of numbers |
+| | | format | 16 | 4 | 211 to 256 | 14 hold the totals as a run of numbers |
+| 8B | sums | free | 8 | 8 | 104 to 129 | 8 hold the totals as a run of numbers |
+| | | supplied | 8 | 8 | 104 to 133 | 8 |
+| | | format | 8 | 8 | 120 to 137 | 8 |
+
+"A run of numbers" is a loose reading: the supplied arm could be echoing its reference line. The 8B's own shape
+restates each letter's value, adds a line per letter and ends with "So, the running totals are: **2 8 12**". The 4B
+computes in "=" lines when nothing else is shown to it, and restates the letter values when something is. Under a
+32-token cap none of these replies was complete.
+
+**A start written into the user turn.** A first v2 ended the prompt with `Answer: {start}` or `Running totals:`
+and stopped a reply at a blank line. Its format smoke, 21 prompts per donor, failed: the 8B opened every reply with
+a sentence and a blank line and was stopped after about 20 tokens; the control arms of the 4B likewise. The start
+had been written into the user turn, which the chat template closes before the assistant speaks. Nothing else ran
+under it. The v2 that followed puts the start into the assistant turn and stops only at a turn end or the cap.
 
 ## Reproduce
 
