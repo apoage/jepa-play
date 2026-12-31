@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Register-v0 · Revising a choice</title>
+<style>
+:root{color-scheme:light;--ink:#172e2a;--green:#006456;--rust:#8b3411;--rule:#bcc8bc;--paper:#f8f6ee}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:1rem/1.5 system-ui,sans-serif;margin:0}
+main{max-width:70rem;margin:auto;padding:2rem clamp(1rem,4vw,3rem)}
+header,.controls,.head{display:flex;align-items:center;gap:.8rem 1.5rem;flex-wrap:wrap;justify-content:space-between}
+header,section,footer{border-top:1px solid var(--ink);padding-top:1rem}
+header{font-weight:750}
+section,footer{margin-top:1.75rem}
+h1,h2{font:400 clamp(2.1rem,5vw,3.8rem)/1.13 Georgia,serif;letter-spacing:-.03em;margin:1.3rem 0 .4rem}
+h2{font-size:clamp(1.6rem,3.5vw,2.1rem);margin:0}
+p{margin:.5rem 0;max-width:80ch}
+label,summary{font-weight:650;font-size:.925rem}
+summary{cursor:pointer;color:var(--green)}
+select{border:1px solid #6c8378;border-radius:.32rem;background:#fffef9;color:var(--ink);font:inherit;padding:.45rem;min-height:2.7rem;margin-left:.4rem;max-width:100%}
+select:focus-visible,summary:focus-visible{outline:3px solid #085aa3;outline-offset:3px}
+.controls{justify-content:flex-start;margin:1rem 0}
+.tag,small,.id{font:.78rem/1.5 ui-monospace,monospace;color:var(--green);overflow-wrap:anywhere}
+.tag{color:var(--rust);text-transform:uppercase;letter-spacing:.07em}
+#program{display:grid;grid-template-columns:6rem repeat(8,1fr);align-items:stretch;gap:.3rem}
+#program span,#program b{padding:.52rem .1rem;text-align:center;background:#e9ede5;font:600 .94rem/1.3 monospace}
+#program b{text-align:left;background:transparent}
+#program .edited{background:#ffdfc5;color:var(--rust);border-bottom:2px solid currentColor}
+ol{padding:0;margin:1rem 0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+li{background:#fffef9;border:1px solid var(--rule);border-radius:.5rem;padding:1rem;display:flex;flex-direction:column;gap:.65rem;min-width:0}
+li strong{color:var(--green)}
+.pair{display:flex;align-items:center;gap:.9rem;flex:1}
+.pair img{width:4rem;height:4rem;image-rendering:pixelated;border-radius:.15rem;flex:none}
+.strip{display:flex;height:1.2rem;overflow:hidden;border-radius:.2rem}
+.strip i{flex:1}
+.hint,footer{color:#425750;font-size:.9rem}
+#status{color:var(--rust);font-weight:600}
+table{width:100%;border-collapse:collapse;font:.93rem monospace;margin-top:.85rem}
+th,td{text-align:right;border-bottom:1px solid var(--rule);padding:.38rem .12rem}
+td.best{color:var(--green);background:#dcece3;font-weight:bold}
+@media(max-width:49rem){
+  ol{grid-template-columns:1fr}
+  #program{grid-template-columns:repeat(4,1fr)}
+  #program b{grid-column:1/-1}
+  #program span{font-size:.87rem}
+  table{font-size:.78rem}
+  select{display:block;margin:.25rem 0 0}
+}
+</style>
+</head>
+<body>
+<main>
+<header><span>Knot &nbsp;/&nbsp; Register-v0</span><span class="tag">Frozen forecast 11 · Exposed development replay</span></header>
+<h1>When should a choice change?</h1>
+<p>Choose a starting integer from 0 to 7 to reach a target after eight instructions.
+Arithmetic wraps modulo eight. The model predicts what each start leads to. The host compares all eight scores.</p>
+<noscript>Enable JavaScript to view the embedded records offline.</noscript>
+<section aria-labelledby="revision">
+  <div class="head"><h2 id="revision">01 &nbsp; A known correction</h2><small>J1703 / J1705</small></div>
+  <p>First change the goal. Then exchange two instructions. Try swapping identical instructions to see how much work the host repeats even when the program stays the same.</p>
+  <div class="controls">
+    <label>Goal change<select id="goal"><option value="0">0 → 1</option><option value="1">1 → 2</option></select></label>
+    <label>Exchange steps<select id="swap"><option value="4">5 and 6</option><option value="5">6 and 7</option></select></label>
+  </div>
+  <div id="program"></div>
+  <ol id="revision-steps" aria-live="polite"></ol>
+  <p class="hint">Work counts recurrent matrix–vector products. The host reuses the final states for a new goal and restarts from the last unchanged state after a correction.</p>
+  <details>
+    <summary>Inspect all eight recorded scores</summary>
+    <p class="hint">Candidate order is preserved. Selected starts are marked with ✓. Scores are rounded to four decimal places.</p>
+    <table><thead><tr><th>Start</th><th>Original</th><th>New goal</th><th>New order</th></tr></thead><tbody id="scores"></tbody></table>
+  </details>
+</section>
+<section aria-labelledby="probe">
+  <div class="head"><h2 id="probe">02 &nbsp; An unknown correction</h2><small>J1711 / history 177</small></div>
+  <p>Now a different program has two possible repairs. Both predict the same answer to the first two available checks. The host asks the cheapest question that separates them, then keeps one reply across three blank steps.</p>
+  <div class="controls">
+    <label>Service and actual repair<select id="mode">
+      <option>Honest · repair A</option><option>Honest · repair B</option>
+      <option>Substituted reply · A</option><option>Missing reply · A</option>
+      <option>Memory erased · A</option><option>Disconnected · A</option>
+    </select></label>
+  </div>
+  <ol id="question-steps" aria-live="polite"></ol>
+  <p id="status" role="status"></p>
+  <p class="hint">A exchanges steps 1 and 2. B exchanges steps 3 and 4. The service reports a start for the probe goal. The final choice is for the original goal. Credits cover service calls only.</p>
+</section>
+<footer>
+  <p>The host supplies both repairs, applies the question and memory rules, chooses or declines and formats the text. Register-v0 supplies predicted states and scores. These records show no learned questioning, reliability detection or transfer.</p>
+  <p>Each numbered segment carries its recorded latent visualization. The first example shows 16 × 16 tiles from the winning final state. The second shows row 8 of each original tile from a pair of start codes, with its full-tile digest. All text and visuals are stored locally. No model runs here.</p>
+</footer>
+</main>
+<script id="records" type="application/json">{"program":{"ops":["+3","+2","right","7-x","3x+1","+1","+1","+2"],"x":[7,0,3,6,4,5,1,2],"runs":[{"goal":0,"next":1,"swap":4,"segments":[{"id":0,"action":0,"scores":[-0.4047596752643585,2.5573203563690186,-0.24321681261062622,-1.1920654773712158,0.6334381103515625,-0.8171952366828918,-0.24992480874061584,-0.3826501965522766],"target":0,"correct":true,"work":64,"tile":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAADG0lEQVR4nAEQA+/8AYexdOKy+O3QxQwRTiE6QOBkzQjP6lALLRHfOgj8oafJv90B2ADXMg0GgeR+HAot+QTpnbEk6PrBMVEQV1EZIwI9x+z0xxQU0RbZSM0Vxdbo7ebcJSL9RokAMCJmG+wc5KkE2/33vEY2Ez5fKCcKEvnH5vITGAbh6R7c/7IZxfP9Jw8o7xlD4UAeBB34Dea4IqiyBMgaGiwoeB4jGVbIBOGisujb8+gh3D0CGgcIEuheJ70FRds5FwYU8Ebtpf6A25jb/AQmIJE8Ohgk9APXvq6mBL4gBQKC8Ubr/S/3QNuZLyryFO4ADBlWrqckiM0RCu8FEPgEV1ocQQAOz4+xnv6HNucIbQdFD1EiATExWgDc+CMaFcXrD8f/UMDx6Pv53fwKVQsXBBqxBavaytnacj7dB10EMR47W/NO7l4Tttn9EgevCyOlLjbbwu4YCRRYDS34+/9c9QSw1azh26g9+f1lHxkZQzbrXfOZHNPi6+sCvxQVnB9p6b/1AOfsY8zwE/H5QQfQ51AEE/WhWtvwEhgrFgxH3mBRuBvcyfcA/7oqMnkiHwP13wfqIVi2NEUfyxIq//r/ErszBBba/TtFGudYQtYvLMsOnMfwCOddPgPg8/UAzxMzzhJe4y09DN0F7PzxFLqNNyvF+wRnSxPRTCrkDOPvCS3JvRX/vycV1uz77xcYGNYmhQ4eHuLyClHRtwMO2yoLqN8f+d0E514Y+QXcCPsp08UQMIPmtNc+3ATGO02xSFX+8SU5GP03ANoaOJ7j7s/d6/jYulf2BM8L4NfneRWt5z2r/avqNPsL5BdhyfBBRRs67zsE0vvnOdFzqg7XANH/LLxA4uF1IAQZuFEaeuYD8+uWBgDaL8bsJjRCbAhND9QoAi712Q0AeeHAyt3zAwLdIBPoiSgSFjsEI3AR9wDgrhQVwi+wDm8OEhMEVg9LMe3HBM72DXQNv+/Dx/sSLC7r7JlK+hwfDekSBMAEEK0P1Mp2MflLHREHI1P1GDzm1fq4JPSL45bru7sF6iCGOhRESCsYK+ny8HHZujcjcQ+yTDHUAAAAAElFTkSuQmCC","text":"Start at 0 to reach 0."},{"id":1,"action":1,"scores":[-0.31163957715034485,-0.03389310464262962,-0.3709303140640259,0.0784175843000412,-0.3800336718559265,-0.6602708101272583,2.2986326217651367,-0.5928723216056824],"target":1,"correct":true,"work":0,"tile":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAADG0lEQVR4nAEQA+/8AbWejHrpSjXml3fi6OLwR3hDGB6w41JQu7ZVIzoc+TrhVOS63oWg0D7t1FtFB6FacwRqrP9l65M3FO/DMTCyGR5JrsgWH+/aKTXsHiNH0AvTiNRt9cQNCwY7BzMBBjrF8B4EGNzjSBnu8z4boUMIIO3PKFAdzEX92RXvV7P91X/mq/HnGxTzcg058SY3izkfZhveBG3/7gU7KHhYCk3KQU2io8QdB7REu4LB+z2EDXoWMdIUL18kAQ0vBMY+6Rr5EST8jQIwMEd/be0jAhlYv9OyLNmCLKhCuQb9eCmq9SC1ICY4O8QiQt3oFcQZ6fNsHJbK6cgBbt11Lg0XUHnsxAv9dRj4DgDpgvzp/9qaZesHS1vjdrxWvUYxJTgzGfUOyreweZ7+BBO8207j6Pzy44XqWfL024EAIwYtXl45DBL82Vu0aOkvAu0lETgFU/LqxoesG/MfNgHolyP/90JeFyvS9giB5cIW/jiPK0X8xd6B8mAPMPv7TCD15qb08fJniaDxN/01xHECDkAYlw5Ww+w+VZDx/NNLnBU9IO3vlQKDM/n1zkg30eugBrL5pJrj7ywdOwYmqPT3BE72eNQQIxe81CUJ3MUmzAoLCnut8QtW5ZU2De0RZUC6Er3HwrUJnRUTDnPBPPEd0ALNzir6j+RdtXzaHv7pCkeLKREdZ6ud/yvD4jk4xRvAo7OQIPMEASefEU4SAP/qIPACEKHqndVuIib5yXJWnlEEFeb0kwTozyvjZKYit5ELpgMgDBwNuzISMfH6zC/9EXXdBIrse800Mb1/IZIiJhLs/dr4qLH+4xyOYgH6O8cp2/0xFX30pCoWArAHK+YKzA7y4gQWKA3LFw9tBDIk6uTa6X9YqvhNBww9+A6WPC7pM/miA8Ep79aa8RK96tZ5LOL61fwEnAEVRVAlSAcJ0NNvmdjiGdUpVR6CkR4k0ToFouLfQQqWcdUM4yTzRRYL9vMkXAM3As07Rj7n5+D3ungO8OLSH2L9dM4wL7xuFmj4uDLHWYW63MJjGF4HOFvpC6MMEQgU/n2MdxCWnSiuAAAAAElFTkSuQmCC","text":"For goal 1, start at 1."},{"id":2,"action":5,"scores":[-0.34042590856552124,-0.3068698048591614,-0.2332744151353836,-0.5773545503616333,-0.05543871223926544,2.310119390487671,0.19694355130195618,-0.8422034382820129],"target":1,"correct":true,"work":32,"tile":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAADG0lEQVR4nAEQA+/8AailhormSEHXkGjh8NP6U31MHyur5WBGuLZbIDAf7jLjRN2104Kd4jTy7WpNE7VcaAR8p/lu440lDvasOEO8JCpbrMcjG9/ZMiHcISJt1inPfdRv79QKDhxKEy4PDSzO7A8EGtbiMRP15kYur0sVNfDOM1AFw0X5yxX2T7gi1HTxrfD9GhYFdRopBCgqmi4VVg7SAlD+8fxENolgImDlMnKTz+Hc3qUAxVi8z0907LQLI9YlUFhELRdc9M5k3AMb7Az6kgI2OFKScvo/AxRPvMSkK894JLk/qRYLbji09x+0MiA3U70kRtTkCL4G4fNkIJjL8M8BduOHPgobPHrZuAfndBH7EvT9j/byBOeQWwIBRGjgdbZcujQ2JzQxGfYIy7mwg57/BCO+3znc4PPp0H/0T/kM64UAEg0+NlRDBgwD1FGpcOEZB+wcFT8HUPzhvJWpF/MZPAHolin48TNUER7i8hGT6tIZEzyFPD7ty9lz2GUSFv8FVSUB7Jz79uhfhJ7tMwk1zXUCCz0NjQlN1OtHbJ77A+9Rkys7Durwid2KPtr210095fGWD7ntpJne6y4qNhU0ov/6BEzybd0RKyLH2iQZ67Yy4ff6CH6U6Q5B45ddDQQgWTKyDLjJxacIrxEiHXLDFPYdywLXyzT9m+xiuonJJgnZ9UGJDQYnV6OjDifW9DY6zxeyoq+EJggDCjqhEUoc8+3wDOIEEq3xjNh35y/8ol9IqwTUGM/5kxjq3yH/ZZxJp9wQsQQwCyD6shfrJdnlrhrtM3bsBH70fr88NcB0HJMbFxfo3twJsLsD7R57bfP4M8Av4P8yGITolSsJ87IUP9k25Tv68QQSKgjRDAN0/CIq6dnd745YsAZMBhU68w2WQynuM/ip+MAl5MqYCAu3/OJ2I/X65QYEqfMSUlQgSQgJ0dR7ktrqE9E6USFqlSYV1jsAqdXeOviQbdgJ4TT+RS0g+v4KYf0vBNMxS3Hmz98R524N+QDUKWgCatU+IMBOB3DWrSu5hn7+9sN3R4PaJUDtEm8P9AgF8sCgd0kfl0hfAAAAAElFTkSuQmCC","text":"With the new order, switch to 5."}]},{"goal":0,"next":1,"swap":5,"segments":[{"id":0,"action":0,"scores":[-0.4047596752643585,2.5573203563690186,-0.24321681261062622,-1.1920654773712158,0.6334381103515625,-0.8171952366828918,-0.24992480874061584,-0.3826501965522766],"target":0,"correct":true,"work":64,"tile":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAADG0lEQVR4nAEQA+/8AYexdOKy+O3QxQwRTiE6QOBkzQjP6lALLRHfOgj8oafJv90B2ADXMg0GgeR+HAot+QTpnbEk6PrBMVEQV1EZIwI9x+z0xxQU0RbZSM0Vxdbo7ebcJSL9RokAMCJmG+wc5KkE2/33vEY2Ez5fKCcKEvnH5vITGAbh6R7c/7IZxfP9Jw8o7xlD4UAeBB34Dea4IqiyBMgaGiwoeB4jGVbIBOGisujb8+gh3D0CGgcIEuheJ70FRds5FwYU8Ebtpf6A25jb/AQmIJE8Ohgk9APXvq6mBL4gBQKC8Ubr/S/3QNuZLyryFO4ADBlWrqckiM0RCu8FEPgEV1ocQQAOz4+xnv6HNucIbQdFD1EiATExWgDc+CMaFcXrD8f/UMDx6Pv53fwKVQsXBBqxBavaytnacj7dB10EMR47W/NO7l4Tttn9EgevCyOlLjbbwu4YCRRYDS34+/9c9QSw1azh26g9+f1lHxkZQzbrXfOZHNPi6+sCvxQVnB9p6b/1AOfsY8zwE/H5QQfQ51AEE/WhWtvwEhgrFgxH3mBRuBvcyfcA/7oqMnkiHwP13wfqIVi2NEUfyxIq//r/ErszBBba/TtFGudYQtYvLMsOnMfwCOddPgPg8/UAzxMzzhJe4y09DN0F7PzxFLqNNyvF+wRnSxPRTCrkDOPvCS3JvRX/vycV1uz77xcYGNYmhQ4eHuLyClHRtwMO2yoLqN8f+d0E514Y+QXcCPsp08UQMIPmtNc+3ATGO02xSFX+8SU5GP03ANoaOJ7j7s/d6/jYulf2BM8L4NfneRWt5z2r/avqNPsL5BdhyfBBRRs67zsE0vvnOdFzqg7XANH/LLxA4uF1IAQZuFEaeuYD8+uWBgDaL8bsJjRCbAhND9QoAi712Q0AeeHAyt3zAwLdIBPoiSgSFjsEI3AR9wDgrhQVwi+wDm8OEhMEVg9LMe3HBM72DXQNv+/Dx/sSLC7r7JlK+hwfDekSBMAEEK0P1Mp2MflLHREHI1P1GDzm1fq4JPSL45bru7sF6iCGOhRESCsYK+ny8HHZujcjcQ+yTDHUAAAAAElFTkSuQmCC","text":"Start at 0 to reach 0."},{"id":1,"action":1,"scores":[-0.31163957715034485,-0.03389310464262962,-0.3709303140640259,0.0784175843000412,-0.3800336718559265,-0.6602708101272583,2.2986326217651367,-0.5928723216056824],"target":1,"correct":true,"work":0,"tile":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAADG0lEQVR4nAEQA+/8AbWejHrpSjXml3fi6OLwR3hDGB6w41JQu7ZVIzoc+TrhVOS63oWg0D7t1FtFB6FacwRqrP9l65M3FO/DMTCyGR5JrsgWH+/aKTXsHiNH0AvTiNRt9cQNCwY7BzMBBjrF8B4EGNzjSBnu8z4boUMIIO3PKFAdzEX92RXvV7P91X/mq/HnGxTzcg058SY3izkfZhveBG3/7gU7KHhYCk3KQU2io8QdB7REu4LB+z2EDXoWMdIUL18kAQ0vBMY+6Rr5EST8jQIwMEd/be0jAhlYv9OyLNmCLKhCuQb9eCmq9SC1ICY4O8QiQt3oFcQZ6fNsHJbK6cgBbt11Lg0XUHnsxAv9dRj4DgDpgvzp/9qaZesHS1vjdrxWvUYxJTgzGfUOyreweZ7+BBO8207j6Pzy44XqWfL024EAIwYtXl45DBL82Vu0aOkvAu0lETgFU/LqxoesG/MfNgHolyP/90JeFyvS9giB5cIW/jiPK0X8xd6B8mAPMPv7TCD15qb08fJniaDxN/01xHECDkAYlw5Ww+w+VZDx/NNLnBU9IO3vlQKDM/n1zkg30eugBrL5pJrj7ywdOwYmqPT3BE72eNQQIxe81CUJ3MUmzAoLCnut8QtW5ZU2De0RZUC6Er3HwrUJnRUTDnPBPPEd0ALNzir6j+RdtXzaHv7pCkeLKREdZ6ud/yvD4jk4xRvAo7OQIPMEASefEU4SAP/qIPACEKHqndVuIib5yXJWnlEEFeb0kwTozyvjZKYit5ELpgMgDBwNuzISMfH6zC/9EXXdBIrse800Mb1/IZIiJhLs/dr4qLH+4xyOYgH6O8cp2/0xFX30pCoWArAHK+YKzA7y4gQWKA3LFw9tBDIk6uTa6X9YqvhNBww9+A6WPC7pM/miA8Ep79aa8RK96tZ5LOL61fwEnAEVRVAlSAcJ0NNvmdjiGdUpVR6CkR4k0ToFouLfQQqWcdUM4yTzRRYL9vMkXAM3As07Rj7n5+D3ungO8OLSH2L9dM4wL7xuFmj4uDLHWYW63MJjGF4HOFvpC6MMEQgU/n2MdxCWnSiuAAAAAElFTkSuQmCC","text":"For goal 1, start at 1."},{"id":2,"action":1,"scores":[-0.31163957715034485,-0.03389310464262962,-0.3709303140640259,0.0784175843000412,-0.3800336718559265,-0.6602708101272583,2.2986326217651367,-0.5928723216056824],"target":1,"correct":true,"work":24,"tile":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAADG0lEQVR4nAEQA+/8AbWejHrpSjXml3fi6OLwR3hDGB6w41JQu7ZVIzoc+TrhVOS63oWg0D7t1FtFB6FacwRqrP9l65M3FO/DMTCyGR5JrsgWH+/aKTXsHiNH0AvTiNRt9cQNCwY7BzMBBjrF8B4EGNzjSBnu8z4boUMIIO3PKFAdzEX92RXvV7P91X/mq/HnGxTzcg058SY3izkfZhveBG3/7gU7KHhYCk3KQU2io8QdB7REu4LB+z2EDXoWMdIUL18kAQ0vBMY+6Rr5EST8jQIwMEd/be0jAhlYv9OyLNmCLKhCuQb9eCmq9SC1ICY4O8QiQt3oFcQZ6fNsHJbK6cgBbt11Lg0XUHnsxAv9dRj4DgDpgvzp/9qaZesHS1vjdrxWvUYxJTgzGfUOyreweZ7+BBO8207j6Pzy44XqWfL024EAIwYtXl45DBL82Vu0aOkvAu0lETgFU/LqxoesG/MfNgHolyP/90JeFyvS9giB5cIW/jiPK0X8xd6B8mAPMPv7TCD15qb08fJniaDxN/01xHECDkAYlw5Ww+w+VZDx/NNLnBU9IO3vlQKDM/n1zkg30eugBrL5pJrj7ywdOwYmqPT3BE72eNQQIxe81CUJ3MUmzAoLCnut8QtW5ZU2De0RZUC6Er3HwrUJnRUTDnPBPPEd0ALNzir6j+RdtXzaHv7pCkeLKREdZ6ud/yvD4jk4xRvAo7OQIPMEASefEU4SAP/qIPACEKHqndVuIib5yXJWnlEEFeb0kwTozyvjZKYit5ELpgMgDBwNuzISMfH6zC/9EXXdBIrse800Mb1/IZIiJhLs/dr4qLH+4xyOYgH6O8cp2/0xFX30pCoWArAHK+YKzA7y4gQWKA3LFw9tBDIk6uTa6X9YqvhNBww9+A6WPC7pM/miA8Ep79aa8RK96tZ5LOL61fwEnAEVRVAlSAcJ0NNvmdjiGdUpVR6CkR4k0ToFouLfQQqWcdUM4yTzRRYL9vMkXAM3As07Rj7n5+D3ungO8OLSH2L9dM4wL7xuFmj4uDLHWYW63MJjGF4HOFvpC6MMEQgU/n2MdxCWnSiuAAAAAElFTkSuQmCC","text":"With the new order, keep 1."}]},{"goal":1,"next":2,"swap":4,"segments":[{"id":0,"action":1,"scores":[-0.31163957715034485,-0.03389310464262962,-0.3709303140640259,0.0784175843000412,-0.3800336718559265,-0.6602708101272583,2.2986326217651367,-0.5928723216056824],"target":1,"correct":true,"work":64,"tile":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAADG0lEQVR4nAEQA+/8AbWejHrpSjXml3fi6OLwR3hDGB6w41JQu7ZVIzoc+TrhVOS63oWg0D7t1FtFB6FacwRqrP9l65M3FO/DMTCyGR5JrsgWH+/aKTXsHiNH0AvTiNRt9cQNCwY7BzMBBjrF8B4EGNzjSBnu8z4boUMIIO3PKFAdzEX92RXvV7P91X/mq/HnGxTzcg058SY3izkfZhveBG3/7gU7KHhYCk3KQU2io8QdB7REu4LB+z2EDXoWMdIUL18kAQ0vBMY+6Rr5EST8jQIwMEd/be0jAhlYv9OyLNmCLKhCuQb9eCmq9SC1ICY4O8QiQt3oFcQZ6fNsHJbK6cgBbt11Lg0XUHnsxAv9dRj4DgDpgvzp/9qaZesHS1vjdrxWvUYxJTgzGfUOyreweZ7+BBO8207j6Pzy44XqWfL024EAIwYtXl45DBL82Vu0aOkvAu0lETgFU/LqxoesG/MfNgHolyP/90JeFyvS9giB5cIW/jiPK0X8xd6B8mAPMPv7TCD15qb08fJniaDxN/01xHECDkAYlw5Ww+w+VZDx/NNLnBU9IO3vlQKDM/n1zkg30eugBrL5pJrj7ywdOwYmqPT3BE72eNQQIxe81CUJ3MUmzAoLCnut8QtW5ZU2De0RZUC6Er3HwrUJnRUTDnPBPPEd0ALNzir6j+RdtXzaHv7pCkeLKREdZ6ud/yvD4jk4xRvAo7OQIPMEASefEU4SAP/qIPACEKHqndVuIib5yXJWnlEEFeb0kwTozyvjZKYit5ELpgMgDBwNuzISMfH6zC/9EXXdBIrse800Mb1/IZIiJhLs/dr4qLH+4xyOYgH6O8cp2/0xFX30pCoWArAHK+YKzA7y4gQWKA3LFw9tBDIk6uTa6X9YqvhNBww9+A6WPC7pM/miA8Ep79aa8RK96tZ5LOL61fwEnAEVRVAlSAcJ0NNvmdjiGdUpVR6CkR4k0ToFouLfQQqWcdUM4yTzRRYL9vMkXAM3As07Rj7n5+D3ungO8OLSH2L9dM4wL7xuFmj4uDLHWYW63MJjGF4HOFvpC6MMEQgU/n2MdxCWnSiuAAAAAElFTkSuQmCC","text":"Start at 1 to reach 1."},{"id":1,"action":3,"scores":[-0.2936667799949646,-0.4176817536354065,2.456110954284668,-0.277525931596756,-0.18052884936332703,-0.28494301438331604,-0.29702886939048767,-0.5535104274749756],"target":2,"correct":true,"work":0,"tile":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAADG0lEQVR4nAEQA+/8Abt/aprLX8kf6xEqCn/l0TJBrP/vEtA7LoHKLfuJwwrdUlth+j1f1xcAw+jo7Z65OAEeLoY5RjD9UQ5m/7or8rfs3/SDB3DknDji6vRh7+4saOMae8EG+w7JjyLkow2nBgkEMHQtcj0BG+yo2OqwfAMLxgiWBLscIuHcRQH9QIbaLVfF5O/klXdqs70qBwjmR0XOAd7ZmhHc2H/gsca3Ue/iJCrrSycOoWI2xRZzJeco9cjTGpZ9DOPjPRYr0EsT9EdFzwQLp/NU/LbH40MW5lc0FuVUEJE3X+DPNAbkCtR3oCbplP/8GDxiMcRJC9MkV/LV+voEP+nH6gNgNs00YUL6QiTa9TziyCPm6ttZj0nHAwotRA3qSWoISA/i1sLxha0m8O0tAQ4ohE4XL44ixAYmDMtCzb4LKuLLDL6B7QAD+1ZWKnNfKf7fv7C9BJ/9CA/4GShO3QSBMOFaIf4DTda6Hf+u7hXjfiAPx+U3CNtFqvpOJkUM4LtSaw3GHPsLMvxjfMI1vAYEZD/V9vL6WQol85Qe+cBCUuPYM0K/BY8CMAM00s4JW1Ic7P3SOmkzjV3uKvnb77UxBIbyG+1JLtD0Jz7VBW34hhFo6+tSOOkLEH6q9KaG3vUH/nBuCX1Rogb28bmKIpXkMwTGN0rh8h1pfrlhDA/wQOfYaTHe9BytPzjc2asAPPGCW8hzQib5tQuXCkJ+zR0W6iAEPgoWX62cFiHpx0szyhIBsY5b7rXtHAawO0vnRHsdafAe/LD2eNYhohY2BQX+bEHFAeylQvPrO70X3aHuS9quFznbGCZJoPBLHWw12CHh2OqfLkPy3e1iRh3wPnWjoTYh3wT76RacxPKo7i/r3yBHDtZJTewxh8n2/cgNsy+ijDaWJhXnZQVDC/yEhr0H/9XsIiMBY1yNwfQL/dMpMwe0lJ7k4ycL7wH72Ffm2stF2BYv67DXL+cRkZypztExfjEJ60Y+BK0TQA3Hslw1BV+L5OgT85TaDwZu/uLTWhEfBv+Ft1/121rtKeDIC3oRFNwz/FoUueWtgMD2+l3lAAAAAElFTkSuQmCC","text":"For goal 2, start at 3."},{"id":2,"action":0,"scores":[-0.1730373054742813,2.466434955596924,-0.4250056743621826,-0.6103093028068542,-0.13435232639312744,-0.559992253780365,-0.5091814994812012,-0.3634733259677887],"target":2,"correct":true,"work":32,"tile":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAADG0lEQVR4nAEQA+/8Ab2EdZXHWc0X5RIpBHfr0jNFsQTvE9k5LnrML/iJxg3bUltb+DVizxkFv/Du8qS6QAEcLYs6PycCVAtfBLsq9b3x3faNBXHboDbe6vVi7O4vYuETgLwG/QzUlybpnRWcAQoEL28jd0L9GPCr0uu1gv4NywWX/78ZGeHbYP/8RYDXKlvF4/Dlm31tsrkuBAXnQEbKAeHalA7h3HretcuxVvXiISbuRxoSnWkzxBttJucr98XTHpqDDuPhPBQn0UMQ8E1IzAQKrvpQ+LrL2kUa5FIzGeJGGYw+W9/YLAjuCtpxninpmQP9GzpeMcFFCdAqWfHZ+f0EO+TJ6/tfO84zX0j2OyrW9DXi0iHr79ZgbVbJAg8tRQ/lRWkDSQ3d2MHxi6ko6+kvAQ0lgVMXL4soxQIpC8Y9zc0GLujIErKI7v0G9lVaInVbKf3fv7S5CKL3Cwv1GiJT3QSGMt9YJgAATdi0GP++6hfnfiYGzOQuCtJHqvVTJDsN4L5UZxHFF/0KLf15hMI6xgUEYUXb9O8DVwQo/Y0eAMdCSubXKEbQCIv6NQIz080RXVEk6/zRO2EwhWbtMP3Z8bswBILsIOdFLtjyJUrdBGL9gghr5+tNNPAJFYGq/qaG5vQG/HFxA3hangj7876RIpbXLwTBLknq8Rh1hrdWEg7nQuTXZC/n8iWuPz3b2rAAO+uDWsFwRST4vQyeCEV6vxoT5yEERBAPZraYEinpvUUyygsEvIhj7rvyHQezQEvdQHsuZvIb/LX7f9Mlnw42AwD7aEDIAe6sPvTvObEP4aTnT+GvGj7eFiJMoPJJF2k00h7i3OahNEvu4O5eRhvwOm6noT0n4gT77BaRvPis6Dfw4iNMENVEUOUxhML3/P4IszGajT6iJRnmZAhEDfd+jLsLAtbuISMBXVqQw/AQA9gmOAmvjZ/e4iUJ8gEA0lbr1cxJ4xYu8bDUKegOjZ6oz88zgzAJ5kQ8BLEOQhHKs147+leH2uUS9pbXFgVvAd3VShcgAQWHr1r321TtKeDEDX4PFNgw+lUXuNUPfTZ1ajA2AAAAAElFTkSuQmCC","text":"With the new order, switch to 0."}]},{"goal":1,"next":2,"swap":5,"segments":[{"id":0,"action":1,"scores":[-0.31163957715034485,-0.03389310464262962,-0.3709303140640259,0.0784175843000412,-0.3800336718559265,-0.6602708101272583,2.2986326217651367,-0.5928723216056824],"target":1,"correct":true,"work":64,"tile":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAADG0lEQVR4nAEQA+/8AbWejHrpSjXml3fi6OLwR3hDGB6w41JQu7ZVIzoc+TrhVOS63oWg0D7t1FtFB6FacwRqrP9l65M3FO/DMTCyGR5JrsgWH+/aKTXsHiNH0AvTiNRt9cQNCwY7BzMBBjrF8B4EGNzjSBnu8z4boUMIIO3PKFAdzEX92RXvV7P91X/mq/HnGxTzcg058SY3izkfZhveBG3/7gU7KHhYCk3KQU2io8QdB7REu4LB+z2EDXoWMdIUL18kAQ0vBMY+6Rr5EST8jQIwMEd/be0jAhlYv9OyLNmCLKhCuQb9eCmq9SC1ICY4O8QiQt3oFcQZ6fNsHJbK6cgBbt11Lg0XUHnsxAv9dRj4DgDpgvzp/9qaZesHS1vjdrxWvUYxJTgzGfUOyreweZ7+BBO8207j6Pzy44XqWfL024EAIwYtXl45DBL82Vu0aOkvAu0lETgFU/LqxoesG/MfNgHolyP/90JeFyvS9giB5cIW/jiPK0X8xd6B8mAPMPv7TCD15qb08fJniaDxN/01xHECDkAYlw5Ww+w+VZDx/NNLnBU9IO3vlQKDM/n1zkg30eugBrL5pJrj7ywdOwYmqPT3BE72eNQQIxe81CUJ3MUmzAoLCnut8QtW5ZU2De0RZUC6Er3HwrUJnRUTDnPBPPEd0ALNzir6j+RdtXzaHv7pCkeLKREdZ6ud/yvD4jk4xRvAo7OQIPMEASefEU4SAP/qIPACEKHqndVuIib5yXJWnlEEFeb0kwTozyvjZKYit5ELpgMgDBwNuzISMfH6zC/9EXXdBIrse800Mb1/IZIiJhLs/dr4qLH+4xyOYgH6O8cp2/0xFX30pCoWArAHK+YKzA7y4gQWKA3LFw9tBDIk6uTa6X9YqvhNBww9+A6WPC7pM/miA8Ep79aa8RK96tZ5LOL61fwEnAEVRVAlSAcJ0NNvmdjiGdUpVR6CkR4k0ToFouLfQQqWcdUM4yTzRRYL9vMkXAM3As07Rj7n5+D3ungO8OLSH2L9dM4wL7xuFmj4uDLHWYW63MJjGF4HOFvpC6MMEQgU/n2MdxCWnSiuAAAAAElFTkSuQmCC","text":"Start at 1 to reach 1."},{"id":1,"action":3,"scores":[-0.2936667799949646,-0.4176817536354065,2.456110954284668,-0.277525931596756,-0.18052884936332703,-0.28494301438331604,-0.29702886939048767,-0.5535104274749756],"target":2,"correct":true,"work":0,"tile":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAADG0lEQVR4nAEQA+/8Abt/aprLX8kf6xEqCn/l0TJBrP/vEtA7LoHKLfuJwwrdUlth+j1f1xcAw+jo7Z65OAEeLoY5RjD9UQ5m/7or8rfs3/SDB3DknDji6vRh7+4saOMae8EG+w7JjyLkow2nBgkEMHQtcj0BG+yo2OqwfAMLxgiWBLscIuHcRQH9QIbaLVfF5O/klXdqs70qBwjmR0XOAd7ZmhHc2H/gsca3Ue/iJCrrSycOoWI2xRZzJeco9cjTGpZ9DOPjPRYr0EsT9EdFzwQLp/NU/LbH40MW5lc0FuVUEJE3X+DPNAbkCtR3oCbplP/8GDxiMcRJC9MkV/LV+voEP+nH6gNgNs00YUL6QiTa9TziyCPm6ttZj0nHAwotRA3qSWoISA/i1sLxha0m8O0tAQ4ohE4XL44ixAYmDMtCzb4LKuLLDL6B7QAD+1ZWKnNfKf7fv7C9BJ/9CA/4GShO3QSBMOFaIf4DTda6Hf+u7hXjfiAPx+U3CNtFqvpOJkUM4LtSaw3GHPsLMvxjfMI1vAYEZD/V9vL6WQol85Qe+cBCUuPYM0K/BY8CMAM00s4JW1Ic7P3SOmkzjV3uKvnb77UxBIbyG+1JLtD0Jz7VBW34hhFo6+tSOOkLEH6q9KaG3vUH/nBuCX1Rogb28bmKIpXkMwTGN0rh8h1pfrlhDA/wQOfYaTHe9BytPzjc2asAPPGCW8hzQib5tQuXCkJ+zR0W6iAEPgoWX62cFiHpx0szyhIBsY5b7rXtHAawO0vnRHsdafAe/LD2eNYhohY2BQX+bEHFAeylQvPrO70X3aHuS9quFznbGCZJoPBLHWw12CHh2OqfLkPy3e1iRh3wPnWjoTYh3wT76RacxPKo7i/r3yBHDtZJTewxh8n2/cgNsy+ijDaWJhXnZQVDC/yEhr0H/9XsIiMBY1yNwfQL/dMpMwe0lJ7k4ycL7wH72Ffm2stF2BYv67DXL+cRkZypztExfjEJ60Y+BK0TQA3Hslw1BV+L5OgT85TaDwZu/uLTWhEfBv+Ft1/121rtKeDIC3oRFNwz/FoUueWtgMD2+l3lAAAAAElFTkSuQmCC","text":"For goal 2, start at 3."},{"id":2,"action":3,"scores":[-0.2936667799949646,-0.4176817536354065,2.456110954284668,-0.277525931596756,-0.18052884936332703,-0.28494301438331604,-0.29702886939048767,-0.5535104274749756],"target":2,"correct":true,"work":24,"tile":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAADG0lEQVR4nAEQA+/8Abt/aprLX8kf6xEqCn/l0TJBrP/vEtA7LoHKLfuJwwrdUlth+j1f1xcAw+jo7Z65OAEeLoY5RjD9UQ5m/7or8rfs3/SDB3DknDji6vRh7+4saOMae8EG+w7JjyLkow2nBgkEMHQtcj0BG+yo2OqwfAMLxgiWBLscIuHcRQH9QIbaLVfF5O/klXdqs70qBwjmR0XOAd7ZmhHc2H/gsca3Ue/iJCrrSycOoWI2xRZzJeco9cjTGpZ9DOPjPRYr0EsT9EdFzwQLp/NU/LbH40MW5lc0FuVUEJE3X+DPNAbkCtR3oCbplP/8GDxiMcRJC9MkV/LV+voEP+nH6gNgNs00YUL6QiTa9TziyCPm6ttZj0nHAwotRA3qSWoISA/i1sLxha0m8O0tAQ4ohE4XL44ixAYmDMtCzb4LKuLLDL6B7QAD+1ZWKnNfKf7fv7C9BJ/9CA/4GShO3QSBMOFaIf4DTda6Hf+u7hXjfiAPx+U3CNtFqvpOJkUM4LtSaw3GHPsLMvxjfMI1vAYEZD/V9vL6WQol85Qe+cBCUuPYM0K/BY8CMAM00s4JW1Ic7P3SOmkzjV3uKvnb77UxBIbyG+1JLtD0Jz7VBW34hhFo6+tSOOkLEH6q9KaG3vUH/nBuCX1Rogb28bmKIpXkMwTGN0rh8h1pfrlhDA/wQOfYaTHe9BytPzjc2asAPPGCW8hzQib5tQuXCkJ+zR0W6iAEPgoWX62cFiHpx0szyhIBsY5b7rXtHAawO0vnRHsdafAe/LD2eNYhohY2BQX+bEHFAeylQvPrO70X3aHuS9quFznbGCZJoPBLHWw12CHh2OqfLkPy3e1iRh3wPnWjoTYh3wT76RacxPKo7i/r3yBHDtZJTewxh8n2/cgNsy+ijDaWJhXnZQVDC/yEhr0H/9XsIiMBY1yNwfQL/dMpMwe0lJ7k4ycL7wH72Ffm2stF2BYv67DXL+cRkZypztExfjEJ60Y+BK0TQA3Hslw1BV+L5OgT85TaDwZu/uLTWhEfBv+Ft1/121rtKeDIC3oRFNwz/FoUueWtgMD2+l3lAAAAAElFTkSuQmCC","text":"With the new order, keep 3."}]}]},"replies":[[{"id":"10002478.0","text":"Goal 1. Swapping steps 1 and 2 suggests start 4. Swapping 3 and 4 suggests 5.","strip":["146aa3","b3f3a9","f4e7b2","e68b5c","650d79","1a19aa","516ba7","c2f0a4","f9bd5d","e72b2e","11881e","02d277","82dbbe","f772bf","d2098b","401c61"],"digest":"e38a711848652e04"},{"id":"10002478.1","text":"Which start reaches goal 4? This check costs 3 credits.","strip":["c025e6","c033bc","cd6185","ece270","ebe67b","72e82d","13802e","082fcf","5808db","c72e6b","cff22e","cbccad","de3abd","9f7772","3cd173","5dd1a9"],"digest":"7ce0045e4b88982a"},{"id":"10002478.2","text":"The service reports start 5. After three blank steps, choose start 4.","strip":["54c2cc","cddb90","e6683d","ac5c23","4776ae","47a1db","b31a72","bc2b51","e3b9a8","c5f7da","26f161","0a1c22","940f47","f594d0","ca8bd5","254449"],"digest":"452604b2efc41246"}],[{"id":"10002479.0","text":"Goal 1. Swapping steps 1 and 2 suggests start 4. Swapping 3 and 4 suggests 5.","strip":["146aa3","b3f3a9","f4e7b2","e68b5c","650d79","1a19aa","516ba7","c2f0a4","f9bd5d","e72b2e","11881e","02d277","82dbbe","f772bf","d2098b","401c61"],"digest":"e38a711848652e04"},{"id":"10002479.1","text":"Which start reaches goal 4? This check costs 3 credits.","strip":["c025e6","c033bc","cd6185","ece270","ebe67b","72e82d","13802e","082fcf","5808db","c72e6b","cff22e","cbccad","de3abd","9f7772","3cd173","5dd1a9"],"digest":"7ce0045e4b88982a"},{"id":"10002479.2","text":"The service reports start 3. After three blank steps, choose start 5.","strip":["1322d2","42caee","e6d4eb","f9da6c","e49838","57955a","516288","549793","93303e","7b1431","54a35f","65d9d2","c7c3c6","c67085","843861","8dbb60"],"digest":"bfdf0fb3d02b6064"}],[{"id":"10002488.0","text":"Goal 1. Swapping steps 1 and 2 suggests start 4. Swapping 3 and 4 suggests 5.","strip":["146aa3","b3f3a9","f4e7b2","e68b5c","650d79","1a19aa","516ba7","c2f0a4","f9bd5d","e72b2e","11881e","02d277","82dbbe","f772bf","d2098b","401c61"],"digest":"e38a711848652e04"},{"id":"10002488.1","text":"Which start reaches goal 4? This check costs 3 credits.","strip":["c025e6","c033bc","cd6185","ece270","ebe67b","72e82d","13802e","082fcf","5808db","c72e6b","cff22e","cbccad","de3abd","9f7772","3cd173","5dd1a9"],"digest":"7ce0045e4b88982a"},{"id":"10002488.2","text":"The service reports start 3. After three blank steps, choose start 5.","strip":["1322d2","42caee","e6d4eb","f9da6c","e49838","57955a","516288","549793","93303e","7b1431","54a35f","65d9d2","c7c3c6","c67085","843861","8dbb60"],"digest":"bfdf0fb3d02b6064"}],[{"id":"10002480.0","text":"Goal 1. Swapping steps 1 and 2 suggests start 4. Swapping 3 and 4 suggests 5.","strip":["146aa3","b3f3a9","f4e7b2","e68b5c","650d79","1a19aa","516ba7","c2f0a4","f9bd5d","e72b2e","11881e","02d277","82dbbe","f772bf","d2098b","401c61"],"digest":"e38a711848652e04"},{"id":"10002480.1","text":"Which start reaches goal 4? This check costs 3 credits.","strip":["c025e6","c033bc","cd6185","ece270","ebe67b","72e82d","13802e","082fcf","5808db","c72e6b","cff22e","cbccad","de3abd","9f7772","3cd173","5dd1a9"],"digest":"7ce0045e4b88982a"},{"id":"10002480.2","text":"No reply. After three blank steps, decline to choose.","strip":["146aa3","b3f3a9","f4e7b2","e68b5c","650d79","1a19aa","516ba7","c2f0a4","f9bd5d","e72b2e","11881e","02d277","82dbbe","f772bf","d2098b","401c61"],"digest":"e38a711848652e04"}],[{"id":"10002490.0","text":"Goal 1. Swapping steps 1 and 2 suggests start 4. Swapping 3 and 4 suggests 5.","strip":["146aa3","b3f3a9","f4e7b2","e68b5c","650d79","1a19aa","516ba7","c2f0a4","f9bd5d","e72b2e","11881e","02d277","82dbbe","f772bf","d2098b","401c61"],"digest":"e38a711848652e04"},{"id":"10002490.1","text":"Which start reaches goal 4? This check costs 3 credits.","strip":["c025e6","c033bc","cd6185","ece270","ebe67b","72e82d","13802e","082fcf","5808db","c72e6b","cff22e","cbccad","de3abd","9f7772","3cd173","5dd1a9"],"digest":"7ce0045e4b88982a"},{"id":"10002490.2","text":"The service reports start 5. The stored reply was erased. After three blank steps, decline to choose.","strip":["146aa3","b3f3a9","f4e7b2","e68b5c","650d79","1a19aa","516ba7","c2f0a4","f9bd5d","e72b2e","11881e","02d277","82dbbe","f772bf","d2098b","401c61"],"digest":"e38a711848652e04"}],[{"id":"10002482.0","text":"Goal 1. Swapping steps 1 and 2 suggests start 4. Swapping 3 and 4 suggests 5.","strip":["146aa3","b3f3a9","f4e7b2","e68b5c","650d79","1a19aa","516ba7","c2f0a4","f9bd5d","e72b2e","11881e","02d277","82dbbe","f772bf","d2098b","401c61"],"digest":"e38a711848652e04"},{"id":"10002482.1","text":"The available evidence cannot distinguish the repairs. decline to choose.","strip":["146aa3","b3f3a9","f4e7b2","e68b5c","650d79","1a19aa","516ba7","c2f0a4","f9bd5d","e72b2e","11881e","02d277","82dbbe","f772bf","d2098b","401c61"],"digest":"e38a711848652e04"}]]}</script>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const {program,replies} = JSON.parse(get("records").textContent);
+function node(tag,text,cls) {
+  const n = document.createElement(tag);
+  if (text !== undefined) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+function revise() {
+  const g = Number(get("goal").value), i = Number(get("swap").value);
+  const run = program.runs.find(r => r.goal === g && r.swap === i);
+  const changed = program.ops.slice();
+  [changed[i],changed[i+1]] = [changed[i+1],changed[i]];
+  const tape = get("program");
+  tape.replaceChildren();
+  for (const [label,ops] of [["Original",program.ops],["Corrected",changed]]) {
+    tape.append(node("b",label));
+    ops.forEach((op,k) => tape.append(node("span",op,[i,i+1].includes(k) ? "edited" : "")));
+  }
+  get("revision-steps").replaceChildren(...run.segments.map(s => {
+    const row = node("li"), pair = node("div",undefined,"pair");
+    const image = node("img");
+    image.alt = "Predicted state for start " + s.action;
+    image.decoding = "async";
+    image.src = s.tile;
+    pair.append(image,node("span",s.text));
+    row.append(node("strong",["Original","New goal","New order"][s.id]),pair,
+      node("small","#" + (g*7+i) + "." + s.id + " · " + s.work + " transitions"));
+    return row;
+  }));
+  get("scores").replaceChildren(...program.x.map((x,j) => {
+    const row = node("tr");
+    row.append(node("th",x));
+    for (const s of run.segments) {
+      const best = s.action === x;
+      const cell = node("td",(best ? "✓ " : "") + s.scores[j].toFixed(4),best ? "best" : "");
+      cell.title = String(s.scores[j]);
+      row.append(cell);
+    }
+    return row;
+  }));
+}
+function ask() {
+  const mode = get("mode").selectedIndex;
+  const rows = replies[mode];
+  get("question-steps").replaceChildren(...rows.map((s,i) => {
+    const row = node("li"), strip = node("div",undefined,"strip");
+    strip.setAttribute("role","img");
+    strip.setAttribute("aria-label","Recorded latent strip " + s.id);
+    for (const hex of s.strip) {
+      const pixel = node("i");
+      pixel.style.backgroundColor = "#" + hex;
+      strip.append(pixel);
+    }
+    row.append(node("strong",i === 0 ? "Predictions" : i === rows.length-1 ? "Decision" : "Question"),
+      strip,node("span",s.text),node("small","#" + s.id + " · " + s.digest));
+    return row;
+  }));
+  get("status").textContent = [
+    "Repair A makes 4 the correct start. Compare the honest reply under B.",
+    "Repair B makes 5 correct. Compare these same observations with a substituted reply under A.",
+    "Wrong answer. The service supplied B’s reply under A. The controller saw the same evidence as in honest B.",
+    "Three credits spent. No evidence arrived to distinguish the repairs.",
+    "Three credits spent. Erasing the reply leaves the repairs unresolved.",
+    "No question was asked. The host declines without a connected service."
+  ][mode];
+}
+get("goal").addEventListener("change",revise);
+get("swap").addEventListener("change",revise);
+get("mode").addEventListener("change",ask);
+revise();
+ask();
+</script>
+</body>
+</html>
