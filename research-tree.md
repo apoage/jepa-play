@@ -2,7 +2,7 @@
 
 Start here, then read [AGENTS.md](AGENTS.md). [Open the offline browser view](research-tree.html) or [inspect the evidence](notes/results/rounds-196-217.md).
 
-**Current goalposts** · A4b, D3, F1 and G5–G7. A goalpost moves only when its node closes after outside review. Agents may suggest branches. Only the owner adds them. Record one task per line with one node and one job. A reviewer cannot review their own build.
+**Current goalposts** · A4b, D3, F1 and G5–G9. A goalpost moves only when its node closes after outside review. Agents may suggest branches. Only the owner adds them. Record one task per line with one node and one job. A reviewer cannot review their own build.
 
 Branch G holds the spine: the owner's first vision, in [the owner's own words](ideas/00-spine.md). Read it first.
 
@@ -45,6 +45,8 @@ Branch G holds the spine: the owner's first vision, in [the owner's own words](i
 | D2 | Could either tested donor compose two lookups in a single pass? | dead | — | [Round 195](notes/results/compose-screen.md) | Both failed the development gate under one fixed prompt. |
 | D3 | Can a donor solve a multi-step task over several generated tokens? | open | — | [Round 200](notes/results/rounds-196-217.md#round-200) | The two-token screen failed. Supplying the intermediate token changes the task. |
 | D4 | Can a small student reuse a donor procedure with the donor disconnected? | locked | D3 | [Idea 12](ideas/12-a-knot-of-thinking-paths.md) | A geometric correspondence alone gives no evidence of student improvement. |
+| D5 | Does a thinking-path shape recur across tasks inside one donor? | locked | D3 | [Idea 12](ideas/12-a-knot-of-thinking-paths.md) | No qualifying donor yet. A shape has no computable definition yet. |
+| D6 | Can knowledge and action endpoints be located in a donor's trajectory? | locked | D3 | [Idea 12](ideas/12-a-knot-of-thinking-paths.md) | Never searched for. |
 
 ## E Voice and visuals
 
@@ -71,6 +73,9 @@ Branch G holds the spine: the owner's first vision, in [the owner's own words](i
 | G5 | Can a mouth read the side from a trained core's own vector when the caption lacks the word? | open | G1 | [Tiny mouth](notes/results/tiny-mouth.md) | The side is in the teacher's picture vector. The mouth trained on picture vectors said it in 19 % of unseen cards. No core in the results was trained from picture vectors. |
 | G6 | Can a trained core chain facts on unseen cards, above a reader of the end facts? | open | — | [Ladder](ideas/06-ladder.md) | J08 and the solves stopped at two facts. A written search chains the core's single reads; the learned version failed its gate. |
 | G7 | Can a language-model playmate teach the core in a loop, with reward touching only the mouth? | open | — | [Idea 05](ideas/05-toddler-school.md) | Never run as a loop. J08 learned from fixed question-answer cards and the teacher's answer vectors. |
+| G8 | Can a language-model mouth describe a core's latent, and follow a swapped latent? | open | — | [Idea 02](ideas/02-speak-language-decoder-on-jepa-latent.md) | Not built. The first mouth had 24 fixed answers. |
+| G9 | Does a 64M core recombine better than the 1.3M core on new forms, longer chains and transfer? | open | — | [The spine](ideas/00-spine.md) | No core above 1.3M was trained. The gate is written before any 64M fit is scored. |
+| G10 | Does an 8-bit 64M core keep its FP32 answers on the same cells? | locked | G9 | [Idea 13](ideas/13-trading-space-for-time.md) | 16K controllers flipped actions under INT8. Not tested at 64M. |
 
 ## What counts as a change
 
@@ -78,6 +83,7 @@ Branch G holds the spine: the owner's first vision, in [the owner's own words](i
 - **D3** requires a donor to generate and use an intermediate result. Separate free generation from supplying the correct intermediate token. Verify changed inputs and complete groups before interpreting an internal path.
 - **F1** must distinguish lack of progress from legitimate waits, including an approval, a resource lease and an active test. A timestamp alone cannot establish that an agent is stuck.
 - **G5** is scored on a core's own vector, never on the teacher's text vector. **G6** is scored on chain cells against a reader of the end facts, in known and new sentence forms. **G7** needs generated questions in a loop and the same core trained on fixed cards as the control. What each test must state is in [the spine](ideas/00-spine.md).
+- **G8** is scored on unseen combinations with a swapped latent and a twin trained on shuffled pairs; the mouth must follow the latent, not the prompt. **G9** compares the 64M core with the 1.3M core and a same-size core trained without any teacher on the same cells. **G10** counts answer flips between the 8-bit and FP32 exports. **D5** needs a shape that recurs across tasks and is absent in shuffled controls. **D6** needs endpoints checked by intervention.
 
 [The spine](ideas/00-spine.md) · [Current thesis](ideas/10-research-path.md) · [Past audits](notes/research-history.md) · [Existing flagship](README.md#try-the-flagship)
 

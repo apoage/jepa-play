@@ -57,15 +57,15 @@ footer a{font-weight:600;overflow-wrap:anywhere}
 <div class="top"><strong class="logo"><svg width="35" height="24" viewBox="0 0 35 24" fill="none" stroke="#9be2c8" stroke-width="2.8" aria-hidden="true"><path d="M17 12C3-12-5 25 10 20L25 4C40-1 32 36 17 12Z"/></svg>KNOT</strong>
 <a href="research-tree.md">Read the source tree ↗</a></div>
 <h1>Research tree</h1>
-<p>6 open questions guide the next work. Each stays in place until its node closes after outside review. Only the owner adds branches. Branch G holds the spine.</p>
-<div class="calls"><a href="#A4b"><strong>A4b ↗</strong>Can a controller learn when to ask?</a><a href="#D3"><strong>D3 ↗</strong>Can a donor solve a multi-step task over several generated tokens?</a><a href="#F1"><strong>F1 ↗</strong>Can a watcher notice when the owner’s agents are stuck?</a><a href="#G5"><strong>G5 ↗</strong>Can a mouth read the side from a trained core&#x27;s own vector when the caption lacks the word?</a><a href="#G6"><strong>G6 ↗</strong>Can a trained core chain facts on unseen cards, above a reader of the end facts?</a><a href="#G7"><strong>G7 ↗</strong>Can a language-model playmate teach the core in a loop, with reward touching only the mouth?</a></div></div></header>
+<p>8 open questions guide the next work. Each stays in place until its node closes after outside review. Only the owner adds branches. Branch G holds the spine.</p>
+<div class="calls"><a href="#A4b"><strong>A4b ↗</strong>Can a controller learn when to ask?</a><a href="#D3"><strong>D3 ↗</strong>Can a donor solve a multi-step task over several generated tokens?</a><a href="#F1"><strong>F1 ↗</strong>Can a watcher notice when the owner’s agents are stuck?</a><a href="#G5"><strong>G5 ↗</strong>Can a mouth read the side from a trained core&#x27;s own vector when the caption lacks the word?</a><a href="#G6"><strong>G6 ↗</strong>Can a trained core chain facts on unseen cards, above a reader of the end facts?</a><a href="#G7"><strong>G7 ↗</strong>Can a language-model playmate teach the core in a loop, with reward touching only the mouth?</a><a href="#G8"><strong>G8 ↗</strong>Can a language-model mouth describe a core&#x27;s latent, and follow a swapped latent?</a><a href="#G9"><strong>G9 ↗</strong>Does a 64M core recombine better than the 1.3M core on new forms, longer chains and transfer?</a></div></div></header>
 <div class="wrap layout">
 <nav aria-label="Branches"><a href="#A"><b>A</b>Control</a><a href="#B"><b>B</b>Outside knowledge</a><a href="#C"><b>C</b>Time instead of size</a><a href="#D"><b>D</b>Machinery from big models</a><a href="#E"><b>E</b>Voice and visuals</a><a href="#F"><b>F</b>Real use</a><a href="#G"><b>G</b>Spine</a>
 <p>Each result applies to its stated test. Different nodes can use different models.</p>
 <a href="ideas/00-spine.md">Read the spine ↗</a>
 <a href="notes/results/rounds-196-217.md">Read the results ↗</a>
 <a href="demos/register-v0.html">Try Register-v0 ↗</a></nav>
-<main><div class="filters" aria-label="Filter by state"><button type="button" aria-pressed="true" data-filter="all">All</button><button type="button" aria-pressed="false" data-filter="open">open</button><button type="button" aria-pressed="false" data-filter="works">works</button><button type="button" aria-pressed="false" data-filter="unclear">unclear</button><button type="button" aria-pressed="false" data-filter="dead">dead</button><button type="button" aria-pressed="false" data-filter="locked">locked</button><output aria-live="polite">29 questions</output></div>
+<main><div class="filters" aria-label="Filter by state"><button type="button" aria-pressed="true" data-filter="all">All</button><button type="button" aria-pressed="false" data-filter="open">open</button><button type="button" aria-pressed="false" data-filter="works">works</button><button type="button" aria-pressed="false" data-filter="unclear">unclear</button><button type="button" aria-pressed="false" data-filter="dead">dead</button><button type="button" aria-pressed="false" data-filter="locked">locked</button><output aria-live="polite">34 questions</output></div>
 <p class="note">Works means demonstrated in scope. Dead retires a tested claim. Unclear leaves a comparison unresolved. Grey questions await prerequisites.</p>
 <section id="A"><h2><b>A</b>Control</h2><div class="grid"><article id="A1" class="works" data-state="works">
 <div class="row"><strong>A1</strong><span>works</span></div>
@@ -142,6 +142,14 @@ footer a{font-weight:600;overflow-wrap:anywhere}
 <div class="row"><strong>D4</strong><span>locked</span></div>
 <h3>Can a small student reuse a donor procedure with the donor disconnected?</h3><p>A geometric correspondence alone gives no evidence of student improvement.</p>
 <footer><div>Requires <a href="#D3">D3</a></div><a href="ideas/12-a-knot-of-thinking-paths.md">Idea 12 ↗</a></footer>
+</article><article id="D5" class="locked" data-state="locked">
+<div class="row"><strong>D5</strong><span>locked</span></div>
+<h3>Does a thinking-path shape recur across tasks inside one donor?</h3><p>No qualifying donor yet. A shape has no computable definition yet.</p>
+<footer><div>Requires <a href="#D3">D3</a></div><a href="ideas/12-a-knot-of-thinking-paths.md">Idea 12 ↗</a></footer>
+</article><article id="D6" class="locked" data-state="locked">
+<div class="row"><strong>D6</strong><span>locked</span></div>
+<h3>Can knowledge and action endpoints be located in a donor&#x27;s trajectory?</h3><p>Never searched for.</p>
+<footer><div>Requires <a href="#D3">D3</a></div><a href="ideas/12-a-knot-of-thinking-paths.md">Idea 12 ↗</a></footer>
 </article></div></section>
 <section id="E"><h2><b>E</b>Voice and visuals</h2><div class="grid"><article id="E1" class="works" data-state="works">
 <div class="row"><strong>E1</strong><span>works</span></div>
@@ -189,6 +197,18 @@ footer a{font-weight:600;overflow-wrap:anywhere}
 <div class="row"><strong>G7</strong><span>open</span></div>
 <h3>Can a language-model playmate teach the core in a loop, with reward touching only the mouth?</h3><p>Never run as a loop. J08 learned from fixed question-answer cards and the teacher&#x27;s answer vectors.</p>
 <footer><div>Requires None</div><a href="ideas/05-toddler-school.md">Idea 05 ↗</a></footer>
+</article><article id="G8" class="open" data-state="open">
+<div class="row"><strong>G8</strong><span>open</span></div>
+<h3>Can a language-model mouth describe a core&#x27;s latent, and follow a swapped latent?</h3><p>Not built. The first mouth had 24 fixed answers.</p>
+<footer><div>Requires None</div><a href="ideas/02-speak-language-decoder-on-jepa-latent.md">Idea 02 ↗</a></footer>
+</article><article id="G9" class="open" data-state="open">
+<div class="row"><strong>G9</strong><span>open</span></div>
+<h3>Does a 64M core recombine better than the 1.3M core on new forms, longer chains and transfer?</h3><p>No core above 1.3M was trained. The gate is written before any 64M fit is scored.</p>
+<footer><div>Requires None</div><a href="ideas/00-spine.md">The spine ↗</a></footer>
+</article><article id="G10" class="locked" data-state="locked">
+<div class="row"><strong>G10</strong><span>locked</span></div>
+<h3>Does an 8-bit 64M core keep its FP32 answers on the same cells?</h3><p>16K controllers flipped actions under INT8. Not tested at 64M.</p>
+<footer><div>Requires <a href="#G9">G9</a></div><a href="ideas/13-trading-space-for-time.md">Idea 13 ↗</a></footer>
 </article></div></section></main></div>
 <script>
 const buttons = [...document.querySelectorAll('button[data-filter]')];
