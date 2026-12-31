@@ -7,8 +7,9 @@
     python -m experiments.battery --core compare --files control=battery-classes.json infonce=battery-infonce.json
     python -m experiments.battery --core scale --ckpt 'ckpts/64m_infonce_seed{s}/ckpt_00040000.npz' \
         --corpus '.data/ladder-corpus/seed{s}' --solved .data/solved --out battery-64m-infonce.json
-    python -m experiments.battery --battery battery-64m-infonce.json --against battery-j08-infonce.json \
-        --twin battery-64m-classes.json battery-j08-classes.json --out gate-g9.json
+    python -m experiments.battery --battery battery-l64m-infonce.json --against battery-lsmall-infonce.json \
+        --twin battery-l64m-classes.json battery-lsmall-classes.json \
+        --j08 battery-j08-infonce.json battery-j08-classes.json --out gate-g9.json
     python -m experiments.battery --core slim --solved .data/solved --out /tmp/stage/solved   # 1 MB staging copy for RO02
 
 One row per eval split: the mean and the 95 % t interval over seeds, every control's score on the same cards, and the
@@ -33,7 +34,7 @@ longer chains: on a triple the two end facts are the whole task, so there the ba
 A cell is won when the 95 % interval of (core - bar), paired by seed, lies above zero, lost when it lies below zero,
 tied when no seed differs, and inconclusive otherwise. Inconclusive is reported apart from equal: "equal" would need an
 equivalence test. On an "of" cell the coin is 100 %, so no core can be above the bar there: such a cell is a floor
-(no loss against the 1.3M core), marked `floor only` in the JSON.
+(no loss against the small reference), marked `floor only` in the JSON.
 
 The gate of G9 is `gate()`; its text is in notes/results/battery-plan.md, "The gate for G9".
 
@@ -82,10 +83,13 @@ def lazy_in(cell):
 
 GATE_ARM, GATE_TWIN, GATE_K = "infonce", "classes", 4
 GATE_SIZE = {"width": 576, "depth": 15, "heads": 6, "state": 640}  # the s64m preset of core_scale
+# The small reference: J08's width, depth and heads through the scaled trainer, as the 64M core is trained.
+GATE_REFERENCE = {"width": 128, "depth": 4, "heads": 4, "state": 640}
 GATE_DECIDING = "3 | test_longer"
 GATE_FLOOR = ("2 | test_combination, new pair | on", "2 | test_combination, new object_side | on",
               "2 | test_combination, new pair | of", "2 | test_combination, new object_side | of",
-              "3 | test_combination, new triple", "3 | test_longer", "2 | test_wording | of")
+              "3 | test_combination, new triple", "3 | test_longer", "2 | test_wording | of",
+              "2 | test_wording | on", "3 | test_wording")  # floor and new form at once: a loss is a lost cell
 GATE_NEW_FORMS = ("1 | test_wording", "2 | test_wording | on", "3 | test_wording")
 GATE_CELLS = tuple(dict.fromkeys((GATE_DECIDING, *GATE_FLOOR, *GATE_NEW_FORMS)))
 
@@ -387,7 +391,7 @@ def scale_answers(ckpt, corpus, table, seed):
     outputs = scale_outputs(model, tokens, (1, 2, 4, 8))
     picked = {k: j08.pick(v, targets, config.arm).astype(int) for k, v in outputs.items()}
     facts = {"arm": config.arm, "config": meta["config"], "parameters": core_scale.param_count(config),
-             "step": meta["step"], "final step": meta["step"] == config.steps,
+             "step": meta["step"], "final step": meta["step"] == config.steps, "batch": meta.get("batch"),
              "corpus fingerprint": fingerprint}
     return picked, facts
 
@@ -491,6 +495,8 @@ def battery(kind, ckpt, arm, plant, seeds, k=4, corpus=None):
             raise ValueError(f"--arm {arm}, but the checkpoints are {sorted({f['arm'] for f in facts})}")
         if any(f["config"] != facts[0]["config"] for f in facts):
             raise ValueError("the seeds do not have the same config")
+        if any(f["batch"] != facts[0]["batch"] for f in facts):
+            raise ValueError("the seeds were not trained with the same batch")
         arm = facts[0]["arm"]
     cells = runs[0]["cells"]
     for run in runs[1:]:
@@ -536,6 +542,7 @@ def battery(kind, ckpt, arm, plant, seeds, k=4, corpus=None):
         "final step": [f["final step"] for f in facts] if kind == "scale" else [kind == "tiny"] * len(seeds),
         "corpus": corpus, "corpus fingerprints": [f["corpus fingerprint"] for f in facts] if kind == "scale" else None,
         "teacher": teacher_record(), "parameters": parameters, "config": config,
+        "batch": facts[0]["batch"] if kind == "scale" else None,
         "host supplied": supplied,
         "cells": rows, "deciding cells": list(DECIDING),
         "won": [c for c, r in rows.items() if r["verdict"] == "won"],
@@ -646,12 +653,14 @@ def gate_blockers(batteries):
             out.append(f"{role}: seeds {b['seeds']}, five are needed (missing checkpoints: {b.get('missing seeds', [])})")
         if b["arm"] != (GATE_TWIN if twin else GATE_ARM):
             out.append(f"{role}: arm {b['arm']}, the gate is decided for {GATE_TWIN if twin else GATE_ARM}")
-        if b["core"] != ("scale" if new else "tiny"):
-            out.append(f"{role}: a {b['core']} core, the gate compares a 64M scale core with the J08 1.3M core")
-        elif new:
-            size = {name: (b["config"] or {}).get(name) for name in GATE_SIZE}
-            if size != GATE_SIZE:
-                out.append(f"{role}: {b['parameters']} parameters ({size}), G9 asks about the s64m preset")
+        if b["core"] != "scale":
+            out.append(f"{role}: a {b['core']} core, the gate compares a 64M scale core with a small one trained the same way")
+        else:
+            wanted = GATE_SIZE if new else GATE_REFERENCE
+            size = {name: (b["config"] or {}).get(name) for name in wanted}
+            if size != wanted:
+                out.append(f"{role}: {b['parameters']} parameters ({size}), the gate asks for "
+                           + ("the s64m preset" if new else f"the small reference {GATE_REFERENCE}"))
             if (b["config"] or {}).get("thinking") != GATE_K:
                 out.append(f"{role}: not trained with K = {GATE_K}")
         if b["player"] != f"core, K={GATE_K}":
@@ -667,17 +676,22 @@ def gate_blockers(batteries):
         elif any(b["cells"][c]["bar"]["seeds"] != first["cells"][c]["bar"]["seeds"]
                  for b in have.values() for c in GATE_CELLS if b["seeds"] == first["seeds"]):
             out.append("the batteries have different bars: not the same cards")
-    if have.keys() >= {"new", "new twin"}:
-        a, b = have["new"], have["new twin"]
-        if (a["config"] or {}).get("steps") != (b["config"] or {}).get("steps"):
-            out.append("the 64M core and its twin had different budgets")
-        if a.get("corpus fingerprints") != b.get("corpus fingerprints"):
-            out.append("the 64M core and its twin trained on different corpora")
+    # one budget and one corpus per seed for all four: only width and depth (and the loss of a twin) differ
+    scale = {role: b for role, b in have.items() if b["core"] == "scale"}
+    if "new" in scale:
+        a = scale["new"]
+        for role, b in scale.items():
+            for name, mine, theirs in (("steps", (a["config"] or {}).get("steps"), (b["config"] or {}).get("steps")),
+                                       ("batch", a.get("batch"), b.get("batch"))):
+                if mine != theirs or theirs is None:
+                    out.append(f"{role}: another budget, {name} {theirs} against {mine} of the 64M core")
+            if a.get("corpus fingerprints") != b.get("corpus fingerprints"):
+                out.append(f"{role}: trained on another corpus than the 64M core")
     return out
 
 
 def outcome_of(lost, gain, above, twin, paraphrase):
-    """The one rule. `gain`: 64M - 1.3M on the deciding cell; `above`: 64M - bar there; `twin`: the same as `gain`
+    """The one rule. `gain`: 64M - small on the deciding cell; `above`: 64M - bar there; `twin`: the same as `gain`
     without a teacher; all three are verdicts ("won", "lost", "tied", "inconclusive"). `lost`: floor cells lost.
     `paraphrase`: new-form cells gained."""
     if lost:
@@ -692,7 +706,7 @@ def outcome_of(lost, gain, above, twin, paraphrase):
 
 
 def gate(new, reference, new_twin=None, reference_twin=None):
-    """The G9 verdict of a 64M battery against the 1.3M one, with the twins trained without a teacher. Arguments
+    """The G9 verdict of a 64M battery against the small reference's, with the twins trained without a teacher. Arguments
     are battery dicts or None. Without everything it needs the outcome is "no G9 verdict", with the reasons; the
     paired differences are still computed where the cells allow it."""
     batteries = {"new": new, "reference": reference, "new twin": new_twin, "reference twin": reference_twin}
@@ -719,16 +733,41 @@ def gate(new, reference, new_twin=None, reference_twin=None):
     paraphrase = [c for c in GATE_NEW_FORMS if cells[c]["difference"]["verdict"] == "won"]
     out["outcome"] = outcome_of(lost, gain["verdict"], above["verdict"], twin["verdict"], paraphrase)
     out.update({"64M minus bar on the deciding cell": above, "lost": lost, "paraphrase cells": paraphrase,
-                "wide": [name for name, one in (("64M - 1.3M", gain), ("64M - bar", above), ("twins", twin))
+                "wide": [name for name, one in (("64M - small", gain), ("64M - bar", above), ("twins", twin))
                          if one["verdict"] == "inconclusive"]})
     return out
+
+
+def against_j08(new, others):
+    """The paired differences of the 64M core against J08's cores (J08's own recipe). For information: decides
+    nothing, so it is computed apart from `gate()`. `others`: {path: battery or None}."""
+    out = {}
+    for path, other in others.items():
+        if other is None or list(new["cells"]) != list(other["cells"]):
+            out[path] = None
+            continue
+        cells = {cell: _difference(new, other, cell) for cell in GATE_CELLS if cell in new["cells"]}
+        out[path] = {"arm": other["arm"], "parameters": other["parameters"],
+                     "cells": {cell: one for cell, one in cells.items() if one is not None}}
+    return out
+
+
+def print_j08(table):
+    for path, one in table.items():
+        print(f"\n64M against J08's core in {path}: for information; decides nothing")
+        if one is None:
+            print("  not compared: the file is missing or has other cells")
+            continue
+        print(f"  arm {one['arm']}, {one['parameters']} parameters, trained as J08 trained it")
+        for cell, row in one["cells"].items():
+            print(f"  {cell[:56]:56} {pct(row):28} {row['verdict']}")
 
 
 def print_gate(result):
     """The first line is the verdict."""
     detail = result["why"] or result["lost"] or result["paraphrase cells"]
     print(f"G9: {result['outcome']}" + (f" ({'; '.join(detail)})" if detail else ""))
-    print(f"{'named cell':58} {'64M - 1.3M, points (95 %)':28} verdict      role")
+    print(f"{'named cell':58} {'64M - small, points (95 %)':28} verdict      role")
     for cell in GATE_CELLS:
         if cell in result["cells"]:
             row = result["cells"][cell]
@@ -739,6 +778,8 @@ def print_gate(result):
             print(f"{name}: {pct(one)} {one['verdict']}")
     if result["wide"]:
         print("intervals that include zero: " + ", ".join(result["wide"]))
+    if result.get("j08 (for information; decides nothing)"):
+        print_j08(result["j08 (for information; decides nothing)"])
 
 
 def read_battery(path):
@@ -775,6 +816,8 @@ def main(argv=None):
     parser.add_argument("--ckpt", help="checkpoint path with {s} for the seed, as in infonce_seed{s}.eqx")
     parser.add_argument("--arm", choices=[*j08.TEACHER_ARMS, j08.CONTROL])
     parser.add_argument("--plant", choices=["end_facts", "perfect"])
+    parser.add_argument("--j08", nargs="+", metavar="BATTERY",
+                        help="with --against: J08 batteries, printed beside the gate for information; they decide nothing")
     parser.add_argument("--solved", help="J07's data directory (.data/solved); not needed for compare")
     parser.add_argument("--files", nargs="+", help="compare: name=path pairs, the first is the reference")
     parser.add_argument("--seeds", type=int, nargs="+", default=SEEDS)
@@ -783,10 +826,19 @@ def main(argv=None):
     parser.add_argument("--quiet", action="store_true")
     a = parser.parse_args(argv)
     twins = [None, None] if not a.twin else [read_battery(p) for p in a.twin]
+    if a.j08 and not a.against:
+        parser.error("--j08 needs --against")
+
+    def add_j08(verdict_of_gate, new):
+        if a.j08 and new is not None:
+            verdict_of_gate["j08 (for information; decides nothing)"] = against_j08(new, {p: read_battery(p) for p in a.j08})
+
     if a.core is None:
         if not (a.battery and a.against):
             parser.error("give --core, or --battery with --against")
-        result = gate(read_battery(a.battery), read_battery(a.against), *twins)
+        new = read_battery(a.battery)
+        result = gate(new, read_battery(a.against), *twins)
+        add_j08(result, new)
         Path(a.out).write_text(json.dumps(result, indent=1) + "\n")
         if not a.quiet:
             print_gate(result)
@@ -815,6 +867,7 @@ def main(argv=None):
     result = battery(a.core, a.ckpt, a.arm, a.plant, a.seeds, a.k, a.corpus)
     if a.against:
         result["gate"] = gate(result, read_battery(a.against), *twins)
+        add_j08(result["gate"], result)
     Path(a.out).write_text(json.dumps(result, indent=1) + "\n")
     if not a.quiet:
         if a.against:

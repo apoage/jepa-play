@@ -230,8 +230,10 @@ def test_every_outcome_of_the_rule():
 def dressed(result, core, arm):
     """A planted battery under the labels of a gate battery. Its scores stay the planted reader's."""
     out = copy.deepcopy(result)
-    out.update({"core": core, "arm": arm, "final step": [True] * len(out["seeds"]),
-                "config": {**B.GATE_SIZE, "thinking": 4, "steps": 100} if core == "scale" else {}})
+    size = {"new": B.GATE_SIZE, "reference": B.GATE_REFERENCE}.get(core)
+    out.update({"core": "scale" if size else core, "arm": arm, "final step": [True] * len(out["seeds"]),
+                "config": {**size, "thinking": 4, "steps": 100} if size else {},
+                "batch": 128 if size else None, "corpus fingerprints": list("abcde") if size else None})
     return out
 
 
@@ -241,8 +243,8 @@ def planted_five(solved_dir):
 
 
 def four(planted_five, new, reference):
-    return (dressed(planted_five[new], "scale", "infonce"), dressed(planted_five[reference], "tiny", "infonce"),
-            dressed(planted_five[new], "scale", "classes"), dressed(planted_five[reference], "tiny", "classes"))
+    return (dressed(planted_five[new], "new", "infonce"), dressed(planted_five[reference], "reference", "infonce"),
+            dressed(planted_five[new], "new", "classes"), dressed(planted_five[reference], "reference", "classes"))
 
 
 def test_the_gate_on_two_planted_batteries(planted_five, capsys):
@@ -258,7 +260,7 @@ def test_the_gate_on_two_planted_batteries(planted_five, capsys):
     lost = B.gate(*four(planted_five, "end_facts", "perfect"))
     assert lost["outcome"] == B.FAIL_LOST and "3 | test_longer" in lost["lost"]
     new, ref, _, ref_twin = four(planted_five, "perfect", "end_facts")
-    same = dressed(planted_five["end_facts"], "scale", "classes")  # the twin does not show the gain
+    same = dressed(planted_five["end_facts"], "new", "classes")  # the twin does not show the gain
     assert B.gate(new, ref, same, ref_twin)["outcome"] == B.TEACHER_GAIN
     capsys.readouterr()
     B.print_gate(result)
@@ -280,12 +282,61 @@ def test_no_verdict_without_everything(planted_five, capsys, tmp_path):
         capsys.readouterr()
         B.print_gate(result)
         assert capsys.readouterr().out.startswith("G9: no G9 verdict (")
-    # from the command line, with a J08 battery file that is not there
+    # from the command line, with a reference battery file that is not there
     path = tmp_path / "new.json"
     path.write_text(json.dumps(new))
     out = B.main(["--battery", str(path), "--against", str(tmp_path / "absent.json"), "--out", str(tmp_path / "gate.json")])
     assert out["outcome"] == B.NO_VERDICT and "the reference battery is missing" in out["why"]
     assert capsys.readouterr().out.startswith("G9: no G9 verdict")
+
+
+def test_the_gate_gives_no_verdict_for_a_reference_of_another_recipe_or_budget(planted_five):
+    new, ref, new_twin, ref_twin = four(planted_five, "perfect", "end_facts")
+    of_j08 = (dressed(planted_five["end_facts"], "tiny", "infonce"), dressed(planted_five["end_facts"], "tiny", "classes"))
+    result = B.gate(new, of_j08[0], new_twin, of_j08[1])
+    assert result["outcome"] == B.NO_VERDICT
+    assert any(why.startswith("reference: a tiny core") and "trained the same way" in why for why in result["why"])
+    for change, said in (({"batch": 32}, "batch 32"), ({"config": {**ref["config"], "steps": 50}}, "steps 50")):
+        result = B.gate(new, {**ref, **change}, new_twin, ref_twin)
+        assert result["outcome"] == B.NO_VERDICT
+        assert [why for why in result["why"] if why.startswith("reference: another budget") and said in why]
+        assert B.gate(new, ref, new_twin, {**ref_twin, **change})["outcome"] == B.NO_VERDICT
+    other_size = {**ref, "config": {**ref["config"], "state": 256}}
+    assert B.gate(new, other_size, new_twin, ref_twin)["outcome"] == B.NO_VERDICT
+    elsewhere = {**ref, "corpus fingerprints": list("abcdx")}
+    assert any("another corpus" in why for why in B.gate(new, elsewhere, new_twin, ref_twin)["why"])
+
+
+def test_the_gate_counts_a_loss_on_a_new_wording_cell(planted_five, capsys):
+    new, ref, new_twin, ref_twin = four(planted_five, "perfect", "end_facts")
+    cell = "2 | test_wording | on"
+    for k, one in enumerate(new["per seed"]):
+        one["scores"]["core, K=4"][cell]["top1"] = ref["per seed"][k]["scores"]["core, K=4"][cell]["top1"] - 0.1
+    result = B.gate(new, ref, new_twin, ref_twin)
+    assert result["cells"]["3 | test_longer"]["difference"]["verdict"] == "won"
+    assert result["outcome"] == B.FAIL_LOST and result["lost"] == [cell]
+    assert result["cells"][cell]["roles"] == ["floor", "new form"]
+    assert result["cells"]["3 | test_wording"]["roles"] == ["floor", "new form"]
+    capsys.readouterr()
+    B.print_gate(result)
+    assert capsys.readouterr().out.startswith(f"G9: fail: cells lost ({cell})\n")
+
+
+def test_the_gate_prints_j08_for_information_and_it_decides_nothing(planted_five, capsys, tmp_path):
+    batteries = dict(zip(("new", "ref", "new_twin", "ref_twin"), four(planted_five, "perfect", "end_facts")))
+    batteries["j08"] = dressed(planted_five["perfect"], "tiny", "infonce")
+    paths = {}
+    for name, one in batteries.items():
+        paths[name] = str(tmp_path / f"{name}.json")
+        Path(paths[name]).write_text(json.dumps(one))
+    out = B.main(["--battery", paths["new"], "--against", paths["ref"], "--twin", paths["new_twin"], paths["ref_twin"],
+                  "--j08", paths["j08"], str(tmp_path / "absent.json"), "--out", str(tmp_path / "gate.json")])
+    assert out["outcome"] == B.PASS  # the J08 core equals the new one: as a reference it would give no gain
+    table = out["j08 (for information; decides nothing)"]
+    assert table[paths["j08"]]["cells"]["3 | test_longer"]["verdict"] == "tied"
+    assert table[str(tmp_path / "absent.json")] is None
+    printed = capsys.readouterr().out
+    assert printed.startswith("G9: pass\n") and "for information; decides nothing" in printed
 
 
 def test_a_missing_checkpoint_is_said_in_the_first_line(solved_dir, tmp_path, capsys):
@@ -390,6 +441,19 @@ def test_a_planted_scale_checkpoint_scores_end_to_end(corpus_dir, solved_dir, tm
     louder = eqx.tree_at(lambda m: m.words, model, model.words.at[ladder_corpus.UNK].add(100.0))
     np.testing.assert_allclose(B.scale_outputs(louder, unknown, (4,), chunk=32)[4],  # <unk> is an empty place
                                B.scale_outputs(model, unknown, (4,), chunk=32)[4], atol=1e-5)
+    # the reference's geometry through the trainer (--preset none): the size the gate asks for
+    small = tmp_path / "small_seed0"
+    trainer.train(argparse.Namespace(
+        corpus=str(corpus_dir), preset=None, loss="infonce", precision="fp32", seed=0, batch=8, steps=4, hours=None,
+        ckpt_dir=str(small), ckpt_minutes=0.0, chunk=2, slots=core_scale.SLOTS, width=128, depth=4, rate=None,
+        weight_decay=None, heads=4, thinking=None, dropout=None, temperature=None, sigreg_weight=None,
+        goal_rule="a test", fresh=False))
+    built = B.battery("scale", str(tmp_path / "small_seed{s}" / "ckpt_00000004.npz"), None, None, [0], corpus=corpus)
+    assert {name: built["config"][name] for name in B.GATE_REFERENCE} == B.GATE_REFERENCE
+    assert built["parameters"] == 3_371_776 and built["batch"] == 8
+    why = B.gate(result, built)["why"]
+    assert not any(one.startswith("reference:") and ("parameters" in one or "budget" in one or "corpus" in one)
+                   for one in why), why
     # --against between a scale and a tiny battery
     reference = B.battery("planted", None, None, "perfect", [0])
     gate = B.gate(result, reference)

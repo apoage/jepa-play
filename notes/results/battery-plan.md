@@ -56,7 +56,7 @@ on any seed the cell is tied. Otherwise it is inconclusive. Inconclusive is repo
 need an equivalence test, which this battery does not run.
 
 **The "of" cells are a floor.** The coin is 100 % on every "of" cell, so no core can be above the bar there. They are
-marked `floor only` in the JSON and are only ever used to see that the 64M core did not lose against the 1.3M core.
+marked `floor only` in the JSON and are only ever used to see that the 64M core did not lose against the small reference.
 
 `end_facts` is left out of the bar on the triple cells (`test_combination, new triple` and its halves, `test_wording`
 and its halves) and stays on every `test_longer` cell.
@@ -86,29 +86,38 @@ a gain of training, not of the teacher's space. For the 64M core the same-size a
 
 ## The gate for G9
 
-Fixed on 31 December 2026, before any core above 1.3M parameters was scored. The code is `gate()` in `battery.py`;
-the paragraph and the code say the same.
+Fixed on 31 December 2026, before any core above 1.3M parameters was scored; changed by the lead's review (C1, C2,
+see "Review") before any 64M score. The code is `gate()` in `battery.py`; the paragraph and the code say the same.
 
 **G9 is decided by one rule.** Four batteries over seeds 0 to 4, all read at K = 4: the 64M core (preset `s64m`,
-InfoNCE), the 1.3M reference (J08's InfoNCE cores), and the same two sizes trained without any teacher (`classes`).
-A difference is 64M minus 1.3M on a cell, paired by seed, with its 95 % t interval; it is "above zero" or "below zero"
+InfoNCE, 63,936,384 parameters), the small reference (InfoNCE, 3,371,776 parameters: J08's width 128, depth 4 and 4
+heads with the scaled core's state of 640, `--preset none --width 128 --depth 4 --heads 4`), and the same two sizes
+trained without any teacher (`classes`; 63,459,480 and 2,894,872 parameters). All four are scale cores, trained by
+the scaled trainer with K = 4 on the same corpus rows per seed, with the same sampler, steps and batch; the loss is
+the same within a teacher pair. Only width and depth differ between the two sizes.
+A difference is 64M minus small on a cell, paired by seed, with its 95 % t interval; it is "above zero" or "below zero"
 only if the whole interval is. The first outcome that applies is the result:
-(1) **no G9 verdict**, if a battery, a seed or a checkpoint is missing, or an arm, a size, K, the budget, the cards or
-the last-step rule is not as stated here;
+(1) **no G9 verdict**, if a battery, a seed or a checkpoint is missing, or an arm, a size, K, the budget (steps and
+batch), the corpus, the cards or the last-step rule is not as stated here;
 (2) **fail: cells lost**, if the difference is below zero on any floor cell: `2 | test_combination, new pair | on`,
 `2 | test_combination, new object_side | on`, `2 | test_combination, new pair | of`,
 `2 | test_combination, new object_side | of`, `3 | test_combination, new triple`, `3 | test_longer`,
-`2 | test_wording | of`;
+`2 | test_wording | of`, `2 | test_wording | on`, `3 | test_wording`;
 (3) **pass**, if on `3 | test_longer` the difference is above zero, the 64M core minus the bar (the strongest lazy
 reader per seed, the end-facts reader among them) is above zero, and the difference of the two cores without a teacher
 is above zero as well;
 (4) **teacher's gain, not size**, if the first two of (3) hold and the cores without a teacher do not show the gain;
 (5) **paraphrase, not recombination**, if the difference is above zero on a new-wording cell (`1 | test_wording`,
 `2 | test_wording | on`, `3 | test_wording`) without what (3) needs;
-(6) **inconclusive**, if neither of the two intervals of the 64M core on `3 | test_longer` (against the 1.3M core,
+(6) **inconclusive**, if neither of the two intervals of the 64M core on `3 | test_longer` (against the small core,
 against the bar) is at or below zero as a whole and at least one includes zero; the table names which;
 (7) **fail: no recombination gain**, otherwise.
-Only (3) passes G9.
+Only (3) passes G9. `2 | test_wording | on` and `3 | test_wording` are floor cells and new-form cells at once: a
+loss there is a lost cell, a gain there alone is outcome (5).
+
+**J08's cores are information.** J08's InfoNCE and `classes` cores (1.3M, trained as J08 trained them) are printed
+beside the gate with `--j08`, as paired differences of the 64M core against each. They decide nothing and their
+absence blocks nothing: J08 drew other batches, so that comparison mixes size with recipe.
 
 A second way to a recombination gain, a cell of held-out recipes asked in held-out wordings, does not exist in the
 ladder (M4's world corpus, added by M5B, is to have it). It counts only if its name and bar are written into this
@@ -118,17 +127,18 @@ paragraph and into `gate()` before any 64M score. Until then only `3 | test_long
 `tune`, `dev`, `test_*` or `eval_*` score chooses it. A scale checkpoint whose step is not its config's `steps` gives
 no verdict.
 
-**Same data per seed.** The 1.3M reference and the 64M core of a seed train on the same data, J08's training rows of
-`make_ladder(seed)`: the 64M core through `experiments/ladder_corpus.py`, whose `check_leakage` compares those rows
-with the seed's held-out wordings, pairs, object sides, triples and chains. The scale battery refuses a corpus whose
-rows are not exactly these, and a checkpoint whose sidecar records another corpus. The *sampling* differs and is
-not part of the data: J08 drew batches with fixed level shares (16, 80, 160 of 256), M1's trainer draws rows
-uniformly (level 1: 0.7 %, level 2: 68 %, level 3: 31 % for seed 0).
+**Same data per seed.** All four cores of a seed train on the same data, J08's training rows of `make_ladder(seed)`,
+written as a corpus by `experiments/ladder_corpus.py`, whose `check_leakage` compares those rows with the seed's
+held-out wordings, pairs, object sides, triples and chains. The scale battery refuses a corpus whose rows are not
+exactly these, and a checkpoint whose sidecar records another corpus; the gate refuses batteries whose corpus
+fingerprints differ. The sampler is the trainer's for all four: rows drawn uniformly (level 1: 0.7 %, level 2: 68 %,
+level 3: 31 % for seed 0).
 
 One arm and one K decide. MSE, SIGReg and K = 1, 2, 8 are reported and decide nothing. The paired differences:
 
-    python -m experiments.battery --battery battery-64m-infonce.json --against battery-j08-infonce.json \
-        --twin battery-64m-classes.json battery-j08-classes.json --out gate-g9.json
+    python -m experiments.battery --battery battery-l64m-infonce.json --against battery-lsmall-infonce.json \
+        --twin battery-l64m-classes.json battery-lsmall-classes.json \
+        --j08 battery-j08-infonce.json battery-j08-classes.json --out gate-g9.json
 
 If the outcome is not a pass, the next decision is the ledger's (ideas/10).
 
@@ -170,24 +180,26 @@ the wrapper removes its scratch. Stage (M1's `core_scale.py` and `train_core_sca
     cp -r .data/ladder-corpus /tmp/g9-stage/corpus
     cp notes/results/battery-j08-{infonce,classes}.json /tmp/g9-stage/
 
-The fits (N, the budget in steps, is the lead's and is the same for all ten; one job per GPU):
+The fits: twenty, five seeds of each of `l64m-infonce`, `l64m-classes`, `lsmall-infonce`, `lsmall-classes`, 40,000
+steps at batch 128 for every one, the trainer's defaults otherwise, the last checkpoint kept. The small ones take
+`--preset none --width 128 --depth 4 --heads 4`. For one of them:
 
-    for loss in infonce classes; do for s in 0 1 2 3 4; do
-      XLA_PYTHON_CLIENT_PREALLOCATE=false $JEPA_MAIN -m experiments.train_core_scale --corpus corpus/seed$s \
-        --preset s64m --loss $loss --seed $s --steps $N --keep-ckpts 1 \
-        --ckpt-dir /media/docker/work/jepa-play/g9/64m_${loss}_seed$s --goal-rule "G9, notes/results/battery-plan.md"
-    done; done
+    XLA_PYTHON_CLIENT_PREALLOCATE=false $JEPA_MAIN -m experiments.train_core_scale --corpus corpus/seed$s \
+      --preset none --width 128 --depth 4 --heads 4 --loss $loss --seed $s --steps 40000 --batch 128 --keep-ckpts 1 \
+      --ckpt-dir /media/docker/work/jepa-play/$RUN/ckpt/ladder/lsmall-$loss-$s --goal-rule "G9, notes/results/battery-plan.md"
 
-The battery and the gate (a GPU under a lease; on CPU the 64M forward passes take hours):
+The battery and the gate (a GPU under a lease; on CPU the 64M forward passes take hours). `CK` is the directory of the
+fits, `<name>-<seed>` below it; `{s}` stands for the seed:
 
-    N8=$(printf %08d $N); G9=/media/docker/work/jepa-play/g9
-    for loss in infonce classes; do
+    CK=/media/docker/work/jepa-play/$RUN/ckpt/ladder
+    for name in l64m-infonce l64m-classes lsmall-infonce lsmall-classes; do
       XLA_PYTHON_CLIENT_PREALLOCATE=false $JEPA_MAIN -m experiments.battery --core scale \
-        --ckpt "$G9/64m_${loss}_seed{s}/ckpt_$N8.npz" --corpus 'corpus/seed{s}' --solved solved \
-        --seeds 0 1 2 3 4 --out ./out/battery-64m-$loss.json --quiet
+        --ckpt "$CK/$name-{s}/ckpt_00040000.npz" --corpus 'corpus/seed{s}' --solved solved \
+        --seeds 0 1 2 3 4 --out ./out/battery-$name.json --quiet
     done
-    $JEPA_MAIN -m experiments.battery --battery out/battery-64m-infonce.json --against battery-j08-infonce.json \
-      --twin out/battery-64m-classes.json battery-j08-classes.json --out ./out/gate-g9.json
+    $JEPA_MAIN -m experiments.battery --battery out/battery-l64m-infonce.json --against out/battery-lsmall-infonce.json \
+      --twin out/battery-l64m-classes.json out/battery-lsmall-classes.json \
+      --j08 battery-j08-infonce.json battery-j08-classes.json --out ./out/gate-g9.json
 
 The J08 batteries are computed on Terminus (command in [battery-j08.md](battery-j08.md)).
 
@@ -240,5 +252,24 @@ nobody could win, let a paraphrase reader pass and made the chain gain optional.
 | 11 | Fewer seeds or a missing checkpoint | outcome (1); `missing seeds`; the table's first line |
 
 Added beyond the eleven changes, both stricter: "teacher's gain" is its own outcome and does not pass, and the floor
-includes `3 | test_longer` and `2 | test_wording | of`. The reworked gate has had no review yet; a GLM review is to
-follow. Nothing has been scored on any 64M core.
+includes `3 | test_longer` and `2 | test_wording | of`. The review of this reworked gate follows below (M5CLR).
+
+### M5CLR, 31 December 2026: the lead, on a GLM model
+
+`orch/handbacks/M5CLR-gate-review.md`, on the gate text. **VERDICT: APPROVE WITH CHANGES**, two changes, written by
+M5G (Claude Sonnet) before any 64M score. Nothing had been scored on a 64M core.
+
+| # | Change | Why | Where it is |
+|---|---|---|---|
+| C1 | The small reference is a scale core of J08's width, depth and heads, trained like the 64M core (same trainer, corpus, sampler, batch, budget, loss). J08's cores are information only | J08's cores were trained with another recipe (level-weighted batches of up to 256), so the old comparison could not separate size from recipe | `GATE_REFERENCE`, `gate_blockers`, `--j08` |
+| C2 | `2 \| test_wording \| on` and `3 \| test_wording` join the floor | G9 asks about new forms as well as longer chains; as written, a core that lost them could pass. Makes a pass harder | `GATE_FLOOR` |
+
+The thresholds of the cells did not move.
+
+### M5G applied, checked 1 January 2027: the lead, on a GLM model
+
+`experiments/battery.py`, `tests/test_battery.py` (22 passed in the worktree) and this plan. **VERDICT: APPROVE.**
+C1 and C2 are in as written; the thresholds of the cells did not move. Left as it is, and known: the gate checks
+size, K, steps, batch, corpus, arm and the last step of the four batteries, not rate, dropout, weight decay or
+precision, which are the trainer's defaults for all twenty fits. The trainer names its last checkpoint
+`ckpt_00040000.npz` (eight digits).
