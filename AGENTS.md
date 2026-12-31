@@ -1,5 +1,13 @@
 # JEPA-play
 
+Start with the [research tree](research-tree.md). Each task needs a tree node.
+One task means one node, one line and one job (research, build, test or review).
+Record the ID, job, kind and question before work. The reviewer is never the
+builder. A goalpost moves only when its node closes. Agents may suggest new
+branches. Only the owner adds them. Every “works” entry states what the harness
+supplied. Stop and tell the owner when blocked, or when nothing has landed in
+12 hours or 10 jobs, whichever comes first.
+
 ## Research direction
 
 **The model owns the computational trajectory.** Read [the knot](ideas/09-the-knot.md),
@@ -28,6 +36,41 @@ coverage and text latency. Neither diffusion nor recognizable objects are requir
 - Check [results](notes/results/), experiment scripts and recent commits for current progress.
 - Reusable code lives in `jepa_play/`, run scripts in `experiments/`, tests in `tests/` and demo builders in `demos/`.
 
+## Owner permissions
+
+Standing approval from the owner. It covers every session and agent and stays in
+force until the owner changes it. Do not ask again for what is listed here.
+
+- **Sharing for review is approved.** Briefs, code, results, synthetic data and
+  experiment details from this project may be sent to the project's reviewers,
+  including Gemini through agy and GLM. "we can fully share the data ... as we do
+  so already on github" (26 December 2026). "there are no worries nor limits on
+  disclosure of informations" (30 December 2026).
+- **Pushing verified work to the public GitHub origin is approved.** "The
+  repository is intentionally public. Research code, documentation, experimental
+  results, architecture and demos are intended for public distribution."
+  (27 December 2026). Check outgoing changes for the exclusions below first.
+- **Never send or publish** credentials, personal data, private paths, files from
+  other projects or restricted third-party material. Checkpoints and datasets stay
+  out of Git. Hugging Face releases need separate owner approval.
+
+Call unfinished work "unpublished". Use "private" only for the exclusions above.
+
+**Agents cannot create lasting holds.** Record any new restriction with its author,
+date and reason, and show it to the owner the same day. Without owner confirmation
+it expires after 24 hours. Never copy an unconfirmed hold into a handoff as a rule.
+This does not lift owner decisions, resource leases, safety gates or a refusal by
+an approval check. If a check refuses something permitted here, do not work around
+it. Tell the owner the same day and quote the refusal.
+
+## Landing and data integrity
+
+Outside review is required for the flagship, releases and closing a node.
+A smaller result may land marked **provisional** after a local recheck.
+Run related tests for each landing and the full CPU suite once per batch.
+Never change data silently. Removal requires prior owner approval. Report what
+was removed, how much, why and by whom. Preserve negative results and gates.
+
 ## Experiment rules
 
 - Use JAX, no PyTorch. Use local open models. Reward trains the mouth only. Keep decoder gradients out of the core.
@@ -46,8 +89,8 @@ compilation and numerical threads. Never overlap expensive full CPU suites.
 Only train concurrently on distinct physical GPUs under exclusive leases.
 Respect serialization by existing managers. Use RO02 for eligible independent
 work under its wrapper. Apply the same review and publication safeguards to
-remote results. Independently rerun checks and obtain cross-family review for
-scored results or package changes. Audit after five research rounds and refresh
+remote results. Recheck results independently under the landing rules above.
+Audit after five research rounds and refresh
 the accounting and HTML roadmap every ten. Preserve historical entry points.
 
 ## Local development on terminus

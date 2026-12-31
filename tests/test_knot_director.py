@@ -12,7 +12,7 @@ def test_gates():
     assert check(500, status="busy") == "busy"
     assert check(latest="b") == check(paused=True) == check(status="aborted") == "paused-or-new-turn"
     assert check(running=True) == "director-active"
-    assert check(tries=3) == "blocked-no-progress"
+    assert d.progress_gate({"jobs": 10}, 2000) == "blocked-no-landing"
     assert check(next=3000) == "backoff"
 
 
@@ -35,8 +35,8 @@ def test_completed_between_exits(repo, monkeypatch):
     d.Path("orch/jobs/J790.exit").touch()
     snap = d.snapshot()
     assert snap["decision"] == "ready"
-    d.save("history.json",dict(snap["history"], tries=3))
-    assert d.snapshot()["decision"] == "blocked-no-progress"
+    d.save("history.json",dict(snap["history"], next=snap["time"] + 300))
+    assert d.snapshot()["decision"] == "backoff"
     d.Path("orch/handbacks/J791.md").touch()
     assert d.snapshot()["decision"] == "ready"
     with d.lock("director.lock"):
@@ -86,12 +86,22 @@ def test_timer_simulated_wake_and_suite_completion(repo, monkeypatch):
     d.save("armed.json", dict(turn="x", offset=0, session=str(path), since=0,
                               suite_logs=["suite.log"]))
     calls = []
-    monkeypatch.setattr(d.sp, "run", lambda argv, **kw: calls.append(argv))
+    d.TREE.write_text("| A1 | Test? | open | — | proof | scope |\n")
+    d.QUEUE.write_text("J800\tA1\ttest\tcheck one artifact\nJ801\tA1\treview\texternal review\n")
+    def run(argv, **kwargs):
+        calls.append(argv)
+        if argv[0] == "codex":
+            d.Path(argv[argv.index("--output-last-message") + 1]).write_text("DONE evidence")
+        return d.sp.CompletedProcess(argv, 0)
+    monkeypatch.setattr(d.sp, "run", run)
+    monkeypatch.setattr(d, "landing", lambda: "current")
     monkeypatch.setattr(d.sp, "call", lambda argv: calls.append(argv) or 0)
     d.main("tick")
     assert calls[-1][-1] == "knot-director.service"
     d.main("run")
     assert calls[-1][:3] == ["codex", "exec", "--ephemeral"]
+    assert "J800 A1 test" in calls[-1][-1] and "J801" not in calls[-1][-1]
+    assert d.read("progress.json", {})["completed"] == ["J800"]
     assert d.snapshot()["decision"] == "backoff"
     d.Path("suite.log").write_text("3500 passed, 12 skipped in 800.03s\n")
     assert d.snapshot()["decision"] == "ready"
@@ -136,16 +146,73 @@ def test_remote_exit_is_one_event_not_progress_or_a_busy_override(repo, monkeypa
     remote = d.Path("j926.log")
     d.save("armed.json", dict(turn="x", offset=0, session=str(path), since=0,
                               suite_logs=[str(remote)]))
-    d.save("history.json", dict(d.snapshot()["history"], tries=3))
+    d.save("history.json", dict(d.snapshot()["history"], next=d.snapshot()["time"] + 300))
     prefix = f"ro02: rc={rc} run=20261229-215021 out=.data/j926/result "
     remote.write_text("16 complete\n100 passed in 1.0s\n" + prefix)
-    assert d.snapshot()["decision"] == "blocked-no-progress"
+    assert d.snapshot()["decision"] == "backoff"
     remote.write_text(prefix + "(remote scratch removed)\n")
     with d.lock("director.lock"):
         assert d.snapshot()["decision"] == "director-active"
     ready = d.snapshot()
     assert ready["decision"] == "ready"
-    d.save("history.json", dict(ready["history"], tries=3))
-    assert d.snapshot()["decision"] == "blocked-no-progress"
+    d.save("history.json", dict(ready["history"], next=ready["time"] + 300))
+    assert d.snapshot()["decision"] == "backoff"
     (d.STATE / "STOP").touch()
     assert d.snapshot()["decision"] == "paused-or-new-turn"
+
+
+def test_tree_gate_and_single_assignment(repo):
+    d.TREE.write_text("| A1 | Test? | works | — | link | host |\n"
+                      "| A2 | First? | open | A1 | link | host |\n"
+                      "| A3 | Second? | locked | A2 | link | host |\n")
+    d.QUEUE.write_text("J811\tA2\tbuild\tdo one thing\nJ812\tA3\treview\tcheck\n")
+    assert d.next_task([])[:3] == ("J811", "A2", "build")
+    with pytest.raises(ValueError, match="cannot start"):
+        d.next_task(["J811"])
+    d.QUEUE.write_text("J813\tZ9\ttest\tmissing\n")
+    with pytest.raises(ValueError, match="no tree node"):
+        d.next_task([])
+
+
+def test_landing_limit_cannot_be_reset_by_ledger(repo):
+    progress = {"head": "abc", "since": 100, "jobs": 9}
+    d.LEDGER.write_text("new report")
+    assert d.progress_gate(d.advance(progress, "abc", 1000), 43299) is None
+    assert d.progress_gate(progress, 43300) == "blocked-no-landing"
+    progress["jobs"] += 1
+    assert d.progress_gate(progress, 120) == "blocked-no-landing"
+    assert d.progress_gate(d.advance(progress, "def", 43301), 43302) is None
+    assert progress["jobs"] == 0
+
+
+def test_blocker_stops_cycle_and_alerts(repo, monkeypatch):
+    d.TREE.write_text("| B1 | Does it work? | open | — | link | host |\n")
+    d.QUEUE.write_text("J900\tB1\tbuild\ttask\n")
+    alerts = []
+    def run(argv, **kwargs):
+        d.Path(argv[argv.index("--output-last-message") + 1]).write_text("BLOCKED missing input")
+        return d.sp.CompletedProcess(argv, 0)
+    monkeypatch.setattr(d, "alert", alerts.append)
+    monkeypatch.setattr(d.sp, "run", run)
+    d.run_task({})
+    assert len(alerts) == 1 and "missing input" in alerts[0]
+    assert d.progress_gate(d.read("progress.json", {}), 0) == "blocked-task"
+    assert d.progress_gate({"running": "J9"}, 0) == "interrupted-task"
+
+
+def test_tenth_return_without_landing(repo, monkeypatch):
+    d.TREE.write_text("| D3 | Can it? | open | — | link | host |\n")
+    d.QUEUE.write_text("J930\tD3\ttest\tcheck\n")
+    alerts = []
+
+    def run(argv, **kwargs):
+        assert 600 < kwargs["timeout"] <= 43200
+        d.Path(argv[argv.index("--output-last-message") + 1]).write_text("DONE verified")
+        return d.sp.CompletedProcess(argv, 0)
+
+    monkeypatch.setattr(d, "landing", lambda: "same")
+    monkeypatch.setattr(d, "alert", alerts.append)
+    monkeypatch.setattr(d.sp, "run", run)
+    d.run_task(dict(jobs=9, head="same", since=d.time.time()))
+    assert alerts == ["No landing in 12 hours or 10 jobs."]
+    assert d.read("progress.json", {})["jobs"] == 10

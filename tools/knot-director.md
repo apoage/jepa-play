@@ -32,25 +32,35 @@ inspection. An unfinished turn could be waiting for approval.
 Use only on an authorized local checkout. The timer inspects lifecycle
 metadata for the specific armed thread. It writes one heartbeat per minute,
 checks for completion records and respects a two-minute quiet period. The
-director service runs a separate bounded Codex CLI job with workspace-write
+director service runs a single Codex CLI job with workspace-write
 sandbox and automatic approval review. No terminal injection or cloud access
 to the checkout is required. The supervisor never grants permissions. A
 user service requires the user manager to be running.
 
-1. Prepare private next actions in `.data/director/handoff.md`. Include active
-   lease IDs, outputs, review dependencies and blocked lanes.
-2. With the interactive lead active, run `/usr/bin/python3 tools/knot_director.py arm`.
-   An optional integer delays recovery by that many seconds for a legitimate wait.
-3. Verify status is busy. The user units in `tools/systemd` assume the checkout
-   is at `%h/jepa-play`. Inspect them first. Link private copies of both service
-   units with `systemctl --user link` and enable the timer using
-   `systemctl --user enable --now` with its absolute path.
-4. Check that the heartbeat timestamp advances. Do not start a second director
-   manually. The service has a 15-minute timeout and a process lock. Three
-   no-progress attempts block further retries until a ledger change or new
-   completion record. Check private last.log and approval or resource limits.
-   Record progress only when real work occurs. A blocked publication is
-   independent of research scheduling.
+Each authorized cycle takes one assignment from [the research tree](../research-tree.md).
+Follow [AGENTS.md](../AGENTS.md) for owner permissions, review, publication
+and data handling. Record each approved assignment in `orch/tree-queue.tsv`
+on one tab-separated line, without a header. Fields are a fresh J number,
+node ID, kind (research, build, test or review) and a single-line task brief.
+Name a reviewer independent of the builder. The first unfinished row must
+refer to an open or unclear node whose prerequisites work. No implicit priority
+change or fallback to another task occurs on a blocker.
+
+A future, explicitly authorized handoff needs a live owner turn and
+`.data/director/handoff.md`. The `arm` command binds it to the current session.
+The unit template in `tools/systemd` allows the one task to finish. Changing
+the template does not update a running user manager. Keep one director lock
+through completion. Check status and the service before any takeover.
+
+The last line of the worker reply must begin with `DONE ` and identify
+evidence. A blocker, invalid queue, interrupted task or missing receipt stops
+continuation. The supervisor writes `.data/director/owner-alert.json`, prints
+a notice and requests a local desktop notification. Consult the per-job reply
+and last.log. Reconcile any interrupted job with the owner before clearing its
+running marker. After ten jobs or twelve hours without a new main commit,
+stop and notify the owner. Ledger edits and received files cannot reset that
+limit. A running task keeps the lock until completion or the 12-hour limit.
+On timeout inspect leased work separately.
 
 For new workers use `/usr/bin/python3 tools/knot_director.py dispatch agy orch/tasks/J123-example.md`
 with the actual new brief. A task-specific lock covers quota and capacity checks.
@@ -69,7 +79,7 @@ return requires reconciliation before cleanup or a retry.
 For long verification and remote jobs, list their exact logs when arming.
 For example, use `arm 0 /tmp/j922-full.log /tmp/j926.log`. A completed
 pytest summary or the RO02 wrapper's final cleanup line adds a completion
-event even after earlier retries ran out. An unsuccessful exit also merits
+event during normal backoff. An unsuccessful exit also merits
 triage. Check exit status, files and digests before accepting a result.
-Ordinary progress lines cannot reset the retry count. Watch only fresh
+Ordinary progress lines cannot reset the landing counter. Watch only fresh
 job-specific files owned by the current user. The monitor ignores symlinks.

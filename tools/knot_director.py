@@ -10,23 +10,121 @@ import time
 
 STATE = Path(".data/director")
 LEDGER = Path("orch/ledger.md")
-PROMPT = """Local Knot continuation under the owner's existing instructions only.
-Read AGENTS.md, orch/RESEARCH.md top and latest checkpoint, ledger, compute queue,
-latest handbacks and .data/director/handoff.md. Check tools/knot_director.py status
-before mutations. If paused or interactive owner has resumed, yield. Respect all
-resource limits, normal approval review and existing publication holds. No external
-publication, installs, general deletion or changes to supervision. Within the time budget, keep
-independent model lanes moving in parallel. Check actual availability and leases.
-Queue ready work before verification, process returned reviews and prepare the
-next experiment while jobs run. Record actual idle blockers. Avoid filler work.
-Use tools/knot_director.py dispatch for new agent assignments only. For experiments
-use existing leases directly, including orch-ro02 after the HOUSE-RULES checks.
-The wrapper cleans its own run scratch. Preserve any dedicated recovery copy
-until the return passes local hash and content verification. Only clean this
-run's exact verified recovery files under HOUSE-RULES. Never duplicate a queued,
-started or completed job. Record real progress, dependencies and next action in
-orch/ledger.md and handoff.md, otherwise report blocker without touching ledger.
-Do not wait for a finished job. Return within 10 minutes."""
+PROMPT = """Take exactly the one assignment below from research-tree.md.
+Read that node, AGENTS.md including Owner permissions, then the named evidence
+and local handoff. Follow AGENTS.md for review, publication, resources and data.
+Check leases and job history. Never duplicate work or review your own build.
+Keep the director lock with the supervisor. Respect STOP and newer owner turns.
+Use the time required to finish this task, including its checks. Do not select
+another task, edit the queue, rearm or change supervision. Report the result
+and evidence in the ledger. End with a single line DONE followed by evidence,
+or BLOCKED followed by the reason and what the owner needs to know. On an
+approval refusal quote it exactly in your report and stop without a workaround.
+"""
+TREE = Path("research-tree.md")
+QUEUE = Path("orch/tree-queue.tsv")
+STALL_SECONDS = 12 * 3600
+STALL_JOBS = 10
+
+
+def next_task(completed):
+    """Only explicit queued jobs on available nodes. A blocked head stays visible."""
+    states = {}
+    for line in TREE.read_text().splitlines():
+        if line.startswith("| "):
+            fields = [s.strip() for s in line.strip("|").split("|")]
+            if len(fields) == 6 and fields[0] != "ID":
+                node, question, state, needs = fields[:4]
+                if node in states:
+                    raise ValueError(f"duplicate node {node}")
+                states[node] = (state, needs, question)
+    for line in QUEUE.read_text().splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        job, node, kind, brief = line.split("\t")
+        if not re.fullmatch(r"J\d+", job) or kind not in ("research", "build", "test", "review") or not brief.strip():
+            raise ValueError("invalid task line")
+        if job in completed:
+            continue
+        if node not in states:
+            raise ValueError(f"{job} has no tree node")
+        state, needs, question = states[node]
+        if state not in ("open", "unclear") or any(
+            states.get(n.strip(), ("",))[0] != "works"
+            for n in needs.split(",") if n.strip() not in ("", "—")
+        ):
+            raise ValueError(f"{job} cannot start on {node} ({state}, requires {needs})")
+        return job, node, kind, question, brief
+    raise ValueError("no remaining assignment in the tree queue")
+
+
+def alert(message):
+    """Persist the exact blocker locally. Desktop notifications carry no task data."""
+    save("owner-alert.json", {"time": time.time(), "reason": message})
+    print("Owner attention required. See .data/director/owner-alert.json", flush=True)
+    try:
+        sp.run(["notify-send", "Knot stopped", "See the local director owner-alert.json"],
+               check=False, timeout=5)
+    except (OSError, sp.TimeoutExpired):
+        pass
+
+
+def landing():
+    return sp.check_output(["git", "rev-parse", "refs/heads/main"], text=True).strip()
+
+
+def progress_gate(progress, now):
+    if progress.get("blocked"):
+        return "blocked-task"
+    if progress.get("running"):
+        return "interrupted-task"
+    if progress.get("jobs", 0) >= STALL_JOBS or now - progress.get("since", now) >= STALL_SECONDS:
+        return "blocked-no-landing"
+
+
+def advance(progress, head, now):
+    if head != progress.get("head"):
+        progress.update(head=head, since=now, jobs=0)
+    return progress
+
+
+def block(progress, reason):
+    progress["blocked"] = reason
+    save("progress.json", progress)
+    alert(reason)
+
+
+def run_task(progress):
+    try:
+        job, node, kind, question, brief = next_task(progress.get("completed", []))
+        if progress_gate(progress, time.time()):
+            raise ValueError("check the interrupted task or landing limit")
+        progress["running"] = job
+        save("progress.json", progress)
+        reply = STATE / f"{job}-{time.time_ns()}.txt"
+        prompt = PROMPT + f"\n{job} {node} {kind}\n{question}\n{brief}"
+        with (STATE / "last.log").open("a") as log:
+            result = sp.run(["codex", "exec", "--ephemeral", "--approve-for-me", "-C",
+                             os.getcwd(), "--output-last-message", str(reply), prompt],
+                            stdout=log, stderr=sp.STDOUT, stdin=sp.DEVNULL,
+                            timeout=max(1, progress.get("since", time.time()) + STALL_SECONDS - time.time()),
+                            env=dict(os.environ, KNOT_AUTONOMOUS="1"))
+        message = reply.read_text().strip() if reply.is_file() else ""
+        if result.returncode or not message or not message.splitlines()[-1].startswith("DONE "):
+            block(progress, f"{job} exit {result.returncode}\n{message or 'Check last.log'}")
+            return
+        progress.pop("running")
+        progress.setdefault("completed", []).append(job)
+        progress["jobs"] = progress.get("jobs", 0) + 1
+        advance(progress, landing(), time.time())
+        if progress_gate(progress, time.time()):
+            block(progress, "No landing in 12 hours or 10 jobs.")
+        else:
+            save("progress.json", progress)
+    except sp.TimeoutExpired:
+        block(progress, "Twelve-hour landing limit. Reconcile any leased work before resuming.")
+    except (ValueError, OSError, sp.SubprocessError) as err:
+        block(progress, str(err))
 
 
 def save(name, value):
@@ -88,9 +186,6 @@ def decide(now, config, history, latest, status, changed, paused, running):
         return "scheduled-wait"
     if now - changed < 120:
         return "settling"
-    tries = history.get("tries", 0)
-    if tries >= 3:
-        return "blocked-no-progress"
     if now < history.get("next", 0):
         return "backoff"
     return "ready"
@@ -107,7 +202,7 @@ def snapshot():
     events = sorted(p.name for folder, pattern in (("jobs", "*.exit"), ("handbacks", "*.md"))
                     for p in (Path("orch") / folder).glob("J" + pattern)
                     if p.stat().st_mtime >= cfg["since"])
-    # Explicitly watched completions can outlive all three idle attempts.
+    # Watched completions may end the normal backoff, never a blocked task.
     for name in cfg.get("suite_logs", []):
         path = Path(name)
         if path.is_file() and not path.is_symlink() and path.stat().st_uid == os.getuid():
@@ -126,12 +221,15 @@ def snapshot():
     mark = [LEDGER.stat().st_mtime_ns, events]
     history = read("history.json", {})
     if history.get("mark") != mark:
-        history = {"mark": mark, "tries": 0}
+        history = {"mark": mark}
     guard = lock("director.lock")
     decision = decide(now, cfg, history, latest, status, session.stat().st_mtime,
                       (STATE / "STOP").exists(), guard is None)
     if guard:
         guard.close()
+    if decision in ("ready", "backoff"):
+        progress = read("progress.json", {})
+        decision = progress_gate(progress, now) or decision
     return dict(decision=decision, time=now, history=history, session=status)
 
 
@@ -186,6 +284,9 @@ def main(cmd, *args):
     if cmd == "dispatch":
         return dispatch(*args)
     if cmd == "arm":
+        guard = lock("director.lock")
+        if guard is None or (STATE / "STOP").exists():
+            raise SystemExit("busy or paused")
         session, = (Path.home() / ".codex/sessions").rglob("*-" + os.environ["CODEX_THREAD_ID"] + ".jsonl")
         offset = session.stat().st_size
         start, status = turn(session)
@@ -194,6 +295,11 @@ def main(cmd, *args):
         logs = list(args[1:])
         if not all(re.fullmatch(r"/tmp/j[0-9]+(?:-full)?\.log", name) for name in logs):
             raise SystemExit("unexpected monitored log path")
+        old = read("progress.json", {})
+        if old.get("running"):
+            raise SystemExit("reconcile the interrupted task with the owner before arming")
+        save("progress.json", dict(head=landing(), since=time.time(), jobs=0,
+                                   completed=old.get("completed", [])))
         save("armed.json", dict(session=str(session), offset=offset, turn=start, suite_logs=logs,
                                 since=time.time() - 1800, until=time.time() + (int(args[0]) if args else 0)))
         save("history.json", {})
@@ -204,6 +310,12 @@ def main(cmd, *args):
     print(json.dumps(state), flush=True)
     if cmd == "tick":
         save("heartbeat.json", state)
+        if state["decision"] in ("interrupted-task", "blocked-no-landing"):
+            guard = lock("director.lock")
+            if guard:
+                progress = read("progress.json", {})
+                if progress_gate(progress, time.time()) == state["decision"]:
+                    block(progress, state["decision"] + " " + progress.get("running", ""))
         if state["decision"] == "ready":
             sp.run(["systemctl", "--user", "start", "--no-block", "knot-director.service"], check=True)
     elif cmd == "run" and state["decision"] == "ready":
@@ -217,15 +329,15 @@ def main(cmd, *args):
             print("resource-wait", flush=True)
             return
         hist = state["history"]
-        hist["tries"] += 1
-        hist["next"] = time.time() + 300 * 2 ** (hist["tries"] - 1)
+        hist["next"] = time.time() + 300
         save("history.json", hist)
         if snapshot()["decision"] != "director-active":
             return
-        with (STATE / "last.log").open("w") as log:
-            sp.run(["codex", "exec", "--ephemeral", "--approve-for-me", "-C", os.getcwd(), PROMPT],
-                   stdout=log, stderr=sp.STDOUT, stdin=sp.DEVNULL, check=True,
-                   env=dict(os.environ, KNOT_AUTONOMOUS="1"))
+        progress = read("progress.json", {})
+        if reason := progress_gate(progress, time.time()):
+            block(progress, reason)
+            return
+        run_task(progress)
 
 
 if __name__ == "__main__":
