@@ -31,7 +31,7 @@ donor that fails is a failed screen, not a broken harness.
 
 Protocols (--protocol, v1 by default; the record of v1 on the real donors is Round 218):
 - v1: the reply is graded by exact match.
-- v2: the assistant turn starts the answer (chains: "{start} "; sums: "{letter} = "), the donor stops at the
+- v2: the assistant turn starts the answer (chains: "{start}"; sums: "{letter} = "), the donor stops at the
   end of its turn or at the cap, and a reply is correct when it begins with the expected answer (a box is a
   name of the table, a leading start box is dropped, what follows the answer is ignored; sums are read on
   prefix + reply). A reply at the cap fails. Exact match is reported beside. Because the rule reads content,
@@ -242,7 +242,8 @@ def answer_prefix(prompt: str, domain: str) -> str:
     """Protocol v2: what the assistant turn starts with, so that the donor continues the line. Nothing of the
     answer is in it: the question names the start box, and the word."""
     if domain == "chains":
-        return f"{chain_start(prompt)} "  # both donors began with the start box on their own (24 of 24)
+        return chain_start(prompt)  # both donors began with the start box on their own (24 of 24); no space: the
+        # tokenizer joins a space to the word that follows, so a trailing space would be a token of its own (M3D2R B2)
     return f"{SUM_WORD.search(prompt).group(1)[0]} = "  # the first step is started; no number is given
 
 
@@ -257,13 +258,14 @@ def chain_boxes(reply: str, pool: Sequence[str]) -> list[str]:
     return boxes
 
 
-def sum_totals(text: str) -> list[int]:
-    """The running totals in `prefix + reply`: on every line that has "=", the numbers after its last "="
-    ("l + h = 2 + 6 = 8" gives 8; a bare answer that continues the prefix, "l = 2 8 12", gives 2, 8, 12); when
-    no line has "=", every number of the text."""
-    lines = [line for line in text.splitlines() if "=" in line]
-    if not lines:
-        return _numbers(text)
+def sum_totals(reply: str, prefix: str) -> list[int]:
+    """The running totals of a reply. The branch is chosen by the reply (M3D2R B1). When the reply has a line
+    with "=", they are read on `prefix + reply`: on every such line the numbers after its last "=" (the prefix is
+    the first line: "l = 2", "l = 2 8 12", or "l = 2" and "l + h = 2 + 6 = 8" on the next). When the reply has no
+    "=", every number of the reply: a bare list on the next line, one total per line, a shape without "="."""
+    if "=" not in reply:
+        return _numbers(reply)
+    lines = [line for line in (prefix + reply).splitlines() if "=" in line]
     return [number for line in lines for number in _numbers(line.rsplit("=", 1)[1])]
 
 
@@ -278,7 +280,7 @@ def grade_reply_v2(reply: str, job: Job, stop: str | None = None) -> bool:
         if boxes and boxes[0] == chain_start(job.prompt):
             boxes = boxes[1:]
         return boxes[: len(expected)] == expected
-    return [str(x) for x in sum_totals(job.prefix + reply)[: len(expected)]] == expected
+    return [str(x) for x in sum_totals(reply, job.prefix)[: len(expected)]] == expected
 
 
 def table_readings(table: dict[str, str], start: str) -> list[str]:
