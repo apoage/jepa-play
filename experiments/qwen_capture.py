@@ -27,7 +27,10 @@ from jepa_play.donor_capture import CaptureJob, capture_resume
 class QwenAdapter:
     """The validated Qwen3 forward pass as a DonorAdapter."""
 
-    def __init__(self, config: dict, get: Callable[[str], Any], num_layers: int, max_seq_len: int = 512):
+    def __init__(
+        self, config: dict, get: Callable[[str], Any], num_layers: int, max_seq_len: int = 512, jitted=None
+    ):
+        self.jitted = jitted  # experiments.qwen_jit.JittedForward; None: the validated op-by-op path
         self.config = config
         self.get = get
         self.num_layers = num_layers
@@ -48,6 +51,9 @@ class QwenAdapter:
         from experiments.qwen_forward import forward
 
         arr = self._check(ids)
+        if self.jitted is not None:
+            logits, boundaries = self.jitted(arr)
+            return logits.astype(np.float32), boundaries.astype(np.float32)
         captured: dict[int, np.ndarray] = {}
 
         def tap(boundary: int, residual) -> None:
@@ -108,10 +114,13 @@ def build_adapter_factory(model: str, root, manifest):
     get = functools.lru_cache(None)(weights)
     num_layers = weights.config["num_hidden_layers"]
     hidden = weights.config["hidden_size"]
+    from experiments.qwen_jit import JittedForward, check_parity
+
     parity_done = {"done": False}
+    jitted = JittedForward(weights.config, get)
 
     def factory(job: CaptureJob) -> QwenAdapter:
-        adapter = QwenAdapter(weights.config, get, num_layers)
+        adapter = QwenAdapter(weights.config, get, num_layers, jitted=jitted)
         if not parity_done["done"]:
             from experiments.qwen_forward import forward
             from experiments.qwen_reference import reference
@@ -123,11 +132,26 @@ def build_adapter_factory(model: str, root, manifest):
             error = float(np.max(np.abs(logits - ref)))
             if error > qwen_decide.REF_MAX_ABS_TOL:
                 raise ValueError(f"parity error {error} on the first capture")
+            with jax.default_matmul_precision("highest"):
+                check_parity(jitted, weights.config, get, ids, qwen_decide.REF_MAX_ABS_TOL)
             parity_done["done"] = True
             print(model, "capture parity", error, flush=True)
         return adapter
 
     return factory, num_layers + 1, hidden
+
+
+def tokenize_jobs(rows: list[dict], model: str, encode, n_tokens: int, max_seq_len: int) -> list[CaptureJob]:
+    """Capture jobs from anonymous prompt rows; the item id becomes the example id."""
+    from experiments import qwen_decide
+
+    jobs = []
+    for row in rows:
+        ids = tuple(encode(qwen_decide.format_prompt(model, row["prompt"])))
+        if len(ids) + n_tokens >= max_seq_len:
+            raise ValueError(f"prompt {row['item_id']} too long for {n_tokens} tokens")
+        jobs.append(CaptureJob(example_id=row["item_id"], task_id="", prompt_ids=ids))
+    return jobs
 
 
 def main(argv=None) -> int:
@@ -144,7 +168,7 @@ def main(argv=None) -> int:
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--manifest", required=True, type=Path)
     parser.add_argument("--jobs", required=True, type=Path, help="jobs.json with item_id and prompt text")
-    parser.add_argument("--output", required=True, type=Path, help="fresh CaptureStore directory")
+    parser.add_argument("--output", required=True, type=Path, help="CaptureStore directory; an existing one is resumed")
     parser.add_argument("--n-tokens", type=int, default=32)
     parser.add_argument("--chunk", type=int, default=8)
     parser.add_argument("--max-bytes", type=int, default=512 * 1024 * 1024)
@@ -156,8 +180,7 @@ def main(argv=None) -> int:
     rows = json.loads(args.jobs.read_text())
     if args.limit is not None:
         rows = rows[: args.limit]
-    text_by_id = {row["item_id"]: row["prompt"] for row in rows}
-    if len(text_by_id) != len(rows):
+    if len({row["item_id"] for row in rows}) != len(rows):
         raise ValueError("duplicate item_id in jobs.json")
     model_root = args.root / args.model
     tok = qwen_decide.load_tokenizer(model_root)
@@ -166,13 +189,9 @@ def main(argv=None) -> int:
     if eos is None:
         raise ValueError("no <|im_end|> token in the tokenizer")
 
-    tokenized: list[CaptureJob] = []
-    for row in rows:
-        formatted = qwen_decide.format_prompt(args.model, row["prompt"])
-        ids = tuple(qwen_decide.encode_text(tok, formatted))
-        if len(ids) + args.n_tokens >= qwen_decide.MAX_SEQ_LEN:
-            raise ValueError(f"prompt {row['item_id']} too long for {args.n_tokens} tokens")
-        tokenized.append(CaptureJob(item_id=row["item_id"], task_id="", prompt_ids=ids))
+    tokenized = tokenize_jobs(
+        rows, args.model, lambda text: qwen_decide.encode_text(tok, text), args.n_tokens, qwen_decide.MAX_SEQ_LEN
+    )
 
     factory, n_boundaries, hidden = build_adapter_factory(args.model, args.root, args.manifest)
     per_example = args.n_tokens * n_boundaries * hidden * 2

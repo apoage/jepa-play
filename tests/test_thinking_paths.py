@@ -33,9 +33,10 @@ def _adapter_factory(params):
     return factory
 
 
-def _capture(params, start, length, example_id, n_tokens=26):
+def _capture(params, start, length, example_id, n_tokens=26, drift=True):
     job = CaptureJob(example_id, example_id, tuple(sd.make_prompt(start, length)))
-    return greedy_capture(sd.SyntheticAdapter(params, job.prompt_ids), job, n_tokens, eos_id=sd.EOS)
+    adapter = sd.SyntheticAdapter(params, job.prompt_ids, drift=drift)
+    return greedy_capture(adapter, job, n_tokens, eos_id=sd.EOS)
 
 
 # --- capture ---
@@ -103,10 +104,21 @@ def test_shape_search_finds_planted_shape_and_controls_do_not():
     for i, (start, length) in enumerate(combos):
         captures.append(_capture(params, start, length, f"ex{i}"))
         tasks.append(f"task{i}")
-    result = search_shapes(captures, tasks)
+    # the format-matched null: same walks and outputs, the planted motion absent
+    null = [_capture(params, s, n, f"ex{i}", drift=False) for i, (s, n) in enumerate(combos)]
+    assert [c.generated_ids for c in null] == [c.generated_ids for c in captures]
+    result = search_shapes(captures, tasks, null_captures=null)
     assert result.shape_found
+    assert result.margin_required == 6  # a quarter of 24 tasks
+    assert all(shape.null_recurrence == 0 for shape in result.shapes)
     assert result.best_recurrence == 24
-    # the frozen rule: no control shape comes within CONTROL_MARGIN of the real recurrence.
+    # position-locked and task-independent in the null too: the shifted controls let it through,
+    # the null does not; and without a null nothing counts
+    position_locked = search_shapes(captures, tasks, null_captures=captures)
+    assert not position_locked.shape_found
+    assert {shape.null_recurrence for shape in position_locked.shapes} == {24}
+    assert not search_shapes(captures, tasks).shape_found
+    # the frozen rule: no control shape comes within the margin of the real recurrence.
     # Chance-aligned fragments can still appear in the controls; the margin is the operational
     # form of "absent in shuffled controls" and the numbers are reported, not hidden.
     assert result.control_best_recurrence <= result.best_recurrence - 2
@@ -236,3 +248,189 @@ def test_imprint_student_runs_and_uses_the_planted_steps():
         assert outcome.n_combinations == 48
     # matched budget: both arms trained with the same steps on the same data
     assert results["plain"].n_combinations == results["shape"].n_combinations
+
+
+# --- review M3R: leaks, grading, null jobs ---
+
+
+def test_chain_tables_do_not_list_the_answer_in_order():
+    from experiments.d3_multistep_screen import (
+        CHAIN_LINE, build_jobs, chain_leaks, check_transport, grade_reply,
+    )
+
+    jobs = build_jobs()
+    chains = [j for j in jobs if j.domain == "chains"]
+    assert len(chains) == 216
+    for job in chains:
+        targets = iter([t for _, t in CHAIN_LINE.findall(job.prompt)])
+        assert not all(name in targets for name in job.expected), job.item_id
+    # the check itself: an in-order table is a leak although no run of words is contiguous
+    prompt = "- oak leads to iron\n- yew leads to elm\n- iron leads to ash"
+    assert chain_leaks(prompt, ["iron", "ash"])
+    assert not chain_leaks(prompt, ["ash", "iron"])
+    assert check_transport(jobs)["prompts_checked"] == 432
+    job = chains[0]
+    assert grade_reply(", ".join(job.expected) + ".", job)
+    assert not grade_reply("The boxes are " + " ".join(job.expected), job)
+
+
+def test_held_opens_only_after_dev(tmp_path):
+    from dataclasses import asdict
+
+    from experiments.d3_multistep_screen import (
+        build_capture_jobs, build_jobs, check_held_allowed, run_scripted, score_replies,
+    )
+
+    jobs = build_jobs()
+    rows = [asdict(j) for j in jobs]
+    dev = [j for j in jobs if j.split == "dev"]
+    report = score_replies(rows, run_scripted(dev, "perfect"), donor="m")
+    assert report["d3"] == {**report["d3"], "dev_reached": True, "held_scored": False, "passed": False}
+    with pytest.raises(ValueError, match="missing replies"):
+        score_replies(rows, run_scripted(jobs, "perfect")[:-1], donor="m")
+    broken = score_replies(rows, run_scripted(jobs, "broken"), donor="m")
+    assert broken["arms"]["free"]["chains"]["held"] is None and not broken["d3"]["held_scored"]
+
+    held = [{"split": "held"}]
+    with pytest.raises(ValueError, match="dev-scores"):
+        check_held_allowed(held, "m", None)
+    scores = tmp_path / "scores.json"
+    scores.write_text(json.dumps(report))
+    check_held_allowed(held, "m", scores)
+    with pytest.raises(ValueError, match="not 'other'"):
+        check_held_allowed(held, "other", scores)
+    scores.write_text(json.dumps(broken))
+    with pytest.raises(ValueError, match="did not pass"):
+        check_held_allowed(held, "m", scores)
+
+    real, null, tasks = build_capture_jobs(rows, report)
+    assert len(real) == len(null) == 48 and len(set(tasks.values())) == 12  # solved, free arm only
+    assert [r["item_id"] for r in real] == [r["item_id"] for r in null]
+
+
+def test_reply_journal_survives_a_stop(tmp_path):
+    from experiments.d3_multistep_screen import generate_replies, load_journal
+
+    rows = [{"item_id": f"i{n}", "prompt": f"p{n}"} for n in range(3)]
+    journal = tmp_path / "replies.jsonl"
+
+    def stops_at_third(prompt):
+        if prompt == "p2":
+            raise KeyboardInterrupt
+        return {"text": prompt}
+
+    with pytest.raises(KeyboardInterrupt):
+        generate_replies(rows, "m", journal, stops_at_third)
+    with journal.open("a") as stream:
+        stream.write('{"item_id": "i2", "mo')  # torn by a kill
+    assert [r["item_id"] for r in load_journal(journal)] == ["i0", "i1"]
+    asked = []
+    replies = generate_replies(rows, "m", journal, lambda p: asked.append(p) or {"text": p})
+    assert asked == ["p2"] and [r["text"] for r in replies] == ["p0", "p1", "p2"]
+    assert len(load_journal(journal)) == 3
+    with pytest.raises(ValueError, match="another model or prompt"):
+        generate_replies(rows, "other", journal, lambda p: {"text": p})
+
+
+# --- review M3R: capture ---
+
+
+def test_capture_jobs_and_chunks_with_unequal_lengths(tmp_path):
+    from experiments.qwen_capture import tokenize_jobs
+
+    rows = [{"item_id": "a", "prompt": "x"}, {"item_id": "b", "prompt": "xyz"}]
+    jobs = tokenize_jobs(rows, "Qwen3-8B", lambda text: list(range(len(text))), 4, 512)
+    assert [j.example_id for j in jobs] == ["a", "b"]
+
+    params = sd.make_params(0)
+    short, long = _capture(params, 3, 2, "s"), _capture(params, 3, 7, "l")
+    short = type(short)("s", short.prompt_ids[:3], short.generated_ids, short.residuals)
+    assert len(short.generated_ids) != len(long.generated_ids)
+    store = CaptureStore(tmp_path / "store")
+    store.chunk_path(0).write_bytes(b"leftover of a stopped run")
+    store.write_chunk(0, [short, long])
+    for before, after in zip([short, long], CaptureStore(tmp_path / "store").read_all()):
+        assert (after.prompt_ids, after.generated_ids) == (before.prompt_ids, before.generated_ids)
+        np.testing.assert_array_equal(after.residuals, before.residuals)
+
+    class Overflow:
+        def step(self, ids):
+            return np.zeros(4), np.full((2, 3), 1e6, np.float32)
+
+    with pytest.raises(ValueError, match="not finite"):
+        greedy_capture(Overflow(), CaptureJob("o", "o", (1,)), 1)
+
+
+# --- review M3R: endpoints ---
+
+
+def test_no_endpoint_where_b_cannot_be_told_from_a():
+    params = sd.make_params(0)
+    factory = _adapter_factory(params)
+    a = _capture(params, 3, 4, "a")
+    same_start = _capture(params, 3, 6, "b")  # identical tokens for the first four steps
+    c = _capture(params, 19, 4, "c")
+    result = locate_endpoints(factory, a, a, c, boundaries=[0, 5], steps=[0, 1], n_tokens=8, eos_id=sd.EOS)
+    assert result == {"knowledge": [], "action": [], "input": []}
+    result = locate_endpoints(factory, a, same_start, c, boundaries=[0, 5], steps=[0, 1], n_tokens=8, eos_id=sd.EOS)
+    assert result["action"] == []  # A and B share the token at both steps
+
+
+def test_endpoint_needs_a_change_and_a_working_cut():
+    from jepa_play.endpoints import InterventionOutcome, _is_action, _is_knowledge
+
+    def outcome(tokens, became=False, adaptation=0.0):
+        return InterventionOutcome((0, 0), "x", tuple(tokens), False, became, adaptation)
+
+    baseline, b = (1, 2, 3), [4, 5, 6]
+    main = outcome([4, 5, 6], True, 1.0)
+    controls = [outcome(baseline)]
+    broken, intact = outcome([0, 0, 0]), outcome(baseline)
+    assert _is_knowledge(main, controls, broken, baseline, [1, 2])
+    assert not _is_knowledge(main, controls, intact, baseline, [1, 2])
+    assert not _is_knowledge(main, controls, broken, baseline, [])
+    assert not _is_knowledge(outcome(baseline, adaptation=1.0), controls, broken, baseline, [1, 2])
+    assert _is_action(main, controls, broken, baseline, b, 0)
+    assert not _is_action(main, controls, intact, baseline, b, 0)
+    assert not _is_action(main, controls, broken, baseline, [1, 5, 6], 0)
+
+
+# --- review M3R: the jitted padded forward ---
+
+
+def test_jitted_padded_forward_matches_the_validated_one():
+    from experiments.qwen_capture import QwenAdapter
+    from experiments.qwen_forward import forward
+    from experiments.qwen_jit import JittedForward, check_parity
+    from test_qwen_forward import _make_config, _make_weights
+
+    for tied in (True, False):
+        config = _make_config(tie_word_embeddings=tied)
+        weights = _make_weights(config)
+        jitted = JittedForward(config, weights.__getitem__)
+        for n in (5, 16, 17):  # padded, unpadded, padded into the next length
+            ids = np.arange(1, n + 1, dtype=np.int32) % config["vocab_size"]
+            assert check_parity(jitted, config, weights.__getitem__, ids, 1e-5) <= 1e-5
+            np.testing.assert_allclose(jitted(ids)[0], np.asarray(forward(config, weights.__getitem__, ids)), atol=1e-5)
+        # one call padded to 16 and one unpadded call give the same logits
+        unpadded = JittedForward(config, weights.__getitem__, bucket=1)
+        ids = np.arange(5, dtype=np.int32)
+        assert unpadded.padded_length(5) == 5 and jitted.padded_length(5) == 16
+        np.testing.assert_allclose(jitted(ids)[0], unpadded(ids)[0], atol=1e-5)
+        plain = QwenAdapter(config, weights.__getitem__, 2).step(ids)
+        fast = QwenAdapter(config, weights.__getitem__, 2, jitted=jitted).step(ids)
+        for x, y in zip(plain, fast):
+            np.testing.assert_allclose(x, y, atol=1e-5)
+
+
+def test_imprint_shuffled_arm_counts_the_same_terms():
+    from experiments.imprint_student import N_STEPS_TARGETS, shape_targets_for_row
+
+    coverage = np.zeros(N_STEPS_TARGETS, bool)
+    coverage[3:7] = True
+    centroids = np.random.default_rng(0).normal(size=(N_STEPS_TARGETS, sd.D)).astype(np.float32)
+    for row in range(5):
+        own, own_valid = shape_targets_for_row(row, centroids, coverage, False)
+        other, other_valid = shape_targets_for_row(row, centroids, coverage, True)
+        np.testing.assert_array_equal(own_valid, other_valid)
+        assert all(not np.array_equal(own[t], other[t]) for t in range(3, 7))

@@ -13,8 +13,10 @@ This script instantiates one concrete, frozen test on the synthetic donor of
   direction for that step, mapped through a fixed random orthonormal map Q. The centroids come
   from ``jepa_play.thinking_paths.search_shapes`` on captured donor trajectories.
 - Plain arm: cross-entropy only, same steps, same data, same init.
-- Shuffled arm: the shape loss with the step-to-centroid mapping shifted per example, so the
-  alignment is destroyed at the same compute.
+- Shuffled arm: the shape loss with the centroids permuted among the covered steps per example,
+  so the alignment is destroyed with the same loss terms at the same compute.
+- Held lengths (13, 15) are length tokens that training never shows: the held-out set is new
+  combinations and also new length codes.
 
 Frozen student gate (the tree's D4 row, before any run): the shape arm beats BOTH controls by at
 least ``GATE_MARGIN`` percentage points of exact match on the held-out move combinations, in every
@@ -131,20 +133,19 @@ def rotation_map(seed: int = Q_SEED) -> np.ndarray:
 def shape_targets_for_row(row_index: int, centroids: np.ndarray, coverage: np.ndarray, shuffled: bool) -> tuple[np.ndarray, np.ndarray]:
     """Per-row target directions [N_STEPS_TARGETS, D] and validity [N_STEPS_TARGETS].
 
-    ``shuffled`` shifts the step-to-centroid mapping per row, destroying the alignment while
-    keeping the same directions and the same compute.
+    ``shuffled`` permutes the centroids among the covered steps (a cyclic shift per row), so the
+    alignment is destroyed while both shape arms count loss terms at exactly the same steps.
     """
     targets = np.zeros_like(centroids)
-    valid = np.zeros(N_STEPS_TARGETS, bool)
+    covered = np.flatnonzero(coverage)
     offset = 0
     if shuffled:
-        offset = 1 + (row_index % max(1, N_STEPS_TARGETS - 1))
-    for t in range(N_STEPS_TARGETS):
-        source = (t + offset) % N_STEPS_TARGETS
-        if coverage[source]:
-            targets[t] = centroids[source]
-            valid[t] = True
-    return targets, valid
+        if len(covered) < 2:
+            raise ValueError("a shuffled control needs at least two covered delta-steps")
+        offset = 1 + row_index % (len(covered) - 1)
+    for j, t in enumerate(covered):
+        targets[t] = centroids[covered[(j + offset) % len(covered)]]
+    return targets, np.array(coverage, bool)
 
 
 def train_arm(arm: str, seed: int, train: list[dict], centroids: np.ndarray, coverage: np.ndarray, steps: int = STEPS) -> dict:

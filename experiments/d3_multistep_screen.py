@@ -16,7 +16,7 @@ plus rewired or re-lettered variants whose answers all differ, so an algorithm t
 mapping and the query can answer at most a fraction of the group. A member passes only when the
 whole generated answer matches the expected sequence - complete groups, not single tokens.
 
-Frozen gate (fixed before any real donor is scored; see orch/handbacks/M3.md):
+Frozen gate (fixed before any real donor is scored; see orch/handbacks/M3C.md):
 
 - dev, per domain: at least 4 of 6 complete groups and >= 90% of members. Both domains must pass
   before held-out prompts are scored.
@@ -24,13 +24,18 @@ Frozen gate (fixed before any real donor is scored; see orch/handbacks/M3.md):
 - D3 verdict: the held gate passed by the free arm in both domains.
 
 The free arm is leak-checked at construction: the expected answer must not appear as a contiguous
-run inside the prompt. Failure modes are honest: a formatting failure counts as wrong, and a
+run inside the prompt, and in chains also not as an ordered subsequence of the table's line
+targets (the lines are shuffled until it does not). Held-out prompts are generated and graded only
+after the dev gate passes. Failure modes are honest: a formatting failure counts as wrong, and a
 donor that fails is a failed screen, not a broken harness.
 
 Modes:
-    --mode transport  build the anonymous prompt file and the local eval file
-    --mode generate   run a real donor on the anonymous prompts (GPU host; no grading data)
+    --mode transport  build the anonymous prompt files (dev, held) and the local eval file
+    --mode generate   run a real donor on the anonymous prompts (GPU host; no grading data);
+                      replies are journalled one by one; held rows need --dev-scores
     --mode score      grade replies against the local eval file
+    --mode capture-jobs  solved free-arm prompts and their copy-the-answer null prompts (D5)
+    --mode shapes     run the frozen D5 rule on the two capture stores
     --mode toy        end-to-end on CPU with a random-init toy transformer
     --mode scripted   local test harness that answers perfectly or brokenly (never a donor)
 """
@@ -40,8 +45,10 @@ from dataclasses import dataclass, asdict
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
+import time
 from typing import Sequence
 
 import numpy as np
@@ -113,6 +120,32 @@ def _contiguous(haystack: Sequence[str], needle: Sequence[str]) -> bool:
     return any(list(haystack[i : i + len(needle)]) == list(needle) for i in range(len(haystack) - len(needle) + 1))
 
 
+CHAIN_LINE = re.compile(r"^- (\w+) leads to (\w+)$", re.MULTILINE)
+
+
+def _subsequence(haystack: Sequence[str], needle: Sequence[str]) -> bool:
+    """``needle`` occurs in ``haystack`` in order, gaps allowed."""
+    rest = iter(haystack)
+    return bool(needle) and all(item in rest for item in needle)
+
+
+def chain_leaks(prompt: str, expected: Sequence[str]) -> bool:
+    """The answer is readable off the prompt: as a contiguous run of words, or in order among the
+    table lines' targets (a reader of the right-hand names only, who follows no link)."""
+    targets = [target for _, target in CHAIN_LINE.findall(prompt)]
+    return _contiguous(_words(prompt), list(expected)) or _subsequence(targets, list(expected))
+
+
+def _hide_order(table: dict[str, str], start: str, expected: list[str], rng, tries: int = 200) -> dict[str, str]:
+    """The same mapping with its lines shuffled until the free prompt does not leak."""
+    for _ in range(tries):
+        lines = list(table.items())
+        shuffled = dict(lines[i] for i in rng.permutation(len(lines)))
+        if not chain_leaks(_chain_prompt(shuffled, start, "free", expected), expected):
+            return shuffled
+    raise _Leak("no line order hides the expected chain")
+
+
 def _chain_instance(rng, length: int) -> tuple[dict[str, str], str, list[str], list[str]]:
     """One chain table (true chain plus two distractors), its start and every name in it."""
     names = list(rng.permutation(CHAIN_NAMES))
@@ -131,8 +164,9 @@ def _chain_instance(rng, length: int) -> tuple[dict[str, str], str, list[str], l
 def _chain_prompt(table: dict[str, str], start: str, arm: str, expected: list[str]) -> str:
     lines = "\n".join(f"- {name} leads to {table[name]}" for name in table)
     question = (
-        f"Trace the chain that starts at {start}. List every box on the way, in order, "
-        "then the last box, separated by single spaces."
+        f"Trace the chain that starts at {start}. Write the name of each box the cards lead to "
+        f"after {start}, in order, ending with the last box. Write each name once, separated by "
+        "single spaces, and write nothing else."
     )
     example = ""
     if arm == "format":
@@ -161,8 +195,9 @@ def _sum_instance(rng, length: int) -> tuple[dict[str, int], str]:
 def _sum_prompt(values: dict[str, int], word: str, arm: str, expected: list[int]) -> str:
     table = "\n".join(f"{letter}={value}" for letter, value in values.items())
     question = (
-        f'Work out the value of the word "{word}". Add the letters one at a time, in order, '
-        "and write each running total, then the final total, separated by single spaces."
+        f'Work out the value of the word "{word}". Add the letters one at a time, in order, and '
+        "write the running total after each letter, separated by single spaces. The last number "
+        "is the value of the word; do not write it again. Write only the numbers."
     )
     example = ""
     if arm == "format":
@@ -229,8 +264,7 @@ def build_jobs(seed: int = SEED) -> list[Job]:
                     table, start, true_rest, pool = _chain_instance(local, length)
                     expected = _walk(table, start)
                     require(len(expected) == length, "walk left the true chain")
-                    if _contiguous(_words(_chain_prompt(table, start, "free", expected)), _words(" ".join(expected))):
-                        raise _Leak("expected chain appears in the free prompt")
+                    table = _hide_order(table, start, expected, local)
                     return table, start, expected, pool
 
                 table, start, expected, pool = _leak_retry(build_chain)
@@ -252,8 +286,9 @@ def build_jobs(seed: int = SEED) -> list[Job]:
                     walked = _walk(variant, start)
                     require(walked and walked != expected, "rewired variant has the base answer")
                     require(len(walked) <= 2 * length, "rewired walk too long")
-                    if _contiguous(_words(_chain_prompt(variant, start, "free", walked)), _words(" ".join(walked))):
-                        raise ValueError("rewired variant leaked its answer in the free prompt")
+                    order = np.random.default_rng(seed + stable(split, length, group, "lines", link))
+                    if chain_leaks(_chain_prompt(variant, start, "free", walked), walked):
+                        variant = _hide_order(variant, start, walked, order)
                     for arm in ARMS:
                         add(
                             "chains", split, group, arm,
@@ -311,9 +346,8 @@ def grade_reply(reply: str, job: Job) -> bool:
     """A member passes only when the whole expected sequence appears in order."""
     reply_tokens = _words(reply)
     if job.domain == "chains":
-        pool = set(job.pool)
-        seen = [token for token in reply_tokens if token in pool]
-        return seen == list(job.expected)
+        # strict: every word of the reply is part of the answer (hedged or wordy replies fail)
+        return reply_tokens == list(job.expected)
     return _numbers(reply) == [int(x) for x in job.expected]
 
 
@@ -351,7 +385,12 @@ def check_transport(jobs: list[Job]) -> dict:
         free, supplied, worked = arms["free"], arms["supplied"], arms["format"]
         expected_words = [str(x) for x in free.expected]
         if free.domain == "chains":
-            if _contiguous(_words(free.prompt), expected_words):
+            # all three arms carry a table; none may list the answer in order among its targets
+            targets_leak = any(
+                _subsequence([t for _, t in CHAIN_LINE.findall(job.prompt)], expected_words)
+                for job in arms.values()
+            )
+            if chain_leaks(free.prompt, expected_words) or targets_leak:
                 free_leaks.append(base)
             if not _contiguous(_words(supplied.prompt), expected_words):
                 supplied_missing.append(base)
@@ -364,6 +403,7 @@ def check_transport(jobs: list[Job]) -> dict:
             format_missing.append(base)
     return {
         "items_checked": len(by_item),
+        "prompts_checked": sum(len(arms) for arms in by_item.values()),
         "free_leaks": free_leaks,
         "supplied_reference_missing": supplied_missing,
         "format_example_missing": format_missing,
@@ -378,31 +418,98 @@ def score_replies(eval_rows: list[dict], replies: list[dict], donor: str) -> dic
         if item_id in by_id:
             raise ValueError(f"duplicate reply for {item_id}")
         by_id[item_id] = reply.get("text") or ""
-    missing = [row["item_id"] for row in eval_rows if row["item_id"] not in by_id]
+    jobs = [Job(**{k: row[k] for k in ("item_id", "arm", "domain", "split", "group", "prompt", "expected", "pool")}) for row in eval_rows]
+    missing = [job.item_id for job in jobs if job.split == "dev" and job.item_id not in by_id]
     if missing:
         raise ValueError(f"missing replies for {len(missing)} items, e.g. {missing[0]}")
-    jobs = [Job(**{k: row[k] for k in ("item_id", "arm", "domain", "split", "group", "prompt", "expected", "pool")}) for row in eval_rows]
-    graded = [(job, grade_reply(by_id[job.item_id], job)) for job in jobs]
-    report: dict = {"donor": donor, "arms": {}, "gates": {}}
-    for arm in ARMS:
-        report["arms"][arm] = {}
-        for domain in DOMAINS:
-            report["arms"][arm][domain] = {}
-            for split in SPLITS:
+    graded = [(job, grade_reply(by_id[job.item_id], job)) for job in jobs if job.split == "dev"]
+    report: dict = {"donor": donor, "arms": {arm: {d: {} for d in DOMAINS} for arm in ARMS}, "gates": {}}
+
+    def fill(split: str, requirement: dict) -> None:
+        for arm in ARMS:
+            for domain in DOMAINS:
                 rows = [(job, ok) for job, ok in graded if job.arm == arm and job.domain == domain and job.split == split]
-                requirement = DEV_GATE if split == "dev" else HELD_GATE
-                report["arms"][arm][domain][split] = gate_report(rows, requirement)
+                report["arms"][arm][domain][split] = gate_report(rows, requirement) if rows else None
+
+    fill("dev", DEV_GATE)
     free = report["arms"]["free"]
-    dev_ok = all(free[d]["dev"]["gate_passed"] for d in DOMAINS)
-    held_ok = all(free[d]["held"]["gate_passed"] for d in DOMAINS)
+    dev_ok = all(free[d]["dev"] is not None and free[d]["dev"]["gate_passed"] for d in DOMAINS)
+
+    # held is opened only by a passed dev gate; a partly replied held set is an error
+    held_jobs = [job for job in jobs if job.split == "held"]
+    held_present = [job for job in held_jobs if job.item_id in by_id]
+    if dev_ok and held_present and len(held_present) != len(held_jobs):
+        raise ValueError(f"missing replies for {len(held_jobs) - len(held_present)} held items")
+    held_scored = bool(dev_ok and held_present)
+    if held_scored:
+        graded += [(job, grade_reply(by_id[job.item_id], job)) for job in held_jobs]
+    fill("held", HELD_GATE)
+    held_ok = held_scored and all(free[d]["held"]["gate_passed"] for d in DOMAINS)
     report["d3"] = {
         "rule": "held gate passed by the free arm in both domains",
         "dev_reached": bool(dev_ok),
-        "held_scored": bool(dev_ok),
-        "passed": bool(dev_ok and held_ok),
+        "held_scored": held_scored,
+        "passed": bool(held_ok),
     }
+    report["correct_items"] = sorted(job.item_id for job, ok in graded if ok)
     report["transport"] = check_transport(jobs)
     return report
+
+
+# --- D5 inputs: solved prompts and their format-matched null ---
+
+
+def null_prompt(expected: Sequence[str]) -> str:
+    """Same answer, same output format and token positions, nothing to work out."""
+    return (
+        "Copy the following line exactly, separated by single spaces, and write nothing else.\n"
+        + " ".join(expected)
+    )
+
+
+def build_capture_jobs(eval_rows: list[dict], scores: dict) -> tuple[list[dict], list[dict], dict[str, str]]:
+    """(real jobs, null jobs, task labels) for the free-arm items the donor solved."""
+    solved = set(scores["correct_items"])
+    rows = [row for row in eval_rows if row["arm"] == "free" and row["item_id"] in solved]
+    real = [{"item_id": row["item_id"], "prompt": row["prompt"]} for row in rows]
+    null = [{"item_id": row["item_id"], "prompt": null_prompt(row["expected"])} for row in rows]
+    tasks = {row["item_id"]: f"{row['domain']}-{row['split']}-{row['group']}" for row in rows}
+    return real, null, tasks
+
+
+def pair_captures(real, null, tasks: dict[str, str], replies: list[dict]):
+    """Keep the items whose real capture repeats the scored reply and whose null capture emits the
+    very same tokens. Returns (real, null, task ids, dropped item ids)."""
+    by_reply = {reply["item_id"]: reply for reply in replies}
+    by_null = {capture.example_id: capture for capture in null}
+    kept_real, kept_null, labels, dropped = [], [], [], []
+    for capture in real:
+        reply = by_reply.get(capture.example_id)
+        other = by_null.get(capture.example_id)
+        ids = list(capture.generated_ids)
+        same_reply = (
+            reply is not None
+            and ids[: len(reply["token_ids"])] == list(reply["token_ids"])
+            and len(ids) - len(reply["token_ids"]) == int(reply["stopped_on_eos"])
+        )
+        if same_reply and other is not None and list(other.generated_ids) == ids and len(ids) >= 2:
+            kept_real.append(capture)
+            kept_null.append(other)
+            labels.append(tasks[capture.example_id])
+        else:
+            dropped.append(capture.example_id)
+    return kept_real, kept_null, labels, dropped
+
+
+def read_replies(paths: Sequence[Path]) -> list[dict]:
+    """Replies from replies.json files or journals (.jsonl)."""
+    out: list[dict] = []
+    for path in paths:
+        if path.suffix == ".jsonl":
+            out.extend(load_journal(path))
+        else:
+            out.extend(json.loads(path.read_text()))
+    return out
 
 
 # --- generation runners ---
@@ -465,12 +572,65 @@ def run_scripted(jobs: list[Job], behavior: str) -> list[dict]:
     return replies
 
 
-def run_qwen(prompts: list[dict], model: str, root: Path, manifest: Path, max_tokens: int, limit: int | None) -> list[dict]:
+def load_journal(path: Path) -> list[dict]:
+    """Complete records of a reply journal. A torn last line (killed mid-write) is cut off."""
+    if not path.exists():
+        return []
+    data = path.read_bytes()
+    complete = data[: data.rfind(b"\n") + 1]
+    if complete != data:
+        with path.open("r+b") as stream:
+            stream.truncate(len(complete))
+    return [json.loads(line) for line in complete.decode().splitlines()]
+
+
+def generate_replies(rows: list[dict], model: str, journal: Path, generate_one) -> list[dict]:
+    """``generate_one(prompt) -> reply fields`` for every row not yet journalled; each reply is
+    flushed to disk before the next one starts, so a stopped run resumes where it was."""
+    journal.parent.mkdir(parents=True, exist_ok=True)
+    done = {record["item_id"]: record for record in load_journal(journal)}
+    replies = []
+    with journal.open("a") as stream:
+        for index, row in enumerate(rows):
+            digest = prompt_digest(row["prompt"])
+            record = done.get(row["item_id"])
+            if record is not None:
+                require(
+                    record["model"] == model and record["prompt_sha256"] == digest,
+                    f"journal entry for {row['item_id']} is from another model or prompt",
+                )
+            else:
+                record = {"item_id": row["item_id"], "model": model, "prompt_sha256": digest}
+                record.update(generate_one(row["prompt"]))
+                stream.write(json.dumps(record) + "\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+            replies.append(record)
+            if (index + 1) % 16 == 0:
+                print(model, index + 1, len(rows), flush=True)
+    return replies
+
+
+def check_held_allowed(rows: list[dict], model: str, dev_scores: Path | None) -> None:
+    """Held prompts are generated only after this donor passed the dev gate."""
+    if all(row.get("split") == "dev" for row in rows):
+        return
+    require(dev_scores is not None, "held prompts need --dev-scores from a passed dev gate")
+    scores = json.loads(dev_scores.read_text())
+    require(scores["donor"] == model, f"dev scores are for {scores['donor']!r}, not {model!r}")
+    require(scores["d3"]["dev_reached"] is True, "the dev gate did not pass; held stays closed")
+
+
+def run_qwen(
+    prompts: list[dict], model: str, root: Path, manifest: Path, max_tokens: int, limit: int | None,
+    journal: Path, use_jit: bool = True,
+) -> list[dict]:
     """Greedy generation for the validated local Qwen donors. GPU host; sees no grading data."""
     import functools
 
     from experiments import qwen_decide
     from experiments.qwen_forward import forward
+    from experiments.qwen_jit import JittedForward, check_parity
     from experiments.qwen_reader import reader
     from experiments.qwen_reference import reference
 
@@ -488,38 +648,51 @@ def run_qwen(prompts: list[dict], model: str, root: Path, manifest: Path, max_to
 
     weights = reader(model_root)
     get = functools.lru_cache(None)(weights)
-    replies = []
     rows = prompts if limit is None else prompts[:limit]
+
+    def encode(prompt: str) -> list[int]:
+        ids = qwen_decide.encode_text(tok, qwen_decide.format_prompt(model, prompt))
+        require(len(ids) + max_tokens < qwen_decide.MAX_SEQ_LEN, "prompt too long")
+        return ids
+
     with jax.default_matmul_precision("highest"):
-        for index, row in enumerate(rows):
-            formatted = qwen_decide.format_prompt(model, row["prompt"])
-            ids = qwen_decide.encode_text(tok, formatted)
-            require(len(ids) < qwen_decide.MAX_SEQ_LEN, "prompt too long")
-            if index == 0:
-                first_logits = np.asarray(forward(weights.config, get, np.array(ids, np.int32)))
-                ref = np.asarray(reference(weights.config, get, np.array(ids, np.int32)))
-                error = float(np.max(np.abs(first_logits - ref)))
-                require(error <= qwen_decide.REF_MAX_ABS_TOL, f"parity error {error}")
-                repeat = np.asarray(forward(weights.config, get, np.array(ids, np.int32)))
-                require(np.array_equal(first_logits, repeat), "forward not deterministic")
-                print(model, "parity", error, flush=True)
+        # parity on the first prompt, before any reply: validated against reference, then jit
+        first = np.array(encode(rows[0]["prompt"]), np.int32)
+        logits = np.asarray(forward(weights.config, get, first))
+        ref = np.asarray(reference(weights.config, get, first))
+        error = float(np.max(np.abs(logits - ref)))
+        require(error <= qwen_decide.REF_MAX_ABS_TOL, f"parity error {error}")
+        require(np.array_equal(logits, np.asarray(forward(weights.config, get, first))), "forward not deterministic")
+        print(model, "parity", error, flush=True)
+        if use_jit:
+            jitted = JittedForward(weights.config, get)
+            check_parity(jitted, weights.config, get, first, qwen_decide.REF_MAX_ABS_TOL)
+            next_logits = lambda ids: jitted(ids)[0]
+        else:
+            next_logits = lambda ids: np.asarray(forward(weights.config, get, np.array(ids, np.int32)))
+
+        def generate_one(prompt: str) -> dict:
+            began = time.monotonic()
+            ids = encode(prompt)
             generated: list[int] = []
             stopped = False
             for _ in range(max_tokens):
-                logits = np.asarray(forward(weights.config, get, np.array(ids, np.int32)))
-                token = int(np.argmax(logits))
+                token = int(np.argmax(next_logits(np.array(ids, np.int32))))
                 if token == eos:
                     stopped = True
                     break
                 generated.append(token)
                 ids.append(token)
-            text = tok.decode(generated, skip_special_tokens=True)
-            replies.append(
-                {"item_id": row["item_id"], "text": text, "n_tokens": len(generated), "stopped_on_eos": stopped}
-            )
-            if (index + 1) % 16 == 0:
-                print(model, index + 1, len(rows), flush=True)
-    return replies
+            forwards = len(generated) + int(stopped)
+            return {
+                "text": tok.decode(generated, skip_special_tokens=True),
+                "n_tokens": len(generated),
+                "stopped_on_eos": stopped,
+                "token_ids": generated,
+                "seconds_per_token": (time.monotonic() - began) / forwards,
+            }
+
+        return generate_replies(rows, model, journal, generate_one)
 
 
 # --- CLI ---
@@ -527,7 +700,7 @@ def run_qwen(prompts: list[dict], model: str, root: Path, manifest: Path, max_to
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--mode", required=True, choices=("transport", "generate", "score", "toy", "scripted"))
+    parser.add_argument("--mode", required=True, choices=("transport", "generate", "score", "capture-jobs", "shapes", "toy", "scripted"))
     parser.add_argument("--seed", type=int, default=SEED)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--model", choices=("Qwen3-4B-Instruct-2507", "Qwen3-8B"))
@@ -535,7 +708,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--prompts", type=Path)
     parser.add_argument("--eval", type=Path, dest="eval_path")
-    parser.add_argument("--replies", type=Path)
+    parser.add_argument("--replies", type=Path, nargs="+")
+    parser.add_argument("--journal", type=Path, help="reply journal (.jsonl); default <output>/replies.jsonl")
+    parser.add_argument("--dev-scores", type=Path, help="scores.json of a passed dev gate, for held prompts")
+    parser.add_argument("--no-jit", action="store_true", help="generate with the validated op-by-op forward")
+    parser.add_argument("--scores", type=Path)
+    parser.add_argument("--real-store", type=Path)
+    parser.add_argument("--null-store", type=Path)
+    parser.add_argument("--tasks", type=Path)
     parser.add_argument("--donor", default="")
     parser.add_argument("--behavior", choices=("perfect", "broken"))
     parser.add_argument("--max-tokens", type=int, default=N_GENERATION_TOKENS)
@@ -550,6 +730,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         prompts = [{"item_id": j.item_id, "arm": j.arm, "domain": j.domain, "split": j.split, "prompt": j.prompt} for j in jobs]
         eval_rows = [asdict(j) for j in jobs]
         (args.output / "prompts.json").write_text(json.dumps(prompts, indent=1))
+        for split in SPLITS:
+            part = [row for row in prompts if row["split"] == split]
+            (args.output / f"prompts-{split}.json").write_text(json.dumps(part, indent=1))
         (args.output / "eval.json").write_text(json.dumps(eval_rows, indent=1))
         (args.output / "transport.json").write_text(json.dumps(checks, indent=1))
         print(f"transport: {len(prompts)} prompts, checks ok", flush=True)
@@ -558,24 +741,67 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.mode == "generate":
         require(args.model and args.root and args.manifest and args.prompts, "generate needs model, root, manifest, prompts")
         prompts = json.loads(args.prompts.read_text())
-        replies = run_qwen(prompts, args.model, args.root, args.manifest, args.max_tokens, args.limit)
+        check_held_allowed(prompts, args.model, args.dev_scores)
+        journal = args.journal or args.output / "replies.jsonl"
+        replies = run_qwen(prompts, args.model, args.root, args.manifest, args.max_tokens, args.limit,
+                           journal, use_jit=not args.no_jit)
         (args.output / "replies.json").write_text(json.dumps(replies, indent=1))
         return 0
 
     if args.mode == "score":
         require(args.eval_path and args.replies, "score needs eval and replies")
         eval_rows = json.loads(args.eval_path.read_text())
-        replies = json.loads(args.replies.read_text())
+        replies = read_replies(args.replies)
         report = score_replies(eval_rows, replies, donor=args.donor or args.model or "unknown")
         (args.output / "scores.json").write_text(json.dumps(report, indent=1))
         print(json.dumps(report["d3"]), flush=True)
         return 0
 
+    if args.mode == "capture-jobs":
+        require(args.eval_path and args.scores, "capture-jobs needs eval and scores")
+        real, null, tasks = build_capture_jobs(
+            json.loads(args.eval_path.read_text()), json.loads(args.scores.read_text())
+        )
+        require(bool(real), "no solved free-arm item to capture")
+        (args.output / "jobs.json").write_text(json.dumps(real, indent=1))
+        (args.output / "null-jobs.json").write_text(json.dumps(null, indent=1))
+        (args.output / "tasks.json").write_text(json.dumps(tasks, indent=1))
+        print(f"capture jobs: {len(real)} solved items, {len(set(tasks.values()))} tasks", flush=True)
+        return 0
+
+    if args.mode == "shapes":
+        require(args.real_store and args.null_store and args.tasks and args.replies,
+                "shapes needs real-store, null-store, tasks and replies")
+        from jepa_play.donor_capture import CaptureStore
+        from jepa_play.thinking_paths import search_shapes
+
+        real, null, labels, dropped = pair_captures(
+            CaptureStore(args.real_store).read_all(), CaptureStore(args.null_store).read_all(),
+            json.loads(args.tasks.read_text()), read_replies(args.replies),
+        )
+        require(bool(real), "no paired captures")
+        result = search_shapes(real, labels, null_captures=null)
+        report = {
+            "pairs": len(real), "dropped": dropped, "tasks": result.n_tasks,
+            "shapes": [{"cells": s.cells, "recurrence": s.recurrence, "null_recurrence": s.null_recurrence}
+                       for s in result.shapes],
+            "best_recurrence": result.best_recurrence,
+            "shifted_best": result.control_best_recurrence,
+            "margin_required": result.margin_required,
+            "shape_found": result.shape_found,
+        }
+        (args.output / "shapes.json").write_text(json.dumps(report, indent=1))
+        print("shapes:", len(result.shapes), "found:", result.shape_found, "dropped:", len(dropped), flush=True)
+        return 0
+
     if args.mode == "toy":
         jobs = build_jobs(args.seed)
-        replies = run_toy(jobs, args.seed, max_tokens=args.max_tokens)
         eval_rows = [asdict(j) for j in jobs]
+        replies = run_toy([j for j in jobs if j.split == "dev"], args.seed, max_tokens=args.max_tokens)
         report = score_replies(eval_rows, replies, donor="toy-transformer")
+        if report["d3"]["dev_reached"]:
+            replies += run_toy([j for j in jobs if j.split == "held"], args.seed, max_tokens=args.max_tokens)
+            report = score_replies(eval_rows, replies, donor="toy-transformer")
         (args.output / "scores.json").write_text(json.dumps(report, indent=1))
         (args.output / "replies.json").write_text(json.dumps(replies, indent=1))
         print("toy run complete; d3:", json.dumps(report["d3"]), flush=True)

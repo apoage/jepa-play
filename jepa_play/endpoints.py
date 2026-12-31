@@ -5,20 +5,23 @@ returned, and where an action is emitted. A candidate is a (boundary, step) pair
 generation; ``step`` indexes captured tokens, so patching at ``step`` replaces the residual of the
 forward pass that emits token ``step``. The rule is frozen before any real donor is scored:
 
+- Unpatched baseline: A's prompt is run again with no patch and must reproduce A's capture.
+- Scored positions: after the patch step, the positions where B's token differs from A's. Only
+  there can following B be told from doing nothing. No such position: no knowledge endpoint.
 - Replace (patch): run A's prompt again, but at one candidate replace the residual with the one B
   holds at the same (boundary, step), B being a paired run with a different answer, then keep
   generating. Two numbers come out: whether the token at the patch step flips to B's token
-  (``became_b_first``), and ``adaptation`` - the share of tokens *after* the patch step that match
-  B's tokens at the same positions.
-- Knowledge endpoint: adaptation >= ``ADAPT_THRESHOLD`` while the same patch fed from a mismatched
-  position of B (the next step, wrapped) and from an unrelated run C both stay below it. Content
-  flows here; a random or displaced residual does not.
-- Action endpoint: the token at the patch step flips to B's token, and neither control does. This
-  is where the emitted move is decided.
+  (``became_b_first``), and ``adaptation`` - the share of scored positions that carry B's token
+  (a position the patched run never reaches counts against it).
+- Cut (zero): the same candidate patched with zeros. A path that survives a cut intact was not
+  load-bearing: an endpoint needs the cut to change what it scores.
+- Knowledge endpoint: adaptation >= ``ADAPT_THRESHOLD`` (so the patched run differs from
+  unpatched A), the same patch fed from a mismatched position of B (the next step, wrapped) and
+  from an unrelated run C both stay below it, and the cut changes A at a scored position.
+- Action endpoint: A and B hold different tokens at the patch step, the patched token is B's,
+  neither control's is, and the cut changes A's token there.
 - Input endpoint: the knowledge rule at (boundary 0, step 0), where the prompt-processed state
   lives; patching it with B's redirects the whole trajectory.
-- Cut (zero): the same candidate patched with zeros. If the trajectory survives intact, the path
-  was not load-bearing.
 
 Every intervention starts a fresh adapter from A's prompt; nothing is shared between runs.
 """
@@ -41,7 +44,26 @@ class InterventionOutcome:
     tokens: tuple[int, ...]
     flipped_first: bool  # the token at the patch step differs from A's original
     became_b_first: bool  # the token at the patch step equals B's token
-    adaptation: float  # share of tokens after the patch step matching B's
+    adaptation: float  # share of the scored positions carrying B's token
+
+
+def scored_positions(a_tokens, b_tokens, step: int) -> list[int]:
+    """Positions after ``step`` where B's token differs from A's (or A has none)."""
+    return [i for i in range(step + 1, len(b_tokens)) if i >= len(a_tokens) or a_tokens[i] != b_tokens[i]]
+
+
+def run_unpatched(adapter_factory, capture_a: CaptureExample, *, n_tokens: int, eos_id: int | None = None) -> tuple[int, ...]:
+    """A's greedy answer again, with nothing replaced."""
+    prompt = list(capture_a.prompt_ids)
+    adapter = adapter_factory(capture_a)
+    generated: list[int] = []
+    for _ in range(n_tokens):
+        logits, _ = adapter.step(prompt + generated)
+        token = int(np.argmax(logits))
+        generated.append(token)
+        if eos_id is not None and token == eos_id:
+            break
+    return tuple(generated)
 
 
 def run_patched(
@@ -74,11 +96,10 @@ def run_patched(
     b_tokens = list(capture_b.generated_ids)
     flipped = bool(generated[step : step + 1] and generated[step] != a_tokens[step])
     became_b = bool(generated[step : step + 1] and generated[step] == b_tokens[step])
-    after_a, after_b = generated[step + 1 :], b_tokens[step + 1 :]
-    comparable = min(len(after_a), len(after_b))
+    scored = scored_positions(a_tokens, b_tokens, step)
     adaptation = (
-        sum(1 for x, y in zip(after_a[:comparable], after_b[:comparable]) if x == y) / comparable
-        if comparable
+        sum(1 for i in scored if i < len(generated) and generated[i] == b_tokens[i]) / len(scored)
+        if scored
         else 0.0
     )
     return InterventionOutcome(
@@ -144,10 +165,26 @@ def intervene(
     }
 
 
-def _is_knowledge(main: InterventionOutcome, controls: list[InterventionOutcome]) -> bool:
-    if main.adaptation < ADAPT_THRESHOLD:
+def _differs(x, y, position: int) -> bool:
+    return (x[position] if position < len(x) else None) != (y[position] if position < len(y) else None)
+
+
+def _is_knowledge(main, controls, cut, baseline, scored: list[int]) -> bool:
+    if not scored or main.adaptation < ADAPT_THRESHOLD:
         return False
+    if not any(_differs(main.tokens, baseline, i) for i in scored):
+        return False  # a patch that changes nothing shows nothing
+    if not any(_differs(cut.tokens, baseline, i) for i in scored):
+        return False  # survives the cut intact: not load-bearing
     return all(control.adaptation < ADAPT_THRESHOLD for control in controls)
+
+
+def _is_action(main, controls, cut, baseline, b_tokens, step: int) -> bool:
+    if step >= len(baseline) or step >= len(b_tokens) or baseline[step] == b_tokens[step]:
+        return False
+    if not main.became_b_first or any(control.became_b_first for control in controls):
+        return False
+    return _differs(cut.tokens, baseline, step)
 
 
 def locate_endpoints(
@@ -168,6 +205,10 @@ def locate_endpoints(
     (boundary 0, step 0); it is reported separately because that is where the prompt enters.
     """
     knowledge, action = [], []
+    baseline = run_unpatched(adapter_factory, capture_a, n_tokens=n_tokens, eos_id=eos_id)
+    if baseline != tuple(capture_a.generated_ids)[: len(baseline)] or not baseline:
+        raise ValueError(f"unpatched rerun of {capture_a.example_id} does not reproduce its capture")
+    b_tokens = list(capture_b.generated_ids)
     input_entry = None
     for boundary in boundaries:
         for step in steps:
@@ -183,15 +224,12 @@ def locate_endpoints(
                 "unrelated": outcomes["unrelated"],
                 "cut": outcomes["cut"],
             }
-            if _is_knowledge(outcomes["main"], controls):
+            scored = scored_positions(list(capture_a.generated_ids), b_tokens, step)
+            if _is_knowledge(outcomes["main"], controls, outcomes["cut"], baseline, scored):
                 knowledge.append(entry)
                 if (boundary, step) == (0, 0):
                     input_entry = entry
-            if (
-                outcomes["main"].became_b_first
-                and not outcomes["mismatched"].became_b_first
-                and not outcomes["unrelated"].became_b_first
-            ):
+            if _is_action(outcomes["main"], controls, outcomes["cut"], baseline, b_tokens, step):
                 action.append(entry)
     return {
         "knowledge": knowledge,

@@ -137,6 +137,7 @@ def advance(
     step: int,
     length: int,
     patch: tuple[int, np.ndarray] | None = None,
+    drift: bool = True,
 ) -> tuple[np.ndarray, list[np.ndarray]]:
     """One donor step: (next state, boundaries [b0..b5]).
 
@@ -155,7 +156,7 @@ def advance(
     for i in range(2):
         h = put(i + 1, _apply_block(h, params["rotations"][i], params))
         boundaries.append(h.copy())
-    if step in DRIFT_STEPS:
+    if drift and step in DRIFT_STEPS:
         h = h + drift_vector(params, step)
     h = put(3, _apply_block(h, params["rotations"][2], params))
     boundaries.append(h.copy())
@@ -230,7 +231,8 @@ class SyntheticAdapter:
     the next token.
     """
 
-    def __init__(self, params: dict[str, np.ndarray], prompt_ids: list[int] | np.ndarray):
+    def __init__(self, params: dict[str, np.ndarray], prompt_ids: list[int] | np.ndarray, drift: bool = True):
+        self.drift = drift  # False: same outputs without the planted shape (the format-matched null)
         self.params = params
         self.prompt = list(prompt_ids)
         self.length = token_length(self.prompt[2])
@@ -249,7 +251,7 @@ class SyntheticAdapter:
         ids = list(ids)
         self._check_context(ids)
         self._steps += 1
-        self._state, boundaries = advance(self.params, self._state, self._steps, self.length)
+        self._state, boundaries = advance(self.params, self._state, self._steps, self.length, drift=self.drift)
         return readout_logits(self.params, self._state, self._steps, self.length), np.stack(boundaries)
 
     def step_patched(
@@ -267,6 +269,7 @@ class SyntheticAdapter:
             self._steps,
             self.length,
             (boundary, np.asarray(vector)),
+            drift=self.drift,
         )
         return readout_logits(self.params, self._state, self._steps, self.length), np.stack(boundaries)
 

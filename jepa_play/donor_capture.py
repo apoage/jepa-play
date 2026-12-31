@@ -18,13 +18,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 import hashlib
 import json
+import os
 from pathlib import Path
 from typing import Protocol, Sequence
 
 import numpy as np
 
 MANIFEST_NAME = "manifest.json"
-STORE_VERSION = 1
+STORE_VERSION = 2  # 2: per-example lengths, arrays right-padded to the chunk maximum
 
 
 class DonorAdapter(Protocol):
@@ -85,7 +86,11 @@ def greedy_capture(
             )
         token = int(np.argmax(logits))
         generated.append(token)
-        residuals.append(boundaries.astype(np.float16))
+        with np.errstate(over="ignore"):
+            half = boundaries.astype(np.float16)
+        if not np.isfinite(half).all():
+            raise ValueError(f"residual of {job.example_id} is not finite in float16")
+        residuals.append(half)
         ids.append(token)
         if eos_id is not None and token == eos_id:
             break
@@ -110,7 +115,9 @@ class CaptureStore:
             self.manifest = {"version": STORE_VERSION, "chunks": []}
 
     def _write_manifest(self) -> None:
-        self.manifest_path.write_text(json.dumps(self.manifest, indent=1) + "\n")
+        partial = self.manifest_path.with_name(MANIFEST_NAME + ".part")
+        partial.write_text(json.dumps(self.manifest, indent=1) + "\n")
+        os.replace(partial, self.manifest_path)
 
     def chunk_path(self, chunk_index: int) -> Path:
         return self.root / f"chunk-{chunk_index:04d}.npz"
@@ -127,20 +134,35 @@ class CaptureStore:
         never reach the generation side.
         """
         path = self.chunk_path(chunk_index)
-        if path.exists():
+        # an unrecorded file is the leftover of a stopped run and may be replaced
+        if any(chunk["chunk"] == chunk_index for chunk in self.manifest["chunks"]):
             raise FileExistsError(f"chunk {chunk_index} already exists at {path}")
         if not examples:
             raise ValueError("refusing to write an empty chunk")
         if task_ids is not None and len(task_ids) != len(examples):
             raise ValueError("task_ids must align with examples")
-        np.savez(
-            path,
-            example_ids=np.array([e.example_id for e in examples]),
-            task_ids=np.array(list(task_ids) if task_ids is not None else [""] * len(examples)),
-            prompt_ids=np.array([e.prompt_ids for e in examples], dtype=np.int32),
-            generated_ids=np.array([e.generated_ids for e in examples], dtype=np.int32),
-            residuals=np.stack([e.residuals for e in examples]).astype(np.float16),
-        )
+        prompt_lengths = np.array([len(e.prompt_ids) for e in examples], np.int32)
+        n_tokens = np.array([len(e.generated_ids) for e in examples], np.int32)
+        prompts = np.zeros((len(examples), int(prompt_lengths.max())), np.int32)
+        generated = np.zeros((len(examples), int(n_tokens.max())), np.int32)
+        residuals = np.zeros(generated.shape + examples[0].residuals.shape[1:], np.float16)
+        for i, e in enumerate(examples):
+            prompts[i, : prompt_lengths[i]] = e.prompt_ids
+            generated[i, : n_tokens[i]] = e.generated_ids
+            residuals[i, : n_tokens[i]] = e.residuals
+        partial = path.with_name(path.name + ".part")
+        with partial.open("wb") as stream:
+            np.savez(
+                stream,
+                example_ids=np.array([e.example_id for e in examples]),
+                task_ids=np.array(list(task_ids) if task_ids is not None else [""] * len(examples)),
+                prompt_ids=prompts,
+                prompt_lengths=prompt_lengths,
+                generated_ids=generated,
+                n_tokens=n_tokens,
+                residuals=residuals,
+            )
+        os.replace(partial, path)
         self.manifest["chunks"].append(
             {
                 "chunk": chunk_index,
@@ -162,12 +184,14 @@ class CaptureStore:
             prompts = data["prompt_ids"]
             generated = data["generated_ids"]
             residuals = data["residuals"]
+            prompt_lengths = data["prompt_lengths"]
+            n_tokens = data["n_tokens"]
             for i, eid in enumerate(data["example_ids"]):
-                n = int(len(generated[i]))
+                n = int(n_tokens[i])
                 out.append(
                     CaptureExample(
                         example_id=str(eid),
-                        prompt_ids=tuple(int(x) for x in prompts[i]),
+                        prompt_ids=tuple(int(x) for x in prompts[i][: int(prompt_lengths[i])]),
                         generated_ids=tuple(int(x) for x in generated[i][:n]),
                         residuals=residuals[i][:n],
                     )
