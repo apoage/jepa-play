@@ -13,13 +13,19 @@ Rules of the run, fixed before any fit:
   --precision fp32 is the reference.
 - A checkpoint every --ckpt-minutes holds parameters, optimizer state and the step number. A restarted run
   resumes from the newest one and continues exactly, because step i always draws the same random numbers.
+  A checkpoint is written whole or not at all (temporary name, then rename); an unreadable newest file is
+  skipped with a warning; only the newest --keep-ckpts stay; SIGTERM or SIGINT saves and leaves after the
+  current compiled chunk.
 - The goal rule is recorded, not chosen here: M5 owns the scoring.
 """
 import argparse
 import hashlib
 import json
+import os
+import signal
 import sys
 import time
+import zipfile
 from dataclasses import asdict, replace
 from pathlib import Path
 
@@ -114,44 +120,84 @@ def build_config(args, data):
     )
 
 
-def save_checkpoint(directory, step, params, opt, config, seed, extra):
-    """ckpt_<step>.npz with every leaf, next to ckpt_<step>.json with the run's facts."""
+def step_of(path):
+    """The step in a checkpoint's name."""
+    return int(Path(path).stem.split("_")[1])
+
+
+def save_checkpoint(directory, step, params, opt, config, seed, extra, keep=2):
+    """ckpt_<step>.npz with every leaf, next to ckpt_<step>.json with the run's facts.
+
+    Written whole or not at all: each file is written under a temporary name and renamed into place, so a stop in
+    the middle of a write leaves the previous checkpoint as the newest. Only the newest `keep` stay (0 keeps all):
+    a 64M checkpoint is 0.77 GB and the RO02 pool has about 46 GB above its floor (house rule 3.3).
+    """
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     p_leaves, _ = jax.tree_util.tree_flatten(params)
     o_leaves, _ = jax.tree_util.tree_flatten(opt)
     arrays = {f"p{i}": np.asarray(x, np.float32) for i, x in enumerate(p_leaves)}
     arrays.update({f"o{i}": np.asarray(x, np.float32) for i, x in enumerate(o_leaves)})
-    np.savez(directory / f"ckpt_{step:08d}.npz", **arrays)
+    final = directory / f"ckpt_{step:08d}.npz"
     meta = {"step": int(step), "seed": int(seed), "config": asdict(config), **extra,
             "shapes": {"params": [list(x.shape) for x in p_leaves], "opt": [list(x.shape) for x in o_leaves]}}
-    (directory / f"ckpt_{step:08d}.json").write_text(json.dumps(meta, indent=1, sort_keys=True))
-    return directory / f"ckpt_{step:08d}.npz"
+    temporary = final.with_name(final.name + ".tmp")
+    with open(temporary, "wb") as file:  # a file object: numpy appends no extension of its own
+        np.savez(file, **arrays)
+    os.replace(temporary, final)
+    meta_final = final.with_suffix(".json")
+    meta_final.with_name(meta_final.name + ".tmp").write_text(json.dumps(meta, indent=1, sort_keys=True))
+    os.replace(meta_final.with_name(meta_final.name + ".tmp"), meta_final)
+    if keep:
+        for old in sorted(directory.glob("ckpt_*.npz"), key=step_of)[:-keep]:
+            old.unlink()
+            old.with_suffix(".json").unlink(missing_ok=True)
+    return final
+
+
+def newest_checkpoints(directory):
+    """The whole checkpoints of the directory, newest first, by the step in the name."""
+    return [Path(directory) / f"ckpt_{step:08d}.npz"
+            for step in sorted((step_of(p) for p in Path(directory).glob("ckpt_*.npz")), reverse=True)]
 
 
 def newest_checkpoint(directory):
     """The newest checkpoint of the directory, by the step in its name, or None."""
-    steps = sorted(int(path.stem.split("_")[1]) for path in Path(directory).glob("ckpt_*.npz"))
-    return Path(directory) / f"ckpt_{steps[-1]:08d}.npz" if steps else None
+    found = newest_checkpoints(directory)
+    return found[0] if found else None
+
+
+class CheckpointMismatch(Exception):
+    """A checkpoint of another config or seed: not skipped, never trained on."""
 
 
 def load_checkpoint(directory, config, seed):
-    """(params, opt, step, meta) of the newest checkpoint. Shapes must be those of the config."""
-    path = newest_checkpoint(directory)
-    meta = json.loads(path.with_suffix(".json").read_text())
-    if meta["config"] != asdict(config) or meta["seed"] != seed:
-        raise ValueError(f"{path} was written by another config or seed")
-    fresh_params, fresh_opt = core_scale.start(config, jax.random.key(seed))
-    p_fresh, p_tree = jax.tree_util.tree_flatten(fresh_params)
-    o_fresh, o_tree = jax.tree_util.tree_flatten(fresh_opt)
-    with np.load(path) as file:
-        p_leaves = [jnp.asarray(file[f"p{i}"]) for i in range(len(p_fresh))]
-        o_leaves = [jnp.asarray(file[f"o{i}"]) for i in range(len(o_fresh))]
-    for got, want, what in ((p_leaves, p_fresh, "params"), (o_leaves, o_fresh, "opt")):
-        for x, y in zip(got, want):
-            if x.shape != y.shape:
-                raise ValueError(f"{path}: a {what} leaf has shape {x.shape}, the config wants {y.shape}")
-    return jax.tree_util.tree_unflatten(p_tree, p_leaves), jax.tree_util.tree_unflatten(o_tree, o_leaves), meta["step"], meta
+    """(params, opt, step, meta) of the newest readable checkpoint. Shapes must be those of the config.
+
+    A file that cannot be read whole (a stop landed in a write before the rename existed, or a bad copy) is
+    skipped with a warning and the next older one is taken. A checkpoint of another config or seed is an error.
+    """
+    for path in newest_checkpoints(directory):
+        try:
+            meta = json.loads(path.with_suffix(".json").read_text())
+            if meta["config"] != asdict(config) or meta["seed"] != seed:
+                raise CheckpointMismatch(f"{path} was written by another config or seed")
+            fresh_params, fresh_opt = core_scale.start(config, jax.random.key(seed))
+            p_fresh, p_tree = jax.tree_util.tree_flatten(fresh_params)
+            o_fresh, o_tree = jax.tree_util.tree_flatten(fresh_opt)
+            with np.load(path) as file:
+                p_leaves = [jnp.asarray(file[f"p{i}"]) for i in range(len(p_fresh))]
+                o_leaves = [jnp.asarray(file[f"o{i}"]) for i in range(len(o_fresh))]
+            for got, want, what in ((p_leaves, p_fresh, "params"), (o_leaves, o_fresh, "opt")):
+                for x, y in zip(got, want):
+                    if x.shape != y.shape:
+                        raise CheckpointMismatch(f"{path}: a {what} leaf has shape {x.shape}, the config wants {y.shape}")
+            return (jax.tree_util.tree_unflatten(p_tree, p_leaves), jax.tree_util.tree_unflatten(o_tree, o_leaves),
+                    meta["step"], meta)
+        except (OSError, ValueError, EOFError, KeyError, zipfile.BadZipFile) as error:
+            print(f"warning: {path} cannot be read whole ({type(error).__name__}: {error}); trying the next older one",
+                  flush=True)
+    raise FileNotFoundError(f"no readable checkpoint in {directory}")
 
 
 def train(args):
@@ -179,6 +225,13 @@ def train(args):
         resumed_from = int(step)
         print(f"resumed from {newest_checkpoint(args.ckpt_dir)} at step {step}", flush=True)
     started, last_saved, last_ckpt = time.perf_counter(), -1, 0.0
+    stop = {"why": None}
+
+    def ask_stop(signum, frame):  # the runner's TERM, or the 07:20 stop of the slice: save after this chunk
+        stop["why"] = signal.Signals(signum).name
+
+    for name in ("SIGTERM", "SIGINT"):
+        signal.signal(getattr(signal, name), ask_stop)
 
     while step < config.steps:
         n = min(args.chunk, config.steps - step)
@@ -200,17 +253,20 @@ def train(args):
         print(f"step {step} loss {mean_loss:.4f} ({seconds:.1f}s{speed})", flush=True)
         if args.ckpt_dir and (time.perf_counter() - last_ckpt >= args.ckpt_minutes * 60 or step == config.steps):
             path = save_checkpoint(args.ckpt_dir, step, params, opt, config, args.seed,
-                                   {"loss": mean_loss, "wall_seconds": time.perf_counter() - started})
+                                   {"loss": mean_loss, "wall_seconds": time.perf_counter() - started}, getattr(args, "keep_ckpts", 2))
             checkpoints.append(path.name)
             last_saved, last_ckpt = step, time.perf_counter()
             write_summary(args, config, data, step, steady_seconds, steady_steps, started, checkpoints, scale, resumed_from)
+        if stop["why"]:
+            print(f"stopping at step {step} on {stop['why']}: saving before leaving", flush=True)
+            break
         if args.hours and time.perf_counter() - started >= args.hours * 3600:
             print(f"stopping at step {step}: {args.hours} hours are over", flush=True)
             break
-    if args.ckpt_dir and step != last_saved:  # a run stopped by --hours still leaves its state behind
-        save_checkpoint(args.ckpt_dir, step, params, opt, config, args.seed,
-                        {"loss": None, "wall_seconds": time.perf_counter() - started})
-        checkpoints.append(f"ckpt_{step:08d}.npz")
+    if args.ckpt_dir and step != last_saved:  # a run stopped by --hours or by a signal still leaves its state behind
+        path = save_checkpoint(args.ckpt_dir, step, params, opt, config, args.seed,
+                               {"loss": None, "wall_seconds": time.perf_counter() - started}, getattr(args, "keep_ckpts", 2))
+        checkpoints.append(path.name)
         write_summary(args, config, data, step, steady_seconds, steady_steps, started, checkpoints, scale, resumed_from)
     return summary_of(args, config, data, step, steady_seconds, steady_steps, started, checkpoints, scale, resumed_from)
 
@@ -252,6 +308,7 @@ if __name__ == "__main__":
     parser.add_argument("--hours", type=float)
     parser.add_argument("--ckpt-dir")
     parser.add_argument("--ckpt-minutes", type=float, default=15.0)
+    parser.add_argument("--keep-ckpts", type=int, default=2, help="checkpoints to keep, newest by step; 0 keeps all")
     parser.add_argument("--chunk", type=int, default=200, help="training steps per compiled call")
     parser.add_argument("--slots", type=int, default=core_scale.SLOTS)
     parser.add_argument("--width", type=int, default=384)

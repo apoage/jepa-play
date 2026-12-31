@@ -114,6 +114,31 @@ def test_a_kill_and_resume_gives_the_same_next_step(tmp_path):
         np.testing.assert_allclose(np.asarray(x), np.asarray(y), atol=1e-6)
 
 
+def test_a_checkpoint_is_written_whole_and_only_the_newest_stay(tmp_path):
+    config = replace(SMALL, dropout=0.0)
+    params, opt = core_scale.start(config, KEY)
+    for step in (5, 9, 12):
+        path = trainer.save_checkpoint(tmp_path, step, params, opt, config, 0, {"loss": None}, keep=2)
+        assert path.name == f"ckpt_{step:08d}.npz" and not list(tmp_path.glob("*.tmp"))
+    assert [p.name for p in sorted(tmp_path.iterdir())] == ["ckpt_00000009.json", "ckpt_00000009.npz",
+                                                            "ckpt_00000012.json", "ckpt_00000012.npz"]
+    trainer.save_checkpoint(tmp_path, 20, params, opt, config, 0, {"loss": None}, keep=0)
+    assert trainer.step_of(trainer.newest_checkpoint(tmp_path)) == 20 and len(trainer.newest_checkpoints(tmp_path)) == 3
+
+
+def test_an_unreadable_newest_checkpoint_is_skipped_on_resume(tmp_path):
+    config = replace(SMALL, dropout=0.0)
+    params, opt = core_scale.start(config, KEY)
+    trainer.save_checkpoint(tmp_path, 5, params, opt, config, 0, {"loss": None}, keep=0)
+    trainer.save_checkpoint(tmp_path, 9, params, opt, config, 0, {"loss": None}, keep=0)
+    newest = trainer.newest_checkpoint(tmp_path)
+    newest.write_bytes(newest.read_bytes()[: len(newest.read_bytes()) // 3])  # a stop inside a write
+    _, _, step, _ = trainer.load_checkpoint(tmp_path, config, 0)
+    assert step == 5  # the whole one, with a warning on stdout
+    with pytest.raises(trainer.CheckpointMismatch):
+        trainer.load_checkpoint(tmp_path, config, 1)  # another seed is never skipped, it is refused
+
+
 def test_the_export_round_trips(tmp_path):
     params, _ = core_scale.start(replace(SMALL, dropout=0.0), KEY)
     entries = quantize.quantize_leaves(params)
