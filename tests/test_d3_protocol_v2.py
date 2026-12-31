@@ -75,6 +75,10 @@ def test_v2_rows_carry_the_prefix_and_v1_prompts(v1, v2):
     for before, after in pairs(v1, v2):
         assert after.prefix == screen.answer_prefix(after.prompt, after.domain)
         assert not any(str(x) in after.prefix for x in after.expected)  # nothing of the answer
+        if after.domain == "chains":
+            # v2.2: no trailing space; the donor writes the space before the next name itself (M3D2R B2)
+            assert after.prefix == screen.chain_start(after.prompt)
+            assert not after.prefix.endswith(" ")
         if after.domain == "sums":
             assert after.prompt == before.prompt and after.expected == before.expected
             assert re.search(r"^[a-p] = $", after.prefix) and not any(ch.isdigit() for ch in after.prefix)
@@ -171,6 +175,8 @@ def test_v2_sum_rule_reads_lines_and_bare_lists(v2):
     )
     right = {
         "bare list continuing the prefix": " ".join(map(str, totals)),
+        "bare list on the next line": "\n" + " ".join(map(str, totals)),
+        "one total per line": "\n".join(map(str, totals)),
         "bare list, last total said again": " ".join(map(str, totals + totals[-1:])),
         "line by line": running,
         "operands before each total": "\n".join(shown),
@@ -178,7 +184,11 @@ def test_v2_sum_rule_reads_lines_and_bare_lists(v2):
         "line by line with the summary": running + f"\n\nThe value of the word is {totals[-1]}.",
         "bare list, then the letter values": " ".join(map(str, totals)) + "\n\nThe letter values: "
         + " ".join(f"{letter}={value}" for letter, value in letter_values(job.prompt)),
+        "the 8B's shape without an equals sign, ignoring the prefix": "\n".join(
+            f"After **{letter}**: {subtotal}  " for letter, subtotal in zip(word, totals))
+            + f"\n\nSo, the running totals are: **{' '.join(map(str, totals))}**",
     }
+    table = " ".join(value for _, value in letter_values(job.prompt))
     wrong = {
         "one total off": " ".join(str(t + 1) for t in totals),
         "last total missing": " ".join(map(str, totals[:-1])),
@@ -188,6 +198,23 @@ def test_v2_sum_rule_reads_lines_and_bare_lists(v2):
         "counting up on = lines": "\n".join(f"step {i} = {i}" for i in range(2, 2 + len(totals))),
         "first total on every line": "\n".join(f"{letter} = {totals[0]}" for letter in word),
         "nothing": "I cannot tell",
+        # the branch without "=": bare numbers that are not the totals
+        "the word's letters' values, bare": " ".join(str(values[letter]) for letter in word),
+        "table values forward, bare": table,
+        "table values reversed, bare": " ".join(table.split()[::-1]),
+        "first value, then the table, bare": f"{values[word[0]]} {table}",
+        "counting up, bare": " ".join(str(i) for i in range(2, 6)),
+        "first total repeated, bare": " ".join(str(totals[0]) for _ in totals),
+        "letter and value lines with a colon": "\n".join(f"{letter}: {value}" for letter, value in letter_values(job.prompt)),
+        # said before the run: these shapes still fail (M3D2R)
+        "first value, then After lines": f"{totals[0]}\nAfter {word[0]}: {totals[0]}\nAfter {word[1]}: {totals[1] if len(totals) > 1 else ''}",
+        "letter lookup, then the sum lines": "\n".join(f"{letter} = {values[letter]}" for letter in word) + "\n" + running,
+        "totals with the operands in brackets": "\n".join(
+            [f"{word[0]} = {totals[0]}"]
+            + [f"{' + '.join(word[:i + 1])} = {subtotal} ({' + '.join(map(str, totals[:i]))})"
+               for i, subtotal in enumerate(totals) if i]),
+        "totals after equals signs": " = ".join(map(str, totals)),
+        "operands on the first line": f"{totals[0]} + {word[1] if len(word) > 1 else ''} = {totals[1] if len(totals) > 1 else ''}",
     }
     for name, reply in right.items():
         assert screen.grade_reply_v2(reply, job), name
