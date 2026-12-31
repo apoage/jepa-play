@@ -5,15 +5,18 @@ One task means one node, one line and one job (research, build, test or review).
 Record the ID, job, kind and question before work. The reviewer is never the
 builder. A goalpost moves only when its node closes. Agents may suggest new
 branches. Only the owner adds them. Every “works” entry states what the harness
-supplied. Stop and tell the owner when blocked, or when nothing has landed in
-12 hours or 10 jobs, whichever comes first.
+supplied. Tell the owner when a task is blocked and continue with the other
+ready nodes. If nothing lands in 12 hours or 10 jobs, tell the owner and keep
+going (owner, 31 December 2026).
 
 ## Research direction
 
 **The model owns the computational trajectory.** Read [the knot](ideas/09-the-knot.md),
-[research path and governance](ideas/10-research-path.md) and
-[weight-space programming](ideas/11-weight-space-programming.md) before choosing
-a round. These supersede the historical ladder where priorities differ.
+[research path and governance](ideas/10-research-path.md),
+[weight-space programming](ideas/11-weight-space-programming.md),
+[a knot of thinking paths](ideas/12-a-knot-of-thinking-paths.md) and
+[trading space for time](ideas/13-trading-space-for-time.md) before choosing a
+round. These supersede the historical ladder where priorities differ.
 Start with reliable action selection, then recurrent control, then memory and
 expression in one frozen core. Record every choice made by the harness. Read
 relevant research notes before proposing mechanisms. Keep authorship, feedback,
@@ -54,14 +57,12 @@ force until the owner changes it. Do not ask again for what is listed here.
   other projects or restricted third-party material. Checkpoints and datasets stay
   out of Git. Hugging Face releases need separate owner approval.
 
-Call unfinished work "unpublished". Use "private" only for the exclusions above.
-
-**Agents cannot create lasting holds.** Record any new restriction with its author,
-date and reason, and show it to the owner the same day. Without owner confirmation
-it expires after 24 hours. Never copy an unconfirmed hold into a handoff as a rule.
-This does not lift owner decisions, resource leases, safety gates or a refusal by
-an approval check. If a check refuses something permitted here, do not work around
-it. Tell the owner the same day and quote the refusal.
+Agents do not create standing holds. Report a blocker with its author, date and
+reason. Only the owner closes or forbids a job, and closed jobs are listed in one
+place. A blocked task, a pending review or a publication restriction never
+suspends unrelated ready work (owner, 29 December 2026). If an approval check
+refuses something permitted here, do not work around it. Quote the refusal to the
+owner and continue with the other steps.
 
 ## Landing and data integrity
 
@@ -79,56 +80,53 @@ was removed, how much, why and by whom. Preserve negative results and gates.
 - Get paper metadata through `research/search/parse_arxiv.py ids <ids>` and `build_index.py`. Label papers `metadata only - not read` until there is a reading note in `notes/`.
 - Keep weights, datasets, caches, checkpoints and third-party downloads out of Git. Respect licenses.
 
-## Scheduling and verification
+## Resources
 
-Follow the [governance checklist](ideas/10-research-path.md#research-governance).
-Run independent lanes in isolated worktrees with disjoint files and output paths.
-Log dependencies, machine, resource allocation, baseline and status. Check live
-lanes, quota, load and memory first. Queue ready workers as described below. Bound Git,
-compilation and numerical threads. Never overlap expensive full CPU suites.
-Only train concurrently on distinct physical GPUs under exclusive leases.
-Respect serialization by existing managers. Use RO02 for eligible independent
-work under its wrapper. Apply the same review and publication safeguards to
-remote results. Recheck results independently under the landing rules above.
-Audit after five research rounds and refresh
-the accounting and HTML roadmap every ten. Preserve historical entry points.
+**Terminus (this workstation) is usable while it stays stable** (owner, 31
+December 2026). Do not dispatch more work when the 1-minute load is over 130 or
+RAM in use is over 95 percent. `orch/terminus-ready light` checks exactly these
+two numbers. The dispatcher bounds its workers by itself. Run one full CPU suite
+at a time. Check `git status --short --branch` first and preserve existing work,
+including untracked experiments.
 
-## Local development on terminus
+Manage storage: clean up scratch, keep only the checkpoints you need, and tell
+the owner when free space runs low, locally or on the remote work disk.
 
-Terminus has an AMD EPYC 7643P (48 cores, 96 threads, 256 MiB L3),
-HUANANZHI H12D-8D board, 512 GB class RAM, 128 GiB swap, 4 TB combined
-NVMe and 15 TB nominal HDD capacity. Check the target filesystem's free
-space before staging. The GPU is a single 24 GB RTX 3090.
+**RO02 is available within its house-rule windows** (owner, 31 December 2026):
+Prague time, weekday evenings from 18:00 and all weekend. Experiments are
+stopped at 07:20 every weekday; the wrapper targets 07:10. Inside a window all
+cores and GPUs are usable. Use `~/bin/orch-ro02` and the remote `exp` user. Read
+the remote `~/HOUSE-RULES.md` before running jobs; it is authoritative for
+scheduling, services and storage. Never interrupt VirtualBox, bitcoin-core or
+access their data. Leave production services alone. Verify devices with remote
+`nvidia-smi -L` before selecting a GPU and do not assume fixed indices or pooled
+VRAM. Set `CUDA_DEVICE_ORDER=PCI_BUS_ID` and select `CUDA_VISIBLE_DEVICES`
+explicitly. Prefer BF16 for mixed precision. Use `/media/docker/work/jepa-play/<run>/`
+for jobs, start the project README there with owner, purpose and deletion
+conditions, and save results and checkpoints before the cutoff.
 
-Submit independent prepared workers directly to `orch/dispatch.sh` with
-`WAIT=1` after checking quota, ownership, dependencies and duplicate jobs.
-Let the dispatcher manage capacity. Keep its waiting process in the background
-and record the session until it starts or exits. A pending launch may have no
-job log yet. Check the session before retrying. Exit 75 can indicate a timeout
-or refusal, so inspect its reason before resubmitting. Use `HEAVY=1` for
-CPU-heavy lanes. Queue leased jobs with the resource manager directly.
+```bash
+orch-ro02 jepa-play "$staging_dir" -o "$local_results" -- "$remote_command"
+```
 
-Use measured headroom instead of a fixed load-average cutoff. These local
-starting defaults apply to directly executed work outside managed queues. The private orchestration helper
-`orch/terminus-ready light` or `heavy` implements them when available.
-Add `--wait` to recheck. Revisit these defaults if responsiveness changes.
+Stage only the code and inputs a job needs, never the whole checkout. Keep
+credentials, private files and local environments out of staging. Only `./out/`
+comes back, and the wrapper removes remote scratch on exit, so keep
+irreplaceable checkpoints in the project directory. See the
+[verified native GPU libraries](notes/ro02-native.md).
 
-| Additional workload | Minimum idle CPU over 2 s | Minimum available RAM | Maximum CPU some PSI (10 s) |
-|---|---:|---:|---:|
-| Small local command | 10% | 32 GiB | below 35% |
-| Heavy local computation | 25% | 64 GiB | below 20% |
+The local GPU is shared: run training under the lease and disable JAX
+preallocation.
 
-For both require 10-second full I/O pressure below 5% and some memory
-pressure below 1%. Monitor interactive responsiveness and pause new work
-during sustained stalls. Keep Git and compilation bounded. Check actual
-leases separately, including heavy and CPU worker slots where applicable.
-Local CPU contention alone need not block an independent RO02 job when
-staging is lightweight. Keep one full local CPU suite at a time.
+```bash
+XLA_PYTHON_CLIENT_PREALLOCATE=false orch-res run gpu -- .venv/bin/python -c 'import jax; print(jax.devices())'
+```
 
-The checkout is normally `~/jepa-play`. Run from the checkout root. Check
-`git status --short --branch` first and preserve existing work, including untracked experiments.
+Keep the working CUDA 12 environment separate from `.venv-cuda13`; see
+[CUDA smoke tests](notes/cuda13-smoke.md) before upgrading JAX. For teacher
+inference see [teacher GPU settings](notes/teacher-gpu.md).
 
-Run the CPU suite with the existing environment.
+Run from the checkout root with the existing environment:
 
 ```bash
 JAX_PLATFORMS=cpu .venv/bin/python -m pytest -q
@@ -142,72 +140,50 @@ UV_PROJECT_ENVIRONMENT=.venv-dev uv sync --locked
 JAX_PLATFORMS=cpu .venv-dev/bin/python -m pytest -q
 ```
 
-The shared RTX 3090 has 24 GiB. Run local training under the GPU lease and
-disable JAX preallocation. This example checks device discovery under the lease.
+## Orchestration
 
-```bash
-XLA_PYTHON_CLIENT_PREALLOCATE=false orch-res run gpu -- .venv/bin/python -c 'import jax; print(jax.devices())'
-```
+Keep the lead on main in the interactive session. Run bounded tasks as one-shot
+workers through `orch/dispatch.sh <claude|agy|glm|gpt>`; the glm and gpt lanes
+are hermes workers. Watch status with `swarmtop`, `orch/wait.sh` and the tick
+digest. Proposals and questions for hermes main go to `~/hermes/mailbox.md`:
+append one entry and never edit old ones. Workers stay in their worktree and
+leave commits and pushes to the lead. Never print secrets.
 
-Keep the working CUDA 12 environment separate from `.venv-cuda13`. Check
-[CUDA smoke tests](notes/cuda13-smoke.md) before upgrading JAX. For teacher
-inference see [teacher GPU settings](notes/teacher-gpu.md) and `.venv-teacher-gpu`.
+Gemini through agy for ML, GPT for second-family review, Claude for
+documentation and non-ML work only (owner, 25 December 2026). GLM reviews are
+welcome when its plan has quota (owner, 30 December 2026).
 
-## Remote training on RO02
+When present, read the local [worker profile](orch/PROFILE.md),
+[orchestration](orch/ORCH.md) and [dispatch](orch/DISPATCH.md) files for
+dispatched work.
 
-See the [verified native GPU library versions and smoke check](notes/ro02-native.md).
+## Capability delivery and governance
 
-Use `~/bin/orch-ro02` (source `~/orch-kit/ro02.sh` on terminus). The wrapper's
-`HOST` identifies the SSH destination. Read the remote `~/HOUSE-RULES.md`
-before running jobs. It is authoritative for scheduling, services and storage.
+Track one flagship checkpoint and separate versioned challengers, keep a runnable
+flagship and a versioned experimental challenger, and preserve historical
+checkpoints and benchmark gates. Pair each cycle with a capability to deliver.
+Maintain the recurrent controller and an independent JEPA track (context and target
+encoders, action-conditioned latent prediction, collapse checks); Gate B does not
+block predictive experiments. Start with the 16K reference and measure justified
+64K, 256K and 1M comparisons, counting active and stored parameters. Keep teacher,
+external memory and evaluator contributions explicit. Lead README and release cards
+with working examples, tested capabilities, the failure history and the
+deployment-relevant limits.
 
-- Prague time, weekday evenings from 18:00 and all weekend. Experiments are stopped at 07:20 every weekday. The wrapper targets 07:10. Save results and checkpoints ahead of the cutoff.
-- Use the `ro02` lease and remote `exp` for all experiments. The wrapper handles both. The machine has 64 cores and 503 GiB RAM. Experiments share a cap of 32 cores and 256 GiB.
-- Never interrupt VirtualBox, bitcoin-core or access their data. Leave production services alone.
-- Verify devices with remote `nvidia-smi -L` before selecting a GPU. On 2026-12-24 one CMP 170HX (64 GiB) and two RTX 3090s (24 GiB each) were visible. The server notes list a third 3090. Do not assume fixed indices or pooled VRAM.
-- Set `CUDA_DEVICE_ORDER=PCI_BUS_ID` and explicitly select `CUDA_VISIBLE_DEVICES` in the remote command. Prefer BF16 for mixed precision. Verify remote Python, JAX and device compatibility before training.
-- Check `df -h /media/docker` and leave at least 15% free. Use `/media/docker/work/jepa-play/<run>/` for jobs. The project README starts with owner, purpose and deletion conditions. Reuse existing models, keep latest and best checkpoints only, and clean up scratch. No snapshots.
+Before a branch starts, name the behavior it should add to the flagship, which
+decisions would move into the weights, and where transfer is tested outside its
+development environment. Count a gain only when demonstrated. Three consecutive
+diagnostic rounds are the limit unless the ledger names the architectural decision
+that needs more evidence.
 
-Wrapper syntax, with paths and command supplied for the specific job.
-
-```bash
-orch-ro02 jepa-play "$staging_dir" -o "$local_results" -- "$remote_command"
-```
-
-**Stage only required code and inputs.** The wrapper copies the source directory
-including most hidden files. Never pass the whole checkout. Keep credentials,
-private files and local environments out of staging. Only `./out/` comes back.
-The wrapper removes remote scratch on exit, even if retrieval fails. Plan
-separate durable storage under the project directory for irreplaceable checkpoints.
-
-## Local orchestration
-
-When present, read `orch/PROFILE.md` for project restrictions and
-`orch/ORCH.md` and `orch/DISPATCH.md` for dispatched work. These are local,
-gitignored files. Dispatched workers stay in their worktree and designated
-hand-back, leave commits and pushes to the lead, and avoid unrequested installs.
-Never print secrets or include them in logs or reports.
-
-## Capability delivery
-
-Keep a runnable flagship and a versioned experimental challenger. Preserve historical checkpoints and benchmark gates. Pair each cycle with a capability to deliver. Maintain the recurrent controller and an independent JEPA track with context and target encoders, action-conditioned latent prediction and collapse checks. Gate B does not block predictive experiments. Start with the 16K reference and measure justified 64K, 256K and 1M comparisons, including active and stored parameter counts. Keep teacher, external memory and evaluator contributions explicit. Lead README and release cards with working examples and tested capabilities. Record failure history in the research journal and retain deployment-relevant limits on each card.
-
-## Capability-first governance
-
-Track one flagship checkpoint and separate versioned challengers. Before a
-branch starts, name the reusable behavior it should add to the flagship,
-which decisions would move into the weights, and where to test transfer
-outside its development environment. Count a gain only when demonstrated.
-Three consecutive diagnostic rounds are the limit unless the ledger names
-the architectural decision that requires more evidence.
-
-Every 24 hours report the delta since yesterday, learned changes, decisions
-transferred from the harness, generalization, a runnable example, and work
-to abandon or redirect. Distinguish pending results from verified gains.
-Use [capability reports](notes/capabilities/README.md) for the comparison
-protocol. Keep predictive JEPA, autonomous control, teacher extraction,
-scaling and flagship integration independent. At each five-round audit
-and before promotion, replay the same frozen checkpoint across supported
-capabilities. Record regressions, missing tests, parameters, inference cost,
-and external dependencies. Treat transfer to a different task as a separate
-gate from held-out seeds. Preserve the previous flagship for comparison.
+Every 24 hours report the delta since yesterday, learned changes, decisions moved
+into the weights, generalization, a runnable example and work to abandon or
+redirect; separate pending results from verified gains. Use
+[capability reports](notes/capabilities/README.md). Keep predictive JEPA,
+autonomous control, teacher extraction, scaling and flagship integration
+independent. Audit after five research rounds, refresh the accounting and HTML
+roadmap every ten, and replay the same frozen checkpoint across supported
+capabilities at each audit and before promotion, recording regressions, missing
+tests, parameters, inference cost and external dependencies. Transfer to a
+different task is a separate gate from held-out seeds. Preserve the previous
+flagship for comparison.
