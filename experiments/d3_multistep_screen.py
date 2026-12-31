@@ -29,6 +29,14 @@ targets (the lines are shuffled until it does not). Held-out prompts are generat
 after the dev gate passes. Failure modes are honest: a formatting failure counts as wrong, and a
 donor that fails is a failed screen, not a broken harness.
 
+Protocols (--protocol, v1 by default; the record of v1 on the real donors is Round 218):
+- v1: the reply is graded by exact match.
+- v2: the prompt starts the answer (chains: "Answer: {start}", sums: "Running totals:\\n{letter} = "),
+  generation stops at a line, and a reply is correct when it begins with the expected answer
+  (link words dropped, a leading start box dropped, what follows ignored). Exact match is reported
+  beside. Because the rule reads content, a table whose own order spells the answer is a leak and
+  is reshuffled. Written in orch/handbacks/M3D.md before any v2 donor run.
+
 Modes:
     --mode transport  build the anonymous prompt files (dev, held) and the local eval file
     --mode generate   run a real donor on the anonymous prompts (GPU host; no grading data);
@@ -41,7 +49,7 @@ Modes:
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass, replace
 import argparse
 import hashlib
 import json
@@ -69,6 +77,8 @@ EXAMPLE_SUM_VALUES = (2, 5)  # the worked example's fixed values
 ARMS = ("free", "supplied", "format")
 DOMAINS = ("chains", "sums")
 SPLITS = ("dev", "held")
+PROTOCOLS = ("v1", "v2")
+V2_CAP = {"chains": 64, "sums": 128}  # protocol v2: a bare answer is never cut, prose is (orch/handbacks/M3D.md)
 
 
 def require(condition: bool, message: str) -> None:
@@ -136,13 +146,15 @@ def chain_leaks(prompt: str, expected: Sequence[str]) -> bool:
     return _contiguous(_words(prompt), list(expected)) or _subsequence(targets, list(expected))
 
 
-def _hide_order(table: dict[str, str], start: str, expected: list[str], rng, tries: int = 200) -> dict[str, str]:
-    """The same mapping with its lines shuffled until the free prompt does not leak."""
+def _hide_order(table: dict[str, str], start: str, expected: list[str], rng, tries: int = 200, reads=None) -> dict[str, str]:
+    """The same mapping with its lines shuffled until the free prompt does not leak. ``reads(table)`` names a
+    second leak that only a content rule can read: the table's own order (protocol v2)."""
     for _ in range(tries):
         lines = list(table.items())
         shuffled = dict(lines[i] for i in rng.permutation(len(lines)))
         if not chain_leaks(_chain_prompt(shuffled, start, "free", expected), expected):
-            return shuffled
+            if reads is None or not reads(shuffled, start, expected):
+                return shuffled
     raise _Leak("no line order hides the expected chain")
 
 
@@ -214,6 +226,78 @@ def _sum_prompt(values: dict[str, int], word: str, arm: str, expected: list[int]
     return f"Letter values:\n{table}\n{reference}{example}{question}"
 
 
+# --- protocol v2: the answer is started and read for content (orch/handbacks/M3D.md) ---
+
+CHAIN_START = re.compile(r"starts at (\w+)")
+SUM_WORD = re.compile(r'value of the word "(\w+)"')
+CONNECTIVES = ("leads", "lead", "to")  # "yew leads to vale": the link words are not boxes
+
+
+def chain_start(prompt: str) -> str:
+    return CHAIN_START.search(prompt).group(1)
+
+
+def shaped_prompt(prompt: str, domain: str) -> str:
+    """Protocol v2: the answer is started and nothing of it is given. The same in every arm."""
+    if domain == "chains":
+        return f"{prompt}\nAnswer: {chain_start(prompt)}"  # both donors began with the start box on their own
+    return f"{prompt}\nRunning totals:\n{SUM_WORD.search(prompt).group(1)[0]} = "  # the first step, no number
+
+
+def chain_boxes(reply: str) -> list[str]:
+    """The boxes a reply names, in order: link words dropped, a name right after itself is one box."""
+    boxes: list[str] = []
+    for word in _words(reply):
+        if word in CONNECTIVES:
+            continue
+        if not boxes or boxes[-1] != word:
+            boxes.append(word)
+    return boxes
+
+
+def sum_totals(reply: str) -> list[int]:
+    """The running totals of a reply: the last number of every line with an "=", or else every number."""
+    lines = [line for line in reply.splitlines() if "=" in line]
+    if not lines:
+        return _numbers(reply)
+    return [numbers[-1] for line in lines if (numbers := _numbers(line))]
+
+
+def grade_reply_v2(reply: str, job: Job) -> bool:
+    """Protocol v2: correct when the reply begins with the expected answer; what follows is ignored."""
+    expected = [str(x) for x in job.expected]
+    if job.domain == "chains":
+        boxes = chain_boxes(reply)
+        if boxes and boxes[0] == chain_start(job.prompt):
+            boxes = boxes[1:]
+        return boxes[: len(expected)] == expected
+    return [str(x) for x in sum_totals(reply)[: len(expected)]] == expected
+
+
+def stop_reason(text: str, domain: str, protocol: str) -> str | None:
+    """Why generation ends on this text, besides the end of a turn: "line" or "blank", both v2 only."""
+    if protocol != "v2":
+        return None
+    if domain == "chains" and "\n" in text:
+        return "line"
+    if domain == "sums" and "\n\n" in text:
+        return "blank"
+    return None
+
+
+def table_order_reads(table: dict[str, str], start: str, expected: Sequence[str]) -> bool:
+    """A leak of order, read by the v2 rule only: naming the table's lines, targets or sources as they stand
+    passes, so copying the table would spell the answer. Such a table is reshuffled by the v2 transport."""
+    names = list(table)
+    lines = "\n".join(f"- {name} leads to {table[name]}" for name in names)
+    job = Job("x", "free", "chains", "dev", "g", f"Trace the chain that starts at {start}.", tuple(expected), ())
+    return any(
+        grade_reply_v2(f"{lead}{reply}", job)
+        for reply in (lines, " ".join(table[name] for name in names), " ".join(names))
+        for lead in ("", f"{start} ")
+    )
+
+
 def _leak_retry(build, tries: int = 200):
     """Build until the free prompt does not contain the answer; deterministic in the seed."""
     last_error = None
@@ -229,10 +313,12 @@ class _Leak(Exception):
     pass
 
 
-def build_jobs(seed: int = SEED) -> list[Job]:
-    """All prompts for all arms and splits, with local grading rows."""
+def build_jobs(seed: int = SEED, protocol: str = "v1") -> list[Job]:
+    """All prompts for all arms and splits, with local grading rows. v2 starts each answer in the prompt."""
+    require(protocol in PROTOCOLS, f"unknown protocol {protocol!r}")
     rng = np.random.default_rng(seed)
     jobs: list[Job] = []
+    reads = table_order_reads if protocol == "v2" else None  # a content rule can read the table's order
 
     def add(domain: str, split: str, group: str, arm: str, prompt: str, expected, pool, item_suffix: str = ""):
         jobs.append(
@@ -264,7 +350,7 @@ def build_jobs(seed: int = SEED) -> list[Job]:
                     table, start, true_rest, pool = _chain_instance(local, length)
                     expected = _walk(table, start)
                     require(len(expected) == length, "walk left the true chain")
-                    table = _hide_order(table, start, expected, local)
+                    table = _hide_order(table, start, expected, local, reads=reads)
                     return table, start, expected, pool
 
                 table, start, expected, pool = _leak_retry(build_chain)
@@ -287,8 +373,10 @@ def build_jobs(seed: int = SEED) -> list[Job]:
                     require(walked and walked != expected, "rewired variant has the base answer")
                     require(len(walked) <= 2 * length, "rewired walk too long")
                     order = np.random.default_rng(seed + stable(split, length, group, "lines", link))
-                    if chain_leaks(_chain_prompt(variant, start, "free", walked), walked):
-                        variant = _hide_order(variant, start, walked, order)
+                    if chain_leaks(_chain_prompt(variant, start, "free", walked), walked) or (
+                        reads is not None and reads(variant, start, walked)
+                    ):
+                        variant = _hide_order(variant, start, walked, order, reads=reads)
                     for arm in ARMS:
                         add(
                             "chains", split, group, arm,
@@ -339,6 +427,8 @@ def build_jobs(seed: int = SEED) -> list[Job]:
                             _sum_prompt(values, new_word, arm, new_totals), new_totals, [],
                             item_suffix=f"-s{position}",
                         )
+    if protocol == "v2":
+        jobs = [replace(job, prompt=shaped_prompt(job.prompt, job.domain)) for job in jobs]
     return jobs
 
 
@@ -411,25 +501,46 @@ def check_transport(jobs: list[Job]) -> dict:
     }
 
 
-def score_replies(eval_rows: list[dict], replies: list[dict], donor: str) -> dict:
+def check_eval_protocol(eval_rows: list[dict], protocol: str) -> None:
+    """The eval file must carry the prompts of the protocol the replies were made with."""
+    for row in eval_rows:
+        prompt = row["prompt"]
+        if row["domain"] == "chains":
+            shaped = prompt.endswith(f"\nAnswer: {chain_start(prompt)}")
+        else:
+            shaped = re.search(r"\nRunning totals:\n[a-z] = $", prompt) is not None
+        require(shaped == (protocol == "v2"), f"eval row {row['item_id']} is not a {protocol} prompt")
+
+
+def score_replies(eval_rows: list[dict], replies: list[dict], donor: str, protocol: str = "v1") -> dict:
+    """Gate counts follow the protocol's rule; v1's exact count is reported beside in every cell."""
+    require(protocol in PROTOCOLS, f"unknown protocol {protocol!r}")
+    check_eval_protocol(eval_rows, protocol)
+    grade = grade_reply_v2 if protocol == "v2" else grade_reply
     by_id: dict[str, str] = {}
+    records: dict[str, dict] = {}
     for reply in replies:
         item_id = reply["item_id"]
         if item_id in by_id:
             raise ValueError(f"duplicate reply for {item_id}")
         by_id[item_id] = reply.get("text") or ""
+        records[item_id] = reply
     jobs = [Job(**{k: row[k] for k in ("item_id", "arm", "domain", "split", "group", "prompt", "expected", "pool")}) for row in eval_rows]
     missing = [job.item_id for job in jobs if job.split == "dev" and job.item_id not in by_id]
     if missing:
         raise ValueError(f"missing replies for {len(missing)} items, e.g. {missing[0]}")
-    graded = [(job, grade_reply(by_id[job.item_id], job)) for job in jobs if job.split == "dev"]
-    report: dict = {"donor": donor, "arms": {arm: {d: {} for d in DOMAINS} for arm in ARMS}, "gates": {}}
+    graded = [(job, grade(by_id[job.item_id], job)) for job in jobs if job.split == "dev"]
+    report: dict = {"donor": donor, "protocol": protocol, "arms": {arm: {d: {} for d in DOMAINS} for arm in ARMS}, "gates": {}}
 
     def fill(split: str, requirement: dict) -> None:
         for arm in ARMS:
             for domain in DOMAINS:
                 rows = [(job, ok) for job, ok in graded if job.arm == arm and job.domain == domain and job.split == split]
-                report["arms"][arm][domain][split] = gate_report(rows, requirement) if rows else None
+                cell = gate_report(rows, requirement) if rows else None
+                if cell is not None:
+                    cell["exact"] = sum(1 for job, _ in rows if grade_reply(by_id[job.item_id], job))
+                    cell["hit_cap"] = sum(1 for job, _ in rows if records[job.item_id].get("stop") == "cap")
+                report["arms"][arm][domain][split] = cell
 
     fill("dev", DEV_GATE)
     free = report["arms"]["free"]
@@ -442,11 +553,12 @@ def score_replies(eval_rows: list[dict], replies: list[dict], donor: str) -> dic
         raise ValueError(f"missing replies for {len(held_jobs) - len(held_present)} held items")
     held_scored = bool(dev_ok and held_present)
     if held_scored:
-        graded += [(job, grade_reply(by_id[job.item_id], job)) for job in held_jobs]
+        graded += [(job, grade(by_id[job.item_id], job)) for job in held_jobs]
     fill("held", HELD_GATE)
     held_ok = held_scored and all(free[d]["held"]["gate_passed"] for d in DOMAINS)
     report["d3"] = {
         "rule": "held gate passed by the free arm in both domains",
+        "protocol": protocol,
         "dev_reached": bool(dev_ok),
         "held_scored": held_scored,
         "passed": bool(held_ok),
@@ -623,7 +735,7 @@ def check_held_allowed(rows: list[dict], model: str, dev_scores: Path | None) ->
 
 def run_qwen(
     prompts: list[dict], model: str, root: Path, manifest: Path, max_tokens: int, limit: int | None,
-    journal: Path, use_jit: bool = True,
+    journal: Path, use_jit: bool = True, protocol: str = "v1",
 ) -> list[dict]:
     """Greedy generation for the validated local Qwen donors. GPU host; sees no grading data."""
     import functools
@@ -636,6 +748,7 @@ def run_qwen(
 
     import jax
 
+    require(protocol in PROTOCOLS, f"unknown protocol {protocol!r}")
     if jax.default_backend() != "gpu" or len(jax.devices()) != 1:
         raise RuntimeError("one leased GPU device required")
     model_root = root / model
@@ -649,10 +762,12 @@ def run_qwen(
     weights = reader(model_root)
     get = functools.lru_cache(None)(weights)
     rows = prompts if limit is None else prompts[:limit]
+    domain_of = {row["prompt"]: row.get("domain", "chains") for row in rows}
+    longest = max(V2_CAP.values()) if protocol == "v2" else max_tokens
 
     def encode(prompt: str) -> list[int]:
         ids = qwen_decide.encode_text(tok, qwen_decide.format_prompt(model, prompt))
-        require(len(ids) + max_tokens < qwen_decide.MAX_SEQ_LEN, "prompt too long")
+        require(len(ids) + longest < qwen_decide.MAX_SEQ_LEN, "prompt too long")
         return ids
 
     with jax.default_matmul_precision("highest"):
@@ -671,26 +786,34 @@ def run_qwen(
         else:
             next_logits = lambda ids: np.asarray(forward(weights.config, get, np.array(ids, np.int32)))
 
-        def generate_one(prompt: str) -> dict:
+        def answer(prompt: str, domain: str) -> dict:
             began = time.monotonic()
             ids = encode(prompt)
+            cap = V2_CAP[domain] if protocol == "v2" else max_tokens
             generated: list[int] = []
-            stopped = False
-            for _ in range(max_tokens):
+            stop = ""
+            for _ in range(cap):
                 token = int(np.argmax(next_logits(np.array(ids, np.int32))))
                 if token == eos:
-                    stopped = True
+                    stop = "eos"
                     break
                 generated.append(token)
                 ids.append(token)
-            forwards = len(generated) + int(stopped)
+                stop = stop_reason(tok.decode(generated, skip_special_tokens=True), domain, protocol) or ""
+                if stop:
+                    break
+            forwards = len(generated) + int(stop == "eos")
             return {
                 "text": tok.decode(generated, skip_special_tokens=True),
                 "n_tokens": len(generated),
-                "stopped_on_eos": stopped,
+                "stopped_on_eos": stop == "eos",
                 "token_ids": generated,
                 "seconds_per_token": (time.monotonic() - began) / forwards,
+                "stop": stop or "cap",  # "eos" | "line" | "blank" (v2) | "cap": no stop before the limit
             }
+
+        def generate_one(prompt: str) -> dict:
+            return answer(prompt, domain_of[prompt])
 
         return generate_replies(rows, model, journal, generate_one)
 
@@ -719,12 +842,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--donor", default="")
     parser.add_argument("--behavior", choices=("perfect", "broken"))
     parser.add_argument("--max-tokens", type=int, default=N_GENERATION_TOKENS)
+    parser.add_argument("--protocol", choices=PROTOCOLS, default="v1",
+                        help="v2 starts each answer in the prompt, stops at a line, and reads the reply for content")
     parser.add_argument("--limit", type=int, default=None)
     args = parser.parse_args(argv)
     args.output.mkdir(parents=True, exist_ok=False)
 
     if args.mode == "transport":
-        jobs = build_jobs(args.seed)
+        jobs = build_jobs(args.seed, args.protocol)
         checks = check_transport(jobs)
         require(checks["ok"], f"transport checks failed: {checks}")
         prompts = [{"item_id": j.item_id, "arm": j.arm, "domain": j.domain, "split": j.split, "prompt": j.prompt} for j in jobs]
@@ -744,7 +869,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         check_held_allowed(prompts, args.model, args.dev_scores)
         journal = args.journal or args.output / "replies.jsonl"
         replies = run_qwen(prompts, args.model, args.root, args.manifest, args.max_tokens, args.limit,
-                           journal, use_jit=not args.no_jit)
+                           journal, use_jit=not args.no_jit, protocol=args.protocol)
         (args.output / "replies.json").write_text(json.dumps(replies, indent=1))
         return 0
 
@@ -752,7 +877,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         require(args.eval_path and args.replies, "score needs eval and replies")
         eval_rows = json.loads(args.eval_path.read_text())
         replies = read_replies(args.replies)
-        report = score_replies(eval_rows, replies, donor=args.donor or args.model or "unknown")
+        report = score_replies(eval_rows, replies, donor=args.donor or args.model or "unknown", protocol=args.protocol)
         (args.output / "scores.json").write_text(json.dumps(report, indent=1))
         print(json.dumps(report["d3"]), flush=True)
         return 0
@@ -795,10 +920,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     if args.mode == "toy":
-        jobs = build_jobs(args.seed)
+        jobs = build_jobs(args.seed, args.protocol)
         eval_rows = [asdict(j) for j in jobs]
         replies = run_toy([j for j in jobs if j.split == "dev"], args.seed, max_tokens=args.max_tokens)
-        report = score_replies(eval_rows, replies, donor="toy-transformer")
+        report = score_replies(eval_rows, replies, donor="toy-transformer", protocol=args.protocol)
         if report["d3"]["dev_reached"]:
             replies += run_toy([j for j in jobs if j.split == "held"], args.seed, max_tokens=args.max_tokens)
             report = score_replies(eval_rows, replies, donor="toy-transformer")
@@ -809,10 +934,10 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.mode == "scripted":
         require(args.behavior is not None, "scripted needs --behavior")
-        jobs = build_jobs(args.seed)
+        jobs = build_jobs(args.seed, args.protocol)
         replies = run_scripted(jobs, args.behavior)
         eval_rows = [asdict(j) for j in jobs]
-        report = score_replies(eval_rows, replies, donor=f"scripted-{args.behavior}")
+        report = score_replies(eval_rows, replies, donor=f"scripted-{args.behavior}", protocol=args.protocol)
         (args.output / "scores.json").write_text(json.dumps(report, indent=1))
         print("scripted", args.behavior, "d3:", json.dumps(report["d3"]), flush=True)
         return 0
