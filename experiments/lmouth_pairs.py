@@ -25,6 +25,7 @@ THE RULES, written before any mouth was trained or scored. They fix the splits, 
 import argparse
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -37,7 +38,9 @@ from jepa_play.cards.sides import SIDES, captions_for
 from jepa_play.cards.shapes import OBJECTS
 
 OUT = ROOT / ".data" / "lm_mouth"
-CORE_CHECKPOINT_DIRS = [ROOT / ".checkpoints" / "tiny_core", Path("/home/lukas/jepa-play/.checkpoints/tiny_core")]
+# A worktree has no checkpoints; JEPA_PLAY_MAIN names the checkout that has them.
+MAIN = Path(os.environ.get("JEPA_PLAY_MAIN", ROOT))
+CORE_CHECKPOINT_DIRS = [ROOT / ".checkpoints" / "tiny_core", MAIN / ".checkpoints" / "tiny_core"]
 
 DEFAULT_ARM = "infonce"
 WORDINGS_PER_CARD = 2  # training rows per card
@@ -131,7 +134,7 @@ def read_core(path):
     from jepa_play import core
 
     meta = None
-    for directory in (path.parent, ROOT / ".data" / "core", Path("/home/lukas/jepa-play/.data/core")):
+    for directory in (path.parent, ROOT / ".data" / "core", MAIN / ".data" / "core"):
         candidate = Path(directory) / path.with_suffix(".json").name
         if candidate.exists():
             meta = json.loads(candidate.read_text())
