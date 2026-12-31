@@ -1,5 +1,9 @@
 # Knot
 
+**[Start with the research tree](research-tree.md)** · [Offline browser view](research-tree.html) · [Results from rounds 196–217](notes/results/rounds-196-217.md)
+
+[Try Register-v0](demos/register-v0.html). Change the goal or exchange two instructions, then compare honest, missing and misleading replies to the same question. The offline replay uses recorded predictions. The host chooses the question. [See the limits and run locally](demos/register-v0.md).
+
 Knot is an experimental family of compact recurrent intelligence models exploring how much reasoning, memory and autonomous control can emerge within a small parameter budget.
 
 Our compact working-memory controller occupies approximately **64 KB** and demonstrates learned working-memory operations and delayed decision-making in controlled synthetic environments. The project is developing toward predictive world modelling, expandable external knowledge and simultaneous textual and visual expression.
@@ -98,7 +102,7 @@ Later, use the same segment boundaries to synchronize text-to-speech playback wi
 
 ## Research roadmap
 
-Start with [the research audit and next experiments](ideas/10-research-path.md).
+See the [current goalposts](research-tree.md), [research thesis](ideas/10-research-path.md) and [historical audits](notes/research-history.md).
 The immediate question is whether one core can choose, revise and stop its own
 actions. The [architecture](ideas/09-the-knot.md) and [direct weight construction
 proposal](ideas/11-weight-space-programming.md) describe the longer-term hypothesis.

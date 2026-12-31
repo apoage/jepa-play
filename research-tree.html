@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knot · Research tree</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e32;--muted:#506568;--line:#d3dcd9;--a:#066b60;--paper:#f6f7f3}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+a{color:var(--a);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #c06f04;outline-offset:3px}
+header{background:#102e32;color:#fff;padding:1.55rem 0 2.2rem}
+.wrap{width:min(1210px,92%);margin:auto}
+.top,.row,footer,.filters{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap}
+.top{font-size:.84rem;letter-spacing:.1em}
+.top a{color:#c6e4da;letter-spacing:0}
+.logo{display:inline-flex;align-items:center;gap:.65rem}
+h1{font-size:clamp(2.3rem,5vw,4.2rem);line-height:1.1;letter-spacing:-.05em;margin:1.7rem 0 .6rem}
+header p{max-width:67ch;color:#cee0de;margin:0 0 1.5rem}
+.calls,.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.calls a{padding:.8rem 1rem 1rem;border:1px solid #487071;border-radius:10px;color:white;text-decoration:none;background:#193e41}
+.calls a:hover{background:#275253}
+.calls strong{display:block;color:#9be2c8;margin-bottom:.3rem}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:2.2rem;padding:2rem 0}
+nav{position:sticky;top:1rem;align-self:start;display:grid;gap:.35rem}
+nav a{text-decoration:none;display:flex;gap:.55rem;align-items:center;padding:.5rem 0;font-weight:600;font-size:.92rem}
+nav a:hover{text-decoration:underline}
+b{background:#dfebe5;color:#165548;display:inline-grid;place-items:center;min-width:1.8rem;height:1.8rem;border-radius:7px;font:600 .94rem ui-monospace,monospace}
+nav p,.note{font-size:.86rem;color:var(--muted)}
+.filters{justify-content:flex-start;gap:.4rem}
+button{color:var(--ink);border:1px solid #c8d6d1;border-radius:24px;padding:.42rem .85rem;font:600 .85rem system-ui;cursor:pointer;background:white;text-transform:capitalize}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+output{margin-left:auto;font-size:.9rem;color:var(--muted)}
+section{scroll-margin:1rem}
+h2{display:flex;align-items:center;gap:.75rem;font-size:1.45rem;letter-spacing:-.025em;margin:2.1rem 0 .75rem}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+article{--tone:#126354;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:11px;padding:1.1rem 1.2rem;scroll-margin:1rem}
+article:target{outline:3px solid #258c7e;outline-offset:3px}
+.row{color:var(--tone);font:.9rem ui-monospace,monospace}
+.row span{text-transform:uppercase;letter-spacing:.06em;font-weight:700;font-size:.73rem}
+.row span:before{content:'●';margin-right:.4rem}
+.open{--tone:#145fb0;border-color:#94bce0}
+.dead{--tone:#a43b29}
+.unclear{--tone:#925507}
+.locked,.locked a,.locked p{color:#606967}
+.locked{--tone:#606967;background:#e6e9e7;border:1px dashed #b6bfbb}
+h3{font-size:1.12rem;line-height:1.34;letter-spacing:-.016em;margin:.75rem 0 .45rem}
+article p{font-size:.94rem;color:var(--muted);margin:0 0 1.1rem}
+footer{margin-top:auto;border-top:1px solid var(--line);padding-top:.75rem;font-size:.82rem}
+footer a{font-weight:600;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:980px){.layout{grid-template-columns:1fr;gap:1rem}nav{position:static;display:flex;flex-wrap:wrap;column-gap:1rem}nav p{display:none}}
+@media(max-width:690px){.calls,.grid{grid-template-columns:1fr}nav a{font-size:.84rem}output{width:100%}article{padding:1rem}}
+@media print{.filters,nav{display:none}.layout{display:block}article{break-inside:avoid}header,.calls a{background:white;color:black}}
+</style></head>
+<body><header><div class="wrap">
+<div class="top"><strong class="logo"><svg width="35" height="24" viewBox="0 0 35 24" fill="none" stroke="#9be2c8" stroke-width="2.8" aria-hidden="true"><path d="M17 12C3-12-5 25 10 20L25 4C40-1 32 36 17 12Z"/></svg>KNOT</strong>
+<a href="research-tree.md">Read the source tree ↗</a></div>
+<h1>Research tree</h1>
+<p>Three open questions guide the next work. Each stays in place until its node closes after outside review. Only the owner adds branches.</p>
+<div class="calls"><a href="#A4b"><strong>A4b ↗</strong>Can a controller learn when to ask?</a><a href="#D3"><strong>D3 ↗</strong>Can a donor solve a multi-step task over several generated tokens?</a><a href="#F1"><strong>F1 ↗</strong>Can a watcher notice when the owner’s agents are stuck?</a></div></div></header>
+<div class="wrap layout">
+<nav aria-label="Branches"><a href="#A"><b>A</b>Control</a><a href="#B"><b>B</b>Outside knowledge</a><a href="#C"><b>C</b>Time instead of size</a><a href="#D"><b>D</b>Machinery from big models</a><a href="#E"><b>E</b>Voice and visuals</a><a href="#F"><b>F</b>Real use</a>
+<p>Each result applies to its stated test. Different nodes can use different models.</p>
+<a href="notes/results/rounds-196-217.md">Read the results ↗</a>
+<a href="demos/register-v0.html">Try Register-v0 ↗</a></nav>
+<main><div class="filters" aria-label="Filter by state"><button type="button" aria-pressed="true" data-filter="all">All</button><button type="button" aria-pressed="false" data-filter="open">open</button><button type="button" aria-pressed="false" data-filter="works">works</button><button type="button" aria-pressed="false" data-filter="unclear">unclear</button><button type="button" aria-pressed="false" data-filter="dead">dead</button><button type="button" aria-pressed="false" data-filter="locked">locked</button><output aria-live="polite">22 questions</output></div>
+<p class="note">Works means demonstrated in scope. Dead retires a tested claim. Unclear leaves a comparison unresolved. Grey questions await prerequisites.</p>
+<section id="A"><h2><b>A</b>Control</h2><div class="grid"><article id="A1" class="works" data-state="works">
+<div class="row"><strong>A1</strong><span>works</span></div>
+<h3>Can a reader save an alternative and return after a dead end?</h3><p>The host supplied a fork flag, action labels, branch order and a bookmark. False YES answers remained.</p>
+<footer><div>Requires None</div><a href="notes/results/rounds-196-217.md#round-202">Round 202 ↗</a></footer>
+</article><article id="A2" class="works" data-state="works">
+<div class="row"><strong>A2</strong><span>works</span></div>
+<h3>Does successor prediction improve longer action sequences?</h3><p>The host supplied successors, a goal rule, a step cap and action labels. Cues can guide the action directly.</p>
+<footer><div>Requires None</div><a href="notes/results/rounds-196-217.md#round-213">Round 213 ↗</a></footer>
+</article><article id="A3" class="unclear" data-state="unclear">
+<div class="row"><strong>A3</strong><span>unclear</span></div>
+<h3>Does a learned target space beat raw successor targets?</h3><p>Raw targets tied on the register task. The graph comparison remains unresolved.</p>
+<footer><div>Requires None</div><a href="notes/results/rounds-196-217.md#register-v0">Register-v0 ↗</a></footer>
+</article><article id="A4a" class="works" data-state="works">
+<div class="row"><strong>A4a</strong><span>works</span></div>
+<h3>Can frozen predictions revise a choice after an edit?</h3><p>The host supplied the edit, all candidate starts and the comparison. Tests reused exposed programs.</p>
+<footer><div>Requires None</div><a href="notes/results/rounds-196-217.md#register-v0">Register-v0 ↗</a></footer>
+</article><article id="A4b" class="open" data-state="open">
+<div class="row"><strong>A4b</strong><span>open</span></div>
+<h3>Can a controller learn when to ask?</h3><p>J1714 is untrained. Compare learning from predicted consequences with scripted labels.</p>
+<footer><div>Requires <a href="#A4a">A4a</a></div><a href="notes/results/rounds-196-217.md#j1711">J1711 ↗</a></footer>
+</article><article id="A5" class="locked" data-state="locked">
+<div class="row"><strong>A5</strong><span>locked</span></div>
+<h3>Can one frozen policy revise a plan after a misleading report?</h3><p>Covert substitutions defeated every answer that depended on the reply.</p>
+<footer><div>Requires <a href="#A4b">A4b</a>, <a href="#B3">B3</a></div><a href="notes/results/rounds-196-217.md#j1711">J1711 ↗</a></footer>
+</article></div></section>
+<section id="B"><h2><b>B</b>Outside knowledge</h2><div class="grid"><article id="B1" class="works" data-state="works">
+<div class="row"><strong>B1</strong><span>works</span></div>
+<h3>Can a reader request a missing page and resume a chain?</h3><p>The host supplied the addressable records, availability flag and query retention. False records caused errors.</p>
+<footer><div>Requires None</div><a href="notes/results/rounds-196-217.md#round-196">Round 196 ↗</a></footer>
+</article><article id="B2" class="dead" data-state="dead">
+<div class="row"><strong>B2</strong><span>dead</span></div>
+<h3>Does agreement alone establish that an answer is trustworthy?</h3><p>Two sources can repeat the same wrong answer.</p>
+<footer><div>Requires None</div><a href="notes/results/rounds-196-217.md#round-197">Round 197 ↗</a></footer>
+</article><article id="B3" class="unclear" data-state="unclear">
+<div class="row"><strong>B3</strong><span>unclear</span></div>
+<h3>Can the reader detect an irrelevant reply before using it?</h3><p>The learned gate regressed. The request-stamp checks remain unverified.</p>
+<footer><div>Requires None</div><a href="notes/results/rounds-196-217.md#request-v0">Request-v0 ↗</a></footer>
+</article><article id="B4" class="locked" data-state="locked">
+<div class="row"><strong>B4</strong><span>locked</span></div>
+<h3>Can the same controller handle optional memory and contradictory evidence?</h3><p>Reliable responses must survive both connected and disconnected tests.</p>
+<footer><div>Requires <a href="#A4b">A4b</a>, <a href="#B3">B3</a></div><a href="notes/results/rounds-196-217.md#round-216">Round 216 ↗</a></footer>
+</article></div></section>
+<section id="C"><h2><b>C</b>Time instead of size</h2><div class="grid"><article id="C1" class="unclear" data-state="unclear">
+<div class="row"><strong>C1</strong><span>unclear</span></div>
+<h3>Can shared weights replace distinct layers under matched work?</h3><p>Input accounting alone cannot establish equivalence. Reset and schedule controls still matter.</p>
+<footer><div>Requires None</div><a href="ideas/13-trading-space-for-time.md">Idea 13 ↗</a></footer>
+</article><article id="C2" class="works" data-state="works">
+<div class="row"><strong>C2</strong><span>works</span></div>
+<h3>Does more time help a frozen reader on longer chains?</h3><p>The host placed the decisive link late and supplied the graph, history and stop targets.</p>
+<footer><div>Requires None</div><a href="notes/results/rounds-196-217.md#round-199">Round 199 ↗</a></footer>
+</article><article id="C3" class="unclear" data-state="unclear">
+<div class="row"><strong>C3</strong><span>unclear</span></div>
+<h3>Can extra steps replace a wider model at a matched cost?</h3><p>No preference passed across all starts. Every fit made a false YES decision.</p>
+<footer><div>Requires None</div><a href="notes/results/rounds-196-217.md#round-215">Round 215 ↗</a></footer>
+</article><article id="C4" class="locked" data-state="locked">
+<div class="row"><strong>C4</strong><span>locked</span></div>
+<h3>Can a controller allocate extra time to difficult evidence requests?</h3><p>The existing cap comparison allowed extra steps without requiring them.</p>
+<footer><div>Requires <a href="#A4b">A4b</a></div><a href="notes/results/rounds-196-217.md#round-215">Round 215 ↗</a></footer>
+</article></div></section>
+<section id="D"><h2><b>D</b>Machinery from big models</h2><div class="grid"><article id="D1" class="dead" data-state="dead">
+<div class="row"><strong>D1</strong><span>dead</span></div>
+<h3>Did three ordered interventions beat a single change at exit?</h3><p>The selected 8B window tied the one-step control. Other paths remain untested.</p>
+<footer><div>Requires None</div><a href="notes/results/ordered-pulse.md">Round 191 ↗</a></footer>
+</article><article id="D2" class="dead" data-state="dead">
+<div class="row"><strong>D2</strong><span>dead</span></div>
+<h3>Could either tested donor compose two lookups in a single pass?</h3><p>Both failed the development gate under one fixed prompt.</p>
+<footer><div>Requires None</div><a href="notes/results/compose-screen.md">Round 195 ↗</a></footer>
+</article><article id="D3" class="open" data-state="open">
+<div class="row"><strong>D3</strong><span>open</span></div>
+<h3>Can a donor solve a multi-step task over several generated tokens?</h3><p>The two-token screen failed. Supplying the intermediate token changes the task.</p>
+<footer><div>Requires None</div><a href="notes/results/rounds-196-217.md#round-200">Round 200 ↗</a></footer>
+</article><article id="D4" class="locked" data-state="locked">
+<div class="row"><strong>D4</strong><span>locked</span></div>
+<h3>Can a small student reuse a donor procedure with the donor disconnected?</h3><p>A geometric correspondence alone gives no evidence of student improvement.</p>
+<footer><div>Requires <a href="#D3">D3</a></div><a href="ideas/12-a-knot-of-thinking-paths.md">Idea 12 ↗</a></footer>
+</article></div></section>
+<section id="E"><h2><b>E</b>Voice and visuals</h2><div class="grid"><article id="E1" class="works" data-state="works">
+<div class="row"><strong>E1</strong><span>works</span></div>
+<h3>Can text continue while its ordered visual stream renders?</h3><p>The host supplies narration, segment IDs, the rendering queue and color mapping.</p>
+<footer><div>Requires None</div><a href="demos/register-v0.md">Register-v0 ↗</a></footer>
+</article><article id="E2" class="locked" data-state="locked">
+<div class="row"><strong>E2</strong><span>locked</span></div>
+<h3>Can one frozen core express uncertainty after revising a plan?</h3><p>The existing replay uses authored text and selected traces.</p>
+<footer><div>Requires <a href="#A5">A5</a>, <a href="#E1">E1</a></div><a href="demos/register-v0.html">Register-v0 ↗</a></footer>
+</article></div></section>
+<section id="F"><h2><b>F</b>Real use</h2><div class="grid"><article id="F1" class="open" data-state="open">
+<div class="row"><strong>F1</strong><span>open</span></div>
+<h3>Can a watcher notice when the owner’s agents are stuck?</h3><p>The supervisor has simulated checks. Quiet time can also mean waiting for approval.</p>
+<footer><div>Requires None</div><a href="tools/knot-director.md">Director guide ↗</a></footer>
+</article><article id="F2" class="locked" data-state="locked">
+<div class="row"><strong>F2</strong><span>locked</span></div>
+<h3>Can the watcher explain a stall without exposing private context?</h3><p>An alert alone does not establish a correct diagnosis.</p>
+<footer><div>Requires <a href="#F1">F1</a></div><a href="tools/knot-director.md">Director guide ↗</a></footer>
+</article></div></section></main></div>
+<script>
+const buttons = [...document.querySelectorAll('button[data-filter]')];
+const cards = [...document.querySelectorAll('article')];
+function show(state) {
+  for (const b of buttons) b.setAttribute('aria-pressed', b.dataset.filter === state);
+  for (const card of cards) card.hidden = state !== 'all' && card.dataset.state !== state;
+  for (const section of document.querySelectorAll('section'))
+    section.hidden = !section.querySelector('article:not([hidden])');
+  const count = cards.filter(c => !c.hidden).length;
+  document.querySelector('output').value = count + (count === 1 ? ' question' : ' questions');
+}
+for (const b of buttons) b.addEventListener('click', () => show(b.dataset.filter));
+for (const a of document.querySelectorAll('a[href^="#"]'))
+  a.addEventListener('click', () => show('all'));
+window.addEventListener('hashchange', () => {
+  const target = document.getElementById(location.hash.slice(1));
+  if (target && target.closest('[hidden]')) { show('all'); target.scrollIntoView(); }
+});
+</script></body></html>
