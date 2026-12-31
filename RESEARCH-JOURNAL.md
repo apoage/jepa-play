@@ -8,7 +8,7 @@ The roadmap covers the first 80 rounds of the revised research plan through J481
 The latest controller has 15,727 FP32 entries. It operates in synthetic branch
 worlds with a fixed set of seven actions. General reasoning remains open.
 
-**[Round 80 audit](ideas/10-research-path.md#eighty-round-trajectory-audit) · Gate B remains open.**
+**[Round 80 audit](notes/research-history.md#eighty-round-trajectory-audit) · Gate B remains open.**
 The [new fits](notes/results/investigate.md) learned to investigate a mismatch,
 return and later abstain on the same input. They solved all 96 short-delay
 groups on each machine. At the longest delay the counts fell to 88/96
@@ -28,7 +28,7 @@ goal even though its state supported [selective edits](notes/results/choice-edit
   Unsupported answers fell from 260 to 148 while read errors increased.
 - [Choosing a second lookup (J339–341)](notes/results/live-updates.md).
   The written controller and script passed all 128 groups. Trained fits
-  passed 46, 115 and 0. The [round 35 audit](ideas/10-research-path.md#thirty-five-round-trajectory-audit)
+  passed 46, 115 and 0. The [round 35 audit](notes/research-history.md#thirty-five-round-trajectory-audit)
   explains why autonomous control remains open.
 - [Mixed-depth practice (J342–344)](notes/results/depth-practice.md).
   Repeated retrieval gained 79 complete groups but single retrieval lost 96.
@@ -44,7 +44,7 @@ goal even though its state supported [selective edits](notes/results/choice-edit
   still scheduled both decisions.
 - [Choosing when to inspect (J354–356)](notes/results/echo-timing.md).
   All three fits missed every case at the unseen delay. The
-  [round 40 audit](ideas/10-research-path.md#forty-round-trajectory-audit)
+  [round 40 audit](notes/research-history.md#forty-round-trajectory-audit)
   separates timing from remembering which side to inspect.
 - [Matched echo decisions (J358–359)](notes/results/echo-pairs.md).
   At the unseen time all three frozen fits ranked the correct side first
@@ -61,7 +61,7 @@ goal even though its state supported [selective edits](notes/results/choice-edit
 - [Frozen side probe (J368–369)](notes/results/latch-probe.md).
   The side was readable initially. After six distractors the designated
   value tied in 762/768 opposite-side pairs across connected fits.
-  See the [round 45 audit](ideas/10-research-path.md#forty-five-round-trajectory-audit).
+  See the [round 45 audit](notes/research-history.md#forty-five-round-trajectory-audit).
 - [Two initial gate values (J370–371)](notes/results/gate-start.md).
   Three fits completed 128, 38 and 128 of 128 groups. The random baseline
   completed zero. The reliability criterion failed.
@@ -76,7 +76,7 @@ goal even though its state supported [selective edits](notes/results/choice-edit
   Resetting memory after each return cut that to 192.
 - [Learning when to resume (J381–382)](notes/results/resume-fit.md).
   All three fits solved every paired search. Nine training states covered
-  every noninitial detector input. The [round 50 audit](ideas/10-research-path.md#fifty-round-trajectory-audit)
+  every noninitial detector input. The [round 50 audit](notes/research-history.md#fifty-round-trajectory-audit)
   explains why the next test returns to learned branch choice.
 - [Remembering a branch across two problems (J384–387)](notes/results/chain-preview.md).
   The continuous fits solved 504–512 of 512 familiar-delay pairs.
@@ -96,7 +96,7 @@ goal even though its state supported [selective edits](notes/results/choice-edit
 - [When to stop searching (J397–399)](notes/results/absence.md).
   The same frozen fits stopped at the first missing route in 378–384
   of 384 changed cases. None solved a two-miss case. The
-  [round 55 audit](ideas/10-research-path.md#fifty-five-round-trajectory-audit)
+  [round 55 audit](notes/research-history.md#fifty-five-round-trajectory-audit)
   separates learned backtracking from evidence-based stopping.
 - [Learning when to stop (J400–402)](notes/results/evidence.md).
   With two-miss demonstrations the policy tried both sides and stopped
@@ -151,10 +151,10 @@ paper sections reviewed. Its proposed diagnostic is historical.
 the controller solved 570/576 shallow pairs and 313/576 deeper pairs.
 [Two of three fits](notes/results/retention.md) preserved familiar memory
 use to criterion on both machines. Every response had an ordered visual.
-The [audit](ideas/10-research-path.md#seventy-five-round-trajectory-audit)
+The [audit](notes/research-history.md#seventy-five-round-trajectory-audit)
 explains why repeated investigation and reliable stopping must pass together.
 
-**Round 70 · Gate B remains open.** The [trajectory audit](ideas/10-research-path.md#seventy-round-trajectory-audit)
+**Round 70 · Gate B remains open.** The [trajectory audit](notes/research-history.md#seventy-round-trajectory-audit)
 separates improvements in action selection from changes to the word interface.
 A [two-parameter adapter](notes/results/word-match.md) improved synonym
 answers from 465 to 1,331 of 1,728 on new words. Unsupported answers
@@ -179,7 +179,7 @@ In round 65 one of three frozen controllers
 passed the [integrated test](notes/results/integrated.md) with an authored
 answer check. All three solved offline revision, and all 102 sampled
 runs produced ordered visuals. Two missed memory reliability thresholds.
-The [round 65 audit](ideas/10-research-path.md#sixty-five-round-trajectory-audit)
+The [round 65 audit](notes/research-history.md#sixty-five-round-trajectory-audit)
 explains why round 66 changed task structure.
 
 ### Earlier evidence through round 20
@@ -198,7 +198,7 @@ previews and transition outcomes. A [longer delay](notes/results/joint-route.md)
 exposed memory and decision errors. A [two-bias edit](notes/results/bias-rollout.md)
 improved delayed choices but missed the joint gate. At that point the next milestone
 was a controller that can revise its plan as available resources change.
-See the [twenty-round audit](ideas/10-research-path.md#twenty-round-trajectory-audit).
+See the [twenty-round audit](notes/research-history.md#twenty-round-trajectory-audit).
 
 The earlier planning result from learned transitions uses
 [exhaustive search](notes/results/goal-rollout.md). On fresh held-out worlds,
