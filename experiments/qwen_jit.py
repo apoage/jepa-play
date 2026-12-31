@@ -64,6 +64,23 @@ class JittedForward:
         return np.asarray(logits), np.asarray(boundaries)
 
 
+def logits_agree(valid: np.ndarray, logits: np.ndarray, tolerance: float) -> tuple[float, float]:
+    """(absolute error, relative error) of the last-position logits, or a raise.
+
+    Accepted when the largest difference is at most ``tolerance``, or when it is at most ``tolerance`` relative
+    to the largest logit and the chosen token is the same. The second rule is the lead's, 31 December 2026, before
+    any donor was scored: a jitted graph sums in another order, and the first real run (Qwen3-4B on a 170HX) gave
+    4.9e-5 absolute on logits of about 25 with the same top token, against 1e-5. A different token is never accepted.
+    """
+    error = float(np.max(np.abs(logits - valid)))
+    if error <= tolerance:
+        return error, 0.0
+    relative = error / max(1.0, float(np.max(np.abs(valid))))
+    if relative <= tolerance and int(np.argmax(logits)) == int(np.argmax(valid)):
+        return error, relative
+    raise ValueError(f"jitted forward parity error {error} (relative {relative:.2e}, tolerance {tolerance})")
+
+
 def check_parity(jitted: JittedForward, config, get, ids, tolerance: float) -> float:
     """Compare the jitted padded forward with the validated one at the last real position:
     final logits and every boundary residual. Raises above ``tolerance`` on the logits."""
@@ -72,12 +89,10 @@ def check_parity(jitted: JittedForward, config, get, ids, tolerance: float) -> f
         forward(config, get, np.asarray(ids, np.int32), tap=lambda b, r: taps.__setitem__(b, np.asarray(r)[-1]))
     )
     logits, boundaries = jitted(ids)
-    error = float(np.max(np.abs(logits - valid)))
-    if error > tolerance:
-        raise ValueError(f"jitted forward parity error {error} (tolerance {tolerance})")
+    error, relative = logits_agree(valid, logits, tolerance)
     residual_error = max(float(np.max(np.abs(boundaries[b] - taps[b]))) for b in taps)
     again = jitted(ids)[0]
     if not np.array_equal(logits, again):
         raise ValueError("jitted forward not deterministic")
-    print("jit parity: logits", error, "boundary residuals", residual_error, flush=True)
+    print(f"jit parity: logits {error} absolute, {relative:.2e} relative; boundary residuals {residual_error}", flush=True)
     return error

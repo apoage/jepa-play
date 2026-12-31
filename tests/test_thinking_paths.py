@@ -434,3 +434,19 @@ def test_imprint_shuffled_arm_counts_the_same_terms():
         other, other_valid = shape_targets_for_row(row, centroids, coverage, True)
         np.testing.assert_array_equal(own_valid, other_valid)
         assert all(not np.array_equal(own[t], other[t]) for t in range(3, 7))
+
+
+def test_jitted_logits_are_accepted_only_as_the_same_function():
+    from experiments.qwen_jit import logits_agree
+
+    valid = np.array([25.0, -3.0, 7.0])
+    same_token = valid + np.array([4.9e-5, 0.0, 0.0])
+    error, relative = logits_agree(valid, same_token, 1e-5)  # fusion rounding on a logit of 25: about 2e-6 relative
+    assert error > 1e-5 and 1e-6 < relative <= 1e-5
+    inside = logits_agree(valid, valid + 1e-6, 1e-5)  # inside the absolute rule
+    assert inside[0] == pytest.approx(1e-6, rel=1e-3) and inside[1] == 0.0
+    with pytest.raises(ValueError):
+        logits_agree(valid, valid + np.array([3e-4, 0.0, 0.0]), 1e-5)  # 1.2e-5 relative: too far even as the same token
+    assert logits_agree(valid, valid + np.array([9e-5, 0.0, 0.0]), 1e-5)[1] == pytest.approx(9e-5 / 25, rel=1e-6)
+    with pytest.raises(ValueError):
+        logits_agree(np.array([1.0, 0.9999, 0.0]), np.array([1.0, 1.00005, 0.0]), 1e-5)  # another token: never
