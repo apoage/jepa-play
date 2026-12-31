@@ -14,7 +14,7 @@ class Group:
 
 
 def groups(split):
-    seed, count, noise = {'dev': (944001, 32, 4), 'short': (944002, 64, 4),
+    seed, count, noise = {'pulse': (971001, 64, 4), 'dev': (944001, 32, 4), 'short': (944002, 64, 4),
                           'long': (944003, 64, 12)}[split]
     keys = list(string.ascii_uppercase if split == 'dev' else string.ascii_lowercase)
     values = ('red blue green black brown orange purple white yellow pink gray silver gold'

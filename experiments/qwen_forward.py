@@ -181,8 +181,11 @@ def forward(
     start: int = 0,
     state: jax.Array | None = None,
     tap: TapFn | None = None,
+    pulse: Callable[[int, jax.Array], jax.Array] | None = None,
 ) -> jax.Array:
     """Run Qwen3 dense forward pass and return final token logits [vocab_size].
+
+    An optional pulse replaces a block output before the tap on that boundary.
 
     Args:
         config: HuggingFace-style Qwen3 config dictionary.
@@ -239,6 +242,8 @@ def forward(
         x = x + _attention(h, f"{prefix}.self_attn", get, cfg, cos, sin)
         h = _rms_norm(x, _as_f32(get, f"{prefix}.post_attention_layernorm.weight"), eps)
         x = x + _mlp(h, f"{prefix}.mlp", get)
+        if pulse is not None:
+            x = pulse(layer_idx + 1, x)
         if tap is not None:
             tap(layer_idx + 1, x)
 
