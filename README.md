@@ -4,7 +4,7 @@
 
 [Try Register-v0](demos/register-v0.html). Change the goal or exchange two instructions, then compare honest, missing and misleading replies to the same question. The offline replay uses recorded predictions. The host chooses the question. [See the limits and run locally](demos/register-v0.md).
 
-Knot is an experimental family of compact recurrent intelligence models exploring how much reasoning, memory and autonomous control can emerge within a small parameter budget.
+Knot is an experimental family of compact recurrent intelligence models exploring how much reasoning, memory and autonomous control can emerge within a small parameter budget. The owner's words for the aim: "we are not compressing knowledge we are constructiong raw inteligence loop (knot)" (26 December 2026). [The spine](ideas/00-spine.md) collects what the owner said, dated.
 
 Our compact working-memory controller occupies approximately **64 KB** and demonstrates learned working-memory operations and delayed decision-making in controlled synthetic environments. The project is developing toward predictive world modelling, expandable external knowledge and simultaneous textual and visual expression.
 
@@ -90,7 +90,7 @@ Compare structure and scale under matched training budgets.
 
 Build a small JEPA-style world model that can reason and plan on its own. It should work with the large teacher offline and the external knowledge store disconnected. When it lacks a fact, it should recognize the gap.
 
-A large local LLM can teach the core during training. We also want to extract knowledge from it offline into a searchable store of facts and relationships. With that store connected, the core decides what to retrieve and how to use it. Neither mode runs the large LLM at query time.
+A large LLM, local or one the owner may use, can teach the core during training. We also want two things from it offline: knowledge, extracted into a searchable store of facts and relationships, and the machinery of thinking itself, taken as trajectories without the knowledge and imprinted into the core's weights. With that store connected, the core decides what to retrieve and how to use it. Neither mode runs the large LLM at query time.
 
 **Every response has a visual stream.** Associate each text segment (one token or a block of tokens) with a visual expression of its latent state. A colorful smudge is a valid result. A lightweight renderer can display it while the model speaks. Reasoning and text generation must never wait for rendering. More elaborate rendering, including diffusion, is optional.
 
@@ -98,14 +98,14 @@ Later, use the same segment boundaries to synchronize text-to-speech playback wi
 
 **How we'll tell.** Test the same core with retrieval off and on. Measure what it can solve independently, what retrieval adds, and whether it recognizes missing information. Check that every segment has a corresponding visual and measure the impact on text latency and throughput. Recognizable images are optional.
 
-**The question.** Can it climb from associations to relations to deduction, and does thinking longer ever beat answering straight away?
+**The question.** Can it climb from associations to relations to deduction, and can one small core that chooses its own next move do what a larger one does?
 
 ## Research roadmap
 
 See the [current goalposts](research-tree.md), [research thesis](ideas/10-research-path.md) and [historical audits](notes/research-history.md).
 The immediate question is whether one core can choose, revise and stop its own
 actions. The [architecture](ideas/09-the-knot.md) and [direct weight construction
-proposal](ideas/11-weight-space-programming.md) describe the longer-term hypothesis.
+proposal](ideas/11-weight-space-programming.md) describe the longer-term hypothesis. [The spine](ideas/00-spine.md) holds the owner's words behind all of it, and says where the work went.
 
 The [research roadmap](roadmap.html) is a local HTML page. Open it in a browser
 from your checkout (GitHub shows only its source). On Linux, run this from the
@@ -247,23 +247,28 @@ For direct access to frozen weights, see the [Glimmer benchmark](notes/results/g
 
 Try [Two dials](demos/dials.html) locally to see the text and visual stream together. The [experiment report](notes/results/dials.md) compares a supplied state representation with a learned encoder.
 
-1. [`ideas/07-left-or-right.md`](ideas/07-left-or-right.md): the first experiment. No training. Does the teacher know left from right?
-2. [`ideas/06-ladder.md`](ideas/06-ladder.md): the plan. Generated cards, four levels, tests.
+1. [`ideas/07-left-or-right.md`](ideas/07-left-or-right.md): ran on 2026-12-23. The side is in the teacher's picture vector; plain comparison with captions misses it.
+2. [`ideas/06-ladder.md`](ideas/06-ladder.md): generated cards, four levels. Levels 1 to 3 pass in sentence forms the model knows; chaining facts fails.
 3. [`notes/scout/things-that-fooled-us.md`](notes/scout/things-that-fooled-us.md): 15 questions to ask before believing a good result.
 
 ## Ideas
 
+[The spine](ideas/00-spine.md) holds the owner's words, dated, and says where each idea sits and where the work went. "Role now" is maintainer bookkeeping.
+
 | File | What | Role now |
 |---|---|---|
-| `07-left-or-right` | test the teacher's embeddings | **first experiment** |
+| [00 · The spine](ideas/00-spine.md) | the owner's vision in their own words: inner world, mouths, ladder, toddler loop, knowledge outside, the knot, extraction, one small model | read first |
 | [10 · Research path](ideas/10-research-path.md) | action selection, control of the loop, memory and expression | **current plan** |
+| [12 · A knot of thinking paths](ideas/12-a-knot-of-thinking-paths.md) | take thinking paths from large models into the knot, with knowledge and action endpoints | current goal |
+| [13 · Trading space for time](ideas/13-trading-space-for-time.md) | one small core re-used over time instead of a larger one | open hypothesis |
 | [09 · The knot](ideas/09-the-knot.md) | recurrent reasoning and trainable specialist interfaces | architecture hypothesis |
 | [11 · Weight-space programming](ideas/11-weight-space-programming.md) | write circuits directly and compare with learning | tested in branch worlds |
-| `06-ladder` | association, relation, deduction, transfer on generated cards | original evaluation ladder |
-| `08-map-and-giant` | Pirate JEPA: tiny navigator, ignorance map, hallucination fee, knowledge on disk | early retrieval experiments and the offline atlas |
-| `05-toddler-school` | Python as physics, LLM as playmate, reward for the mouth only | later |
-| `04-inner-world` | the full system: ears, eyes, thinking core, mouth | the big picture |
-| `01`, `02`, `03` | distil, speak, imagine | the original three-part plan, folded into 04 and 06 |
+| [06-ladder](ideas/06-ladder.md) | association, relation, deduction, transfer on generated cards | the yardstick: levels 1 to 3 pass in known sentence forms, chaining fails |
+| [08-map-and-giant](ideas/08-map-and-giant.md) | Pirate JEPA: tiny navigator, ignorance map, hallucination fee, knowledge on disk | knowledge outside; retrieval built first (tree branch B) |
+| [05-toddler-school](ideas/05-toddler-school.md) | Python as physics, LLM as playmate, reward for the mouth only | never run as a loop; its rule is in force |
+| [04-inner-world](ideas/04-inner-world.md) | the full system: ears, eyes, thinking core, mouth | the spine itself; first parts built on 23 December 2026 |
+| [07-left-or-right](ideas/07-left-or-right.md) | test the teacher's embeddings | ran on 23 December 2026: the side is in the picture vector |
+| [01](ideas/01-distil-llm-embeddings-into-jepa.md), [02](ideas/02-speak-language-decoder-on-jepa-latent.md), [03](ideas/03-imagine-llm-in-the-planning-loop.md) | distil, speak, imagine | world-building data, the text mouth, and a historic toy |
 
 ## Rules
 
@@ -273,7 +278,7 @@ Try [Two dials](demos/dials.html) locally to see the text and visual stream toge
 - Reward trains the mouth, never the core.
 - Paper metadata comes from the arXiv API, never from memory: `research/search/parse_arxiv.py ids <ids>`, then `build_index.py`.
 - A paper is `metadata only - not read` until someone writes a note for it under `notes/`.
-- Local open models only for now.
+- The core that answers is small and local. Teachers and donors may be any model the owner may use and publish from (owner, 29–30 December 2026).
 - The GPU is shared with other projects: take the lease (`orch-res run gpu`) for anything that trains.
 - Other people's papers, weights, datasets, transcripts and source code stay out of git unless their licence clearly allows it.
 

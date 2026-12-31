@@ -11,22 +11,28 @@ going (owner, 31 December 2026).
 
 ## Research direction
 
-**The model owns the computational trajectory.** Read [the knot](ideas/09-the-knot.md),
+**The model owns the computational trajectory.** Read [the spine](ideas/00-spine.md)
+first: the owner's words, dated, for the whole line from the inner-world core to
+extraction. Then read [the knot](ideas/09-the-knot.md),
 [research path and governance](ideas/10-research-path.md),
 [weight-space programming](ideas/11-weight-space-programming.md),
 [a knot of thinking paths](ideas/12-a-knot-of-thinking-paths.md) and
 [trading space for time](ideas/13-trading-space-for-time.md) before choosing a
-round. These supersede the historical ladder where priorities differ.
-Start with reliable action selection, then recurrent control, then memory and
-expression in one frozen core. Record every choice made by the harness. Read
+round. Their priorities superseded the ladder's on 26 December 2026 (steering the
+owner sent); the ladder in `ideas/06` stays the measure of what the core can do.
+Control of the loop is the current bottleneck. Expression, text and a visual per
+segment, is a standing requirement from the first day, not a later phase.
+Extraction of thinking paths into the knot is the current goal (owner, 29
+December 2026). Record every choice made by the harness. Read
 relevant research notes before proposing mechanisms. Keep authorship, feedback,
 training and emergence claims separate.
 
 Follow the [project goal](README.md#goal). The small JEPA core should reason
 and plan independently, including with external memory disconnected. A large
-local LLM may teach it and supply knowledge offline. Neither standalone nor
-retrieval-assisted inference should run the large LLM. Compare the same core
-with retrieval off and on, including cases with missing information.
+LLM, local or one the owner may use, may teach it and supply knowledge offline.
+Neither standalone nor retrieval-assisted inference should run the large LLM.
+Compare the same core with retrieval off and on, including cases with missing
+information.
 
 Every response must include a visual stream tied to the latent state of each
 text segment (one token or a block). Abstract color smudges count. Keep rendering
@@ -74,7 +80,7 @@ was removed, how much, why and by whom. Preserve negative results and gates.
 
 ## Experiment rules
 
-- Use JAX, no PyTorch. Use local open models. Reward trains the mouth only. Keep decoder gradients out of the core.
+- Use JAX, no PyTorch. The core that answers is small and local; teachers and donors may be any model the owner may use and publish from (owner, 29–30 December 2026). Reward trains the mouth only. Keep decoder gradients out of the core.
 - Start with the smallest test that can answer the question. Check for leakage, compare with simple controls and state the success criterion before scoring held-out data.
 - Record config, seed and, for planning, the goal rule. Report negative results and distinguish inconclusive comparisons from evidence of equivalence.
 - Get paper metadata through `research/search/parse_arxiv.py ids <ids>` and `build_index.py`. Label papers `metadata only - not read` until there is a reading note in `notes/`.
