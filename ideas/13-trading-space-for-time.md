@@ -2,6 +2,15 @@
 
 30 December 2026 · A small mind with time to think · Research hypothesis
 
+The owner's words behind this idea: "just small knot of inteligence ... plu maybe some live
+weights around .. plus conectors" and "it can be realy fast .. realy realy fast so can do alot
+of operatiosn before something goes out .. that gives huge buffer .. imagine reaosning in speeds
+of 3000tps" (30 December 2026). "acctual parameter bottom would be somewhere around 250m and im
+still open to go up to 2b ... but i wisht fill those 2bby something that i take from 2t model"
+(30 December 2026). On 31 December 2026 the owner corrected a reading of this file: "thinking longer
+is not realy main idea of that idea". *Claude's reading right after, which the owner answered with "hmm interesting":*
+time is what makes the small size plausible. The main idea is a core that picks its own next move.
+
 **If I give the same Knot another millisecond, what can it work out that it
 couldn't work out before? Can it tell when that millisecond would be wasted?**
 

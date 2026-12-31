@@ -1,5 +1,9 @@
 # Speak: a language decoder on a frozen JEPA latent
 
+Status (2026-12-31): a standing requirement, not a later phase. Partly built on 2026-12-23: a mouth that says and draws from one frozen
+vector ([result](../notes/results/tiny-mouth.md)). The per-segment visual stream runs with text supplied by the host (tree E1).
+See [the spine](00-spine.md).
+
 **Question.** Wire a JEPA's latent into a small language decoder, the way a vision encoder is wired into an LLM through a
 projector and a few tokens. Can it describe what the latent saw?
 

@@ -2,6 +2,9 @@
 
 Owner's architectural thesis · 29 December 2026 · Open hypothesis
 
+Written by an agent in the first person, from the owner's messages of 29 and 30 December 2026.
+The owner's own words are quoted in [the spine](00-spine.md); where they differ, the quotes win.
+
 **What is the machinery that lets a mind find a path to a solution? Can we
 take that machinery out of a large model and make it work in a small one,
 with different knowledge and a life of its own?**
@@ -58,6 +61,10 @@ same path, start a different one, or send the model back to reconsider an
 earlier choice. These are possibilities to discover. How many interfaces exist
 and whether they are discrete remain open questions.
 
+The owner's name for these places is endpoints: "we need to estabilish endpoints
+fo knowledge or action which conects to outside models as without that trajectory
+just die" (29 December 2026).
+
 ## What should survive the operation
 
 A recording of the path tells us where one thought went. What I want to
@@ -92,8 +99,15 @@ interface should have to solve the problem for it.
 
 A recurrent JEPA is one promising way to learn anticipation and stabilize
 the reconstructed dynamics. Direct weight construction, predictive training
-and distillation can all contribute. The thesis should survive a change of
-architecture, model size, donor or training method.
+and the imprinting of thinking-path structure can all contribute. The thesis
+should survive a change of architecture, model size, donor or training method.
+
+The owner does not call this distillation: "its very specific kind of distilation
+i dont think its distilation at all" (26 December 2026). "there is not distiling
+activation there is extraction of activation / thinking path structure and its
+direct imprinting to knots structure machinery" (29 December 2026). On the goal
+itself: "producing small jepa model distiled from llm was and was not goal damn it
+realy depends who is asking and how" (29 December 2026).
 
 ## What would convince me, and what would change my mind?
 

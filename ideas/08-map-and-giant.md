@@ -2,7 +2,8 @@
 
 *"Who needs a model when you have a mind?"*
 
-Status: **flex drafted**, 2026-12-22. Nothing built or measured. Planned start: new year 2027.
+Status: **flex drafted**, 2026-12-22. Retrieval started on 2026-12-25, earlier than planned, and is now tree branch B. The pirate framing is
+the draft's own; the owner's words behind it are in [the spine](00-spine.md).
 Merged from the owner's P-JEPA notes (same day) and the chat about the map and the giant.
 
 ## In one line

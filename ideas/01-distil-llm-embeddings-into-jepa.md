@@ -1,5 +1,9 @@
 # Distil: train a small JEPA against LLM embeddings
 
+Status (2026-12-31): world-building data, not the goal. "its not much about distilation its about worldbuilding" (owner, 21 December 2026);
+"producing small jepa model distiled from llm was and was not goal" (owner, 29 December 2026). As a mechanism this was superseded by
+[12](12-a-knot-of-thinking-paths.md) and [13](13-trading-space-for-time.md). See [the spine](00-spine.md).
+
 **Question.** A JEPA normally predicts its own encoder's embedding of a masked or future view. What if the target is a frozen
 text model's embedding of a caption instead? Does the vision latent become linearly readable by the language model?
 

@@ -4,6 +4,8 @@
 
 **The model owns the computational trajectory.** A compact recurrent core should predict what its actions will change, investigate gaps in the evidence and decide when to answer or abstain. A teacher can help it learn offline. The same frozen core should work without the teacher and retain useful behavior with external memory disconnected.
 
+The thesis sentence was drafted by an agent. The owner sent it on 26, 28 and 30 December 2026 and asked to emphasise it. The owner's own words for the same aim: "aim the smart thinking core capable of retriveal and expression" (25 December 2026) and an inner world that "can comunicate reason retriveal and express" (26 December 2026). The whole line, from the inner-world core to extraction, is in [the spine](00-spine.md).
+
 ## What we know
 
 - [Successor prediction](../notes/results/rounds-196-217.md#round-213) improved long routes on a supplied graph. The harness gave the goal rule and supervised actions. The test leaves open whether the model weighs alternative futures before choosing.
@@ -18,6 +20,7 @@ The [research tree](../research-tree.md) owns the questions and prerequisites.
 - **A4b** · Learn when to ask. Compare learning from predicted consequences with scripted labels, including misleading and missing replies.
 - **D3** · Establish a donor that solves a multi-step task over several generated tokens before trying to extract its procedure.
 - **F1** · Recognize when an agent is stuck while distinguishing legitimate waits.
+- **G5–G7** · The spine's open questions: a mouth reading a trained core's own vector, chaining facts, the toddler loop.
 
 ## What would change our mind
 

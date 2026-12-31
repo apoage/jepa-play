@@ -1,5 +1,8 @@
 # Imagine: text-conditioned planning in latent space, with an LLM as the policy
 
+Status (2026-12-31): a historic toy, not a plan. A language model as the policy contradicts the goal: "small jepa model using huge model as
+knowledge graph withou actual inference on large model" (owner, 24 December 2026). See [the spine](00-spine.md).
+
 **Question.** If the JEPA latent is linearly readable by a language model (from `01`) and the LM can describe it (from `02`),
 can the LM *drive* it: propose an action in words, have the predictor roll the latent forward, and read the result back?
 

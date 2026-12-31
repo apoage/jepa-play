@@ -1,6 +1,8 @@
 # 11 · Can we write the first knot directly into weights?
 
-Owner's proposal, 26 December 2026. A possible starting point for
+Owner's proposal, 26 December 2026, in the owner's own words: "i can take sota llm like you astra or other
+to wirite core directly" and "write it down as idea 11". The experiments, gates and precision notes
+below are agent-written. A possible starting point for
 [the knot and its universal neural connector](09-the-knot.md). The [65-slot development replay](../notes/results/authored-rule.md) is a precursor.
 See the [reading note](../notes/papers/weight-space-and-transfer.md).
 

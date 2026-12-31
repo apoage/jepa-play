@@ -1,6 +1,8 @@
 # Toddler school: Python as physics, an LLM as playmate, the core as the world
 
-Status: idea from a chat, 2026-12-21. Nothing built. Continues `04-inner-world.md`.
+Status: idea from a chat, 2026-12-21. Never run as a loop. Its rule (reward trains the mouth, never the core) is in force. The first "toddler"
+tests used fixed question-answer cards: [matrix solves](../notes/results/08-1-solved-toddler.md) and
+[a trained core](../notes/results/tiny-core.md), both 2026-12-23. Continues `04-inner-world.md`.
 
 **Idea (owner).** Treat the model as a toddler. Feed it things, ask questions, and let it answer in text or images through its
 connected mouth. An LLM plays with it and shows model answers, a classifier rewards good ones, and a precomputed corpus feeds it

@@ -1,10 +1,14 @@
 # The knot and the universal neural connector
 
-Owner's design hypothesis, 26 December 2026. A companion to [Inner world](04-inner-world.md)
+The owner's concept of 26 December 2026, written up and elaborated by agents. The owner's own words for it are in
+[the spine](00-spine.md); where they differ, the quotes win. A companion to [Inner world](04-inner-world.md)
 and [The map and the giant](08-map-and-giant.md). This describes the system we want to discover.
 It makes no claim that the current experiments have built it.
 
 **The knot is the learned structure of possible cognitive motion. Thinking is the actual motion through that structure.**
+
+The owner's own formulation: "it is literal cyclic computational graph emblended into weights and executed by jepa"
+(26 December 2026).
 
 ## What we want the weights to hold
 
@@ -29,7 +33,7 @@ The analogy leaves the mathematical geometry open.
 Several actors might share the same weights and carry different working states. One could
 explore a possibility while another tests what would disprove it. We want to see how much
 of that organization can emerge. A fixed committee with named jobs would answer a different
-question. JEPA supplies a way to learn predictive representations. Steering, coordination
+question *(the agents' wording)*. JEPA supplies a way to learn predictive representations. Steering, coordination
 and stopping remain open problems.
 
 ## Learn the path to the recipe
@@ -44,6 +48,10 @@ rounds of training. Look for memorized tables, contradictory shortcuts and waste
 Change the examples so those shortcuts fail. Check that the improved procedure transfers
 and that earlier skills survive. A useful core at 16 million or 250 million parameters
 would be interesting. Both sizes are guesses. The first proof can be much smaller.
+
+The owner's range: "i need just one model as proof one that will emerge on range of 16k - 2b parameters
+and work midioker on whole range" (26 December 2026). "acctual parameter bottom would be somewhere
+around 250m and im still open to go up to 2b" (30 December 2026).
 
 ## Borrow a blueprint from a large model
 
@@ -62,7 +70,18 @@ An existing LLM may serve two independent purposes.
 The small core should still reason with both sources disconnected and identify what
 it cannot establish.
 
+**Update, 29 December 2026.** The owner redefined what is taken from a large model: "there is not
+distiling activation there is extraction of activation / thinking path structure and its direct
+imprinting to knots structure machinery". A trajectory needs "endpoints fo knowledge or action
+which conects to outside models as without that trajectory just die". That thesis is
+[Idea 12](12-a-knot-of-thinking-paths.md). Role 1 above is its first form; role 2 remains the
+retrieval endgame.
+
 ## A universal neural connector with a trainable interface
+
+*The owner's sentence: specialists can be connected and queried "trought universal neural
+conector" (26 December 2026). The adapter diagram and the 3D bracket example below are the
+agents' elaboration of it.*
 
 **A skill should be queryable.** A fact store can return an observation. A specialist
 can perform a transformation that the core has never learned to perform itself.

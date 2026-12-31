@@ -1,6 +1,8 @@
 # Inner world: a JEPA core that thinks, with ears, eyes and a mouth
 
-Status: draft, 2026-12-21. Nothing built. Joins ideas 01 (distil), 02 (speak) and 03 (imagine) into one system.
+Status: draft, 2026-12-21; first parts built 2026-12-23. This is the spine ([00-spine.md](00-spine.md)). A trained core answers from two
+facts it never saw combined ([tiny core](../notes/results/tiny-core.md)); a mouth says and draws one vector
+([tiny mouth](../notes/results/tiny-mouth.md)). No play loop and no coding world yet. Joins ideas 01 (distil), 02 (speak) and 03 (imagine) into one system.
 
 **Thesis (owner).** The JEPA is the thinking core. It listens (text) and sees (images), thinks in its own latent space, and
 answers in text, images or both. The core becomes whatever world it is trained on: balls and text teach it to think in balls

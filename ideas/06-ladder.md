@@ -1,6 +1,8 @@
 # Ladder: from associations to deduction, on generated cards
 
-Status: idea from a chat, 2026-12-21. Nothing built. The simplest version of the project so far, and the suggested starting point.
+Status: idea from a chat, 2026-12-21; first run 2026-12-23. The yardstick for what the core can do, not the schedule: research priorities moved
+to ideas 09 to 13 on 2026-12-26 (steering the owner sent). Levels 1 to 3 pass in sentence forms the model knows, also for a core trained
+without a teacher; longer chains and new sentence forms fail ([first trained core](../notes/results/tiny-core.md)).
 `04-inner-world.md` and `05-toddler-school.md` are the larger versions.
 
 **Idea (owner).** Show the model a ball on the left, as an image or as text. It answers with a picture of a ball on the left and

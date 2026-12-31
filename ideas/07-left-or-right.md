@@ -1,6 +1,7 @@
 # Left or right: look at the teacher before training a student
 
-Status: **flex drafted**, 2026-12-22. Nothing built or measured.
+Status: **flex drafted**, 2026-12-22. Ran 2026-12-23: kill rule passed. The side is in the teacher's picture vector, but plain comparison with
+captions misses it, so the student needs a small trained head ([result](../notes/results/07-left-or-right.md)).
 
 > **Flex drafted** (owner's term): brand new parts, no proof, high confidence, good vibe.
 >
