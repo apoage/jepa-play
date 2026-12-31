@@ -45,6 +45,9 @@ against the targets the trainer scaled (`train_core_scale.answer_targets`), not 
 Teacher, data and host. The JSON names the teacher (J07's record), the arm, the checkpoint and what the host supplied.
 It also holds, per cell, the paired difference of the core against every control (`core minus`).
 
+The world corpus of M4 (`--core scale --corpus <world dir>`, meta.json version m4-world-*) has its own cells, bars,
+paired rule and gate in `experiments/world_battery.py` (notes/results/world-plan.md, "Gate"); no `--solved` there.
+
 The planted cores are for the tests: `end_facts` reads only the end facts and must tie the lazy bar; `perfect` reads
 the cards and must score 100.
 """
@@ -810,6 +813,7 @@ def main(argv=None):
                         help="tiny: a saved J08 core; scale: a checkpoint of core_scale; planted: a made-up reader for the "
                              "tests; slim: write a staging copy of J07's data; compare: several battery.json files side by side")
     parser.add_argument("--corpus", help="scale: the corpus directory of the seed, with {s}")
+    parser.add_argument("--splits", nargs="+", help="world corpus: the splits to score (default: all it has)")
     parser.add_argument("--battery", help="with --against and no --core: the battery.json of the new core")
     parser.add_argument("--against", help="the battery.json of the reference core: print the paired differences and the G9 gate")
     parser.add_argument("--twin", nargs=2, metavar=("NEW", "REFERENCE"), help="the two batteries without a teacher")
@@ -820,11 +824,14 @@ def main(argv=None):
                         help="with --against: J08 batteries, printed beside the gate for information; they decide nothing")
     parser.add_argument("--solved", help="J07's data directory (.data/solved); not needed for compare")
     parser.add_argument("--files", nargs="+", help="compare: name=path pairs, the first is the reference")
-    parser.add_argument("--seeds", type=int, nargs="+", default=SEEDS)
+    parser.add_argument("--seeds", type=int, nargs="+", help="default 0 to 4; 101 to 103 for a world corpus")
     parser.add_argument("--k", type=int, default=4, help="the K that decides")
     parser.add_argument("--out", default="battery.json", help="the JSON to write; for slim, the staging directory")
     parser.add_argument("--quiet", action="store_true")
     a = parser.parse_args(argv)
+    from experiments import world_battery as WB
+    world = a.core == "scale" and a.corpus is not None and WB.is_world(a.corpus, a.seeds)
+    a.seeds = a.seeds or (WB.WORLD_SEEDS if world else SEEDS)
     twins = [None, None] if not a.twin else [read_battery(p) for p in a.twin]
     if a.j08 and not a.against:
         parser.error("--j08 needs --against")
@@ -837,11 +844,13 @@ def main(argv=None):
         if not (a.battery and a.against):
             parser.error("give --core, or --battery with --against")
         new = read_battery(a.battery)
-        result = gate(new, read_battery(a.against), *twins)
-        add_j08(result, new)
+        is_world = bool(new and new.get("world"))
+        result = (WB.world_gate if is_world else gate)(new, read_battery(a.against), *twins)
+        if not is_world:  # J08's cores are printed beside the ladder's gate only; the world gate has no such table
+            add_j08(result, new)
         Path(a.out).write_text(json.dumps(result, indent=1) + "\n")
         if not a.quiet:
-            print_gate(result)
+            (WB.print_world_gate if is_world else print_gate)(result)
         return result
     if a.core == "scale" and not (a.ckpt and a.corpus):
         parser.error("--core scale needs --ckpt and --corpus")
@@ -849,6 +858,16 @@ def main(argv=None):
         parser.error("--core tiny needs --ckpt and --arm")
     if a.core == "planted" and not a.plant:
         parser.error("--core planted needs --plant")
+    if world:
+        result = WB.world_battery(a.ckpt, a.corpus, a.arm, a.seeds, a.k, a.splits)
+        if a.against:
+            result["gate"] = WB.world_gate(result, read_battery(a.against), *twins)
+        Path(a.out).write_text(json.dumps(result, indent=1) + "\n")
+        if not a.quiet:
+            if a.against:
+                WB.print_world_gate(result["gate"])
+            WB.print_world(result)
+        return result
     if a.core != "compare":
         if not a.solved:
             parser.error(f"--core {a.core} needs --solved")

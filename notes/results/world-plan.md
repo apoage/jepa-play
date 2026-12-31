@@ -192,3 +192,87 @@ the script solver and the two-fact end-facts reader outside it. `tests/test_worl
   link, and the wrapper removes its scratch); only meta, answers and the check reports come back.
 - **First corpus fit:** confirm that M1's trainer takes a vocabulary of 120 to 122 with the special tokens, with a
   few-step smoke, before any long fit.
+
+## The paired rule for missing information
+
+2026-12-31, M5BW (builder: Claude). Written before any score. Code: `experiments/world_battery.py`, `sibling`.
+
+`eval_missing` alone has the bar 1.0: always abstaining is right. Each of its items gets one **answerable sibling** with
+the same number of facts, the same `form_id` (all of `eval_missing` is in training forms) and one fact changed. The
+sibling is made from the item's own fields by rule, not searched for in another split: the corpus's splits hold almost
+no answerable item that differs from a given missing item by one fact in the same form. Its text is worded by
+`world.question` in the item's form and read back with the corpus's reader and solver.
+
+- **One fact told (one is missing):** the told fact is replaced by a fact about the two asked objects, on the same axis
+  if possible, else the other; the question stays. Answer: a side.
+- **Two facts that contradict:** one of them is kept, chosen by the item's seed; the other is replaced by a fact that
+  continues the line to a third train object (no held-out pair or triple); the question asks the two ends of this
+  chain. Answer: a side.
+- **Never a train recipe** (facts and ask, in any wording). The choice is fixed by corpus seed, split and row.
+- **When none exists** (every candidate is a train recipe), the item leaves both halves and is counted. On retired
+  seed 0 this is 13 of 400 (small) and 60 of 400 (full), all one-fact items. Above 25 % the pair gives no verdict.
+
+Two numbers per core, on the same items: **right on the siblings**, and **"cannot tell" on the missing and
+contradictory items**. Always abstaining scores 0 and 1; their mean, `pair`, has the bar 0.5. The same is shown for
+dev's missing and contradictory items, which may be watched while tuning; dev decides nothing.
+
+**Limits.** In a missing-fact item one asked object is absent from the facts, and in its sibling both are present, so
+"cannot tell unless both asked objects are named" separates that half without reading the relation. The sibling
+of a contradiction is a straight chain, where the fact about x alone gives the side. The pair shows that abstention is
+selective; it does not show reasoning. On the full build of seed 0 the lazy `one_fact` reader gets 1.00 on the
+siblings and 0.70 on the missing items (`end_facts` 1.00 and 0.44): these are printed beside the core.
+
+## Gate
+
+**Proposed by the builder (M5BW, Claude Sonnet, 31 December 2026); fixed by the lead on 1 January 2027, before any
+score.** Code: `world_gate()` in `experiments/world_battery.py`; the paragraph and the code say the same. No `eval_*`
+score of v2 existed when this was written or fixed.
+
+**The world gate is one rule.** Four batteries over seeds 101 to 103, all read at K = 4, all from the last step of
+40,000 at batch 128 and trained and scored on the same three corpora: the 64M core (`s64m`, InfoNCE), the 16M core
+(`s16m`, InfoNCE), and the same two sizes without a teacher (`classes`). A difference is 64M minus 16M on a cell,
+paired by seed, with its 95 % t interval over two degrees of freedom (t = 4.303); it is "above zero" or "below zero"
+only if the whole interval is. The **deciding cell** is `eval_longer_chains | form_held_out` (three and four facts in
+held-out forms). The **floor cells** are `eval_known` and `eval_longer_chains | form_train`; the **transfer cells** are
+`eval_new_object | answer_side`, `eval_transfer` and `eval_pictures`; the **missing pair** is
+`eval_missing | answerable sibling` and `eval_missing | cannot tell on missing`. The first outcome that applies is the
+result:
+(1) **no world verdict**, if a battery, a seed, a split or a checkpoint is missing, an arm, a size, K, the budget, the
+batch, the last-step rule or the corpora are not as stated, the leakage check did not run clean, the four
+configurations differ in more than size and arm, or more than 25 % of `eval_missing` has no sibling;
+(2) **fail: cells lost**, if the difference is below zero on any floor cell, transfer cell or either half of the pair;
+(3) **pass**, if on the deciding cell the difference is above zero, the 64M core minus the bar (the strongest lazy
+reader by ask, per seed) is above zero, and the difference of the two cores without a teacher is above zero as well;
+(4) **teacher's gain, not size**, if the first two of (3) hold and the cores without a teacher do not show the gain;
+(5) **gain on transfer or new wording, not on longer chains**, if the difference is above zero on a transfer cell or
+on `eval_new_wording` without what (3) needs;
+(6) **inconclusive**, if neither of the two intervals of the 64M core on the deciding cell (against the 16M core,
+against the bar) is at or below zero as a whole and at least one includes zero;
+(7) **fail: no gain on longer chains**, otherwise.
+Only (3) passes.
+
+**What three seeds can show.** The half width of an interval is 4.303 / √3 = 2.48 times the standard deviation of the
+three per-seed differences (with five seeds it was 1.24 times). A cell can be won: gains of 5, 6 and 7 points give 3.5
+to 8.5. But the mean gain must exceed 2.48 standard deviations, so gains of 2, 6 and 10 points, all positive, stay
+inconclusive (-3.9 to 15.9). The power is low: a real gain of a few points will most likely read "inconclusive", and a
+loss of a few points will most likely not trip (2). Neither is evidence of equality. Adding seeds would be a new
+version of this gate, fixed before any score of the new seeds.
+
+**What the lead fixed (1 January 2027, 00:07, before any score; reviewer of the builder's proposal).** The rule
+stands as proposed: one rule, seven ordered outcomes, only (3) passes; the deciding cell, the floor cells, the transfer
+cells and the two halves of the missing pair as written; no verdict without a clean leakage check, the same budget,
+batch, corpora and last step for all four, or with more than 25 % of `eval_missing` without a sibling. Three things
+are said here so that they are not read otherwise afterwards:
+- The transfer cells are loss cells, not a way to pass: a core that loses on `eval_new_object | answer_side`,
+  `eval_transfer` or `eval_pictures` fails (2), and the lost cells are named with the outcome. A gain there alone is
+  (5). Transfer is reported apart in the battery and has its own gate when a second task exists.
+- With three seeds every verdict is **provisional**, a pass included: the half width of an interval is 2.48 standard
+  deviations of the per-seed differences. "Inconclusive" is the expected reading of a gain of a few points, and it is
+  not evidence of equality. A version with five seeds is a new version of this gate, written before any score of the
+  new seeds.
+- The missing pair shows that abstention is selective (right on the siblings, "cannot tell" on the missing items); by
+  the limits above it does not show reasoning, and it is reported as such beside any verdict.
+
+**Reported, not decided:** every other cell and split with its bar and every lazy reader, K = 1, 2 and 8, the script
+solver, and `pair`. A cell whose bar is 1.0 ("of" asks, "cannot tell" cells, `eval_missing` whole) is marked
+`floor only`.
