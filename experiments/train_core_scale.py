@@ -1,0 +1,271 @@
+"""M1: train the scaled core on a corpus of SPEC-corpus v0, with checkpoints, resume and mixed precision.
+
+    .venv/bin/python -m experiments.train_core_scale --corpus D --preset s16m --loss infonce [--precision fp32]
+        [--steps N] [--hours H] [--ckpt-dir D] [--ckpt-minutes M] [--seed S] [--batch B] [--goal-rule TEXT]
+
+Rules of the run, fixed before any fit:
+
+- Only `train` is read for training, and the fingerprint hashes only meta.json, vocab.json, answers.json and
+  train.npz. No `eval_*` split is ever opened, not even to hash it. `dev` belongs to the drift script.
+- The loss is one of mse, sigreg, infonce (the teacher's answer vectors) or classes, the control without any
+  teacher. Which one ran, and what the host supplied, is written into config.json.
+- BF16 mixed precision by default: matrices compute in BF16, master weights and every accumulation stay FP32;
+  --precision fp32 is the reference.
+- A checkpoint every --ckpt-minutes holds parameters, optimizer state and the step number. A restarted run
+  resumes from the newest one and continues exactly, because step i always draws the same random numbers.
+- The goal rule is recorded, not chosen here: M5 owns the scoring.
+"""
+import argparse
+import hashlib
+import json
+import sys
+import time
+from dataclasses import asdict, replace
+from pathlib import Path
+
+import jax
+import jax.numpy as jnp
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from jepa_play import core_scale
+from jepa_play.core import scaled_targets
+
+SPLITS = ("train",)  # what a fit reads; everything else, above all eval_*, is off limits there
+
+
+def fingerprint_files(splits):
+    return ("meta.json", "vocab.json", "answers.json") + tuple(f"{s}.npz" for s in splits)
+
+
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def load_corpus(directory, slots, splits=SPLITS):
+    """The corpus of SPEC-corpus v0. Only the named splits are read; an eval_* split is refused even when named."""
+    directory = Path(directory)
+    meta = json.loads((directory / "meta.json").read_text())
+    vocab = json.loads((directory / "vocab.json").read_text())
+    answers = json.loads((directory / "answers.json").read_text())
+    if len(vocab) > slots:
+        raise ValueError(f"{len(vocab)} vocab entries do not fit in {slots} slots: raise --slots or shrink the corpus")
+    splits_data = {}
+    for name in splits:
+        if name.startswith("eval_"):
+            raise ValueError(f"split {name} is not allowed here")
+        with np.load(directory / f"{name}.npz") as file:
+            arrays = {key: file[key] for key in file.files}
+        n = len(arrays["tokens"])
+        for key in ("answer_id", "answer_vec", "input_kind", "input_vec", "level", "form_id", "objects", "label_kind", "group"):
+            if key not in arrays:
+                raise ValueError(f"split {name} has no {key}")
+            if len(arrays[key]) != n:
+                raise ValueError(f"split {name}: {key} has {len(arrays[key])} rows, tokens has {n}")
+        if arrays["answer_vec"].shape[1] != meta["dim"]:
+            raise ValueError(f"answer vectors are {arrays['answer_vec'].shape[1]} wide, meta says {meta['dim']}")
+        if arrays["answer_id"].max() >= len(answers) or arrays["answer_id"].min() < 0:
+            raise ValueError(f"answer_id of split {name} is outside answers.json")
+        if not set(np.unique(arrays["input_kind"])) <= {0, 1} or not set(np.unique(arrays["label_kind"])) <= {0, 1, 2}:
+            raise ValueError(f"input_kind or label_kind of split {name} is out of range")
+        splits_data[name] = arrays
+    return {"meta": meta, "vocab": vocab, "answers": answers, "splits": splits_data}
+
+
+def fingerprint(directory, splits=SPLITS):
+    """meta.json plus the file hashes of everything the run may touch. Never an eval_* split."""
+    directory = Path(directory)
+    return {name: sha256(directory / name) for name in fingerprint_files(splits)}
+
+
+def answer_targets(data):
+    """(targets [answers, dim] scaled, mean [dim], scale). One row per answer, the teacher is one function of the text.
+
+    The scale is that of core.scaled_targets: mean training answer subtracted, one factor so that the average
+    squared entry over the answers seen in training is 1. Always answering with the average then costs about 1.
+    """
+    train = data["splits"]["train"]
+    ids, vectors = train["answer_id"], train["answer_vec"]
+    known = np.zeros(len(data["answers"]), bool)
+    known[np.unique(ids)] = True
+    first = np.unique(ids, return_index=True)[1]  # the first row that carries each answer
+    raw = np.zeros((len(data["answers"]), vectors.shape[1]), np.float32)
+    raw[ids[first]] = vectors[first]
+    mean = raw[known].mean(0)
+    scaled, scale = scaled_targets(raw[known], mean)
+    targets = np.zeros_like(raw)
+    targets[known] = scaled
+    return targets, mean, float(scale), known
+
+
+def build_config(args, data):
+    """Preset + corpus facts + the run's own choices. Frozen here, before any step."""
+    config = core_scale.preset_config(args.preset) if args.preset else core_scale.Config(width=args.width, depth=args.depth)
+    return replace(
+        config, arm=args.loss, dim=data["meta"]["dim"], bf16=args.precision == "bf16",
+        outputs=len(data["answers"]) if args.loss == "classes" else data["meta"]["dim"],
+        steps=args.steps or config.steps,
+        **{name: value for name, value in (("rate", args.rate), ("weight_decay", args.weight_decay),
+                                           ("thinking", args.thinking), ("dropout", args.dropout),
+                                           ("temperature", args.temperature), ("sigreg_weight", args.sigreg_weight),
+                                           ("heads", args.heads))
+           if value is not None},
+    )
+
+
+def save_checkpoint(directory, step, params, opt, config, seed, extra):
+    """ckpt_<step>.npz with every leaf, next to ckpt_<step>.json with the run's facts."""
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    p_leaves, _ = jax.tree_util.tree_flatten(params)
+    o_leaves, _ = jax.tree_util.tree_flatten(opt)
+    arrays = {f"p{i}": np.asarray(x, np.float32) for i, x in enumerate(p_leaves)}
+    arrays.update({f"o{i}": np.asarray(x, np.float32) for i, x in enumerate(o_leaves)})
+    np.savez(directory / f"ckpt_{step:08d}.npz", **arrays)
+    meta = {"step": int(step), "seed": int(seed), "config": asdict(config), **extra,
+            "shapes": {"params": [list(x.shape) for x in p_leaves], "opt": [list(x.shape) for x in o_leaves]}}
+    (directory / f"ckpt_{step:08d}.json").write_text(json.dumps(meta, indent=1, sort_keys=True))
+    return directory / f"ckpt_{step:08d}.npz"
+
+
+def newest_checkpoint(directory):
+    """The newest checkpoint of the directory, by the step in its name, or None."""
+    steps = sorted(int(path.stem.split("_")[1]) for path in Path(directory).glob("ckpt_*.npz"))
+    return Path(directory) / f"ckpt_{steps[-1]:08d}.npz" if steps else None
+
+
+def load_checkpoint(directory, config, seed):
+    """(params, opt, step, meta) of the newest checkpoint. Shapes must be those of the config."""
+    path = newest_checkpoint(directory)
+    meta = json.loads(path.with_suffix(".json").read_text())
+    if meta["config"] != asdict(config) or meta["seed"] != seed:
+        raise ValueError(f"{path} was written by another config or seed")
+    fresh_params, fresh_opt = core_scale.start(config, jax.random.key(seed))
+    p_fresh, p_tree = jax.tree_util.tree_flatten(fresh_params)
+    o_fresh, o_tree = jax.tree_util.tree_flatten(fresh_opt)
+    with np.load(path) as file:
+        p_leaves = [jnp.asarray(file[f"p{i}"]) for i in range(len(p_fresh))]
+        o_leaves = [jnp.asarray(file[f"o{i}"]) for i in range(len(o_fresh))]
+    for got, want, what in ((p_leaves, p_fresh, "params"), (o_leaves, o_fresh, "opt")):
+        for x, y in zip(got, want):
+            if x.shape != y.shape:
+                raise ValueError(f"{path}: a {what} leaf has shape {x.shape}, the config wants {y.shape}")
+    return jax.tree_util.tree_unflatten(p_tree, p_leaves), jax.tree_util.tree_unflatten(o_tree, o_leaves), meta["step"], meta
+
+
+def train(args):
+    """One fit. Nothing here looks at dev or eval: the drift script scores, this one trains."""
+    data = load_corpus(args.corpus, args.slots)
+    train = data["splits"]["train"]
+    config = build_config(args, data)
+    if args.batch is None:
+        args.batch = core_scale.SUGGESTED_BATCH.get(args.preset, 64)
+    targets, _, scale, _ = answer_targets(data)
+    key = jax.random.key(args.seed)
+    params, opt = core_scale.start(config, key)
+    device = {
+        "tokens": jnp.asarray(train["tokens"], jnp.int32),
+        "pictures": jnp.asarray(train["input_vec"], jnp.float32),
+        "is_picture": jnp.asarray(train["input_kind"], bool),
+        "answer_id": jnp.asarray(train["answer_id"], jnp.int32),
+        "targets": jnp.asarray(targets, jnp.float32),
+        "n": jnp.asarray([len(train["tokens"])], jnp.int32),
+    }
+    step, resumed_from, checkpoints = 0, None, []
+    timed, steady_seconds, steady_steps, compiled = {}, {}, {}, {}
+    if args.ckpt_dir and not args.fresh and newest_checkpoint(args.ckpt_dir):
+        params, opt, step, meta = load_checkpoint(args.ckpt_dir, config, args.seed)
+        resumed_from = int(step)
+        print(f"resumed from {newest_checkpoint(args.ckpt_dir)} at step {step}", flush=True)
+    started, last_saved, last_ckpt = time.perf_counter(), -1, 0.0
+
+    while step < config.steps:
+        n = min(args.chunk, config.steps - step)
+        if n not in compiled:
+            compiled[n] = jax.jit(lambda p, s, f, n=n: core_scale.train_part(p, s, device, key, f, config, n, args.batch))
+        clock = time.perf_counter()
+        params, opt, losses = compiled[n](params, opt, step)
+        seconds = time.perf_counter() - clock
+        first_of_size = n not in timed
+        timed[n] = timed.get(n, 0.0) + seconds
+        if not first_of_size:  # the first call of a size carries its compile; steady speed comes after
+            steady_seconds[n] = steady_seconds.get(n, 0.0) + seconds
+            steady_steps[n] = steady_steps.get(n, 0) + n
+        if not np.isfinite(np.asarray(losses)).all():
+            raise RuntimeError(f"NaN or infinity in the loss at step {step}")
+        step += n
+        mean_loss = float(np.asarray(losses).mean())
+        speed = f", {steady_steps[n] / steady_seconds[n]:.1f} steps/s" if n in steady_steps else " (compiling)"
+        print(f"step {step} loss {mean_loss:.4f} ({seconds:.1f}s{speed})", flush=True)
+        if args.ckpt_dir and (time.perf_counter() - last_ckpt >= args.ckpt_minutes * 60 or step == config.steps):
+            path = save_checkpoint(args.ckpt_dir, step, params, opt, config, args.seed,
+                                   {"loss": mean_loss, "wall_seconds": time.perf_counter() - started})
+            checkpoints.append(path.name)
+            last_saved, last_ckpt = step, time.perf_counter()
+            write_summary(args, config, data, step, steady_seconds, steady_steps, started, checkpoints, scale, resumed_from)
+        if args.hours and time.perf_counter() - started >= args.hours * 3600:
+            print(f"stopping at step {step}: {args.hours} hours are over", flush=True)
+            break
+    if args.ckpt_dir and step != last_saved:  # a run stopped by --hours still leaves its state behind
+        save_checkpoint(args.ckpt_dir, step, params, opt, config, args.seed,
+                        {"loss": None, "wall_seconds": time.perf_counter() - started})
+        checkpoints.append(f"ckpt_{step:08d}.npz")
+        write_summary(args, config, data, step, steady_seconds, steady_steps, started, checkpoints, scale, resumed_from)
+    return summary_of(args, config, data, step, steady_seconds, steady_steps, started, checkpoints, scale, resumed_from)
+
+
+def summary_of(args, config, data, step, steady_seconds, steady_steps, started, checkpoints, scale, resumed_from):
+    """The facts of the run: seed, preset, loss, fingerprint, steps, steps per second and the goal rule."""
+    return {
+        "task": "M1", "seed": args.seed, "preset": args.preset, "loss": args.loss, "precision": args.precision,
+        "goal_rule": args.goal_rule, "parameters": core_scale.param_count(config), "config": asdict(config),
+        "data": {"corpus": str(args.corpus), "fingerprint": fingerprint(args.corpus), "meta": data["meta"],
+                 "train_rows": len(data["splits"]["train"]["tokens"]), "answers": len(data["answers"]),
+                 "target_scale": scale, "splits_read": list(SPLITS), "eval_splits_opened": 0},
+        "steps_done": int(step), "steps_planned": config.steps,
+        "steps_per_second": {str(n): steady_steps[n] / steady_seconds[n] for n in steady_steps if steady_seconds[n] > 0},
+        "wall_seconds": time.perf_counter() - started, "resumed_from_step": resumed_from,
+        "checkpoints": checkpoints, "device": jax.devices()[0].platform,
+        "batch": args.batch, "chunk": args.chunk,
+    }
+
+
+def write_summary(args, config, data, step, steady_seconds, steady_steps, started, checkpoints, scale, resumed_from):
+    """config.json next to the checkpoints, so a killed run still leaves its facts behind."""
+    if not args.ckpt_dir:
+        return
+    summary = summary_of(args, config, data, step, steady_seconds, steady_steps, started, checkpoints, scale, resumed_from)
+    (Path(args.ckpt_dir) / "config.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    return summary
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--corpus", required=True)
+    parser.add_argument("--preset", choices=[*core_scale.PRESETS, "none"], default="s16m")
+    parser.add_argument("--loss", choices=core_scale.ARMS, required=True)
+    parser.add_argument("--precision", choices=("bf16", "fp32"), default="bf16")
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--batch", type=int)
+    parser.add_argument("--steps", type=int)
+    parser.add_argument("--hours", type=float)
+    parser.add_argument("--ckpt-dir")
+    parser.add_argument("--ckpt-minutes", type=float, default=15.0)
+    parser.add_argument("--chunk", type=int, default=200, help="training steps per compiled call")
+    parser.add_argument("--slots", type=int, default=core_scale.SLOTS)
+    parser.add_argument("--width", type=int, default=384)
+    parser.add_argument("--depth", type=int, default=7)
+    parser.add_argument("--heads", type=int)
+    parser.add_argument("--rate", type=float)
+    parser.add_argument("--weight-decay", type=float)
+    parser.add_argument("--thinking", type=int)
+    parser.add_argument("--dropout", type=float)
+    parser.add_argument("--temperature", type=float)
+    parser.add_argument("--sigreg-weight", type=float)
+    parser.add_argument("--goal-rule", default="")
+    parser.add_argument("--fresh", action="store_true", help="ignore existing checkpoints and start at step 0")
+    a = parser.parse_args()
+    if a.preset == "none":
+        a.preset = None
+    train(a)
