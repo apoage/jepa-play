@@ -57,14 +57,15 @@ footer a{font-weight:600;overflow-wrap:anywhere}
 <div class="top"><strong class="logo"><svg width="35" height="24" viewBox="0 0 35 24" fill="none" stroke="#9be2c8" stroke-width="2.8" aria-hidden="true"><path d="M17 12C3-12-5 25 10 20L25 4C40-1 32 36 17 12Z"/></svg>KNOT</strong>
 <a href="research-tree.md">Read the source tree ↗</a></div>
 <h1>Research tree</h1>
-<p>Three open questions guide the next work. Each stays in place until its node closes after outside review. Only the owner adds branches.</p>
-<div class="calls"><a href="#A4b"><strong>A4b ↗</strong>Can a controller learn when to ask?</a><a href="#D3"><strong>D3 ↗</strong>Can a donor solve a multi-step task over several generated tokens?</a><a href="#F1"><strong>F1 ↗</strong>Can a watcher notice when the owner’s agents are stuck?</a></div></div></header>
+<p>6 open questions guide the next work. Each stays in place until its node closes after outside review. Only the owner adds branches. Branch G holds the spine.</p>
+<div class="calls"><a href="#A4b"><strong>A4b ↗</strong>Can a controller learn when to ask?</a><a href="#D3"><strong>D3 ↗</strong>Can a donor solve a multi-step task over several generated tokens?</a><a href="#F1"><strong>F1 ↗</strong>Can a watcher notice when the owner’s agents are stuck?</a><a href="#G5"><strong>G5 ↗</strong>Can a mouth read the side from a trained core&#x27;s own vector when the caption lacks the word?</a><a href="#G6"><strong>G6 ↗</strong>Can a trained core chain facts on unseen cards, above a reader of the end facts?</a><a href="#G7"><strong>G7 ↗</strong>Can a language-model playmate teach the core in a loop, with reward touching only the mouth?</a></div></div></header>
 <div class="wrap layout">
-<nav aria-label="Branches"><a href="#A"><b>A</b>Control</a><a href="#B"><b>B</b>Outside knowledge</a><a href="#C"><b>C</b>Time instead of size</a><a href="#D"><b>D</b>Machinery from big models</a><a href="#E"><b>E</b>Voice and visuals</a><a href="#F"><b>F</b>Real use</a>
+<nav aria-label="Branches"><a href="#A"><b>A</b>Control</a><a href="#B"><b>B</b>Outside knowledge</a><a href="#C"><b>C</b>Time instead of size</a><a href="#D"><b>D</b>Machinery from big models</a><a href="#E"><b>E</b>Voice and visuals</a><a href="#F"><b>F</b>Real use</a><a href="#G"><b>G</b>Spine</a>
 <p>Each result applies to its stated test. Different nodes can use different models.</p>
+<a href="ideas/00-spine.md">Read the spine ↗</a>
 <a href="notes/results/rounds-196-217.md">Read the results ↗</a>
 <a href="demos/register-v0.html">Try Register-v0 ↗</a></nav>
-<main><div class="filters" aria-label="Filter by state"><button type="button" aria-pressed="true" data-filter="all">All</button><button type="button" aria-pressed="false" data-filter="open">open</button><button type="button" aria-pressed="false" data-filter="works">works</button><button type="button" aria-pressed="false" data-filter="unclear">unclear</button><button type="button" aria-pressed="false" data-filter="dead">dead</button><button type="button" aria-pressed="false" data-filter="locked">locked</button><output aria-live="polite">22 questions</output></div>
+<main><div class="filters" aria-label="Filter by state"><button type="button" aria-pressed="true" data-filter="all">All</button><button type="button" aria-pressed="false" data-filter="open">open</button><button type="button" aria-pressed="false" data-filter="works">works</button><button type="button" aria-pressed="false" data-filter="unclear">unclear</button><button type="button" aria-pressed="false" data-filter="dead">dead</button><button type="button" aria-pressed="false" data-filter="locked">locked</button><output aria-live="polite">29 questions</output></div>
 <p class="note">Works means demonstrated in scope. Dead retires a tested claim. Unclear leaves a comparison unresolved. Grey questions await prerequisites.</p>
 <section id="A"><h2><b>A</b>Control</h2><div class="grid"><article id="A1" class="works" data-state="works">
 <div class="row"><strong>A1</strong><span>works</span></div>
@@ -159,6 +160,35 @@ footer a{font-weight:600;overflow-wrap:anywhere}
 <div class="row"><strong>F2</strong><span>locked</span></div>
 <h3>Can the watcher explain a stall without exposing private context?</h3><p>An alert alone does not establish a correct diagnosis.</p>
 <footer><div>Requires <a href="#F1">F1</a></div><a href="tools/knot-director.md">Director guide ↗</a></footer>
+</article></div></section>
+<section id="G"><h2><b>G</b>Spine</h2><div class="grid"><article id="G1" class="works" data-state="works">
+<div class="row"><strong>G1</strong><span>works</span></div>
+<h3>Can a small mouth say and draw one text vector on combinations it never saw?</h3><p>From the teacher&#x27;s text vectors, where the side word is in the caption. The host supplied the vectors, the 24 answers and the stamp grid.</p>
+<footer><div>Requires None</div><a href="notes/results/tiny-mouth.md">Tiny mouth ↗</a></footer>
+</article><article id="G2" class="works" data-state="works">
+<div class="row"><strong>G2</strong><span>works</span></div>
+<h3>Can a trained tiny core combine two facts it never saw combined?</h3><p>Sentence forms of training. One loss in three is clearly above a lazy reader on new triples. A core trained without any teacher did about as well. The host supplied the teacher&#x27;s answer vectors and the card code.</p>
+<footer><div>Requires None</div><a href="notes/results/tiny-core.md">J08 ↗</a></footer>
+</article><article id="G3" class="dead" data-state="dead">
+<div class="row"><strong>G3</strong><span>dead</span></div>
+<h3>Could that core chain facts or answer in new sentence forms?</h3><p>One 1.3M model, five seeds. Longer chains lost to a reader of the end facts; new forms fell to 60–86 %. Other models untested.</p>
+<footer><div>Requires None</div><a href="notes/results/tiny-core.md">J08 ↗</a></footer>
+</article><article id="G4" class="dead" data-state="dead">
+<div class="row"><strong>G4</strong><span>dead</span></div>
+<h3>Can matrix solves without training get past association?</h3><p>Two ridge solves on shrunk teacher vectors pass level 1 and stop there. The host supplied the word features.</p>
+<footer><div>Requires None</div><a href="notes/results/08-1-solved-toddler.md">Idea 08 test 1 ↗</a></footer>
+</article><article id="G5" class="open" data-state="open">
+<div class="row"><strong>G5</strong><span>open</span></div>
+<h3>Can a mouth read the side from a trained core&#x27;s own vector when the caption lacks the word?</h3><p>The side is in the teacher&#x27;s picture vector. The mouth trained on picture vectors said it in 19 % of unseen cards. No core in the results was trained from picture vectors.</p>
+<footer><div>Requires <a href="#G1">G1</a></div><a href="notes/results/tiny-mouth.md">Tiny mouth ↗</a></footer>
+</article><article id="G6" class="open" data-state="open">
+<div class="row"><strong>G6</strong><span>open</span></div>
+<h3>Can a trained core chain facts on unseen cards, above a reader of the end facts?</h3><p>J08 and the solves stopped at two facts. A written search chains the core&#x27;s single reads; the learned version failed its gate.</p>
+<footer><div>Requires None</div><a href="ideas/06-ladder.md">Ladder ↗</a></footer>
+</article><article id="G7" class="open" data-state="open">
+<div class="row"><strong>G7</strong><span>open</span></div>
+<h3>Can a language-model playmate teach the core in a loop, with reward touching only the mouth?</h3><p>Never run as a loop. J08 learned from fixed question-answer cards and the teacher&#x27;s answer vectors.</p>
+<footer><div>Requires None</div><a href="ideas/05-toddler-school.md">Idea 05 ↗</a></footer>
 </article></div></section></main></div>
 <script>
 const buttons = [...document.querySelectorAll('button[data-filter]')];

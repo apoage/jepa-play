@@ -2,7 +2,9 @@
 
 Start here, then read [AGENTS.md](AGENTS.md). [Open the offline browser view](research-tree.html) or [inspect the evidence](notes/results/rounds-196-217.md).
 
-**Current goalposts** · A4b, D3 and F1. A goalpost moves only when its node closes after outside review. Agents may suggest branches. Only the owner adds them. Record one task per line with one node and one job. A reviewer cannot review their own build.
+**Current goalposts** · A4b, D3, F1 and G5–G7. A goalpost moves only when its node closes after outside review. Agents may suggest branches. Only the owner adds them. Record one task per line with one node and one job. A reviewer cannot review their own build.
+
+Branch G holds the spine: the owner's first vision, in [the owner's own words](ideas/00-spine.md). Read it first.
 
 **Works** means the named behavior was observed within the stated limits. **Dead** retires the particular claim tested. **Unclear** leaves the comparison unresolved. **Open** marks a current goalpost. **Locked** requires its listed predecessors to work. A dash means no prerequisite. A node describes one testable claim. The results belong to different models.
 
@@ -58,12 +60,25 @@ Start here, then read [AGENTS.md](AGENTS.md). [Open the offline browser view](re
 | F1 | Can a watcher notice when the owner’s agents are stuck? | open | — | [Director guide](tools/knot-director.md) | The supervisor has simulated checks. Quiet time can also mean waiting for approval. |
 | F2 | Can the watcher explain a stall without exposing private context? | locked | F1 | [Director guide](tools/knot-director.md) | An alert alone does not establish a correct diagnosis. |
 
+## G Spine
+
+| ID | Question | State | Prerequisites | Evidence | Main limit |
+|---|---|---|---|---|---|
+| G1 | Can a small mouth say and draw one text vector on combinations it never saw? | works | — | [Tiny mouth](notes/results/tiny-mouth.md) | From the teacher's text vectors, where the side word is in the caption. The host supplied the vectors, the 24 answers and the stamp grid. |
+| G2 | Can a trained tiny core combine two facts it never saw combined? | works | — | [J08](notes/results/tiny-core.md) | Sentence forms of training. One loss in three is clearly above a lazy reader on new triples. A core trained without any teacher did about as well. The host supplied the teacher's answer vectors and the card code. |
+| G3 | Could that core chain facts or answer in new sentence forms? | dead | — | [J08](notes/results/tiny-core.md) | One 1.3M model, five seeds. Longer chains lost to a reader of the end facts; new forms fell to 60–86 %. Other models untested. |
+| G4 | Can matrix solves without training get past association? | dead | — | [Idea 08 test 1](notes/results/08-1-solved-toddler.md) | Two ridge solves on shrunk teacher vectors pass level 1 and stop there. The host supplied the word features. |
+| G5 | Can a mouth read the side from a trained core's own vector when the caption lacks the word? | open | G1 | [Tiny mouth](notes/results/tiny-mouth.md) | The side is in the teacher's picture vector. The mouth trained on picture vectors said it in 19 % of unseen cards. No core in the results was trained from picture vectors. |
+| G6 | Can a trained core chain facts on unseen cards, above a reader of the end facts? | open | — | [Ladder](ideas/06-ladder.md) | J08 and the solves stopped at two facts. A written search chains the core's single reads; the learned version failed its gate. |
+| G7 | Can a language-model playmate teach the core in a loop, with reward touching only the mouth? | open | — | [Idea 05](ideas/05-toddler-school.md) | Never run as a loop. J08 learned from fixed question-answer cards and the teacher's answer vectors. |
+
 ## What counts as a change
 
 - **A4b** uses J1711 as the written control. J1714 is an untrained proposal. Compare one controller trained on scripted decisions with a matched arm that learns from predicted consequences. Keep evidence, cost and compute comparable. Measure unnecessary requests, unsupported answers, reply retention and refusal separately. No new fit has been run.
 - **D3** requires a donor to generate and use an intermediate result. Separate free generation from supplying the correct intermediate token. Verify changed inputs and complete groups before interpreting an internal path.
 - **F1** must distinguish lack of progress from legitimate waits, including an approval, a resource lease and an active test. A timestamp alone cannot establish that an agent is stuck.
+- **G5** is scored on a core's own vector, never on the teacher's text vector. **G6** is scored on chain cells against a reader of the end facts, in known and new sentence forms. **G7** needs generated questions in a loop and the same core trained on fixed cards as the control. What each test must state is in [the spine](ideas/00-spine.md).
 
-[Current thesis](ideas/10-research-path.md) · [Past audits](notes/research-history.md) · [Existing flagship](README.md#try-the-flagship)
+[The spine](ideas/00-spine.md) · [Current thesis](ideas/10-research-path.md) · [Past audits](notes/research-history.md) · [Existing flagship](README.md#try-the-flagship)
 
 Regenerate the browser view after edits with `python3 tools/research_tree.py`.

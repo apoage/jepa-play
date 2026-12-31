@@ -5,6 +5,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 STATES = ("open", "works", "unclear", "dead", "locked")
+BRANCHES = "ABCDEFG"
 
 
 def parse(source):
@@ -12,7 +13,7 @@ def parse(source):
     branch = None
     for line in source.splitlines():
         if line.startswith("## "):
-            section = re.fullmatch(r"## ([A-F]) (.+)", line)
+            section = re.fullmatch(r"## ([" + BRANCHES[0] + "-" + BRANCHES[-1] + r"]) (.+)", line)
             branch = section[1] if section else None
             if section:
                 if branch in branches:
@@ -31,8 +32,8 @@ def parse(source):
             raise ValueError(f"missing evidence for {key}")
         nodes[key] = (question, state, [] if needs == "—" else needs.split(", "),
                       evidence[1], evidence[2], limit)
-    if list(branches) != list("ABCDEF"):
-        raise ValueError("expected six branches in owner order")
+    if list(branches) != list(BRANCHES):
+        raise ValueError(f"expected {len(BRANCHES)} branches in owner order")
     seen = set()
 
     def visit(key, path):
@@ -74,9 +75,11 @@ def build(source):
                         f'<div class="grid">{"".join(cards)}</div></section>')
     filters = "".join(f'<button type="button" aria-pressed="false" data-filter="{s}">{s}</button>'
                       for s in STATES)
+    count = len(goalposts)
+    lead = "One open question guides" if count == 1 else f"{count} open questions guide"
     return (PAGE.replace("@@nav@@", "".join(nav)).replace("@@cards@@", "\n".join(sections))
             .replace("@@calls@@", "".join(calls)).replace("@@filters@@", filters)
-            .replace("@@count@@", str(len(nodes))))
+            .replace("@@lead@@", lead).replace("@@count@@", str(len(nodes))))
 
 
 PAGE = """<!doctype html>
@@ -138,11 +141,12 @@ footer a{font-weight:600;overflow-wrap:anywhere}
 <div class="top"><strong class="logo"><svg width="35" height="24" viewBox="0 0 35 24" fill="none" stroke="#9be2c8" stroke-width="2.8" aria-hidden="true"><path d="M17 12C3-12-5 25 10 20L25 4C40-1 32 36 17 12Z"/></svg>KNOT</strong>
 <a href="research-tree.md">Read the source tree ↗</a></div>
 <h1>Research tree</h1>
-<p>Three open questions guide the next work. Each stays in place until its node closes after outside review. Only the owner adds branches.</p>
+<p>@@lead@@ the next work. Each stays in place until its node closes after outside review. Only the owner adds branches. Branch G holds the spine.</p>
 <div class="calls">@@calls@@</div></div></header>
 <div class="wrap layout">
 <nav aria-label="Branches">@@nav@@
 <p>Each result applies to its stated test. Different nodes can use different models.</p>
+<a href="ideas/00-spine.md">Read the spine ↗</a>
 <a href="notes/results/rounds-196-217.md">Read the results ↗</a>
 <a href="demos/register-v0.html">Try Register-v0 ↗</a></nav>
 <main><div class="filters" aria-label="Filter by state"><button type="button" aria-pressed="true" data-filter="all">All</button>@@filters@@<output aria-live="polite">@@count@@ questions</output></div>
