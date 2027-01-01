@@ -37,6 +37,10 @@ Protocols (--protocol, v1 by default; the record of v1 on the real donors is Rou
   prefix + reply). A reply at the cap fails. Exact match is reported beside. Because the rule reads content,
   a table whose own order spells the answer, read forward, reversed or rotated, is a leak and is reshuffled.
   Written in orch/handbacks/M3D.md before any v2 donor run; --mode smoke-report reads format only.
+- v2.3: strict trajectories. Transport needs --model and --manifest; stage transport.json, all prompts*.json,
+  disjoint.json, disjoint-review.json and freeze.json (not eval.json). Generate needs --freeze-record
+  and --split; score locally with the same freeze. For held also stage admission.json beside the freeze
+  and supply --dev-scores. Use one persistent JEPA_PLAY_MAIN across runs and separate output directories.
 Modes:
     --mode transport  build the anonymous prompt files (dev, held) and the local eval file
     --mode generate   run a real donor on the anonymous prompts (GPU host; no grading data);
@@ -51,15 +55,19 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, replace
 import argparse
+import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import sys
 import time
 from typing import Sequence
 
 import numpy as np
+
+from experiments import d3_exposure, d3_rule_v23
 
 SEED = 877001
 N_GENERATION_TOKENS = 32
@@ -78,6 +86,7 @@ ARMS = ("free", "supplied", "format")
 DOMAINS = ("chains", "sums")
 SPLITS = ("dev", "held")
 PROTOCOLS = ("v1", "v2")
+GUARDED = ("v2.3",)
 V2_CAP = 256  # protocol v2: both donors end a reply on their own inside 137 tokens; the cap only bounds prose
 SMOKE_PER_ARM = 4  # the format smoke: per domain the first four items of each arm, 12 in all
 
@@ -387,6 +396,10 @@ class _Leak(Exception):
 
 def build_jobs(seed: int = SEED, protocol: str = "v1") -> list[Job]:
     """All prompts for all arms and splits, with local grading rows. v2 starts each answer in the prompt."""
+    if protocol in GUARDED:
+        require(seed == d3_rule_v23.SEED, "wrong v2.3 seed")
+        return [replace(j, prompt=j.prompt + " " + d3_rule_v23.STOP) if j.domain == "chains" else j
+                for j in build_jobs(seed, "v2")]
     require(protocol in PROTOCOLS, f"unknown protocol {protocol!r}")
     rng = np.random.default_rng(seed)
     jobs: list[Job] = []
@@ -587,15 +600,18 @@ def check_transport(jobs: list[Job]) -> dict:
 def check_eval_protocol(eval_rows: list[dict], protocol: str) -> None:
     """The eval file must carry the prompts and the prefixes of the protocol the replies were made with."""
     for row in eval_rows:
-        right = row.get("prefix", "") == (answer_prefix(row["prompt"], row["domain"]) if protocol == "v2" else "")
+        right = row.get("prefix", "") == (answer_prefix(row["prompt"], row["domain"]) if protocol != "v1" else "")
+        if protocol in GUARDED and row["domain"] == "chains":
+            right = right and row["prompt"].endswith(d3_rule_v23.STOP)
         require(right, f"eval row {row['item_id']} is not a {protocol} row")
 
 
 def score_replies(eval_rows: list[dict], replies: list[dict], donor: str, protocol: str = "v1") -> dict:
     """The gate counts follow the protocol's rule. Under v2, v1's exact count and the count at the cap are
     reported beside in every cell."""
-    require(protocol in PROTOCOLS, f"unknown protocol {protocol!r}")
+    require(protocol in PROTOCOLS + GUARDED, f"unknown protocol {protocol!r}")
     check_eval_protocol(eval_rows, protocol)
+    verdicts = {}
     records: dict[str, dict] = {}
     for reply in replies:
         item_id = reply["item_id"]
@@ -611,6 +627,10 @@ def score_replies(eval_rows: list[dict], replies: list[dict], donor: str, protoc
         return reply.get("text") or ""
 
     def right(job: Job) -> bool:
+        if protocol in GUARDED:
+            verdict = d3_rule_v23.grade(text_of(job), job, records[job.item_id].get("stop"))
+            verdicts[job.item_id] = verdict
+            return verdict["verdict"]
         if protocol == "v1":
             return grade_reply(text_of(job), job)
         return grade_reply_v2(text_of(job), job, stop=records[job.item_id].get("stop"))
@@ -629,6 +649,12 @@ def score_replies(eval_rows: list[dict], replies: list[dict], donor: str, protoc
                 if cell is not None and protocol == "v2":
                     cell["exact"] = sum(1 for job, _ in rows if grade_reply(text_of(job), job))
                     cell["hit_cap"] = sum(1 for job, _ in rows if records[job.item_id].get("stop") == "cap")
+                if cell is not None and protocol in GUARDED:
+                    kinds = [verdicts[j.item_id]["kind"] for j, _ in rows]
+                    cell["kinds"] = {k: kinds.count(k) for k in ("exact", "linked_overshoot", "unlinked_overshoot",
+                                                                "cap", "wrong", "missing", "extra")}
+                    cell["hit_cap"] = kinds.count("cap")
+                    cell["exact"] = kinds.count("exact")
                 report["arms"][arm][domain][split] = cell
 
     fill("dev", DEV_GATE)
@@ -654,6 +680,8 @@ def score_replies(eval_rows: list[dict], replies: list[dict], donor: str, protoc
     }
     report["correct_items"] = sorted(job.item_id for job, ok in graded if ok)
     report["transport"] = check_transport(jobs)
+    if protocol in GUARDED:
+        report["verdicts"] = verdicts
     return report
 
 
@@ -827,6 +855,7 @@ def check_held_allowed(rows: list[dict], model: str, dev_scores: Path | None) ->
 def run_qwen(
     prompts: list[dict], model: str, root: Path, manifest: Path, max_tokens: int, limit: int | None,
     journal: Path, use_jit: bool = True, protocol: str = "v1",
+    freeze_sha: str | None = None,
 ) -> list[dict]:
     """Greedy generation for the validated local Qwen donors. GPU host; sees no grading data."""
     import functools
@@ -836,6 +865,9 @@ def run_qwen(
     from experiments.qwen_jit import JittedForward, check_parity
     from experiments.qwen_reader import reader
     from experiments.qwen_reference import reference
+
+    if freeze_sha:
+        require(qwen_decide.MAX_SEQ_LEN == 512, "wrong frozen context")
 
     import jax
 
@@ -904,9 +936,265 @@ def run_qwen(
                 "seconds_per_token": (time.monotonic() - began) / forwards,
                 "stop": stop or "cap",  # "eos": the end of a turn | "cap": no end before the limit
                 "prefix": prefix_of[prompt],
+                **({"freeze_sha256": freeze_sha} if freeze_sha else {}),
             }
 
         return generate_replies(rows, model, journal, generate_one)
+
+
+# --- Frozen generation ---
+
+INVENTORY = Path(__file__).resolve().parents[1] / "notes/results/d3-exposure.json"
+INVENTORY_SHA = "55c502f58b96886a5037c783dfe933a7bca9a34a185d9c3c3acc6cf248ae868a"
+DISJOINT = INVENTORY.parent / "d3-v23/disjoint.json"
+DISJOINT_SHA = "7e5026c076ca6ea2d5af370736e2efea19a1f9fc46eae5a41409004d6345ca35"
+QUARANTINE = {
+    "unprovable": "Unsaved historical stage inputs, stopped dev21 and unknown copies; exact staging not certified",
+    "excluded_transports": ["d3-transport", "d3-transport-v2", "d3-transport-v2p2", "d3-transport-v21", "d3-transport-v22"],
+    "excluded_families": ["chains: same start and one-edge deletion", "sums: same full table"],
+    "identity": "DX content key or SHA256(prompt + prefix); item_id is a reused positional label",
+}
+
+
+def exposure_check(rows, inventory):
+    """All arms and members vs DX, then each whole family vs every other group."""
+    require(d3_exposure.disjoint(rows, inventory), "exposed problem or family")
+    exposed = set(inventory.get("prompt_sha256", ()))
+    require(not any(prompt_digest(r["prompt"] + r["prefix"]) in exposed for r in rows), "exposed prompt hash")
+    owners, groups = {}, {}
+    for row in rows:
+        problem, families = d3_exposure.fingerprints(row)
+        group = row["domain"], row["split"], row["group"]
+        for key in families | {problem}:
+            require(owners.setdefault(key, group) == group, "overlapping v2.3 groups")
+        arms = groups.setdefault(group, {}).setdefault(problem, set())
+        require(row["arm"] not in arms, "duplicate group member")
+        arms.add(row["arm"])
+    counts = {}
+    for domain in DOMAINS:
+        for split, gate in zip(SPLITS, (DEV_GATE, HELD_GATE)):
+            parts = [g for key, g in groups.items() if key[:2] == (domain, split)]
+            require(len(parts) == gate["total_groups"] and sum(map(len, parts)) == 4 * len(parts)
+                    and all(a == set(ARMS) for g in parts for a in g.values()), "incomplete groups")
+            counts[f"{domain}/{split}"] = sorted(d3_exposure.digest(sorted(g)) for g in parts)
+    return dict(inventory_sha256=INVENTORY_SHA, coverage=inventory["coverage"], group_keys=counts)
+
+
+def plan():
+    flags = dict(greedy=True, thinking=False, jit=True, context=512, max_new=V2_CAP, stop="eos or cap",
+                 smoke_per_arm=SMOKE_PER_ARM, smoke_min=8, deciding_arm="free", dev=DEV_GATE, held=HELD_GATE)
+    sample = dict(strata="donor/split/arm/pass-or-fail", take="first 8 or all if fewer",
+                  order="ascending SHA256 of UTF8 877002|donor|item_id", seed=d3_rule_v23.SEED,
+                  blind="shuffle pooled rows; only prompt/prefix/text/stop; independent non-lead rederive and seal before unmask")
+    return dict(flags=flags, flags_sha256=d3_exposure.digest(flags), sample_plan=sample,
+                sample_plan_sha256=d3_exposure.digest(sample), inventory_sha256=INVENTORY_SHA)
+
+
+def smoke_pass(report):
+    return all(report["summary"][d]["n"] == 12 and report["summary"][d]["readable"] >= 8 for d in DOMAINS)
+
+
+def sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def code_hashes() -> dict:
+    modules = {name: Path(module.__file__) for name, module in sys.modules.copy().items()
+               if name.startswith("experiments.d3_") and module is not None}
+    modules["experiments.d3_multistep_screen"] = Path(__file__)  # also under python -m
+    # Bind the lazy GPU imports without importing a model stack on the CPU.
+    for name in ("qwen_decide", "qwen_forward", "qwen_jit", "qwen_reader", "qwen_reference"):
+        modules[f"experiments.{name}"] = Path(__file__).with_name(f"{name}.py")
+    return {name: sha(path) for name, path in sorted(modules.items())}
+
+
+def weights_sha(manifest: Path) -> str:
+    """Canonical shard digests. run_qwen verifies the actual files before reader()."""
+    shards = []
+    for line in manifest.read_text().splitlines():
+        digest, name = line.split()
+        if name.endswith(".safetensors"):
+            require(bool(re.fullmatch(r"[0-9a-f]{64}", digest)), "invalid weights sha256")
+            shards.append(f"{digest}  {name}\n")
+    require(bool(shards), "manifest has no weights")
+    return prompt_digest("".join(sorted(shards)))
+
+
+def prompt_hashes(directory: Path) -> list[dict]:
+    names = {path.name for path in directory.glob("prompts*.json")}
+    require(names == {"prompts.json", "prompts-dev.json", "prompts-held.json", "prompts-smoke.json"},
+            "wrong prompt file set")
+    return [{"name": name, "sha256": sha(directory / name)} for name in sorted(names)]
+
+
+def prefixes(rows: list[dict]) -> dict:
+    # Prefix text varies by item within each domain; whitespace matters.
+    result = {domain: {} for domain in DOMAINS}
+    for row in rows:
+        domain = row["domain"]
+        result[domain][row["item_id"]] = answer_prefix(row["prompt"], domain)
+    return result
+
+
+def dev_receipt(scores: Path, freeze_sha: str) -> dict:
+    data = scores.read_bytes()
+    report = json.loads(data)
+    require(report["protocol"] == report["d3"]["protocol"], "inconsistent dev protocol")
+    require(report["freeze_sha256"] == freeze_sha, "dev scores freeze mismatch")
+    return {"donor": report["donor"], "protocol": report["protocol"], "freeze_sha256": freeze_sha,
+            "dev_scores": scores.name, "dev_scores_sha256": hashlib.sha256(data).hexdigest(),
+            "dev_reached": report["d3"]["dev_reached"],
+            "gate_passed": all(report["arms"]["free"][d]["dev"]["gate_passed"] is True for d in DOMAINS)}
+
+
+RECORD_ERRORS = (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError)
+
+
+def admit_generation(freeze_record: Path, prompt_dir: Path, donor: str, split: str,
+                     dev_scores: Path | None, prefix_by_domain: dict, *, seed: int = d3_rule_v23.SEED,
+                     protocol: str = "v2.3") -> list[str]:
+    """Read-only preflight. Only held consumes admission.json beside the immutable freeze."""
+    reasons = []
+    try:
+        require(split in SPLITS + ("smoke",), "need --split smoke|dev|held")
+        frozen = json.loads(freeze_record.read_bytes())
+        transport = prompt_dir / "transport.json"
+        metadata = json.loads(transport.read_bytes())
+        for key, expected in (("seed", seed), ("protocol", protocol), ("donor", donor)):
+            if frozen[key] != expected or metadata[key] != expected:
+                reasons.append(f"transport/freeze {key} mismatch")
+        if metadata["ok"] is not True or sha(transport) != frozen["transport_sha256"]:
+            reasons.append("transport check or sha256 mismatch")
+        if code_hashes() != frozen["code_sha256"]:
+            reasons.append("screen/parser sha256 mismatch")
+        if prompt_hashes(prompt_dir) != frozen["prompt_files"]:
+            reasons.append("prompt file sha256 mismatch")
+        rows = json.loads((prompt_dir / "prompts.json").read_bytes())
+        part = json.loads((prompt_dir / f"prompts-{split}.json").read_bytes())
+        if prefix_by_domain != frozen["prefix_by_domain"] or any(
+            row.get("prefix") != prefix_by_domain[row["domain"]][row["item_id"]] for row in rows + part
+        ):
+            reasons.append("assistant prefix mismatch")
+        expected = smoke_prompts(rows) if split == "smoke" else [row for row in rows if row["split"] == split]
+        if not part or part != expected:
+            reasons.append(f"{split} prompts differ from frozen transport")
+        require(frozen["plan"] == plan(), "frozen plan mismatch")
+        require(sha(freeze_record.parent / "disjoint.json") == frozen["disjoint_sha256"] == DISJOINT_SHA
+                and frozen["quarantine"] == QUARANTINE and frozen["sums_criterion"] == d3_rule_v23.CRITERION,
+                "disjoint evidence or rule mismatch")
+        # Evidence is not clearance. Only an independent reviewer issues this receipt.
+        proof = json.loads((freeze_record.parent / "disjoint-review.json").read_bytes())
+        require(proof["freeze_sha256"] == sha(freeze_record), "disjoint review freeze mismatch")
+        require(proof["disjoint_sha256"] == DISJOINT_SHA
+                and proof["disjoint"] is True and proof["reviewer"] and proof["evidence"], "no disjoint proof")
+        if split != "smoke":
+            report = json.loads((freeze_record.parent / "smoke.json").read_bytes())
+            require(report["freeze_sha256"] == sha(freeze_record) and smoke_pass(report), "smoke gate failed or freeze mismatch")
+        if split == "held":
+            require(dev_scores is not None, "held needs --dev-scores")
+            admission = json.loads((freeze_record.parent / "admission.json").read_bytes())
+            receipt = dev_receipt(dev_scores, sha(freeze_record))
+            if receipt["donor"] != donor or receipt["protocol"] != protocol:
+                reasons.append("dev donor or protocol mismatch")
+            if receipt["dev_reached"] is not True or not receipt["gate_passed"]:
+                reasons.append("dev gate did not pass")
+            if admission != receipt or admission["dev_reached"] is not True or admission["gate_passed"] is not True:
+                reasons.append("admission does not match passed dev scores and freeze")
+    except RECORD_ERRORS as error:
+        reasons.append(f"invalid generation inputs: {error}")
+    return reasons
+
+
+def registry_path() -> Path:
+    if "D3_REGISTRY" in os.environ:
+        return Path(os.environ["D3_REGISTRY"])
+    require(bool(os.environ.get("JEPA_PLAY_MAIN")), "set JEPA_PLAY_MAIN for the D3 registry")
+    return Path(os.environ["JEPA_PLAY_MAIN"]) / ".data/d3-registry.jsonl"
+
+
+def register(path: Path, entry: dict, status: str, **fields) -> None:
+    with path.open("a+") as stream:
+        fcntl.flock(stream, fcntl.LOCK_EX)
+        if status != "done":
+            stream.seek(0)
+            key = ("protocol", "donor", "seed", "split")
+            prior = [row for row in map(json.loads, stream) if all(row[k] == entry[k] for k in key)]
+            done = any(row["status"] == "done" for row in prior)
+            if status == "resumed":
+                require(prior and not done and prior[-1]["status"] == "started", "no interrupted held start")
+                require(all(prior[-1][k] == entry[k] for k in ("journal", "freeze_sha256", "admission_sha256")),
+                        "resume requires the original held journal, freeze and admission")
+            elif entry["split"] == "held":
+                require(not prior, "held already registered")
+            else:
+                require(not prior or entry["allow_dev_rerun"], "dev already registered; need --allow-dev-rerun")
+        stream.write(json.dumps(dict(entry, status=status, time=time.time(), **fields)) + "\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+
+
+def guarded_generate(args) -> int:
+    try:
+        require(args.freeze_record and args.split, "generate needs --freeze-record and --split")
+        require(args.limit is None, "frozen generation requires the full split")
+        require(not args.no_jit and args.max_tokens is None, "cannot override frozen generation flags")
+        require(not args.resume_held or args.split == "held", "--resume-held is held only")
+        require(not args.allow_dev_rerun or args.split == "dev", "--allow-dev-rerun is dev only")
+        directory = args.prompts.parent
+        require(args.prompts.name == f"prompts-{args.split}.json", "--prompts does not match --split")
+        freeze_sha = sha(args.freeze_record)
+        admission = args.freeze_record.parent / "admission.json"
+        admission_sha = sha(admission) if args.split == "held" and admission.exists() else None
+        live = prefixes(json.loads((directory / "prompts.json").read_bytes()))
+        reasons = admit_generation(args.freeze_record, directory, args.model, args.split, args.dev_scores,
+                                   live, seed=args.seed, protocol=args.protocol)
+        require(not reasons, "; ".join(reasons))
+        frozen = json.loads(args.freeze_record.read_bytes())
+        require(weights_sha(args.manifest) == frozen["weights_sha256"] and
+                sha(args.manifest) == frozen["manifest_sha256"], "donor weights/manifest mismatch")
+        data = args.prompts.read_bytes()
+        hashes = {p["name"]: p["sha256"] for p in frozen["prompt_files"]}
+        require(hashlib.sha256(data).hexdigest() == hashes[args.prompts.name], "prompts changed during admission")
+        require(sha(args.freeze_record) == freeze_sha, "freeze changed during admission")
+        require(args.split != "held" or sha(admission) == admission_sha, "admission changed during preflight")
+        prompts = json.loads(data)
+        stem = f"{args.split}-{args.protocol}-{args.model}-{args.seed}"
+        journal = args.output / "journals" / f"{stem}.jsonl"
+        require(args.journal is None or args.journal.absolute() == journal.absolute(), "wrong derived journal path")
+        registry = registry_path()
+        registry.parent.mkdir(parents=True, exist_ok=True)
+        entry = dict(protocol=args.protocol, donor=args.model, seed=args.seed, split=args.split,
+                     journal=str(journal.absolute()), freeze_sha256=freeze_sha, admission_sha256=admission_sha,
+                     pid=os.getpid(), allow_dev_rerun=args.allow_dev_rerun)
+        # A live start must not be resumed concurrently. Other keys can run independently.
+        lock = registry.with_name(f"{registry.name}.{stem}.lock").open("a")
+    except RECORD_ERRORS as error:
+        print(f"generation refused: {error}", file=sys.stderr)
+        return 2
+    with lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            require(not journal.is_symlink() and (args.resume_held or not journal.exists()), "journal already exists")
+            require(not (args.output / "replies.json").exists(), "replies.json already exists")
+            if args.resume_held and journal.exists():
+                # Inspect complete lines without load_journal's torn-line repair until admitted.
+                data = journal.read_bytes()
+                for i, line in enumerate(data[:data.rfind(b"\n") + 1].splitlines()):
+                    row, reply = prompts[i], json.loads(line)
+                    require(reply["freeze_sha256"] == freeze_sha and reply["model"] == args.model and
+                            reply["item_id"] == row["item_id"] and
+                            reply["prompt_sha256"] == prompt_digest(row["prompt"] + row["prefix"]),
+                            "resume journal mismatch")
+            register(registry, entry, "resumed" if args.resume_held else "started")
+        except RECORD_ERRORS as error:
+            print(f"generation refused: {error}", file=sys.stderr)
+            return 2
+        args.output.mkdir(parents=True, exist_ok=True)
+        replies = run_qwen(prompts, args.model, args.root, args.manifest, N_GENERATION_TOKENS, None,
+                           journal, use_jit=not args.no_jit, protocol="v2", freeze_sha=freeze_sha)
+        (args.output / "replies.json").write_text(json.dumps(replies, indent=1))
+        register(registry, entry, "done", line_count=len(replies))
+    return 0
 
 
 # --- CLI ---
@@ -915,7 +1203,7 @@ def run_qwen(
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--mode", required=True, choices=("transport", "generate", "score", "smoke-report", "capture-jobs", "shapes", "toy", "scripted"))
-    parser.add_argument("--seed", type=int, default=SEED)
+    parser.add_argument("--seed", type=int)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--model", choices=("Qwen3-4B-Instruct-2507", "Qwen3-8B"))
     parser.add_argument("--root", type=Path)
@@ -923,8 +1211,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--prompts", type=Path)
     parser.add_argument("--eval", type=Path, dest="eval_path")
     parser.add_argument("--replies", type=Path, nargs="+")
-    parser.add_argument("--journal", type=Path, help="reply journal (.jsonl); default <output>/replies.jsonl")
+    parser.add_argument("--journal", type=Path, help="legacy override; guarded runs require the derived journal path")
     parser.add_argument("--dev-scores", type=Path, help="scores.json of a passed dev gate, for held prompts")
+    parser.add_argument("--freeze-record", type=Path, help="v2.3 freeze.json for generate and score")
+    parser.add_argument("--split", choices=SPLITS + ("smoke",))
+    parser.add_argument("--resume-held", action="store_true")
+    parser.add_argument("--allow-dev-rerun", action="store_true")
     parser.add_argument("--no-jit", action="store_true", help="generate with the validated op-by-op forward")
     parser.add_argument("--scores", type=Path)
     parser.add_argument("--real-store", type=Path)
@@ -934,10 +1226,32 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--behavior", choices=("perfect", "broken"))
     parser.add_argument("--max-tokens", type=int, default=None,
                         help="v1: the cap (default 32); the toy runs with the cap of its protocol")
-    parser.add_argument("--protocol", choices=PROTOCOLS, default="v1",
+    parser.add_argument("--protocol", choices=PROTOCOLS + ("v2.2",) + GUARDED, default="v1",
                         help="v2 starts each answer in the assistant turn and reads the reply for content")
     parser.add_argument("--limit", type=int, default=None)
     args = parser.parse_args(argv)
+    guarded = args.protocol in GUARDED
+    if args.seed is None:
+        args.seed = d3_rule_v23.SEED if guarded else SEED
+    if guarded and args.seed != d3_rule_v23.SEED:
+        parser.error("v2.3 requires seed 877002")
+    if args.protocol == "v2.2":
+        args.protocol = "v2"  # historical CLI spelling
+    if not guarded and (args.freeze_record or args.split or args.resume_held or args.allow_dev_rerun):
+        parser.error("freeze and split options require a guarded protocol")
+    if guarded and args.mode not in ("transport", "generate", "score", "smoke-report"):
+        parser.error("guarded protocols support transport, generate, smoke-report and score")
+    donor = args.donor or args.model
+    if guarded and (not donor or (args.model and args.model != donor)):
+        parser.error("need a consistent donor/model")
+    if guarded and args.mode == "generate":
+        if not (args.model and args.root and args.manifest and args.prompts):
+            parser.error("generate needs model, root, manifest, prompts")
+        return guarded_generate(args)
+    if guarded and args.mode == "transport" and not args.manifest:
+        parser.error("transport needs --manifest")
+    if guarded and args.mode == "score" and not args.freeze_record:
+        parser.error("score needs --freeze-record")
     args.output.mkdir(parents=True, exist_ok=False)
 
     if args.mode == "transport":
@@ -947,18 +1261,42 @@ def main(argv: Sequence[str] | None = None) -> int:
         prompts = [{"item_id": j.item_id, "arm": j.arm, "domain": j.domain, "split": j.split, "prompt": j.prompt}
                    | ({"prefix": j.prefix} if j.prefix else {}) for j in jobs]
         eval_rows = [asdict(j) for j in jobs]
+        if guarded:
+            require(sha(INVENTORY) == INVENTORY_SHA, "inventory changed; review before refreeze")
+            evidence = DISJOINT.read_bytes()
+            require(hashlib.sha256(evidence).hexdigest() == DISJOINT_SHA, "disjoint inventory changed")
+            prior = json.loads(evidence)
+            require(prior["domains"] == json.loads(INVENTORY.read_bytes())["domains"] and prior["prompt_sha256"],
+                    "incomplete disjoint inventory")
+            checks["exposure"] = exposure_check(eval_rows, prior)
+            (args.output / "disjoint.json").write_bytes(evidence)
         (args.output / "prompts.json").write_text(json.dumps(prompts, indent=1))
         for split in SPLITS:
             part = [row for row in prompts if row["split"] == split]
             (args.output / f"prompts-{split}.json").write_text(json.dumps(part, indent=1))
         (args.output / "prompts-smoke.json").write_text(json.dumps(smoke_prompts(prompts), indent=1))
         (args.output / "eval.json").write_text(json.dumps(eval_rows, indent=1))
+        if guarded:
+            checks.update(protocol=args.protocol, seed=args.seed, donor=donor)
         (args.output / "transport.json").write_text(json.dumps(checks, indent=1))
+        if guarded:
+            frozen = dict(protocol=args.protocol, seed=args.seed, donor=donor,
+                          disjoint_sha256=DISJOINT_SHA, quarantine=QUARANTINE, sums_criterion=d3_rule_v23.CRITERION,
+                          weights_sha256=weights_sha(args.manifest), manifest_sha256=sha(args.manifest),
+                          transport_sha256=sha(args.output / "transport.json"), eval_sha256=sha(args.output / "eval.json"),
+                          prompt_files=prompt_hashes(args.output), prefix_by_domain=prefixes(prompts),
+                          code_sha256=code_hashes(), plan=plan())
+            with (args.output / "freeze.json").open("x") as stream:
+                json.dump(frozen, stream, indent=1)
+            print(json.dumps({"freeze_sha256": sha(args.output / "freeze.json"),
+                              **{k: v for k, v in frozen.items() if k != "prefix_by_domain"}}))
         print(f"transport: {len(prompts)} prompts, checks ok", flush=True)
         return 0
 
     if args.mode == "generate":
         require(args.model and args.root and args.manifest and args.prompts, "generate needs model, root, manifest, prompts")
+        if args.protocol == "v2":
+            print("legacy v2.2: no freeze record", flush=True)
         prompts = json.loads(args.prompts.read_text())
         check_held_allowed(prompts, args.model, args.dev_scores)
         journal = args.journal or args.output / "replies.jsonl"
@@ -971,17 +1309,53 @@ def main(argv: Sequence[str] | None = None) -> int:
         require(args.eval_path and args.replies, "score needs eval and replies")
         eval_rows = json.loads(args.eval_path.read_text())
         replies = read_replies(args.replies)
-        report = score_replies(eval_rows, replies, donor=args.donor or args.model or "unknown", protocol=args.protocol)
-        (args.output / "scores.json").write_text(json.dumps(report, indent=1))
+        if guarded:
+            frozen = json.loads(args.freeze_record.read_bytes())
+            freeze_sha = sha(args.freeze_record)
+            require((frozen["protocol"], frozen["seed"], frozen["donor"]) == (args.protocol, args.seed, donor),
+                    "score protocol, seed or donor differs from freeze")
+            require(frozen["code_sha256"] == code_hashes() and frozen["eval_sha256"] == sha(args.eval_path),
+                    "score code or eval differs from freeze")
+            digests = {row["item_id"]: prompt_digest(row["prompt"] + row["prefix"]) for row in eval_rows}
+            require(all(r["model"] == donor and r["freeze_sha256"] == freeze_sha and
+                        r["prompt_sha256"] == digests[r["item_id"]] for r in replies), "reply provenance mismatch")
+        report = score_replies(eval_rows, replies, donor=donor or "unknown", protocol=args.protocol)
+        if guarded:
+            report["grading_rule"] = args.protocol
+            report["freeze_sha256"] = freeze_sha
+        scores = args.output / "scores.json"
+        scores.write_text(json.dumps(report, indent=1))
+        if guarded and not report["d3"]["held_scored"]:
+            admission = args.freeze_record.parent / "admission.json"
+            admission.write_text(json.dumps(dev_receipt(scores, freeze_sha), indent=1))
         print(json.dumps(report["d3"]), flush=True)
         return 0
 
     if args.mode == "smoke-report":
         require(args.prompts and args.replies, "smoke-report needs prompts and replies")
-        report = smoke_report(json.loads(args.prompts.read_text()), read_replies(args.replies))
+        prompts, replies = json.loads(args.prompts.read_text()), read_replies(args.replies)
+        if guarded:
+            require(args.freeze_record, "smoke needs freeze")
+            frozen = json.loads(args.freeze_record.read_bytes())
+            digest = sha(args.freeze_record)
+            require(frozen["code_sha256"] == code_hashes() and frozen["donor"] == donor and
+                    frozen["protocol"] == args.protocol and frozen["seed"] == args.seed and
+                    {"name": "prompts-smoke.json", "sha256": sha(args.prompts)} in frozen["prompt_files"],
+                    "smoke freeze mismatch")
+            require(len(prompts) == len(replies) == 24 and all(
+                r["model"] == donor and r["item_id"] == p["item_id"] and r["prefix"] == p["prefix"] and
+                r["freeze_sha256"] == digest and r["prompt_sha256"] == prompt_digest(p["prompt"] + p["prefix"])
+                and r["stop"] in ("eos", "cap") for p, r in zip(prompts, replies)), "smoke provenance mismatch")
+        report = smoke_report(prompts, replies)
+        if guarded:
+            report.update(freeze_sha256=digest, passed=smoke_pass(report))
+            with (args.freeze_record.parent / "smoke.json").open("x") as stream:
+                json.dump(report, stream, indent=1)
         (args.output / "smoke.json").write_text(json.dumps(report, indent=1))
         for name, cell in report["summary"].items():
             print(name, json.dumps(cell), flush=True)
+        if guarded and not report["passed"]:
+            return 2
         return 0
 
     if args.mode == "capture-jobs":
