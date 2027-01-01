@@ -203,7 +203,7 @@ footer a{font-weight:600;overflow-wrap:anywhere}
 <footer><div>Requires None</div><a href="notes/results/lmouth-protocol-2.md">Round 220 ↗</a></footer>
 </article><article id="G9" class="open" data-state="open">
 <div class="row"><strong>G9</strong><span>open</span></div>
-<h3>Does a 64M core recombine better than the 1.3M core on new forms, longer chains and transfer?</h3><p>The first 64M core fails the gate under one fixed budget (40,000 steps at batch 128): cells lost, 22.0 points below the 3.4M core trained the same way on longer chains and at 37.6 % on its own level-1 training rows. Its fits had not converged (loss 1.5 to 1.7 against 0.005 for the small core), so this is evidence about the budget and the recipe, not about size. A recipe that converges the 64M preset comes first.</p>
+<h3>Does a 64M core recombine better than the 1.3M core on new forms, longer chains and transfer?</h3><p>The first 64M core fails the gate under one fixed budget (40,000 steps at batch 128): cells lost, 22.0 points below the 3.4M core trained the same way on longer chains and at 37.6 % on its own level-1 training rows. Its fits had not converged (loss 1.5 to 1.7 against 0.005 for the small core), so this is evidence about the budget and the recipe, not about size. On the world corpus the same budget converges neither the 16M nor the 64M cores ([Round 222](notes/results/world-first-fits.md): the world gate fails on the missing pair). A recipe that converges each size comes first.</p>
 <footer><div>Requires None</div><a href="notes/results/g9-first-64m.md">Round 221 ↗</a></footer>
 </article><article id="G10" class="locked" data-state="locked">
 <div class="row"><strong>G10</strong><span>locked</span></div>
