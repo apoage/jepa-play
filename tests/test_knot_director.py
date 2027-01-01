@@ -1,4 +1,5 @@
 import json
+from unittest.mock import Mock
 import pytest
 from tools import knot_director as d
 
@@ -23,6 +24,89 @@ def repo(tmp_path, monkeypatch):
     for p in (d.STATE, d.LEDGER.parent, d.Path("orch/jobs"), d.Path("orch/tasks"), d.Path("orch/handbacks")):
         p.mkdir(parents=True)
     d.LEDGER.touch()
+
+
+@pytest.fixture
+def tick_repo(repo, monkeypatch, tmp_path):
+    monkeypatch.setattr(d, "STATE", tmp_path / ".data/director")
+    run = Mock(return_value=d.sp.CompletedProcess([], 0))
+    monkeypatch.setattr(d.sp, "run", run)
+    return run
+
+
+@pytest.fixture
+def armed_tick(tick_repo, monkeypatch):
+    path = d.Path("session")
+    path.write_text(json.dumps({"type": "event_msg", "payload": {"type": "task_complete"}}) + "\n")
+    monkeypatch.setattr(d.time, "time", lambda: path.stat().st_mtime + 301)
+    d.save("armed.json", dict(turn="x", offset=0, session=str(path), since=0))
+    return tick_repo
+
+
+def test_tick_disarmed_heartbeat_and_no_side_effects(tick_repo, capsys):
+    assert d.main("tick") is None  # CLI success: main's return is not an exit error.
+    heartbeat = d.read("heartbeat.json", None)
+    assert heartbeat["decision"] == "disarmed"
+    assert heartbeat["stalled"] is False
+    assert json.loads(capsys.readouterr().out) == heartbeat
+    tick_repo.assert_not_called()
+    assert not (d.STATE / "owner-alert.json").exists()
+    assert not (d.STATE / "progress.json").exists()
+
+
+def test_tick_ready_heartbeat_and_service_start(armed_tick):
+    assert d.main("tick") is None
+    heartbeat = d.read("heartbeat.json", None)
+    assert heartbeat["decision"] == "ready" and heartbeat["stalled"] is False
+    armed_tick.assert_called_once_with(
+        ["systemctl", "--user", "start", "--no-block", "knot-director.service"], check=True)
+    assert not (d.STATE / "owner-alert.json").exists()
+
+
+def test_tick_stalled_backoff_notice_without_launch(armed_tick):
+    state = d.snapshot()
+    d.save("history.json", dict(state["history"], next=state["time"] + 300))
+    d.save("progress.json", dict(jobs=d.STALL_JOBS, since=state["time"]))
+    assert d.main("tick") is None
+    heartbeat = d.read("heartbeat.json", None)
+    assert heartbeat["decision"] == "backoff" and heartbeat["stalled"] is True
+    assert d.read("owner-alert.json", {})["reason"] == (
+        "No landing in 12 hours or 10 jobs. Continuing with the next assignment.")
+    progress = d.read("progress.json", {})
+    assert progress["jobs"] == 0 and progress["stall_alerts"] == 1
+    armed_tick.assert_called_once_with(
+        ["notify-send", "Knot stopped", "See the local director owner-alert.json"],
+        check=False, timeout=5)
+
+
+def test_tick_interrupted_task_blocks_without_launch(armed_tick):
+    d.save("progress.json", dict(running="J999"))
+    assert d.main("tick") is None
+    heartbeat = d.read("heartbeat.json", None)
+    assert heartbeat["decision"] == "interrupted-task" and heartbeat["stalled"] is False
+    assert d.read("progress.json", {})["blocked"] == "interrupted-task J999"
+    assert d.read("owner-alert.json", {})["reason"] == "interrupted-task J999"
+    armed_tick.assert_called_once_with(
+        ["notify-send", "Knot stopped", "See the local director owner-alert.json"],
+        check=False, timeout=5)
+
+
+def test_tick_malformed_armed_file_still_raises(tick_repo):
+    (d.STATE / "armed.json").write_text("{broken")
+    with pytest.raises(json.JSONDecodeError):
+        d.main("tick")
+    tick_repo.assert_not_called()
+    assert not (d.STATE / "heartbeat.json").exists()
+    assert not (d.STATE / "owner-alert.json").exists()
+
+
+def test_tick_missing_session_still_raises(tick_repo):
+    d.save("armed.json", dict(turn="x", offset=0, session="missing/session", since=0))
+    with pytest.raises(FileNotFoundError):
+        d.main("tick")
+    tick_repo.assert_not_called()
+    assert not (d.STATE / "heartbeat.json").exists()
+    assert not (d.STATE / "owner-alert.json").exists()
 
 
 def test_completed_between_exits(repo, monkeypatch):

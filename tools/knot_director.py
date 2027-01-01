@@ -217,7 +217,7 @@ def decide(now, config, history, latest, status, changed, paused, running):
 def snapshot():
     cfg = read("armed.json", None)
     if not cfg:
-        return {"decision": "disarmed"}
+        return {"decision": "disarmed", "stalled": False}
     session = Path(cfg["session"])
     latest, status = turn(session, cfg["offset"], cfg["turn"])
     now = time.time()
