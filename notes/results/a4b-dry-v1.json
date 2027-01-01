@@ -1,0 +1,70 @@
+{
+  "admission_sha256": "9e3185ebafe19f0837df3a536aea29d52400796d56d2e0e7040fe994ec50d33f",
+  "split": "register/train",
+  "updates": 0,
+  "finite": true,
+  "identities": {
+    "41": {
+      "values": 2477,
+      "sha256": "5a674c52d2340ef53099ee867e88418be3cca8bd7f87f2ec2a851f37c577d2b3",
+      "sampler_sha256": {
+        "history": "065061440d99d720acd1b2a6522874b274d895b3d1387537780e100ac3926d5c",
+        "world": "a1e27a8844ab6f27bdc81a11655787f36c4d9317d6f8e75bc1b618d3ce141e00",
+        "mode": "51de55a3457c38c8578b39ff98949f03ba0c95ee677ac56bd9e1c01f0bcfe5ca",
+        "probe": "4a4f6fa827f99051ebca4890b25f2c5cf4d13f6f6ed42bfeabf5db3dc29215b5"
+      }
+    },
+    "42": {
+      "values": 2477,
+      "sha256": "634a8ba0ccb4cc7dbfb6d551e266b2890d2cab86ac0fe2e565ade2fd927d6d0a",
+      "sampler_sha256": {
+        "history": "3dfd1f4ea0cc8b9e47b61db92c62689190970dd1f1083327306f7a93aa02ce5f",
+        "world": "e6e1cb3cae811b812808310d7eef55c3714544e454727a1300d4aed6dd4e36c5",
+        "mode": "e1e43f87bb743c68df413aff596b802f80bb7504bca2e8ead24f70258b30e4ce",
+        "probe": "c29495c2c63f9bd5b8593133ebbac34eaff20b549b16f0d49eea4f9c000d1937"
+      }
+    },
+    "43": {
+      "values": 2477,
+      "sha256": "133c48978873259ff975fe152d7f20f033e32f23956832b472517e26044d450a",
+      "sampler_sha256": {
+        "history": "506a80fc645c9b2e8192f6674a2a5ef3b4b303bb39ed17d94f83726842fc75c7",
+        "world": "50cad5ec158f25a950ab0a972c1f82c6116a48d53e7b74cd316b7f230b76a7b6",
+        "mode": "a78bd74cc04e85dde01952d1dc0b1b2f42063a5c9696a21088b4c9a70bd65cbc",
+        "probe": "86e2291d72cdd9429a8d361f2aa55ae943de57a2dcc93f81ad2f5ba86df7e8c9"
+      }
+    },
+    "44": {
+      "values": 2477,
+      "sha256": "c8cdf15ffcff811961e54971ac727138d9f175aff610fae2b35ad8adea8a06bf",
+      "sampler_sha256": {
+        "history": "1798316f46de3d3e482dd5c3e09261f3d0f12cc458409b7b3df232873e06cd79",
+        "world": "273531ddbad7d48e71f345d8787129ca54c3a7640a0a9ce7185bacb1f7d3e7ad",
+        "mode": "5e7f86cc5a01536b542446bc374a9822cc49db559bd71da46b3cccb13ca185ea",
+        "probe": "ac050352f902ba056cd008d7b7f5b9126dadadbec8dd3639a6b1b91534e619f8"
+      }
+    },
+    "45": {
+      "values": 2477,
+      "sha256": "e0f5c4642b0d7e2637be40c7f2a30db503b47feff45a2b23a99aaa9d223c97d0",
+      "sampler_sha256": {
+        "history": "b0d4b3b19300b71120886dc452ee6c01d17dfd6714e7b670c2227d1dc75eaff8",
+        "world": "d6b7a342dff789c9e7742537c08350aef72edf3ec2d4e424ff46f6e9d7984c0b",
+        "mode": "b404cb87488482b786a340cc1c4ca3b98c0ef117a649e1ec081a70ba372c1f95",
+        "probe": "027f4b93a3b3ee7116f7b9cc1bfeb2ff66510de0bd886f2a829eac0a4feb476c"
+      }
+    }
+  },
+  "different_targets": 21504,
+  "setup_cpu_seconds": 4.194883629,
+  "seconds_per_batch": {
+    "P": 0.008976747124999962,
+    "S": 0.008919021249999992,
+    "T": 0.008904951125000005,
+    "prompt-only": 0.008889717625000015
+  },
+  "timing_seed": 45,
+  "batches_per_arm": 8,
+  "projected_cpu_hours": 0.20543611336361023,
+  "per_fit_cpu_seconds": 36.97850040544984
+}

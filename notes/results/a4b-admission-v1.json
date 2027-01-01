@@ -1,0 +1,116 @@
+{
+  "version": "a4b-admission-v1",
+  "date": "2027-01-01",
+  "gate_version": "a4b-gates-v1",
+  "gate_sha256": "324b3bee2b4a02144cd46bc5bc9ca38ca25b29e0b6aefdd3f700af68a08bae51",
+  "expression_provenance": "A4P:86 and sealed A4D archive bind the original expression.py and demos/register_v0.py at audited_head. Verify both Git blobs AND separately pin live MV1 stream sources (acf0a08 and 6b72287 respectively). A4D regeneration requires its original revision.",
+  "audited_head": "f4f35ed9914a9810058f6cf4780f29cf38990f65",
+  "reviews": {
+    "A4CR.md": "399873ce947e6d9eb9f6cb45fe0642e84d6be9f3231f5bedca65d2d8ef47f9d9",
+    "A4DR.md": "5e50311731ed883728caf2cb3ef2278f9a33722992ca5ef1bbe92f66d0817f20",
+    "A4ER.md": "cd54c76e521802d2fc8ecb28863b427c7c3243b5abf5fc0c6cdee66829db513a",
+    "A4ER2.md": "9ca32301ba1f3f3fbf4dfd2bd07fc0f673e836ab7732fffedd6b7508752d5d92",
+    "A4GR.md": "441cbb1a3ecc3be44f6599d7d3705132155467afc2e5dba5dcf3255bbef82285",
+    "A4VR.md": "1dc5f9ea989b475a629746fa26ee26ba1cd8d4d1a2961647af20b5f6f3251620",
+    "A4R.md": "76c9f9024530dfebd8add577be93a18f1a98e787324a8d1ac321275350e9d064"
+  },
+  "review_status": "provisional; A4FC pending A4FTR3; second family owed ZC-R-PLANS and ZC-R-A4; not fit authorization",
+  "fit": {
+    "arms": ["P", "S", "T", "prompt-only"],
+    "seeds": [41, 42, 43, 44, 45],
+    "split": "register/train",
+    "histories": 43008,
+    "worlds": 2,
+    "modes": ["honest", "missing", "off", "untrusted-true", "untrusted-lie"],
+    "eval_delays": [0, 3],
+    "width": 12,
+    "trainable": 2477,
+    "frozen": 12576,
+    "backend": "JAX CPU FP32",
+    "precision": "highest",
+    "cores": 1,
+    "execution": "A4FB lead decision 23:25 supersedes A4P:60 scheduling only. Local HEAVY=1, P:41 alone then four lanes, BLAS/OMP/MKL=1, no RO02. Sum process user + system including waited children, startup and restarts. Reserve uncollected attempts against the same three-hour cap.",
+    "cpu_unit": "process",
+    "prior_cpu_seconds": 0,
+    "prior_basis": "No previous A4F matrix fits declared. A4P:70 covers the fit matrix; the pre-F zero-update dry pass is separate.",
+    "pilot_projection": "At update 100 require both A4FC (CPU 0-50 once + 2 x CPU 50-100 x 30) and A3FD (same with remaining updates / 50 for the full 2048 schedule) within cap across the cohort plus prior and prior attempts.",
+    "concurrency": 4,
+    "cpu_list": [0, 1, 2, 3],
+    "serial_equivalence": "per-fit single-thread pinned; see test",
+    "dry_per_fit_cpu_seconds": 37.52384274285,
+    "dry_basis": "A4F pinned dry ba703a91a95dd8ee371b7042d19b34042c6ac0323ed9ee83f8ceabc8795e55d5 projected hours x 3600 / 20; fresh paired dry records its own estimate.",
+    "batch": 128,
+    "updates": 2048,
+    "loss_window": 128,
+    "checkpoint": "last only; no retries, tuning, best DEV or arm/seed selection",
+    "artifacts": ["checkpoint", "optimizer", "rng"],
+    "sampler": "p.schedule(seed) PCG64(1714000+seed), sequential int64 [2048,128] bounds 43008,2,5,3 replacement",
+    "initialization": "J1714 p.initialize(seed), SHA256 concatenated leaf bytes; sampler per array C order",
+    "identities": {
+      "41": {
+        "sampler_sha256": {
+          "history": "065061440d99d720acd1b2a6522874b274d895b3d1387537780e100ac3926d5c",
+          "mode": "51de55a3457c38c8578b39ff98949f03ba0c95ee677ac56bd9e1c01f0bcfe5ca",
+          "probe": "4a4f6fa827f99051ebca4890b25f2c5cf4d13f6f6ed42bfeabf5db3dc29215b5",
+          "world": "a1e27a8844ab6f27bdc81a11655787f36c4d9317d6f8e75bc1b618d3ce141e00"
+        },
+        "sha256": "5a674c52d2340ef53099ee867e88418be3cca8bd7f87f2ec2a851f37c577d2b3",
+        "values": 2477
+      },
+      "42": {
+        "sampler_sha256": {
+          "history": "3dfd1f4ea0cc8b9e47b61db92c62689190970dd1f1083327306f7a93aa02ce5f",
+          "mode": "e1e43f87bb743c68df413aff596b802f80bb7504bca2e8ead24f70258b30e4ce",
+          "probe": "c29495c2c63f9bd5b8593133ebbac34eaff20b549b16f0d49eea4f9c000d1937",
+          "world": "e6e1cb3cae811b812808310d7eef55c3714544e454727a1300d4aed6dd4e36c5"
+        },
+        "sha256": "634a8ba0ccb4cc7dbfb6d551e266b2890d2cab86ac0fe2e565ade2fd927d6d0a",
+        "values": 2477
+      },
+      "43": {
+        "sampler_sha256": {
+          "history": "506a80fc645c9b2e8192f6674a2a5ef3b4b303bb39ed17d94f83726842fc75c7",
+          "mode": "a78bd74cc04e85dde01952d1dc0b1b2f42063a5c9696a21088b4c9a70bd65cbc",
+          "probe": "86e2291d72cdd9429a8d361f2aa55ae943de57a2dcc93f81ad2f5ba86df7e8c9",
+          "world": "50cad5ec158f25a950ab0a972c1f82c6116a48d53e7b74cd316b7f230b76a7b6"
+        },
+        "sha256": "133c48978873259ff975fe152d7f20f033e32f23956832b472517e26044d450a",
+        "values": 2477
+      },
+      "44": {
+        "sampler_sha256": {
+          "history": "1798316f46de3d3e482dd5c3e09261f3d0f12cc458409b7b3df232873e06cd79",
+          "mode": "5e7f86cc5a01536b542446bc374a9822cc49db559bd71da46b3cccb13ca185ea",
+          "probe": "ac050352f902ba056cd008d7b7f5b9126dadadbec8dd3639a6b1b91534e619f8",
+          "world": "273531ddbad7d48e71f345d8787129ca54c3a7640a0a9ce7185bacb1f7d3e7ad"
+        },
+        "sha256": "c8cdf15ffcff811961e54971ac727138d9f175aff610fae2b35ad8adea8a06bf",
+        "values": 2477
+      },
+      "45": {
+        "sampler_sha256": {
+          "history": "b0d4b3b19300b71120886dc452ee6c01d17dfd6714e7b670c2227d1dc75eaff8",
+          "mode": "b404cb87488482b786a340cc1c4ca3b98c0ef117a649e1ec081a70ba372c1f95",
+          "probe": "027f4b93a3b3ee7116f7b9cc1bfeb2ff66510de0bd886f2a829eac0a4feb476c",
+          "world": "d6b7a342dff789c9e7742537c08350aef72edf3ec2d4e424ff46f6e9d7984c0b"
+        },
+        "sha256": "e0f5c4642b0d7e2637be40c7f2a30db503b47feff45a2b23a99aaa9d223c97d0",
+        "values": 2477
+      }
+    },
+    "adam": {
+      "lr": 0.001,
+      "b1": 0.9,
+      "b2": 0.999,
+      "epsilon_outside": 1e-08,
+      "epsilon_inside": 0,
+      "clip": false,
+      "weight_decay": 0,
+      "warmup": 0
+    },
+    "training": "p.objective: opening mean CE + online finish mean CE (empty zero), detached P/S/T/S, prompt masks both phases not labels; uniformly sampled probe from opening state regardless of decision; simulated report only, off padded no service. Three opening ticks, report, three blanks, finish. Identical shapes, losses evaluated, optimizer, forward/backward counts and pause. On-policy evaluation only.",
+    "dry_batches": 8,
+    "projection_factor": 2,
+    "projection": "setup including compilation once + slowest mean warm synchronized train gradient batch across arms x full cohort updates x 2 reserve for unmeasured Adam, logging and recovery I/O. Estimate only; stop at actual cap."
+  }
+}

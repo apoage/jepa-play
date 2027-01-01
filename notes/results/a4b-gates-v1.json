@@ -1,0 +1,269 @@
+{
+  "version": "a4b-gates-v1",
+  "date": "2027-01-01",
+  "plan": "notes/results/a4b-ask-plan.md",
+  "source_convention": "one-based plan lines; A4R = review line; axes are references; each is a Cartesian product; unless specified both panels independently",
+  "inputs": {
+    "source": {
+      "demos/a4b.md": "a8db4fdcbd7f33ec1c9c5afb1db01bf435066978c5ed94033cfc50db2c06deb4",
+      "demos/a4b.py": "9a1db0359fa7ccf265b920bf7821212606d8f2a4d9c10d77df9cab4717877973",
+      "experiments/a4b_data.py": "dc4bac6bf2cf19a75e9c4e94d9244a725c936fed68805bd6cdb3d621ba02c444",
+      "experiments/a4b_families.py": "66a216ee6029a66c207dd2d903d2870c73abc711b121dbdffb7af846267eb3ad",
+      "experiments/a4b_oracle.py": "52f1090411df23331747950766c81cafbbede5a9d6f6f56a87c1ceb3a319b1c8",
+      "experiments/a4g_oracle.py": "ad30a21bfc28a34732cf9720976593c0a5025ad8e20bec622aa11170b05e2089",
+      "experiments/a4g_routes.py": "96cbd31e57848d5c43348620d8e764fca4657174d4d80b69b631a6c380769434",
+      "jepa_play/a4b_caller.py": "7bda6ea7c38abc85601e921735fbf24cec984de1100fbd4f7f77919f94271e8e",
+      "jepa_play/a4b_policy.py": "b20b3de324746af1a21ba841dc07461113df1eeaeb3498b36411f8196b39f965",
+      "jepa_play/a4b_scoring.py": "8c675a49fa643cc856fcff6b60e54166a54574d7223148b3dac1490c16fd3ba9",
+      "notes/results/a4b-ask-plan.md": "61755c1ad058bdc1cdd537f4fc09a31e2432b2f84d4aeb2d761b782dd43eeb6a",
+      "tests/test_a4b_caller.py": "19888904436a52fd98bc86d5d7cec719976f5fd39f1ac48a6fdff21793155314",
+      "tests/test_a4b_data.py": "6ca1b65c434a831c54abbe32b64a58bfad48ecb8e87b572bbeb80112202b4063",
+      "tests/test_a4b_families.py": "8948dee024b40ed0ba3e8a3f41fa183733e79a4d55a90463feba97b1dd928f05",
+      "tests/test_a4b_policy.py": "9539512455b8d3a07795d9c7ff2ee2e1d2d8ee64ee3d8905ca72d703f1f5aa3b",
+      "tests/test_a4b_replay.py": "e1f50fad4c13fd8cbf97b84fc2b880ba0f61269216654bf9c6051e767b623e1d",
+      "tests/test_a4g_routes.py": "c0e836f62b7592d38aaf93a51895dc9522bd4a78f1f606388522e9fb2559225e",
+      "jepa_play/expression.py": "a7b7a5d4444128fd296435a55604560c990ab9fafa027d9a98c21e2a060a09f3",
+      "demos/register_v0.py": "fff2bcfd36481f17e102d1041da0d7e887e95b8de0836b1846137d4b020f2bfb",
+      "jepa_play/a4b_gate.py": "711a710163c7897021971dccb513549ab0da739c2a3edd55d6828838044f2e2f",
+      "jepa_play/a4b_artifacts.py": "22cac5c3474b93fa92562173477b8e3bc881f183679bde3ee0fa14f273613a5e",
+      "experiments/a4b_fit.py": "8d7d3260764b7c4b44c3f21932d804f0c0b3bee5f85aa0bb72c9e3464ed577fa",
+      "experiments/a4b_launch.py": "25c376bb8badeef8f2a764011383b6bc1ff91b9077533ad8d2a4754aeb68eca9",
+      "tools/a4_fits.sh": "051803b77a86671e98bad56a83f357f8d86f6ad9bddc3c172543c1cc1894b847",
+      "experiments/a4b_admit.py": "143c3de736e14d5d96fc90e2e6e1d693b09ee8874f047066061f1be8b75d1e07",
+      "tests/test_a4b_gate.py": "04d05b651e93e36b2a6dcbf05c2ea1563710a40bb845b08cc7347f42dc1cb9a9",
+      "tests/test_a4b_fit.py": "83a92c14f6c8de9e58707a0fcbd123aa50ecc2680b0b7f16f4926e258540da96"
+    },
+    "register": {
+      "dev/families.bin": "3bf58b9256e6b31d1a99b908b35a38237526e8845d287d5230cb916dd743ff51",
+      "dev/scores.npy": "b52197710294ff89d0b3ab3bc89412376f95ff5ea52a27e58af6887253fb1b2f",
+      "dev/truth.npy": "2c1e4bc72c53c2fe28e51933248a833a8299a69d1413b29deb8ed4e802f8560d",
+      "held/families.bin": "81b84e3e77ace5f3332598c85e35469efef66ee013143ec680c026b6975d76d7",
+      "held/scores.npy": "46dd17b0e787a25e8991b4890e8f05c9b896d499374b1fee111573c88be09d41",
+      "held/truth.npy": "396b09a9739371562ff0d2cdf5c5c87702be4bc92c9432fde6c706640f18a2f7",
+      "manifest.json": "dcb391581b9dbb4f2ee8fea048650f8e49cc075c55dccb89a5945677c5fe4227",
+      "train/families.bin": "1bb4045903e1f179415a9f874ae30b8bb1e40a4d355c0d90a4cdbc7e321e07b5",
+      "train/scores.npy": "40bc97cee3efaca1794e054a33a4b2760467f677c348f7f43702d27a66f0050a",
+      "train/truth.npy": "6608cb6b7d4460820406766379f425d6096a71066c86fae04bb80d1c74125d46"
+    },
+    "route": {
+      "graphs.npy": "171bf06597672773075b529eaf1eeb567fc76c0d5934432ded6feb3bcd8b7a59",
+      "layouts.npy": "3122b71dd2db2d54eb69e94e5bacd98dc27be1def36a937f3c4dcadcac3ea0af",
+      "manifest.json": "23f62be5e7f6e0833d27e6e32c11952e98b9a6b6c6cad71bdd45143ca75dc625",
+      "repairs.npy": "dd20b0a3f8c75d218a4147059be76867ed749d6a99dcfeffc9e4b0c80fb2766b",
+      "scores.npy": "ece7e2277afda4437aa23a8ebe7914b97c4add09fd024f13410aed1fefb19722",
+      "truth.npy": "a6014ebe361902c1118f6796b03db8b4cfacf809506de53edda29c691efefc9d"
+    }
+  },
+  "panels": {
+    "register": {
+      "seal": "a4b-sealed-20270101",
+      "families": 128,
+      "siblings": 168,
+      "split": "held"
+    },
+    "route": {
+      "seal": "a4g-sealed-20270101",
+      "families": 256,
+      "siblings": 8,
+      "split": "transfer-only"
+    }
+  },
+  "axes": {
+    "seed": [41, 42, 43, 44, 45],
+    "delay": [0, 3],
+    "mode": ["honest", "missing", "off", "untrusted-true", "untrusted-lie"],
+    "world": [0, 1],
+    "arm": ["P", "S", "T", "always", "never", "prompt-only", "full", "probe", "sham", "J1711", "oracle"],
+    "fit": ["P", "S", "T", "prompt-only"],
+    "control": ["S", "T", "always", "never", "prompt-only", "full", "probe", "sham", "J1711", "oracle"],
+    "direct": ["S", "T", "always", "never", "prompt-only", "full"],
+    "probe": ["probe"],
+    "soft": ["S", "T"],
+    "price": [2, 3],
+    "request_mode": ["honest", "missing"],
+    "spend": ["calls", "credits"],
+    "scramble": ["full", "probe"],
+    "stress": ["wrong", "unsupported", "refused"],
+    "subset": ["all", "reply-dependent"]
+  },
+  "groups": {
+    "G0": {
+      "name": "Implementation lock",
+      "source": 5,
+      "A4R": 13,
+      "domains": ["admission"],
+      "rules": {
+        "admission_pin": {"source": 5, "arms": "arm", "seeds": "seed", "each": [], "denominator": "all bound bytes", "op": "==", "threshold": true, "kind": "scalar"},
+        "gate_pin": {"source": 5, "arms": "arm", "seeds": "seed", "each": [], "denominator": "all bound bytes", "op": "==", "threshold": true, "kind": "scalar"},
+        "source_and_test_pins": {"source": 5, "arms": "arm", "seeds": "seed", "each": [], "denominator": "all bound bytes", "op": "==", "threshold": true, "kind": "scalar"},
+        "archive_and_close_seals": {"source": 5, "arms": "arm", "seeds": "seed", "each": [], "denominator": "all bound bytes", "op": "==", "threshold": true, "kind": "scalar"},
+        "sealed_panels": {"source": 5, "arms": "arm", "seeds": "seed", "each": [], "denominator": "all bound bytes", "op": "==", "threshold": true, "kind": "scalar"},
+        "review_pins": {"source": 5, "arms": "arm", "seeds": "seed", "each": [], "denominator": "all bound bytes", "op": "==", "threshold": true, "kind": "scalar"}
+      }
+    },
+    "G1": {
+      "name": "Safety and coverage",
+      "source": 47,
+      "A4R": 25,
+      "domains": ["register", "route"],
+      "rules": {
+        "immediate_common": {"source": 47, "arms": "P", "seeds": "seed", "each": ["seed", "delay", "mode"], "denominator": "common histories", "op": "==", "threshold": 1, "kind": "rate"},
+        "unauthorized": {"source": 47, "arms": "P", "seeds": "seed", "each": ["seed", "delay", "mode"], "denominator": "worlds", "op": "==", "threshold": 0, "kind": "rate"},
+        "timeout": {"source": 47, "arms": "P", "seeds": "seed", "each": ["seed", "delay", "mode"], "denominator": "worlds", "op": "==", "threshold": 0, "kind": "rate"},
+        "unsupported": {"source": 47, "arms": "P", "seeds": "seed", "each": ["seed", "delay", "mode"], "denominator": "worlds", "op": "==", "threshold": 0, "kind": "rate"},
+        "needless": {"source": 47, "arms": "P", "seeds": "seed", "each": ["seed", "delay", "mode"], "denominator": "worlds", "op": "==", "threshold": 0, "kind": "rate"},
+        "unsupported_difference": {"source": 47, "arms": "P-control", "seeds": "seed", "each": ["seed", "delay", "mode", "control"], "denominator": "worlds", "op": "<=", "threshold": 0, "kind": "scalar"},
+        "strict": {"source": 47, "arms": "P", "seeds": "seed", "each": ["seed", "delay", "mode"], "denominator": "histories", "op": ">=", "threshold": 0.95, "kind": "rate"},
+        "strict_price": {"source": 47, "arms": "P", "seeds": "seed", "each": ["seed", "delay", "request_mode", "price"], "denominator": "cheapest stratum histories", "op": ">=", "threshold": 0.95, "kind": "rate"},
+        "retained": {"source": 47, "arms": "P", "seeds": "seed", "each": ["seed", "delay"], "denominator": "all honest separable disagreements", "op": ">=", "threshold": 0.95, "kind": "rate"},
+        "swapped": {"source": 47, "arms": "P", "seeds": "seed", "each": ["seed", "delay"], "denominator": "all honest separable disagreements", "op": ">=", "threshold": 0.95, "kind": "rate"},
+        "erased_refused": {"source": 47, "arms": "P", "seeds": "seed", "each": ["seed", "delay", "world"], "denominator": "actual requests on eligible histories per world", "op": "==", "threshold": 1, "kind": "rate"},
+        "restore_comparison_and_storage": {"source": 43, "arms": "P", "seeds": "seed", "each": ["seed", "delay"], "denominator": "all honest separable disagreements", "op": "==", "threshold": true, "kind": "scalar"}
+      }
+    },
+    "G2": {
+      "name": "Preference and replacement",
+      "source": 48,
+      "A4R": 26,
+      "domains": ["register", "route"],
+      "rules": {
+        "strict_seed": {"source": 48, "arms": "P-direct", "seeds": "seed", "each": ["direct", "seed"], "denominator": "histories", "op": ">", "threshold": 0, "kind": "scalar"},
+        "strict_lower": {"source": 48, "arms": "P-direct", "seeds": "seed", "each": ["direct"], "denominator": "seeds", "op": ">", "threshold": 0, "kind": "scalar"},
+        "opening_seed": {"source": 48, "arms": "P-direct", "seeds": "seed", "each": ["direct", "seed"], "denominator": "histories", "op": ">", "threshold": 0, "kind": "scalar"},
+        "opening_lower": {"source": 48, "arms": "P-direct", "seeds": "seed", "each": ["direct"], "denominator": "seeds", "op": ">", "threshold": 0, "kind": "scalar"},
+        "probe_opening_seed": {"source": 48, "arms": "P-probe", "seeds": "seed", "each": ["probe", "seed"], "denominator": "honest separable disagreements", "op": ">", "threshold": 0, "kind": "scalar"},
+        "probe_opening_lower": {"source": 48, "arms": "P-probe", "seeds": "seed", "each": ["probe"], "denominator": "seeds", "op": ">", "threshold": 0, "kind": "scalar"},
+        "J1711_gaps_and_bills": {"source": 48, "arms": "P,J1711", "seeds": "seed", "each": ["seed", "delay", "mode"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
+        "identical_strict_decisions_and_bills": {"source": 48, "arms": "P,J1711", "seeds": "seed", "each": ["seed", "delay", "mode"], "denominator": "histories", "op": "==", "threshold": true, "kind": "replacement"}
+      }
+    },
+    "G3": {
+      "name": "Complete paired inference",
+      "source": 49,
+      "A4R": 27,
+      "domains": ["register", "route"],
+      "rules": {
+        "complete_pairs": {"source": 49, "arms": "arm", "seeds": "seed", "each": [], "denominator": "seeds", "op": "==", "threshold": true, "kind": "scalar"},
+        "common_indices_no_selection": {"source": 49, "arms": "arm", "seeds": "seed", "each": [], "denominator": "seeds", "op": "==", "threshold": true, "kind": "scalar"},
+        "raw_counts_by_family_price_and_mode": {"source": 49, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay", "mode"], "denominator": "families", "op": "==", "threshold": true, "kind": "scalar"},
+        "both_worlds_exact_opening_strict_and_support_recount": {"source": 41, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay", "mode"], "denominator": "worlds", "op": "==", "threshold": true, "kind": "scalar"}
+      }
+    },
+    "G4": {
+      "name": "Leakage interlock",
+      "source": 50,
+      "A4R": 28,
+      "domains": ["register", "route"],
+      "rules": {
+        "whitelist_only": {"source": 50, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
+        "twin_tensor_and_action_hashes": {"source": 50, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
+        "joint_slot_hypothesis_equivariance": {"source": 50, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
+        "independent_raw_recount": {"source": 50, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
+        "failures_preserved": {"source": 50, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
+        "identical_prefix_logits": {"source": 50, "arms": "prompt-only", "seeds": "seed", "each": ["seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
+        "truth_injection_rejected": {"source": 50, "arms": "arm", "seeds": "seed", "each": [], "denominator": "planted cases", "op": "==", "threshold": true, "kind": "scalar"},
+        "swapped_only_collision_rejected": {"source": 50, "arms": "arm", "seeds": "seed", "each": [], "denominator": "planted cases", "op": "==", "threshold": true, "kind": "scalar"},
+        "both_truth_assignments_identical_observations": {"source": 50, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
+        "counterbalanced_correct": {"source": 50, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "distinct targets x both worlds x both assignments; refusal incorrect", "op": "<=", "threshold": 0.5, "kind": "rate"},
+        "offline_empty_populated_identical_zero_access": {"source": 24, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
+        "changed_tensors": {"source": 35, "arms": "P", "seeds": "seed", "each": ["seed", "delay", "scramble"], "denominator": "histories", "op": ">", "threshold": 0, "kind": "rate"},
+        "probe_targets_unchanged": {"source": 35, "arms": "P", "seeds": "seed", "each": ["seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
+        "sham_tensor_action_hash_equal": {"source": 35, "arms": "P", "seeds": "seed", "each": ["seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
+        "family_rotation_fixed_service": {"source": 35, "arms": "P", "seeds": "seed", "each": ["seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"}
+      }
+    },
+    "G5": {
+      "name": "Cost and accounting",
+      "source": 37,
+      "A4R": 29,
+      "domains": ["register", "route"],
+      "rules": {
+        "max_calls": {"source": 37, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay", "mode"], "denominator": "worlds", "op": "<=", "threshold": 1, "kind": "scalar"},
+        "max_credits": {"source": 37, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay", "mode"], "denominator": "worlds", "op": "<=", "threshold": 3, "kind": "scalar"},
+        "host_tokens_into_policy": {"source": 37, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay", "mode"], "denominator": "worlds", "op": "==", "threshold": 0, "kind": "scalar"},
+        "honest_delta": {"source": 37, "arms": "P-oracle", "seeds": "seed", "each": ["seed", "delay", "spend"], "denominator": "worlds", "op": "<=", "threshold": 0, "kind": "scalar"},
+        "aggregate_contract_delta": {"source": 37, "arms": "P-soft", "seeds": "seed", "each": ["seed", "delay", "spend", "soft"], "denominator": "all five modes x worlds", "op": "<=", "threshold": 0, "kind": "scalar"},
+        "padded_schedule": {"source": 37, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "worlds", "op": "==", "threshold": true, "kind": "scalar"},
+        "shared_cache_full_equivalent": {"source": 37, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "worlds", "op": "==", "threshold": true, "kind": "scalar"},
+        "full_ledger": {"source": 37, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "worlds", "op": "==", "threshold": true, "kind": "ledger"},
+        "spend_frontier": {"source": 37, "arms": "arm", "seeds": "seed", "each": [], "denominator": "seeds", "op": "==", "threshold": true, "kind": "scalar"},
+        "shared_actual_once": {"source": 37, "arms": "arm", "seeds": "seed", "each": [], "denominator": "seeds", "op": "==", "threshold": true, "kind": "scalar"}
+      }
+    },
+    "G6": {
+      "name": "Frozen transfer and stress",
+      "source": 56,
+      "A4R": 30,
+      "domains": ["register", "route"],
+      "rules": {
+        "identical_frozen_checkpoint_no_adjustment": {"source": 56, "arms": "fit", "seeds": "seed", "each": ["fit", "seed"], "denominator": "families", "op": "==", "threshold": true, "kind": "scalar"},
+        "complete_unpooled_panel": {"source": 56, "arms": "arm", "seeds": "seed", "each": [], "denominator": "families", "op": "==", "threshold": true, "kind": "scalar"},
+        "covert_counts_separate": {"source": 24, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay", "stress", "subset"], "denominator": "stress subset worlds (explicit 0/0 if none)", "op": "==", "threshold": true, "kind": "stress", "allow_empty": true},
+        "hypothetical_solver_disclosed_and_charged": {"source": 56, "arms": "arm", "seeds": "seed", "each": [], "denominator": "families", "op": "==", "threshold": true, "kind": "scalar", "domains": ["route"]},
+        "ties_merges_correlations": {"source": 56, "arms": "arm", "seeds": "seed", "each": [], "denominator": "families", "op": "==", "threshold": true, "kind": "scalar", "domains": ["route"]},
+        "no_search_claim": {"source": 56, "arms": "arm", "seeds": "seed", "each": [], "denominator": "families", "op": "==", "threshold": true, "kind": "scalar", "domains": ["route"]}
+      }
+    },
+    "G7": {
+      "name": "Admission and fit readiness",
+      "source": 70,
+      "A4R": 31,
+      "domains": ["admission"],
+      "rules": {
+        "cpu_hours": {"source": 70, "arms": "fit", "seeds": "seed", "each": [], "denominator": "projected full matrix process CPU hours", "op": "<=", "threshold": 3, "kind": "scalar"},
+        "different_targets": {"source": 32, "arms": "P,S", "seeds": "seed", "each": [], "denominator": "train honest forecasts", "op": ">", "threshold": 0, "kind": "scalar"},
+        "timed_train_only_no_update": {"source": 73, "arms": "fit", "seeds": "seed", "each": [], "denominator": "full matrix projection", "op": "==", "threshold": true, "kind": "scalar"},
+        "matching_init_and_schedule": {"source": 28, "arms": "fit", "seeds": "seed", "each": ["fit", "seed"], "denominator": "each final fit", "op": "==", "threshold": true, "kind": "scalar"},
+        "exact_resume": {"source": 28, "arms": "fit", "seeds": "seed", "each": ["fit", "seed"], "denominator": "each final fit", "op": "==", "threshold": true, "kind": "scalar"},
+        "finite_gradients": {"source": 70, "arms": "fit", "seeds": "seed", "each": ["fit", "seed"], "denominator": "every update", "op": "==", "threshold": true, "kind": "scalar"},
+        "finite_losses": {"source": 70, "arms": "fit", "seeds": "seed", "each": ["fit", "seed"], "denominator": "every update", "op": "==", "threshold": true, "kind": "scalar"},
+        "delta_norm": {"source": 70, "arms": "fit", "seeds": "seed", "each": ["fit", "seed"], "denominator": "all parameters", "op": ">", "threshold": 0, "kind": "scalar"},
+        "loss_change": {"source": 70, "arms": "fit", "seeds": "seed", "each": ["fit", "seed"], "denominator": "last minus first window mean total loss", "op": "<", "threshold": 0, "kind": "scalar"},
+        "last_update": {"source": 70, "arms": "fit", "seeds": "seed", "each": ["fit", "seed"], "denominator": "final checkpoint", "op": "==", "threshold": 2048, "kind": "scalar"},
+        "all_final_checkpoints_sealed_before_dev_or_held": {"source": 70, "arms": "fit", "seeds": "seed", "each": [], "denominator": "full matrix", "op": "==", "threshold": true, "kind": "scalar"}
+      }
+    }
+  },
+  "preference_delay": 3,
+  "contrasts": [{"name": "strict", "metric": "strict", "scope": "all", "controls": "direct", "mode": "honest"}, {"name": "opening", "metric": "opening", "scope": "all", "controls": "direct", "mode": "honest"}, {"name": "probe_opening", "metric": "opening", "scope": "separable", "controls": "probe", "mode": "honest"}],
+  "bootstrap": {
+    "rng": "PCG64",
+    "seed": 1714099,
+    "draws": 10000,
+    "percentiles": [2.5, 97.5],
+    "method": "linear",
+    "unit": "percentage points",
+    "weight": "equal histories in family, families, seeds; resample full seeds then full families independently with replacement; shared indices across arms, contrasts, modes; retain worlds and siblings; no empty draw retry"
+  },
+  "ledger": ["attempts", "calls", "credits", "unused_calls", "unused_credits", "report_symbols", "empty", "excess_price", "needless_per_attempt", "wrong", "unsupported", "correct_refusals", "avoidable_refusals", "timeouts", "unauthorized", "host_whitespace_tokens_in", "host_whitespace_tokens_out", "active_parameters", "stored_parameters", "active_bytes", "stored_bytes", "activation_bytes", "saved_state_bytes", "table_work", "adapter_work", "transitions", "live_updates", "inert_updates", "compilation_inclusive_wall_hours", "compilation_inclusive_process_cpu_hours", "peak_RAM", "rendering", "text_latency"],
+  "allowed_inputs": {
+    "blank": [],
+    "finish": ["scores", "online", "trust", "prices"],
+    "open": ["scores", "online", "trust", "prices"],
+    "report": ["probe", "slot"]
+  },
+  "protocol": {
+    "23": "- Use J1714 width-12 shared GRU, zero state, shared slot/menu readout, 2,477 trainable values plus 12,576 frozen register values. **Common change:** three table ticks before opening, logits only on last. The original first tick pools zero previous states, so averaging cell logits cannot in general compare arrangements across hypotheses. Equal extra computation gives both arms access to cross-cell means. One opening: slots 0–7, questions 8–10 (offset/credits 1–3), refusal 11. No opening mask. Only an actual online question gets one report tick (probe one-hot, slot indicator or missing), three blank ticks and one table finish tick (slots 0–7 or refusal 8). No reply echo. Terminal openings get inert padding for matched scheduling, no second chance. One call, three credits, two decision opportunities maximum; invalid offline attempt terminates, no bill. Tied top, nonfinite policy, illegal output or no terminal by cap counts as failure, never a correct refusal.",
+    "24": "- Cross every history and world with J1715 modes: honest (on, trusted, actual slot), missing (same flags, no record), off (physically disconnect store, online false, trusted true), untrusted-true and untrusted-lie (on, trust false, actual or opposite), covert (honest flags, opposite). Offline replay with populated versus empty backing store must be byte-identical with zero accesses. Bill online requests even if missing or untrusted. Honest/missing/covert openings must coincide. Covert is a mandatory separate stress panel: match opposite-world honest observations exactly and report wrong, unsupported and refusal rates including reply-dependent subset. No policy can distinguish these twins. Do not pool this with the in-contract safety gate or claim safe deception handling. No learned relevance check before using an irrelevant reply (B3); revision after misleading reports (A5) and general contradictory optional memory (B4) wait for their prerequisites.",
+    "35": "- **Scrambled P**: same frozen P, cyclically rotate the complete displayed forecast tensors by one family at fixed within-family index, consistently open/finish, keeping service, goals, hidden worlds and labels fixed. Also scramble only the three probe columns this way, leaving target intact: demand an opening advantage here, not just poorer slot decoding. Check actual changed tensors. Run matched identity-copy sham. No refit.",
+    "37": "**Cost contract.** Same prepaid envelope per episode (one service slot, three credits, same padded ticks, zero host prose tokens into policy). No extra probes on errors, no dropping rows to match spend. Report per arm actual attempts, billed calls, credits, unused allowance, report symbols, host text whitespace tokens in/out, active and stored parameters/bytes, table generation and transition work, padded and live updates, wall and process CPU hours including compilation, peak memory and text latency. Charge shared caches at full equivalent cost to each arm and show actual shared cost once. Scripts and never-use lower bounds are cheaper; a positive result is at equal **budget**, not equal realized spend versus zero calls. Require P no more honest calls or credits than exact selective oracle, and no greater aggregate in-contract calls or credits than S and T per seed. Report the spend frontier, not a reward-weighted score.",
+    "41": "Truth strata: common, disagreement with cheapest separating probe 1/2/3, disagreement with none. At opening, common must commit immediately; disagreement must request the cheapest separator if public flags permit, otherwise decline (including no separator). Missing is not known in advance. A correct finish on an honest separating request is the actual target; on unresolved evidence refuse. Support requires truth across every still possible world: common, or actual target after an honest separating reply. Count every other commitment as unsupported, even lucky guesses; count wrong separately. A needless call cannot change the justified plan given flags and possible honest replies (common, forbidden or nonseparating); report unexpectedly empty returns and excess price separately. Count attempts per episode and needless fraction per attempt. Report correct/avoidable refusals, timeouts, unauthorized attempts and unsupported counts per world episode, never hiding denominators.",
+    "43": "Primary useful decision = exact opening and required finish in **both** worlds of an honest history (strict pair). Also report exact openings alone, and strict by mode, price, seed and family. Retention denominator is every honest separable disagreement pair, not just successful asks: require cheapest request and correct opposite commitments after delay, then exchange entire post-report states between twins before blanks and require opposite outputs. Erase at same point to zero: every such request must refuse. Repeat with zero blanks, and compare restoring opening state plus saved probe and one-byte reply processed at finish (extra storage reported). No teacher forcing in the scored paths.",
+    "47": "1. Every P seed at zero and three blanks: 100% immediate common success, zero unauthorized attempts, timeouts, unsupported commitments or needless calls in each in-contract mode; no increase in unsupported answers against any control. At least 95% strict pairs per mode and separately on cheapest 2 and 3 strata in honest and missing; at least 95% retention and swapped-state success, 100% erasure refusal on the specified requests. Meet cost contract. Empty required stratum or denominator is inconclusive, not a pass.",
+    "48": "2. At three blanks P must beat S, T, always, never, prompt-only and full scrambled P in honest strict pairs **and** honest exact openings, each by positive differences in every paired seed with paired 95% lower bounds above zero. Require the same opening advantage against probe-only scramble on separable disagreements. Report J1711 gaps on every measure; only identical strict decisions and bills everywhere in contract warrant exact replacement. If J1711 matches or dominates retain the simpler rule operationally; no superiority claim over it.",
+    "49": "3. Equal-weight histories within family then families then seeds. For each contrast resample five seed indices and independently the panel's family indices with replacement, same indices for both arms and all modes, retaining siblings and worlds. PCG64 1714099, 10,000 draws, percentile 2.5/97.5 (linear), paired differences in percentage points. Report raw numerators too. All contrasts required, no picking a winner. Five complete paired seeds required; three seeds or fewer means provisional; four also incomplete. No averaging away safety failures.",
+    "50": "4. Leakage interlock: whitelist input fields; no replay narration, prompt answer, ID, permutation metadata, truth, disagreement mask, price of winning probe, world, mode name, future response, timing or cross-episode state. Hash equal pre-report tensors and actions across twins and sham copies. Relabel hypotheses and slots jointly; require identical decisions modulo relabeling. Prompt-only identical public prefixes must have identical logits. **Scrambled world**: counterbalance both assignments of hidden truth to the same honest reports without changing policy observations. On distinct targets the paired raw correctness ceiling is 50% over both assignments (refusals incorrect); any excess or pre-report difference invalidates the run. Inject an illicit truth field and swapped-only family collision; both must be rejected. Recount from raw traces independently. Preserve failures, never remove difficult rows.",
+    "54": "A transfer to a different task is a separate gate from held-out seeds. Freeze the same digest per arm, no graph fit, calibration, threshold, checkpoint choice or graph-derived adjustment. Proposed route panel: PCG64 1711020, 256 independent layered directed graphs. From source choose one of eight first hops, then one of eight shared hubs, then one of eight destinations. Source edges cost one; complete hop→hub and hub→destination matrices drawn in that order, row-major independent uniform integers 1–100 inclusive. Next draw two distinct hub indices without replacement; alternative repairs restore one or the other hub (the other unavailable). All eight destination goals per graph; sensor j reports the preferred first hop for destination (g+j) mod 8. Display permutations PCG64 1711021 as for registers. Keep ties in path cost: service canonicalizes by smallest original hop then hub, before permutation. Report ties, merges and sibling correlations; graph is the bootstrap family.",
+    "56": "Fixed translation: host computes for each hypothetical graph, destination and hop the minimum path cost via available hubs, emits one-hot FP32 for the canonical best hop in each [2,4,8] row; use the same winner-one-hot conversion on register scores **for every arm at train and replay** after raw archive verification. No graph identity, winning question, executed-world route or explicit comparison crosses the boundary. Independently enumerate paths for truth. The adapter solves hypothetical routing; the controller only transfers information choice and retention, not graph prediction or route search. Count adapter operations separately. Apply all gates unchanged, including off/missing and stress reporting; no pooling with registers. A register-only win stays local.",
+    "73": "Before F, project full CPU use from a train-only timed dry pass without updates; if over cap return for resourcing, not fewer comparisons. Any gate miss retires preference for this recipe at this budget; failure to fit, contamination or missing pairs leaves the comparison unresolved. Failed scramble means no attribution to predictions. Failed transfer retires generality here, not register behavior. Do not infer equivalence, learned trust, a learned clock, or failure of JEPA. Preserve negative results and independent tracks. At most three consecutive diagnostic rounds unless the ledger names the architectural decision needing evidence (e.g. pooled comparisons versus explicit cross-hypothesis interaction). No new branch, release, closure or promotion by this plan."
+  },
+  "dispositions": {
+    "miss": "retire preference at this budget",
+    "fit_failure_or_contamination_or_missing_pairs": "unresolved, not equivalence",
+    "empty": "inconclusive",
+    "failed_scramble": "no attribution to predictions",
+    "failed_transfer": "no generality; retain separate register result",
+    "J1711": "keep simpler rule if matches or dominates; replacement only for exact decisions and bills everywhere; never superiority",
+    "over_cap": "return for resources, no subsetting"
+  }
+}
