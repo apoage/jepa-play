@@ -89,7 +89,7 @@ def test_fresh_resume_skip_and_floor(tmp_path):
 
 
 def test_default_matches_original_git_version(tmp_path):
-    original = subprocess.check_output(['git', 'show', '1dbf5f9:tools/ro02_p_plan.py'], cwd=ROOT, text=True)
+    original = (ROOT / 'tests/fixtures/p-plan-1dbf5f9.py.txt').read_text()
     # Execute the old module in place conceptually: its ROOT points at this checkout.
     old = tmp_path / 'old.py'
     old.write_text(original.replace('Path(__file__).resolve().parents[1]', f'Path({str(ROOT)!r})'))

@@ -2,9 +2,9 @@
   "version": "a4b-admission-v1",
   "date": "2027-01-01",
   "gate_version": "a4b-gates-v1",
-  "gate_sha256": "324b3bee2b4a02144cd46bc5bc9ca38ca25b29e0b6aefdd3f700af68a08bae51",
-  "expression_provenance": "A4P:86 and sealed A4D archive bind the original expression.py and demos/register_v0.py at audited_head. Verify both Git blobs AND separately pin live MV1 stream sources (acf0a08 and 6b72287 respectively). A4D regeneration requires its original revision.",
-  "audited_head": "f4f35ed9914a9810058f6cf4780f29cf38990f65",
+  "gate_sha256": "61fa853cf51bbfaddd964e18184806b40d9bd70e0591044f9406ef8c2b0ffa72",
+  "expression_provenance": "Public base has the same two A4D archive blobs. Verify both and separately bind the restored and live sources.",
+  "audited_head": "fecfa35aef8ac38554f5c71c8af284362fe44d81",
   "reviews": {
     "A4CR.md": "399873ce947e6d9eb9f6cb45fe0642e84d6be9f3231f5bedca65d2d8ef47f9d9",
     "A4DR.md": "5e50311731ed883728caf2cb3ef2278f9a33722992ca5ef1bbe92f66d0817f20",
@@ -14,7 +14,7 @@
     "A4VR.md": "1dc5f9ea989b475a629746fa26ee26ba1cd8d4d1a2961647af20b5f6f3251620",
     "A4R.md": "76c9f9024530dfebd8add577be93a18f1a98e787324a8d1ac321275350e9d064"
   },
-  "review_status": "provisional; A4FC pending A4FTR3; second family owed ZC-R-PLANS and ZC-R-A4; not fit authorization",
+  "review_status": "Publication rebind pending independent review and fresh dry receipt; historical reviews only; not fit authorization",
   "fit": {
     "arms": ["P", "S", "T", "prompt-only"],
     "seeds": [41, 42, 43, 44, 45],

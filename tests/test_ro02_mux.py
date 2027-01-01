@@ -175,7 +175,7 @@ def test_filler(tmp_path):
 
 def test_default_stage_bytes(tmp_path):
     old = tmp_path / 'old.sh'
-    old.write_bytes(subprocess.check_output(['git', 'show', '2fda563:tools/ro02_stage_p.sh'], cwd=ROOT))
+    old.write_bytes((ROOT / 'tests/fixtures/p-stage-2fda563.sh.txt').read_bytes())
     env = dict(os.environ, JEPA_PLAY_MAIN=MAIN, P_STAGE_ROOT=str(tmp_path))
     for run, script in [('old', old), ('new', ROOT / 'tools/ro02_stage_p.sh')]:
         subprocess.run(['bash', script, run, 'B'], cwd=ROOT, env=env, check=True)
