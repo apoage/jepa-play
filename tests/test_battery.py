@@ -406,7 +406,7 @@ def test_the_leakage_check_sees_a_held_out_card(solved_dir):
             ladder_corpus.check_leakage(leaked)
 
 
-def test_a_planted_scale_checkpoint_scores_end_to_end(corpus_dir, solved_dir, tmp_path):
+def test_a_planted_scale_checkpoint_scores_end_to_end(corpus_dir, solved_dir, tmp_path, monkeypatch):
     """A few CPU steps of a very small core_scale on the exported corpus, then the whole battery and `--against`."""
     import argparse
 
@@ -462,3 +462,11 @@ def test_a_planted_scale_checkpoint_scores_end_to_end(corpus_dir, solved_dir, tm
     other = ladder_corpus.export(1, tmp_path / "other", solved_dir)
     with pytest.raises(ValueError):
         B.battery("scale", template, None, None, [0], corpus=str(other))
+
+    from test_readiness import exercise_interlock
+
+    def run(checkpoint, manifest, *args):
+        return B.main(["--core", "scale", "--ckpt", checkpoint, "--corpus", corpus, "--solved", str(solved_dir),
+                       "--ready-manifest", str(manifest), "--quiet", "--out", str(tmp_path / "ready.json"), *args])
+
+    exercise_interlock(tmp_path, Path(template.format(s=0)), "ladder", monkeypatch, run)

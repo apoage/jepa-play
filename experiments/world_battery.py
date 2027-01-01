@@ -306,10 +306,19 @@ def scores_of(run, k):
     return out
 
 
-def world_battery(ckpt, corpus, arm=None, seeds=None, k=WORLD_K, splits=None):
+def world_battery(ckpt, corpus, arm=None, seeds=None, k=WORLD_K, splits=None, ready_manifest=None, comparisons=()):
     """One row per cell over seeds: the core, the bar, their paired difference, every reader beside. `ckpt` and
     `corpus` have `{s}` for the seed. A seed without a checkpoint is listed under `missing seeds`."""
     seeds = list(seeds or WORLD_SEEDS)
+    if ready_manifest is not None:
+        from jepa_play.readiness import preflight
+        binding = preflight(ready_manifest, "world", ckpt, corpus, seeds, arm, k, WORLD_SEEDS, WORLD_SIZES,
+                            comparisons)
+        # A partial corpus would silently skip C.check_leakage in one_seed.
+        for seed in seeds:
+            meta = json.loads((Path(corpus.format(s=seed)) / "meta.json").read_text())
+            if meta.get("version") != VERSION or not set(C.SPLITS) <= set(meta["splits"]):
+                raise ValueError(f"{ckpt.format(s=seed)}: readiness refused: incomplete world leakage coverage")
     missing = [s for s in seeds if not Path(ckpt.format(s=s)).exists()]
     seeds = [s for s in seeds if s not in missing]
     if not seeds:
@@ -343,6 +352,7 @@ def world_battery(ckpt, corpus, arm=None, seeds=None, k=WORLD_K, splits=None):
             rows[cell]["given"] = per_k[k][0][cell]["given"]
             rows[cell]["script, information only"] = [one[cell]["script"] for one in per_k[k]]
     return {
+        **({"readiness": binding} if ready_manifest is not None else {}),
         "world": True, "core": "scale", "arm": facts[0]["arm"], "checkpoint": ckpt, "corpus": corpus,
         "seeds": seeds, "missing seeds": missing, "player": f"core, K={k}", "splits": runs[0]["splits"],
         "final step": [f["final step"] for f in facts], "batch": [f["batch"] for f in facts],

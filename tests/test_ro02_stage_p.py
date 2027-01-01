@@ -111,7 +111,8 @@ def test_parallel_layouts():
             for line, cmd in zip(lines, commands):
                 name, gpu, _, _ = line.split('\t', 3)
                 if '-g' in name:
-                    assert cmd.startswith(f'until [ -f out/.go-{gpu}-{name.rsplit("-g", 1)[1]} ]; do sleep 30; done && ')
+                    assert cmd.startswith(f'until [ -f out/.go-{gpu}-{name.rsplit("-g", 1)[1]} ]; do gate_start=')
+                    assert 'now=$(date +%s)' in cmd and 'not opened within 240 min' in cmd
                     assert '-m experiments.train_core_scale' in cmd
                 assert not re.search(r'\$\{(?![A-Za-z_][A-Za-z0-9_]*\})', cmd)
                 assert subprocess.run(['bash', '-n'], input=cmd, text=True).returncode == 0
@@ -133,14 +134,31 @@ def test_gate_inventory(tmp_path):
         entries = []
         for line in (stage / 'tasks.tsv').read_text().splitlines():
             name, gpu, _, cmd = line.split('\t', 3)
-            match = re.match(r'until \[ -f out/\.go-(\d+-\d+) \]; do sleep 30; done && ', cmd)
+            match = re.match(r'until \[ -f out/\.go-(\d+-\d+) \]; do gate_start=\d+;', cmd)
             if match:
                 entries.append(f'{match.group(1)}({name}:{cmd.count("-m experiments.train_core_scale")})')
         expected = 'GATES:' + ''.join(' ' + entry for entry in entries) + '\n'
-        expected += 'open every gate with: touch out/.go-<card>-<k> (wrapper scratch) or the runner waits until the cutoff\n'
+        expected += 'open every gate with: touch out/.go-<card>-<k> (wrapper scratch) or '
+        expected += ('unopened lines cancel after 240 min from staging\n' if entries else 'the runner waits until the cutoff\n')
         assert (stage / 'GATES.txt').read_text() == expected
         assert result.stdout.endswith(expected)
         subprocess.run(['sha256sum', '-c', 'SHA256SUMS'], cwd=stage, check=True, stdout=subprocess.DEVNULL)
+
+
+def test_legacy_gate_wait(tmp_path):
+    extra = tmp_path / 'gate.tsv'
+    extra.write_text('other\tcpu\t.\tuntil [ -f out/.go-3-1 ]; do sleep 30; done && touch ran\n')
+    env = dict(os.environ, JEPA_PLAY_MAIN=str(MAIN), P_STAGE_ROOT=str(tmp_path))
+    args = ['bash', 'tools/ro02_stage_p.sh', 'dry', 'B', '--gated', '1', '--extra', str(extra), '--gate-wait']
+    for bad in ['-1', '0.5', '']:
+        assert subprocess.run(args + [bad], cwd=ROOT, env=env).returncode != 0
+    subprocess.run(args + ['0'], cwd=ROOT, env=env, check=True)
+    stage = tmp_path / 'dry/stage-B'
+    for line in (stage / 'tasks.tsv').read_text().splitlines()[1:]:
+        name, _, _, cmd = line.split('\t')
+        subprocess.run(['bash', '-c', cmd], cwd=stage, check=True, timeout=3)
+        assert (stage / f'out/.cancel-{name}').exists()
+    assert not (stage / 'ran').exists()
 
 
 def test_extra_tasks_and_rejections(tmp_path):
@@ -158,3 +176,20 @@ def test_extra_tasks_and_rejections(tmp_path):
                       ('expansion', 'other\t0\t.\techo ${foo:-bar}'), ('malformed', 'bad\t0\ttrue')]:
         result = stage(run, text)
         assert result.returncode != 0, (run, result.stdout, result.stderr)
+
+
+def test_mixed_stage_drain_matches_emitted_gates(tmp_path):
+    extra = tmp_path / 'extra.tsv'
+    extra.write_text('other\tcpu\t.\ttrue\n')
+    env = dict(os.environ, JEPA_PLAY_MAIN=str(MAIN), P_STAGE_ROOT=str(tmp_path), P_LADDER_CORPUS=str(CORPUS))
+    for call in 'AB':
+        subprocess.run(['bash', str(ROOT / 'tools/ro02_stage_p.sh'), 'drain', call,
+                        '--par', '2', '--gated', '1', '--extra', str(extra)],
+                       cwd=ROOT, env=env, check=True, stdout=subprocess.DEVNULL)
+        stage = tmp_path / 'drain' / f'stage-{call}'
+        gates = set(re.findall(r'out/\.go-\d+-\d+', (stage / 'tasks.tsv').read_text()))
+        result = subprocess.run(['bash', 'DRAIN.sh'], cwd=stage, check=True,
+                                capture_output=True, text=True)
+        assert set(result.stdout.splitlines()) == gates
+        assert {str(p.relative_to(stage)) for p in (stage / 'out').glob('.go-*')} == gates
+    assert gates == set()  # Call B's two fits do not emit an empty gated slot.

@@ -482,10 +482,16 @@ def one_seed(seed, kind, ckpt, arm, plant, corpus=None):
     return run
 
 
-def battery(kind, ckpt, arm, plant, seeds, k=4, corpus=None):
+def battery(kind, ckpt, arm, plant, seeds, k=4, corpus=None, ready_manifest=None, comparisons=()):
     """One row per cell: the mean and interval of the core, every control, the bar and the paired gap over seeds.
     `ckpt` has `{s}` in it for the seed, as in J08's `<arm>_seed<s>.eqx`; for a scale core `corpus` has it too.
     A seed without a checkpoint is left out and listed under `missing seeds`; then there is no G9 verdict."""
+    if ready_manifest is not None:
+        from jepa_play.readiness import preflight
+        if kind != "scale":
+            raise ValueError("--ready-manifest requires --core scale")
+        binding = preflight(ready_manifest, "ladder", ckpt, corpus, seeds, arm, k, SEEDS,
+                            {"new": GATE_SIZE, "reference": GATE_REFERENCE}, comparisons)
     missing = [] if ckpt is None else [s for s in seeds if not Path(ckpt.format(s=s)).exists()]
     seeds = [s for s in seeds if s not in missing]
     if not seeds:
@@ -539,6 +545,7 @@ def battery(kind, ckpt, arm, plant, seeds, k=4, corpus=None):
         config = None if kind != "tiny" else asdict(j08.config_of(arm))
         parameters = None if kind != "tiny" else count_parameters(arm)
     return {
+        **({"readiness": binding} if ready_manifest is not None else {}),
         "core": kind, "arm": arm, "plant": plant, "checkpoint": ckpt, "seeds": list(seeds), "player": player,
         "missing seeds": missing,
         # J08 saves only the last step of its budget; a scale checkpoint carries its step.
@@ -813,6 +820,7 @@ def main(argv=None):
                         help="tiny: a saved J08 core; scale: a checkpoint of core_scale; planted: a made-up reader for the "
                              "tests; slim: write a staging copy of J07's data; compare: several battery.json files side by side")
     parser.add_argument("--corpus", help="scale: the corpus directory of the seed, with {s}")
+    parser.add_argument("--ready-manifest", help="scale: require OR1 readiness of the entire frozen cohort")
     parser.add_argument("--splits", nargs="+", help="world corpus: the splits to score (default: all it has)")
     parser.add_argument("--battery", help="with --against and no --core: the battery.json of the new core")
     parser.add_argument("--against", help="the battery.json of the reference core: print the paired differences and the G9 gate")
@@ -829,10 +837,23 @@ def main(argv=None):
     parser.add_argument("--out", default="battery.json", help="the JSON to write; for slim, the staging directory")
     parser.add_argument("--quiet", action="store_true")
     a = parser.parse_args(argv)
+    if a.ready_manifest is not None and a.core != "scale":
+        parser.error("--ready-manifest requires --core scale")
     from experiments import world_battery as WB
     world = a.core == "scale" and a.corpus is not None and WB.is_world(a.corpus, a.seeds)
     a.seeds = a.seeds or (WB.WORLD_SEEDS if world else SEEDS)
     twins = [None, None] if not a.twin else [read_battery(p) for p in a.twin]
+    # Verify the same parsed objects the gate will consume, before scoring any seed.
+    comparisons = []
+    if a.ready_manifest is not None:
+        if a.against is not None:
+            reference = read_battery(a.against)
+            comparisons.append(("reference", "infonce", reference))
+        if a.twin:
+            comparisons.extend([("new", "classes", twins[0]), ("reference", "classes", twins[1])])
+
+    def against():
+        return reference if a.ready_manifest is not None else read_battery(a.against)
     if a.j08 and not a.against:
         parser.error("--j08 needs --against")
 
@@ -859,9 +880,9 @@ def main(argv=None):
     if a.core == "planted" and not a.plant:
         parser.error("--core planted needs --plant")
     if world:
-        result = WB.world_battery(a.ckpt, a.corpus, a.arm, a.seeds, a.k, a.splits)
+        result = WB.world_battery(a.ckpt, a.corpus, a.arm, a.seeds, a.k, a.splits, a.ready_manifest, comparisons)
         if a.against:
-            result["gate"] = WB.world_gate(result, read_battery(a.against), *twins)
+            result["gate"] = WB.world_gate(result, against(), *twins)
         Path(a.out).write_text(json.dumps(result, indent=1) + "\n")
         if not a.quiet:
             if a.against:
@@ -883,9 +904,9 @@ def main(argv=None):
         if not a.quiet:
             print_compare(table)
         return table
-    result = battery(a.core, a.ckpt, a.arm, a.plant, a.seeds, a.k, a.corpus)
+    result = battery(a.core, a.ckpt, a.arm, a.plant, a.seeds, a.k, a.corpus, a.ready_manifest, comparisons)
     if a.against:
-        result["gate"] = gate(result, read_battery(a.against), *twins)
+        result["gate"] = gate(result, against(), *twins)
         add_j08(result["gate"], result)
     Path(a.out).write_text(json.dumps(result, indent=1) + "\n")
     if not a.quiet:

@@ -5,6 +5,7 @@ import ast
 import hashlib
 from pathlib import Path
 import shlex
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTE = ROOT / "notes/results/p-diagnostic-plan.md"
@@ -72,7 +73,24 @@ def fit_command(lane, index):
             f'cp "{directory}/config.json" out/fit-configs/{name}.json; }}')
 
 
-def task_lines(call, par=1, gated=0, share=False):
+def gate_check(name, key, start, minutes):
+    # Absolute stage clock, not a fresh allowance when this row starts.
+    return (f'gate_start={start}; now=$(date +%s) || exit 1; '
+            f'if [ "$((now - gate_start))" -ge {minutes * 60} ]; then '
+            f'echo "cancel {name}: gate {key} not opened within {minutes} min"; '
+            f'mkdir -p out && touch out/.cancel-{name} || exit 1; exit 0; fi; ')
+
+
+def gate_prefix(name, key, start, minutes):
+    return (f'until [ -f out/.go-{key} ]; do ' + gate_check(name, key, start, minutes)
+            + 'sleep 1 || exit 1; done && ')
+
+
+def task_lines(call, par=1, gated=0, share=False, gate_wait=240, start=None):
+    if not 0 <= gate_wait <= 2147483647:
+        raise ValueError('invalid gate wait')
+    if start is None:
+        start = int(time.time())
     if par < 1 or gated < 0:
         raise ValueError("par must be positive and gated nonnegative")
     prefix = ('. /media/docker/work/jepa-play/env/env.sh && export XLA_PYTHON_CLIENT_PREALLOCATE=false && '
@@ -102,7 +120,8 @@ def task_lines(call, par=1, gated=0, share=False):
             if slot >= par and not queue:
                 continue
             suffix = f'-{slot + 1}' if slot < par else f'-g{slot - par + 1}'
-            gate = f'until [ -f out/.go-{gpu}-{slot - par + 1} ]; do sleep 30; done && ' if slot >= par else ''
+            key = f'{gpu}-{slot - par + 1}'
+            gate = gate_prefix(name + suffix, key, start, gate_wait) if slot >= par else ''
             command = gate + prefix + (' && '.join(fit_command(lane, i) for lane, i in queue) or ':')
             lines.append(f'{name}{suffix}\t{gpu}\tckpt/p\t{command}')
     return lines
@@ -113,12 +132,14 @@ def main():
     parser.add_argument("call", choices=("A", "B"))
     parser.add_argument("--par", type=int, default=1)
     parser.add_argument("--gated", type=int, default=0)
+    parser.add_argument('--gate-wait', type=int, default=240)
+    parser.add_argument('--stage-start', type=int)
     parser.add_argument("--share", action="store_true")
     args = parser.parse_args()
     if args.par < 1 or args.gated < 0:
         parser.error("--par must be positive and --gated nonnegative")
     verify_freeze()
-    print("\n".join(task_lines(args.call, args.par, args.gated, args.share)))
+    print("\n".join(task_lines(args.call, args.par, args.gated, args.share, args.gate_wait, args.stage_start)))
 
 
 if __name__ == "__main__":

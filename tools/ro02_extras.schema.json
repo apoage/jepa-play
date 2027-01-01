@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RO02 mixed P stage (trusted shell commands)",
+  "type": "object", "additionalProperties": false, "required": ["budget", "tasks"],
+  "properties": {
+    "budget": {
+      "description": "All launched lines, including P, gated, dependent and filler. Omitted devices have zero slots.",
+      "type": "object", "propertyNames": {"$ref": "#/$defs/device"},
+      "additionalProperties": {"type": "integer", "minimum": 0}
+    },
+    "tasks": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/task"}}
+  },
+  "$defs": {
+    "device": {"type": "string", "pattern": "^(cpu|0|[1-9][0-9]*)$"},
+    "name": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$", "not": {"const": "runner"}},
+    "task": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "device", "inputs", "depends_on", "deadline_s", "on_miss"],
+      "oneOf": [
+        {"required": ["command"]},
+        {"required": ["filler"], "properties": {"device": {"const": "cpu"}}}
+      ],
+      "properties": {
+        "name": {"$ref": "#/$defs/name"}, "device": {"$ref": "#/$defs/device"},
+        "inputs": {
+          "description": "Relative to manifest; copied to extras/<path>. No hidden components, symlinks, special files, SHA256SUMS or overlapping roots. Directory hash: SHA256 of sorted relative file paths rendered as lowercase file SHA256, two spaces, path, LF. Empty dirs ignored; need at least one file. Identical roots may be shared.",
+          "type": "object",
+          "propertyNames": {"pattern": "^(?!.*(?:^|/)SHA256SUMS(?:/|$))[A-Za-z0-9][A-Za-z0-9_.-]*(/[A-Za-z0-9][A-Za-z0-9_.-]*)*$"},
+          "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        },
+        "depends_on": {"description": "P or extra names; all must succeed", "type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/name"}},
+        "deadline_s": {"description": "Latest admission, seconds from task start, exclusive. Zero cancels immediately. Does not stop running work.", "type": "integer", "minimum": 0, "maximum": 2147483647},
+        "on_miss": {"description": "Both mark cancellation; fail also exits nonzero.", "enum": ["cancel", "fail"]},
+        "command": {"description": "Foreground bash -e -o pipefail command in staging root. Source env explicitly if needed.", "type": "string", "pattern": "\\S", "not": {"pattern": "[\\x00-\\x1f]|\\$\\{(?![A-Za-z_][A-Za-z0-9_]*\\})"}},
+        "filler": {"description": "One bounded nvidia-smi sample to $RO02_RUN/<name>.csv unless out/.stop-filler exists", "const": true}
+      }
+    }
+  }
+}

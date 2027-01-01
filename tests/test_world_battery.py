@@ -57,6 +57,16 @@ def result_0(seed_0):
     return WB.world_battery(str(seed_0 / "ckpt{s}" / "ckpt_00000004.npz"), str(seed_0 / "seed{s}"), seeds=[0])
 
 
+def test_world_readiness_before_scoring(seed_0, tmp_path, monkeypatch):
+    from test_readiness import exercise_interlock
+
+    def run(checkpoint, manifest, *args):
+        return B.main(["--core", "scale", "--ckpt", checkpoint, "--corpus", str(seed_0 / "seed{s}"),
+                       "--ready-manifest", str(manifest), "--quiet", "--out", str(tmp_path / "ready.json"), *args])
+
+    exercise_interlock(tmp_path, seed_0 / "ckpt0" / "ckpt_00000004.npz", "world", monkeypatch, run)
+
+
 def view_of_101(out):
     """Train and dev of the small build of seed 101, nothing else: no eval file is opened."""
     if not (SMALL_101 / "meta.json").exists():
