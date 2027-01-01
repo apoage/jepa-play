@@ -10,13 +10,14 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from demos import register_v0
+from demos import register_v0, register_v0_live
 from experiments import (ask_example, bundle_modes, compact_evidence, conflict_stream, dual_stream,
                          live_expression, lmouth_honesty as honesty, lmouth_pretrained as pretrained,
                          menu_demo, offline_bundle, reason_stream, train_lm_mouth as training)
 from jepa_play import lm_mouth as mouth
 from jepa_play import response
-from jepa_play.expression import ExpressionStream, LatentVisualRenderer, tile_digest
+from jepa_play.expression import LatentVisualRenderer, tile_digest
+from jepa_play.expression_live import ExpressionStream
 from jepa_play.response import render_state, response_output
 import test_ask_example as ask
 import test_menu_demo as menu
@@ -148,9 +149,24 @@ def test_register():
     states = np.eye(2)
     def run(stream):
         lines = []
-        register_v0.emit(9, zip(['yes', 'No unique start.'], states), stream, lines.append)
+        assert register_v0_live.emit(9, zip(['yes', 'No unique start.'], states), stream, lines.append) == 2
         return lines
     assert check(run, states, [(9, 0), (9, 1)])[0] == ['[9.0] yes', '[9.1] No unique start.']
+
+
+def test_register_live_entrypoint(monkeypatch, capsys):
+    original = register_v0.emit
+    calls = []
+    def observe(*args, **kwargs):
+        calls.append(response.emit_response_segment(*args, **kwargs))
+    monkeypatch.setattr(register_v0_live, 'emit_response_segment', observe)
+    record = SimpleNamespace(query=7, segments=lambda: [('reply', np.ones(64))])
+    monkeypatch.setattr('experiments.register_questions.load_replay', lambda *a, **kw: record)
+    monkeypatch.setattr('sys.argv', ['live_expression', '--register', 'replay', 'a', 'b', 'c'])
+    assert live_expression.main() == 0
+    assert calls == [response.ResponseSegment(7, 0, 'reply', 'register', 'host')]
+    assert '[7.0] reply' in capsys.readouterr().out
+    assert register_v0.emit is original
 
 
 @pytest.mark.parametrize('stage', ['single', 'goal', 'source', 'middle', 'answer'])

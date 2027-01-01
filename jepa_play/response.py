@@ -14,7 +14,8 @@ from typing import Callable
 
 import numpy as np
 
-from jepa_play.expression import ExpressionStream, LatentVisualRenderer, ResponseIds
+from jepa_play.expression import ExpressionStream as BaseStream, LatentVisualRenderer
+from jepa_play.expression_live import ExpressionStream, ResponseIds
 
 
 @dataclass(frozen=True)
@@ -26,7 +27,19 @@ class ResponseSegment:
     authorship: str
 
 
-def emit_response_segment(stream: ExpressionStream | None, *, response_id: int,
+def _ids_for(stream):
+    if stream is None:
+        return _off_ids.get()
+    ids = getattr(stream, 'response_ids', None)
+    if ids is None and isinstance(stream, BaseStream):
+        # Older callers supply a J25 stream. Reserve IDs on that instance only,
+        # not on temporary decision buffers or the frozen class.
+        with _lock:
+            ids = vars(stream).setdefault('response_ids', ResponseIds())
+    return ids
+
+
+def emit_response_segment(stream: BaseStream | None, *, response_id: int,
                           segment_index: int, text: str, latent, source: str,
                           authorship: str, deliver: Callable[[ResponseSegment], None]):
     """Queue the actual state before delivering text; never drain here.
@@ -48,7 +61,7 @@ def emit_response_segment(stream: ExpressionStream | None, *, response_id: int,
     segment = ResponseSegment(response_id, segment_index, text, source, authorship)
     # Temporary decision buffers are not delivery streams; their contents may
     # be replaced by an abstention before submission to the actual stream.
-    ids = _off_ids.get() if stream is None else getattr(stream, 'response_ids', None)
+    ids = _ids_for(stream)
     if ids is not None:
         ids.accept(response_id, segment_index)
     if stream is not None:
@@ -106,7 +119,7 @@ def resolve_stream(stream):
 
 def next_response_id(stream=AUTO):
     stream = resolve_stream(stream)
-    ids = _off_ids.get() if stream is None else getattr(stream, 'response_ids', None)
+    ids = _ids_for(stream)
     return ids.allocate(batch=True) if ids is not None else next(_unscoped_ids)
 
 
@@ -149,7 +162,7 @@ class DecisionStream:
         stream = _output.get()[0]
         self.owned = stream is AUTO
         self.stream = ExpressionStream(render, keep_tiles=keep_tiles) if self.owned else stream
-        self.response_ids = self.stream.response_ids if self.stream is not None else _off_ids.get()
+        self.response_ids = _ids_for(self.stream)
         self.query_id = self.response_ids.allocate()
         self.last = None
         self.blocks = []

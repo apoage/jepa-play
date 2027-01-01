@@ -3,8 +3,21 @@ from threading import Event
 import numpy as np
 import pytest
 
-from jepa_play.expression import ExpressionStream, LatentVisualRenderer, tile_digest
+from jepa_play.expression import LatentVisualRenderer, tile_digest
+from jepa_play.expression_live import ExpressionStream
 from jepa_play.response import emit_response_segment
+
+
+def test_legacy_stream_shares_ids_across_live_wrappers():
+    from jepa_play.expression import ExpressionStream as LegacyStream
+    from jepa_play.response import DecisionStream, next_response_id, response_output
+
+    with LegacyStream(LatentVisualRenderer(3).render) as stream:
+        assert not hasattr(stream, 'response_ids')
+        for index in range(2):
+            with response_output(stream):
+                assert DecisionStream(None).query_id == index
+                assert next_response_id() == -1 - index
 
 
 def test_response_adapter_blocked_renderer_and_snapshot():

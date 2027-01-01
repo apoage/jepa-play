@@ -11,7 +11,8 @@ import sys
 
 import numpy as np
 
-from jepa_play.expression import ExpressionStream, LatentVisualRenderer
+from jepa_play.expression import LatentVisualRenderer
+from jepa_play.expression_live import ExpressionStream
 
 WORLDS = ('graph', 'register')
 STAGES = ('protocol', 'selection', 'manifest', 'cohort', 'checkpoint', *WORLDS, 'forecast')

@@ -11,7 +11,8 @@ from pathlib import Path
 
 import numpy as np
 
-from jepa_play.expression import ExpressionStream, LatentVisualRenderer, tile_digest
+from jepa_play.expression import LatentVisualRenderer, tile_digest
+from jepa_play.expression_live import ExpressionStream
 
 MODES = ('off', 'normal', 'slow', 'blocked')
 

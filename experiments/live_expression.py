@@ -9,6 +9,8 @@ Usage:
     python -m experiments.live_expression --demo France German --output-dir /tmp/tiles
   Connected demo:
     python -m experiments.live_expression --demo Reykjavik German --connected --data-root .data
+  Register-v0 live adapter:
+    python -m experiments.live_expression --register revise FIT
   Full paired measurement (1230 queries x 3 passes):
     python -m experiments.live_expression --data-root .data
 """
@@ -26,6 +28,7 @@ import numpy as np
 
 from experiments import edge_check, multitoken, offline_core, own_reads
 from jepa_play import expression as expr
+from jepa_play.expression_live import ExpressionStream
 from jepa_play.response import AUTO, DecisionStream, emit_step, next_response_id
 from jepa_play import navigator as nav
 from tools.ro02_probe.probe import PAIRS
@@ -290,7 +293,7 @@ def _run_arm(
     *,
     with_visuals: bool,
 ):
-    stream = expr.ExpressionStream(system.renderer.render, keep_tiles=False) if with_visuals else None
+    stream = ExpressionStream(system.renderer.render, keep_tiles=False) if with_visuals else None
     answers: list[str | None] = []
     text_ids: list[tuple[int, int]] = []
     texts: list[str] = []
@@ -558,10 +561,16 @@ def run_benchmark(data_root: Path) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-root", type=Path, default=Path(".data"))
-    parser.add_argument("--demo", nargs=2, metavar=("SOURCE", "EXEMPLAR"))
+    demos = parser.add_mutually_exclusive_group()
+    demos.add_argument("--demo", nargs=2, metavar=("SOURCE", "EXEMPLAR"))
+    demos.add_argument("--register", nargs=argparse.REMAINDER, help="forward revise or replay to Register-v0")
     parser.add_argument("--connected", action="store_true")
     parser.add_argument("--output-dir", type=Path, default=None)
     args = parser.parse_args()
+
+    if args.register is not None:
+        from demos import register_v0_live
+        return register_v0_live.main(args.register)
 
     if args.demo is not None:
         return run_demo(

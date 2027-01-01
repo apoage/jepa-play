@@ -20,7 +20,8 @@ from .readiness import require
 TRAINER = 'experiments/a3_fit.py'  # A3F must land before the real freeze
 
 SOURCES = (PLAN, 'uv.lock', 'jepa_play/a3_models.py', 'jepa_play/a3_scorer.py',
-           'jepa_play/a3_seal.py', 'jepa_play/expression.py', 'experiments/a3_replay.py',
+           'jepa_play/a3_seal.py', 'jepa_play/expression.py', 'jepa_play/expression_live.py',
+           'experiments/a3_replay.py',
            'tests/test_a3_models.py', 'tests/test_a3_scorer.py', 'jepa_play/readiness.py',
            'tests/test_readiness.py', 'experiments/a3_audit.py', 'experiments/a3_cohort.py',
            'tools/a3_fits.sh', 'tests/test_a3_fit.py', 'pyproject.toml',
@@ -93,6 +94,79 @@ def online_id(state):
     return sha256(b''.join(np.asarray(a).tobytes() for a in jax.tree.leaves(state.online))).hexdigest()
 
 
+def replay_projection(first, sample, measured):
+    """Cold replay sample: charge all exit/observer overhead to compile/startup."""
+    require(sample['schema'] == 'a3-replay-sample-v1'
+            and sample['updates'] == first['updates'] == min(100, models.STEPS)
+            and sample['warmup_updates'] == first['warmup_updates']
+            and sample['first100'] == identity(first)
+            and measured['schema'] == 'a3-process-exit-v1' and measured['exit_code'] == 0
+            and measured['cores'] == first['cores']
+            and measured['process_start'] < measured['process_exit']
+            and measured['wall_seconds'] == measured['process_exit']-measured['process_start']
+            and measured['charged_cpu_seconds'] == measured['child_cpu_seconds'] + measured['observer_cpu_seconds']
+            and measured['observer_cpu_seconds'] >= 0
+            and 0 < sample['warmup_cpu_seconds']
+            and 0 < sample['steady_cpu_seconds']
+            and sample['warmup_cpu_seconds'] + sample['steady_cpu_seconds'] <= sample['process_cpu_seconds']
+            <= measured['child_cpu_seconds'] <= measured['charged_cpu_seconds'] <= measured['cap_cpu_seconds'] == 360,
+            'invalid independent replay measurement')
+    cpu = measured['charged_cpu_seconds']
+    return cpu, cpu-sample['steady_cpu_seconds'], sample['steady_cpu_seconds'] / (
+        sample['updates']-sample['warmup_updates'])
+
+
+def release_facts(directory):
+    """Independently recompute, bind and enforce every pre-fan projection term."""
+    gate = readiness.read(directory / 'release-gate.json')
+    key = gate['sentinel']
+    require(key in {f'{a}{s}' for a in models.ARMS for s in models.SEEDS}, 'release sentinel')
+    fit = directory / key
+    first = readiness.read(fit / 'first100.json')
+    sample = readiness.read(fit / 'replay-sample.json')
+    measured = readiness.read(fit / 'replay-process-exit.json')
+    setup = readiness.read(directory / 'panel-audit.json')
+    cpu, compile_cpu, per_update = replay_projection(first, sample, measured)
+    warmup = first['warmup_updates']
+    require(warmup == first['updates'] // 2 and warmup > 0
+            and first['cpu_seconds_0_50'] >= 0 and first['cpu_seconds_50_100'] > 0
+            and abs(first['cpu_seconds_0_50'] + first['cpu_seconds_50_100'] - first['cpu_seconds']) < 1e-8
+            and first['audit_cpu_seconds'] == 0.
+            and 0 < first['process_start'] <= first['trainer_import'] <= first['measured_at']
+            and first['wall_seconds'] > 0
+            and 0 <= first['measured_at']-first['process_start']-first['wall_seconds'] < .1
+            and first['measured_at'] <= measured['process_start'], 'changed sentinel CPU evidence')
+    trainer = first['cpu_seconds_0_50'] + 2 * first['cpu_seconds_50_100'] * (
+        models.STEPS-first['warmup_updates']) / (first['updates']-first['warmup_updates'])
+    replay = compile_cpu + 2 * per_update * models.STEPS
+    audit = gate['audit_cpu_seconds']
+    projected = trainer + replay + audit
+    pin_budget = 20 * audit
+    total = setup['setup_cpu_seconds'] + setup['prior_cpu_seconds'] + 20 * projected + cpu + pin_budget
+    expected = dict(schema='a3-release-gate-v2', sentinel=key, first100=identity(first),
+                    replay_sample=identity(sample), replay_exit=identity(measured), panel_audit=identity(setup),
+                    projected_trainer_cpu_seconds=trainer, replay_cpu_seconds=cpu,
+                    replay_compile_startup_cpu_seconds=compile_cpu, replay_per_update_cpu_seconds=per_update,
+                    projected_replay_cpu_seconds=replay, sample_overhead_cpu_seconds=cpu,
+                    pin_budget_cpu_seconds=pin_budget, projected_fit_cpu_seconds=projected,
+                    sentinel_projected_cpu_seconds=projected+cpu, audit_cpu_seconds=audit,
+                    projected_total_cpu_seconds=total, fit_cap_cpu_seconds=360, cohort_cap_cpu_seconds=7200,
+                    requested_ceiling_cpu_seconds=10800, verdict='pass')
+    require(gate == expected and first['projected_trainer_cpu_seconds'] == trainer
+            and 0 <= audit < 360 and projected+cpu <= 360 and total <= 7200
+            and setup['setup_cpu_seconds'] >= 0 and setup['prior_cpu_seconds'] >= 0
+            and sample['arm'] + str(sample['seed']) == key
+            and sample['checkpoint'] == readiness.digest(fit / 'partial.npz')
+            and sample['partial_report'] == readiness.digest(fit / 'partial-report.json')
+            and sample['updates_sha256'] == readiness.digest(fit / 'partial-updates.jsonl')
+            and (fit / 'partial-updates.jsonl').read_bytes() ==
+            b''.join((fit / 'updates.jsonl').read_bytes().splitlines(keepends=True)[:first['updates']]),
+            'changed release projection or replay binding')
+    return {str(p): readiness.digest(directory / p) for p in
+            ('release-gate.json', f'{key}/replay-sample.json', f'{key}/replay-process-exit.json',
+             f'{key}/partial.npz', f'{key}/partial-report.json', f'{key}/partial-updates.jsonl')}
+
+
 def monitor_facts(directory):
     """Bind independent process observation and measured budget into admission."""
     observation = readiness.read(directory / 'observation.json')
@@ -109,15 +183,28 @@ def monitor_facts(directory):
             and 0 < first['process_start'] <= first['trainer_import'] <= first['measured_at']
             and cost['process_start'] == first['process_start']
             and cost['trainer_import'] == first['trainer_import'], 'changed process-start evidence')
+    warmup = first['warmup_updates']
+    require(first['updates'] == min(100, models.STEPS) and warmup == first['updates'] // 2
+            and warmup > 0 and first['cpu_seconds_50_100'] > 0
+            and first['cpu_seconds_0_50'] >= 0 and first['audit_cpu_seconds'] == 0.
+            and abs(first['cpu_seconds_0_50'] + first['cpu_seconds_50_100'] - first['cpu_seconds']) < 1e-8
+            and first['projected_trainer_cpu_seconds'] == first['cpu_seconds_0_50'] +
+            2 * first['cpu_seconds_50_100'] * (models.STEPS-warmup) / (first['updates']-warmup),
+            'changed steady-state CPU projection')
     require(audit_cost['observation'] == identity(observation) and audit_cost['first100'] == identity(first)
             and audit_cost['cost'] == identity(cost) and cost['first100'] == first
             and audit_cost['trainer_cpu_seconds'] >= cost['cpu_seconds']
+            and audit_cost['trainer_cpu_seconds'] >= observation['child_cpu_seconds'] >= 0
+            and audit_cost['cpu_seconds'] == audit_cost['process_cpu_seconds'] >= 0
             and audit_cost['cpu_seconds'] + audit_cost['trainer_cpu_seconds'] <= cost['cap_cpu_seconds'] == 360
-            and first['projected_fit_and_audit_cpu_seconds'] <= 360, 'changed cost or over cap')
+            and first['projected_trainer_cpu_seconds'] <= 360, 'changed cost or over cap')
     require(not (directory / 'failure.json').exists() and not (directory / 'audit-failure.json').exists(),
             'preserved failure')
     paths = ['observation.json', 'launch-clock.json', 'opens.trace', 'first100.json', 'cost.json', 'audit-cost.json',
              '../precommit.json', '../panel-audit.json']
+    release = {}
+    if (directory.parent / 'release-gate.json').exists():
+        release = {'../' + p: h for p, h in release_facts(directory.parent).items()}
     if (directory / 'process-exit.json').exists():
         measured = readiness.read(directory / 'process-exit.json')
         require(measured['schema'] == 'a3-process-exit-v1' and measured['exit_code'] == 0
@@ -125,11 +212,16 @@ def monitor_facts(directory):
                 and measured['process_start'] <= first['process_start']
                 and measured['cores'] == first['cores']
                 and measured['wall_seconds'] == measured['process_exit']-measured['process_start']
-                and measured['charged_cpu_seconds'] >= measured['wall_seconds'] * measured['cores']
+                and measured['charged_cpu_seconds'] == measured['child_cpu_seconds'] + measured['observer_cpu_seconds']
+                and measured['child_cpu_seconds'] >= observation['child_cpu_seconds']
+                and measured['child_cpu_seconds'] >= audit_cost['trainer_cpu_seconds'] + audit_cost['cpu_seconds'] +
+                observation.get('replay_sample_cpu_seconds', 0.)
+                and measured['observer_cpu_seconds'] >= 0
                 and measured['charged_cpu_seconds'] <= measured['cap_cpu_seconds'] == 360,
                 'full process cost or exit')
+        require(bool(release), 'missing release projection')
         paths.append('process-exit.json')
-    return {p: readiness.digest(directory / p) for p in paths}
+    return {**{p: readiness.digest(directory / p) for p in paths}, **release}
 
 
 def fit_facts(directory, manifest, panel, arm, seed, state, *, monitor=True):
