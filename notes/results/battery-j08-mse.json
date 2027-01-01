@@ -2,7 +2,7 @@
  "core": "tiny",
  "arm": "mse",
  "plant": null,
- "checkpoint": "/home/lukas/jepa-play/.checkpoints/tiny_core/mse_seed{s}.eqx",
+ "checkpoint": ".checkpoints/tiny_core/mse_seed{s}.eqx",
  "seeds": [
   0,
   1,

@@ -18,8 +18,8 @@ from experiments import world_battery as WB
 from jepa_play import controls, core_scale
 from jepa_play import corpus as C
 
-SMALL_101 = Path(os.environ.get(
-    "JEPA_WORLD_SMALL", "/run/media/lukas/granite/wt/jepaplay-orch-wt/M4-world-corpus/.data/world/v2-small-101c"))
+# The local small build of seed 101 (a worktree's data, not in Git): JEPA_WORLD_SMALL names it; unset, these tests skip.
+SMALL_101 = Path(os.environ.get("JEPA_WORLD_SMALL", ""))
 
 
 def plant(corpus, directory, seed, arm="infonce"):
