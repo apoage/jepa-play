@@ -1,6 +1,6 @@
 # Round 222 · The world corpus's first fits: neither size converged at the fixed budget, and the world gate fails on the missing pair
 
-We trained a 64M and a 16M core on the world corpus v2, three seeds each, with and without a teacher, at the same
+We trained a 64M and a 16M core on the world corpus v2, three seeds each, with teacher answer-vector supervision and with class-label supervision, at the same
 fixed budget as the ladder (40,000 steps at batch 128, the trainer's defaults), and read them under the world gate
 written before any score. **The gate's outcome is "fail: cells lost": both halves of the missing pair are lost.**
 The 64M core is 39.0 points below the 16M core on "cannot tell" for missing and contradictory items (60.2 against
@@ -13,7 +13,8 @@ verdict with three seeds is provisional, the plan says), one budget, one recipe;
 ## What ran
 
 Four batteries over seeds 101 to 103, read at K = 4: the 64M core (`s64m`, InfoNCE, 63,936,384 parameters), the 16M
-core (`s16m`, InfoNCE, 15,879,168), and the two sizes without a teacher (`classes`; 63,466,531 and 15,409,315).
+core (`s16m`, InfoNCE, 15,879,168), and the two sizes without teacher answer supervision (`classes`; 63,466,531 and
+15,409,315). The classes arms retain the teacher's picture features as inputs; no live teacher runs during core inference.
 All trained by `experiments/train_core_scale.py` on the corpus of each seed, 40,000 steps at batch 128, the defaults
 otherwise, the last checkpoint scored. The battery is `experiments/world_battery.py` on the corpus's own splits and
 cells; the bar per split is the strongest lazy reader by ask; the leakage check ran clean on all three corpora; the
@@ -33,9 +34,9 @@ The gate is in [the world plan](world-plan.md), "Gate".
 | `eval_missing \| answerable sibling` | missing pair | 28.3 | 36.5 | **−8.2** | −15.1 to −1.2 | 0.0 | **lost** |
 | `eval_missing \| cannot tell on missing` | missing pair | 60.2 | 99.2 | **−39.0** | −49.6 to −28.5 | 100.0 | **lost** |
 
-Beside: the 64M core against the bar on the deciding cell is −55.9 (−59.4 to −52.4), lost; the two cores without a
-teacher against each other there, +0.2 (−4.5 to 5.0), inconclusive. Over all 126 cells of the battery: 39 lost, 77
-inconclusive, 10 won. The two without a teacher show the same missing pair (sibling 29.7 against 37.6; "cannot tell"
+Beside: the 64M core against the bar on the deciding cell is −55.9 (−59.4 to −52.4), lost; the two classes cores
+against each other there, +0.2 (−4.5 to 5.0), inconclusive. Over all 126 cells of the battery: 39 lost, 77
+inconclusive, 10 won. The two classes cores show the same missing pair (sibling 29.7 against 37.6; "cannot tell"
 77.9 against 99.5).
 
 ## Why "cells lost" here is a statement about training
@@ -57,15 +58,18 @@ ladder converges neither size here.
 - **By the written rule the first world fits fail the world gate**: outcome (2). The 64M core abstains far less than
   the 16M core on items that lack a fact or contradict themselves (60.2 against 99.2 "cannot tell") and is also below
   on the answerable siblings.
-- **It does not answer whether a 64M core recomputes a world better than a 16M core.** Both are below the lazy
-  readers on every split but pictures, and the 64M core is below the 16M core on the training split.
-- What the cores do read: pictures as well as the lazy reader (58.4 against a bar of 57.4) and sides of new objects
-  above the bar (46.6 against 28.5).
+- **It does not answer whether a 64M core recomputes a world better than a 16M core.** On the reported evaluation
+  cells the InfoNCE cores are below the bar except on pictures and new-object side asks; the 64M core is below the
+  16M core on the training split.
+- The 64M InfoNCE picture mean is 58.4 against a bar of 57.4. This proximity is descriptive, not evidence of
+  equivalence. Its new-object side mean is 46.6 against 28.5; this is a separate transfer cell, not a longer-chain gain.
 
 ## Limits
 
 Three seeds: the half width of an interval is 2.48 standard deviations, so most cells read "inconclusive" and that is
-not evidence of equality. One budget and recipe. The paired rule shows that abstention is selective, not reasoning.
+not evidence of equality. One budget and recipe. The paired rule reports accuracy on answerable siblings and the
+"cannot tell" rate on matched missing items separately. Presence and single-fact shortcuts remain; these rates do
+not establish reliable selective reasoning.
 
 ## What follows
 
@@ -76,6 +80,12 @@ corpus that means the 16M preset too. Until then no world fit is scored on eval.
 
 The corpus and its cells, the teacher's answer and picture vectors and the scaled targets, the training
 configuration, the lazy readers and the bar, the sibling rule and the gate. The cores learned nothing but the targets.
+
+## Corrections (1 January 2027, after review R222)
+
+- Replaced “without a teacher” with “without teacher answer supervision” and clarified that classes arms use teacher picture features; the review found that the shorthand overstated independence from teacher inputs. Also corrected the three follow-on phrasings.
+- Rephrased the evaluation-cell comparison and separated picture proximity from new-object side transfer; the review found the prior “as well as” implied unsupported equivalence and obscured exceptions. The verdict does not change.
+- Replaced the selective-abstention claim with the separate sibling/missing rates and remaining shortcuts; the review found those marginals do not establish reliable paired selective reasoning. The verdict does not change.
 
 ## Reproduce
 

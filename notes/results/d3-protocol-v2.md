@@ -56,8 +56,7 @@ after the first sample reading, while the 8B's development replies were still be
 
 Claude workers read fixed samples (seed 20270101; per arm up to eight passed and eight failed replies), said per reply
 whether the donor solved the item, and re-derived every expected answer from the prompt with their own script (no
-mismatch). The 8B's and the held samples were read blind to the rule's verdict and to the expected answer; the 4B's
-development sample was not.
+mismatch). The 8B and held replies were first read without item-level verdicts and expected answers; the held reader had seen aggregate held totals and strict counts in the ledger. The 4B's development sample was not.
 
 | Sample | Passed: solved, not solved | Failed: not solved, solved | Where the rule and the reader part |
 |---|---|---|---|
@@ -107,6 +106,10 @@ held runs; the 8B's held split is generated then, once. D5 and D6 stay locked on
 The prompt (a table of "x leads to y" lines, or the letter values of a word, and the instruction), the assistant-turn
 prefix (the start box, or `x = `), the stop at a turn end or at 256 tokens, and for the supplied and format arms the
 reference line or one worked example on other symbols. The donor generated every token of its reply.
+
+## Corrections (1 January 2027, after review R219)
+
+- Clarified that the 8B and held replies were first read without item-level verdicts or expected answers, while the held reader had already seen aggregate totals and strict counts; the review found the prior “blind” phrasing omitted that exposure. The verdict does not change.
 
 ## Reproduce
 

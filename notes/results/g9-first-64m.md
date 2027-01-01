@@ -47,16 +47,16 @@ core against the bar is −56.3 (−59.3 to −53.3), lost; the two cores withou
 | `2 \| train \| on` | 63.0 | 100.0 | | |
 | `3 \| train` | 33.7 | 100.0 | 34.1 | 75.1 |
 | `3 \| tune` | 33.2 | 93.4 | 33.1 | 62.5 |
-| `3 \| test_longer` | 31.6 | 53.6 | 33.2 | 37.1 |
+| `3 \| test_longer` | 31.6 | 53.6 | 33.2 | 28.6 |
 
 The 64M core does not fit its training rows. The training losses agree:
 
 | Fit (seeds 0 to 4) | Loss at step 40,000 | Still falling |
 |---|---|---|
-| small, InfoNCE | 0.0046, 0.0046, 0.0046, 0.0046, 0.0000 | no |
-| 64M, InfoNCE | 1.68, 1.65, 1.62, 1.53, 1.55 | yes |
-| 64M, `classes` | 0.564, 0.562, 0.543, 0.553, 0.568 | yes |
-| small, `classes` | 0.0001, 0.342, 0.344, 0.011, not in the kept logs | no |
+| small, InfoNCE | unavailable, 0.0046, 0.0046, 0.0046, 0.0046 | not established for all seeds |
+| 64M, InfoNCE | 1.68, 1.65, 1.62, 1.53, 1.55 | not established for all seeds |
+| 64M, `classes` | 0.564, 0.562, 0.543, 0.553, 0.568 | not established for all seeds |
+| small, `classes` | 0.000001, 0.000080, 0.342, 0.344, 0.011 | not established for all seeds |
 
 The 64M InfoNCE core of seed 1: loss 2.72 at 16,000 steps, 2.59 at 20,000, 2.25 at 24,000, 1.88 at 28,000, 1.79 at
 32,000, 1.67 at 36,000, 1.65 at 40,000. Seed 0 rose from 2.68 at 5,000 to 3.00 at 10,000 before it fell. On the world
@@ -73,7 +73,8 @@ batches, so the comparison mixes size with recipe.
 - **By the written rule the first 64M core fails G9**: outcome (2). The comparison itself is not in doubt (31 of 34
   cells lost, three inconclusive).
 - **It does not answer G9's question.** A core that scores 37.6 % on its own level-1 training rows has not learned the
-  task, whatever its size. The same budget converges the 3.4M core and leaves the 64M core at 1.6 and falling.
+  task, whatever its size. The same budget leaves the 64M core at 1.6; convergence of the small reference is not
+  established for all fits.
 - **The lead's budget was wrong.** One fixed budget of 40,000 steps was chosen for every size from a speed estimate
   that was itself wrong by two (the trainer's printed rate is per chunk), and without a convergence check on the
   64M preset: the 64M preset had never been trained for more than 600 steps.
@@ -96,9 +97,7 @@ batches, so the comparison mixes size with recipe.
 
 ## What the harness supplied
 
-The corpus and its cells, the teacher's answer vectors and the targets scaled by the trainer, the training
-configuration, the lazy readers and the bar, the gate and its thresholds, the battery's reading at K = 4. The cores
-learned nothing but the next-token-of-thought targets from the teacher.
+The harness supplied the corpus and cells, input representations, answer set and labels, the teacher's answer vectors for the InfoNCE arm and their trainer scaling, the training configuration, the fixed K = 4 and stopping point, the lazy readers and bar, and the G9 goal/scoring rule and thresholds. The loss scored only the final state against the answer label or the corresponding teacher answer vector; intermediate thinking states were not directly supervised.
 
 ## Reproduce
 
@@ -111,3 +110,13 @@ battery-j08-classes.json`. Files: [gate](g9-64m/gate-g9.json), [64M InfoNCE](g9-
 [small InfoNCE](g9-64m/battery-lsmall-infonce.json), [64M classes](g9-64m/battery-l64m-classes.json),
 [small classes](g9-64m/battery-lsmall-classes.json). Run on RO02, calls D, E, F and G of 31 December to 1 January;
 training losses from the task logs.
+
+## Corrections (1 January 2027, after review R221-2)
+
+- Changed the overall `3 | test_longer` small-classes value from 37.1 to 28.6: the overall battery mean is 28.6%; 37.1 matches a length-4 subcell, though its origin is uncertain.
+- Replaced the first small InfoNCE loss with unavailable and qualified convergence for all seeds: seed 0's sidecar is null and no final chunk is in the named logs; other values follow the saved sidecars, and slopes for all five are not established.
+- Reordered the small-classes losses to match sidecar seeds 0–4 and qualified convergence: sidecars establish these per-seed values, while last-log availability is separate.
+- Removed unsupported all-fit convergence and slope claims: the loss arm and missing data must be explicit, and last loss alone does not establish convergence or lack thereof.
+- Rewrote the harness paragraph: the trainer scores only the final state against an answer label or corresponding teacher answer vector; intermediate thinking states are not directly supervised.
+
+The gate's outcome (fail: cells lost) and no number of the gate tables change; the paired intervals were recomputed from the saved per-seed values and match.
