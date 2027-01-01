@@ -1,0 +1,15 @@
+A3FE | A3 | build | Does a completed, independently measured partial replay bound the pre-fan projection under the frozen CPU caps?
+
+Scope: A3FR3 findings; trainer/replay CPU decomposition, release evidence, independent monitor recomputation, and pin accounting. No production fits or held scoring. Builder supplies synthetic short-fit admission metrics in tests; these do not establish convergence. Reviewer/lead retain launch, promotion and node-closure decisions.
+
+Provisional engineering result, not a capability gain:
+
+- The sentinel writes an update-100 checkpoint and pauses. A cold child runs the same auditor replay loop over all 100 observed updates and compares every partial checkpoint leaf. Its stdlib observer measures child user+system CPU through exit plus observer CPU. The final-only checkpoint loader remains final-only.
+- release-gate.json schema a3-release-gate-v2 binds the first100, replay sample, replay exit and panel audit identities. It records trainer projection, replay total sample CPU, startup/compile CPU, per-update CPU, full replay projection, auditor CPU, pin reserve, sample overhead, per-fit/sentinel/cohort projections and the unchanged caps/verdict.
+- With W=trainer startup/warmup, S=trainer updates 51-100 CPU, C=replay sample charged CPU minus its steady window, U=replay steady CPU/50 and A=auditor process CPU at the gate: F=W+2*S*29+C+2*U*1500+A. The sentinel also pays its one-off sample. Cohort projection is prior+setup+20*F+sample+20*A; the last term is an explicit pin reserve. Short tests substitute their declared step/window counts, not production gates.
+- Startup/compile includes first-window work plus all measured child exit/checkpoint and observer overhead; this is conservative allocation, not isolated compiler instrumentation. The pin reserve is an empirical allowance, not a proven upper bound. Actual whole-process and cohort caps still fail closed.
+- monitor_facts independently reconstructs all gate fields, binds partial evidence and requires the partial update log to equal the final log prefix. Pin charges each outer process measurement once; that measurement already includes supervisor, sample and full replay.
+
+Verification: 26 tests passed, including a real separately observed 12-update replay with planted readiness diagnostics; partial checkpoint/update tampering; release-field tampering; missing/failed/inconsistent replay accounting; trainer-only and replay-startup-overrun launcher refusal before the other nineteen. Dry run remains twenty commands and four disjoint five-CPU lanes. No production convergence, full-cohort cost or held-transfer claim follows.
+
+Accounting limitations retained: shared model/sampler/optimizer primitives rather than a second optimizer implementation; a sentinel-based x2 steady projection is not a universal bound on other arms or future scheduling; setup/pin retain their conservative one-core wall fallback; historical J31 warmup/steady decomposition is unknown. Full CPU batch, outside review, lease, complete prior-cost accounting and launch remain the lead's work.
