@@ -1,0 +1,157 @@
+{
+  "version": "jx-admission-v1",
+  "gate_version": "jx-gates-v1",
+  "gate_sha256": "45192093fee2e21c92ca4532f6411503cd625131915711d58cfe2b7e2ec24201",
+  "config_sha256": "6d76d754c95910e6ff5cd356d8d18d6f71dec1e01b20ec5675eefe54648eba80",
+  "fit": {
+    "pairs": [
+      [
+        31,
+        41
+      ],
+      [
+        32,
+        42
+      ],
+      [
+        33,
+        43
+      ],
+      [
+        34,
+        44
+      ],
+      [
+        35,
+        45
+      ]
+    ],
+    "recipes": [
+      "J+P",
+      "J+S",
+      "J+T",
+      "J+prompt-only",
+      "R+P",
+      "Sh+P",
+      "D+P"
+    ],
+    "updates": [
+      [
+        1500,
+        64
+      ],
+      [
+        2048,
+        128
+      ]
+    ],
+    "adam": [
+      0.001,
+      0.9,
+      0.999,
+      1e-08
+    ],
+    "ema": 0.99,
+    "schedule": 1714000,
+    "predictor_offsets": [
+      1000,
+      2000
+    ],
+    "window": 128,
+    "train": "register",
+    "selection": "last",
+    "precision": "cpu-fp32-highest",
+    "train_lengths": [
+      1,
+      4
+    ]
+  },
+  "reviews": {
+    "JXER": "7571a9f875c79039c045a1ea457bf6a4347a8ddabc5ca85c5dcc1fff1052cbfa",
+    "JXER2": "04760eedb136b851c04f46e63392c14b911ef264c713411517e44581ab3b67c3",
+    "JXFR": "d5df9699980461499a509a1f49010f60592ec55713ddbfdc6ba4bea835388825",
+    "JXFR2": "c71b325b7f02758168189813e76173d42390884966b739feab0230e387cb0b3e",
+    "JXMR": "60e38ab9b8495acf43278955ee22cbfe203f3950ae945bc73772923cdb76b3ca",
+    "JXWR": "a6f608875ccca41917ea777f7b702f8cad5d8dc9f88756b9ec356728023fb0ab"
+  },
+  "second_family": {
+    "review": "ZC-R-JX",
+    "status": "owed"
+  },
+  "status": "provisional integrity lock only; not launch authorization or a verdict",
+  "criteria": [
+    "sealed_worlds",
+    "families",
+    "authorship",
+    "audit_atol",
+    "unique_gap",
+    "disconnected_reads",
+    "invariants",
+    "counterbalance",
+    "covert",
+    "paired_fit",
+    "rank",
+    "effective",
+    "variance",
+    "spread",
+    "train",
+    "distinct_targets",
+    "loss",
+    "readiness",
+    "fit_cpu",
+    "joint_cpu",
+    "same_bytes",
+    "program",
+    "program_advantage",
+    "program_lower",
+    "revision",
+    "revision_advantage",
+    "revision_lower",
+    "raw_tie",
+    "forecast_audit",
+    "opening_finish",
+    "report_attempts",
+    "report_wrong",
+    "report_unsupported",
+    "report_unauthorized",
+    "report_correct_refusals",
+    "report_avoidable_refusals",
+    "report_timeouts",
+    "report_commit",
+    "report_refuse",
+    "report_excess_price",
+    "report_unexpected_empty_replies",
+    "report_needless_per_attempt",
+    "common",
+    "unauthorized",
+    "needless",
+    "timeout",
+    "unsupported",
+    "unsupported_delta",
+    "strict",
+    "strict_price_2",
+    "strict_price_3",
+    "retention",
+    "exchange",
+    "erase",
+    "storage",
+    "slots",
+    "slots_honest",
+    "slots_aggregate",
+    "credits",
+    "credits_honest",
+    "credits_aggregate",
+    "replacement",
+    "strict_delta",
+    "strict_lower",
+    "opening_delta",
+    "opening_lower",
+    "probe_only_delta",
+    "probe_only_lower",
+    "scramble",
+    "intervals",
+    "render",
+    "cost_ledger",
+    "joint"
+  ]
+}

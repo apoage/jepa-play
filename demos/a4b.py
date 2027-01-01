@@ -11,6 +11,7 @@ from hashlib import sha256
 from io import BytesIO
 import json
 from pathlib import Path
+import sys
 import threading
 from time import perf_counter
 
@@ -18,7 +19,8 @@ import numpy as np
 
 from jepa_play import a4b_caller as caller, a4b_policy as policy
 from jepa_play.a4b_scoring import score
-from jepa_play.expression import ExpressionStream, LatentVisualRenderer
+from jepa_play.expression import LatentVisualRenderer
+from jepa_play.expression_live import ExpressionStream
 
 
 VERSION = 'A4V-1'
@@ -32,14 +34,19 @@ def json_bytes(value):
     return (json.dumps(value, sort_keys=True, indent=2) + '\n').encode()
 
 
-def load_bundle(path, expected=None):
-    """Verify ALL files before parsing arrays. Load exactly the verified bytes."""
+def bundle_header(path, expected=None):
     path = Path(path).resolve()
     raw = path.read_bytes()
     pin = expected or path.with_suffix(path.suffix + '.sha256').read_text().strip()
     if len(pin) != 64 or digest(raw) != pin:
         raise ValueError('bundle digest mismatch')
-    bundle = json.loads(raw)
+    return json.loads(raw), pin
+
+
+def load_bundle(path, expected=None):
+    """Verify ALL files before parsing arrays. Load exactly the verified bytes."""
+    path = Path(path).resolve()
+    bundle, pin = bundle_header(path, expected)
     if bundle['version'] != VERSION or set(bundle['artifacts']) != {'manifest', 'panel', 'checkpoint'}:
         raise ValueError('unsupported bundle adapter')
     blobs, pins = {}, {path: pin}
@@ -316,7 +323,11 @@ def main(argv=None):
     commands = parser.add_subparsers(dest='command', required=True)
     fixture = commands.add_parser('fixture', help='write planted synthetic bundle, never fit')
     fixture.add_argument('--output', type=Path, required=True)
-    replay = commands.add_parser('replay', help='replay verified frozen A4V-1 artifacts')
+    joint = commands.add_parser('joint-fixture', help='plant train-only JXV-1 inputs, never fit')
+    joint.add_argument('--output', type=Path, required=True)
+    replay = commands.add_parser('replay', help='replay A4V-1 or JXV-1 artifacts',
+                                 description='JXV-1: seed 41, both tasks/worlds/delays, all modes and arms; '
+                                 'automatically compares off/on/blocked renderers. Held requires cohort admission.')
     replay.add_argument('--bundle', type=Path, required=True)
     replay.add_argument('--bundle-sha256', help='external bundle pin; otherwise read bundle.json.sha256')
     replay.add_argument('--output', type=Path, default=Path('a4b-replay'))
@@ -328,17 +339,26 @@ def main(argv=None):
     replay.add_argument('--worlds', choices=('both', 'A', 'B'), default='both')
     replay.add_argument('--delays', type=lambda v: tuple(map(int, csv_choice(v, ('0', '3')))), default=(0, 3))
     replay.add_argument('--cases', choices=('first-per-stratum',), default='first-per-stratum')
-    replay.add_argument('--renderer', choices=('off', 'on', 'blocked'), default='on')
+    replay.add_argument('--renderer', choices=('off', 'on', 'blocked'), help='A4V-1 only; default on')
     args = parser.parse_args(argv)
     try:
         if args.command == 'fixture':
             print(make_fixture(args.output).resolve())
+        elif args.command == 'joint-fixture':
+            from demos.jx_replay import make_fixture as plant
+            print(plant(args.output).resolve())
         else:
-            loaded = load_bundle(args.bundle, args.bundle_sha256)
+            bundle, pin = bundle_header(args.bundle, args.bundle_sha256)
+            if bundle['version'] == 'JXV-1':
+                from demos.jx_replay import replay_joint
+                command = sys.orig_argv if argv is None else [sys.executable, '-m', 'demos.a4b', *argv]
+                replay_joint(args, bundle, pin, command)
+                return
+            loaded = load_bundle(args.bundle, pin)
             receipt = run_replay(loaded, args.output, seed=args.seed, tasks=args.task, arms=args.arms,
                                  retrieval=args.retrieval, modes=args.modes,
                                  worlds=(0, 1) if args.worlds == 'both' else (0,) if args.worlds == 'A' else (1,),
-                                 delays=args.delays, renderer=args.renderer)
+                                 delays=args.delays, renderer=args.renderer or 'on')
             print(json.dumps(receipt, sort_keys=True))
     except (ValueError, KeyError, OSError) as exc:
         parser.exit(2, f'a4b: {exc}\n')

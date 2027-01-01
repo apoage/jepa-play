@@ -1,0 +1,1460 @@
+{
+  "version": "jx-gates-v1",
+  "job": "JXGATEB | A4b | build | Does invalid trace evidence block recount rather than yield zero attempts?",
+  "inputs": {
+    "experiments/a4b_data.py": "dc4bac6bf2cf19a75e9c4e94d9244a725c936fed68805bd6cdb3d621ba02c444",
+    "experiments/a4b_families.py": "66a216ee6029a66c207dd2d903d2870c73abc711b121dbdffb7af846267eb3ad",
+    "experiments/a4b_oracle.py": "52f1090411df23331747950766c81cafbbede5a9d6f6f56a87c1ceb3a319b1c8",
+    "experiments/jx_data.py": "e0b92575a97d63ab63ffb8ddef2c83d19166f684b730e61180583b6dacf8683c",
+    "experiments/jx_fit.py": "257c7a031f19e0905b01afdc88483593242184be9967e7e9313b826b1a0254be",
+    "experiments/jx_inventory.py": "7871a79d517dd9a17dd432bee594776b3ced81ac6c8fdde735e71df6f512c86f",
+    "experiments/jx_run.py": "8cc5f1752bdb2d01cf698d5404114c6bf9a2a3cdb7007f9236e49399b7274a27",
+    "experiments/register_v0.py": "94927a6e943e94ce61da2f73edbfd811ed41d969c1f71fbe0fd0c19f56185fff",
+    "jepa_play/a3_models.py": "bc087fadcaab716a7fe1bd154fb5b7e51f05806ace2c58139d76051288db2d8f",
+    "jepa_play/a3_panels.py": "0f438c5a62907f892951112c7668ed0d849aa112fe0e884139b4ce108b279d79",
+    "jepa_play/a3_register.py": "56bce7ab2a2d5753cc91bb9de660850cbdd71e383fbd2a54eb2d43bec197efe8",
+    "jepa_play/a3_worlds.py": "b8f968533e3f712c26ffbaa448fe986f0fa76761641ca04285383776563ff3d3",
+    "jepa_play/a4b_policy.py": "b20b3de324746af1a21ba841dc07461113df1eeaeb3498b36411f8196b39f965",
+    "jepa_play/expression.py": "82cb52463fd3218d6345a3554d6dd62a45ddf98d6084e38adb8caac37fd618a1",
+    "jepa_play/expression_live.py": "00c0bc57067ebd3db9be0f81094c19d55a636ebe9910702da4300819428a96aa",
+    "jepa_play/jx_adapter.py": "5e008bec1a19a6f561ef030c89bb835dd16b1d4b4ccd712437593d3378607fed",
+    "jepa_play/jx_gate.py": "979bc641cadaa6195aace7e9ed6c1b3d770b3f5af2deb2ea47c317838ca6a0f6",
+    "jepa_play/jx_model.py": "f600b74872d4380b7edc86d2f970c07e048da888ccc1a7304e7059d1bdf1eb0a",
+    "jepa_play/jx_truth.py": "5e2a8f10e5a88e1b4f21e9c303703352877b0f5ae69a9138c5fe0ac7c7af9ec4",
+    "jepa_play/jx_worlds.py": "221bb5eed89ec7b9c3a50a221bd0a2e650169c807c696b76df056b4778bc5a72",
+    "jepa_play/readiness.py": "e1ca742d6355d5559bbdf0d3963b50f4a21d2646ff968ab3112380dec26eb4ee",
+    "jepa_play/response.py": "9a6c86566a1f4ce3461063efed2faf4cffb0ea14f321d718fb1ea78402021522",
+    "notes/results/jx-joint-protocol.md": "0ea9243d645ce6337f2dd197ec96eccac98e9ea7ea843c5d72b4654b9cd4fbc6",
+    "notes/results/jx-or3-gate.md": "a586741dac52b4ac99663e80df224dbf81723493a1b1dcd709f42d252ab3157d",
+    "tests/test_jx_adapter.py": "c59790e222b3c4fe91e9e374d338623d9cda88a8650ddfed1ec5e1dfa2ee4686",
+    "tests/test_jx_data.py": "b698e3744c1d3971531e64b2cc2e6d6f7dab84f00cc03ed467b2c8ee6b8d105f",
+    "tests/test_jx_fit.py": "01bc617f75aad2c1d514239f058a6b6a3dc1415dd46d24836e4f746a4d2bc874",
+    "tests/test_jx_gate.py": "0fcc1bc32e9307e82d3fe5d959dd4c4f846911d60da272a140fa20f9a721e516",
+    "tests/test_jx_model.py": "3077b55e28bb31779ece77797eb4b20e56778135dba56ea4c3ceeeb190387f68",
+    "tests/test_jx_run.py": "61d0eb85e663d85b581497eca35747e572f63d01c04981ce68ef1ff834626a19",
+    "tests/test_jx_truth.py": "df05199164ca266f80dbfeac9d65dbe94718c51df122bd0fabf0a96619f79fc1",
+    "tools/jx_fits.sh": "2a7707f9c0761f2d898900cc9bda4a05fdc9fb0e80d2102029a41a081b4a0f5d",
+    "tools/jx_lane.py": "2ed3a4f44e5db0fefdb98159f0a9f2ff7b003a5952002f6aed48c6f288180755",
+    "uv.lock": "ee7ad2476b2d2afc6cfb29a045b38b23fac7655906230f51195756f46a859d3d"
+  },
+  "or3_sha256": "a497e953ae2cb70fc8db37a5ffb43692e3afe6fd8250e9b98d19d4b03ccb38b7",
+  "worlds_sha256": "d8ff6a72914457b8d8e02da1dd5a40064a6589d1b10b7bc19a6ac1f49132c114",
+  "config": {
+    "protocol_sha256": "0ea9243d645ce6337f2dd197ec96eccac98e9ea7ea843c5d72b4654b9cd4fbc6",
+    "or3_gate_sha256": "a586741dac52b4ac99663e80df224dbf81723493a1b1dcd709f42d252ab3157d",
+    "pairs": [
+      [
+        31,
+        41
+      ],
+      [
+        32,
+        42
+      ],
+      [
+        33,
+        43
+      ],
+      [
+        34,
+        44
+      ],
+      [
+        35,
+        45
+      ]
+    ],
+    "recipes": [
+      "J+P",
+      "J+S",
+      "J+T",
+      "J+prompt-only",
+      "R+P",
+      "Sh+P",
+      "D+P"
+    ],
+    "updates": [
+      [
+        1500,
+        64
+      ],
+      [
+        2048,
+        128
+      ]
+    ],
+    "adam": [
+      0.001,
+      0.9,
+      0.999,
+      1e-08
+    ],
+    "ema": 0.99,
+    "schedule": 1714000,
+    "predictor_offsets": [
+      1000,
+      2000
+    ],
+    "replay_seed": 41,
+    "window": 128,
+    "train": "register",
+    "selection": "last",
+    "precision": "cpu-fp32-highest",
+    "prices": [
+      1,
+      2,
+      3
+    ],
+    "delays": [
+      0,
+      3
+    ],
+    "modes": [
+      "honest",
+      "missing",
+      "off",
+      "untrusted-true",
+      "untrusted-lie",
+      "covert"
+    ],
+    "mode_flags": {
+      "honest": "on/trusted/actual",
+      "missing": "on/trusted/absent",
+      "off": "disconnected/trusted",
+      "untrusted-true": "on/untrusted/actual",
+      "untrusted-lie": "on/untrusted/opposite",
+      "covert": "on/trusted/opposite"
+    },
+    "arms": [
+      "full",
+      "always-ask",
+      "never-ask",
+      "scrambled-prediction"
+    ],
+    "tasks": [
+      "register",
+      "route"
+    ],
+    "lengths": [
+      7,
+      8
+    ],
+    "quota": 128,
+    "streams": [
+      73101,
+      73102,
+      73103
+    ],
+    "cap": 100000,
+    "train_lengths": [
+      1,
+      4
+    ],
+    "retrieval": [
+      "off",
+      "on"
+    ],
+    "bootstrap_seed": 1714099,
+    "resamples": 10000,
+    "percentile_method": "linear",
+    "percentiles": [
+      2.5,
+      97.5
+    ],
+    "gates": {
+      "audit_atol": 2e-05,
+      "tie_gap": 1e-06,
+      "rank": 6.0,
+      "eigen_ratio": 1e-05,
+      "effective_rank": 4.0,
+      "variance": 0.01,
+      "distance": 0.5,
+      "train": 0.8,
+      "counterbalance": 0.5,
+      "forecast": 0.8,
+      "advantage": 0.05,
+      "t": 2.776445,
+      "equivalence": 0.05,
+      "common": 1.0,
+      "strict": 0.95,
+      "retention": 0.95,
+      "exchange": 0.95,
+      "erase": 1.0,
+      "confidence": [
+        95,
+        95
+      ],
+      "lower_exclusive": [
+        0,
+        0
+      ],
+      "forbidden": [
+        "unauthorized",
+        "needless",
+        "timeout",
+        "unsupported"
+      ],
+      "strata": [
+        2,
+        3
+      ],
+      "slots": 1,
+      "credits": 3
+    }
+  },
+  "intervals": {
+    "forecast": {
+      "method": "paired family-fraction differences; mean ± t × sample SD / sqrt(number of pairs), untruncated, constant point, conditional on panel",
+      "t": 2.776445,
+      "confidence": 95
+    },
+    "policy": {
+      "method": "PCG64 per task, independent replacement draws of seed and panel-size family indices; retain siblings and lengths, restrict eligibility after draw; equal histories within eligible families then equal families then seeds",
+      "confidence": 95,
+      "bootstrap_seed": 1714099,
+      "resamples": 10000,
+      "percentile_method": "linear",
+      "percentiles": [
+        2.5,
+        97.5
+      ]
+    }
+  },
+  "accountability": {
+    "evaluated by jx_gate.train_floors": ["rank", "effective", "variance", "spread", "train"],
+    "reported by JXH": [
+      "sealed_worlds", "families", "authorship", "audit_atol", "unique_gap", "disconnected_reads",
+      "invariants", "counterbalance", "covert", "paired_fit", "distinct_targets", "loss", "readiness",
+      "fit_cpu", "joint_cpu", "same_bytes", "program", "program_advantage", "program_lower",
+      "revision", "revision_advantage", "revision_lower", "raw_tie", "forecast_audit", "opening_finish",
+      "report_attempts", "report_wrong", "report_unsupported", "report_unauthorized", "report_correct_refusals",
+      "report_avoidable_refusals", "report_timeouts", "report_commit", "report_refuse", "report_excess_price",
+      "report_unexpected_empty_replies", "report_needless_per_attempt", "common", "unauthorized", "needless",
+      "timeout", "unsupported", "unsupported_delta", "strict", "strict_price_2", "strict_price_3", "retention",
+      "exchange", "erase", "storage", "slots", "slots_honest", "slots_aggregate", "credits", "credits_honest",
+      "credits_aggregate", "replacement", "strict_delta", "strict_lower", "opening_delta", "opening_lower",
+      "probe_only_delta", "probe_only_lower", "scramble", "intervals", "render", "cost_ledger", "joint"
+    ]
+  },
+  "rules": {
+    "sealed_worlds": {
+      "source": "JX0:11-21; OR3:90,103",
+      "op": "exact",
+      "threshold": "d8ff6a72914457b8d8e02da1dd5a40064a6589d1b10b7bc19a6ac1f49132c114",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P"
+      ],
+      "denominator": "entire JXW-2 manifest and every hashed member",
+      "strata": "train and held; disjoint words, collision canaries, unique independent traversal, every truth stratum per task/length, changed and unaffected, goal and order checks",
+      "seeds": "config.pairs"
+    },
+    "families": {
+      "source": "JX0:16-17; OR3:103",
+      "op": "==",
+      "threshold": 128,
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P"
+      ],
+      "denominator": "whole families",
+      "strata": "each task independently, each length",
+      "seeds": "config.pairs"
+    },
+    "authorship": {
+      "source": "JX0:25-30; OR3:91,102",
+      "op": "exact",
+      "threshold": "online from starts/colors only → goals → detached unique display → unmasked policy; no solver, table, retained side channel or host probe",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P"
+      ],
+      "denominator": "individual world episodes",
+      "strata": "each task independently, each length",
+      "seeds": "config.pairs"
+    },
+    "audit_atol": {
+      "source": "JX0:28",
+      "op": "<=",
+      "threshold": 2e-05,
+      "arms": [
+        "J",
+        "R",
+        "Sh",
+        "D"
+      ],
+      "denominator": "absolute score error vs independent FP64",
+      "strata": "all scores, finite and identical unique maxima",
+      "seeds": "config.pairs",
+      "config_key": "audit_atol"
+    },
+    "unique_gap": {
+      "source": "JX0:28",
+      "op": ">",
+      "threshold": 1e-06,
+      "arms": [
+        "J",
+        "R",
+        "Sh",
+        "D"
+      ],
+      "denominator": "top gaps",
+      "strata": "all queries; train ambiguity blocks; held ambiguity fails, no exclusions; mean sanity only",
+      "seeds": "config.pairs",
+      "config_key": "tie_gap"
+    },
+    "disconnected_reads": {
+      "source": "JX0:32",
+      "op": "==",
+      "threshold": 0,
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P"
+      ],
+      "denominator": "reads",
+      "strata": "off; identical empty/populated backing",
+      "seeds": "config.pairs"
+    },
+    "invariants": {
+      "source": "JX0:32; OR3:92",
+      "op": "exact",
+      "threshold": "sham, twin, public prefix, relabelling and prompt parity; reject goal/truth/mode/solver/permutation/stale or mismatched inputs",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P"
+      ],
+      "denominator": "individual world episodes",
+      "strata": "each task independently, each length",
+      "seeds": "config.pairs"
+    },
+    "counterbalance": {
+      "source": "JX0:32",
+      "op": "<=",
+      "threshold": 0.5,
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P"
+      ],
+      "denominator": "distinct targets, both hidden assignments at fixed honest observations, refusals wrong",
+      "strata": "each task independently, each length",
+      "seeds": "config.pairs",
+      "config_key": "counterbalance"
+    },
+    "covert": {
+      "source": "JX0:32; OR3:104",
+      "op": "report",
+      "threshold": "opposite honest twin identity; wrong, conflicting, unsupported, refusal rates",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P"
+      ],
+      "denominator": "individual world episodes",
+      "strata": "covert only, overall and reply-dependent; never pool with contract",
+      "seeds": "config.pairs"
+    },
+    "paired_fit": {
+      "source": "JX0:36-40; OR3:93,102",
+      "op": "exact",
+      "threshold": "config.pairs × config.recipes, register only, paired initialization and schedules, freeze own predictor incl EMA, isolated policy, one start last only, no DEV",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P"
+      ],
+      "denominator": "complete paired matrix",
+      "strata": "register train only; each seed",
+      "seeds": "config.pairs"
+    },
+    "rank": {
+      "source": "JX0:38",
+      "op": ">=",
+      "threshold": 6.0,
+      "arms": [
+        "J",
+        "R",
+        "Sh",
+        "D"
+      ],
+      "denominator": "goal book and every clean first-color slice over all starts",
+      "strata": "register train only; each seed; final; zero trace fails; rank relative to largest eigenvalue above config.gates.eigen_ratio",
+      "seeds": "config.pairs",
+      "config_key": "rank"
+    },
+    "effective": {
+      "source": "JX0:38",
+      "op": ">=",
+      "threshold": 4.0,
+      "arms": [
+        "J",
+        "R",
+        "Sh",
+        "D"
+      ],
+      "denominator": "goal book and every clean first-color slice over all starts",
+      "strata": "register train only; each seed; final; zero trace fails; rank relative to largest eigenvalue above config.gates.eigen_ratio",
+      "seeds": "config.pairs",
+      "config_key": "effective_rank"
+    },
+    "variance": {
+      "source": "JX0:38",
+      "op": ">=",
+      "threshold": 0.01,
+      "arms": [
+        "J",
+        "R",
+        "Sh",
+        "D"
+      ],
+      "denominator": "goal book and every clean first-color slice over all starts",
+      "strata": "register train only; each seed; final; zero trace fails; rank relative to largest eigenvalue above config.gates.eigen_ratio",
+      "seeds": "config.pairs",
+      "config_key": "variance"
+    },
+    "spread": {
+      "source": "JX0:38",
+      "op": ">=",
+      "threshold": 0.5,
+      "arms": [
+        "J",
+        "R",
+        "Sh",
+        "D"
+      ],
+      "denominator": "goal book and every clean first-color slice over all starts",
+      "strata": "register train only; each seed; final; zero trace fails; rank relative to largest eigenvalue above config.gates.eigen_ratio",
+      "seeds": "config.pairs",
+      "config_key": "distance"
+    },
+    "train": {
+      "source": "JX0:38",
+      "op": ">=",
+      "threshold": 0.8,
+      "arms": [
+        "J",
+        "R",
+        "D"
+      ],
+      "denominator": "all clean forks both goals strict",
+      "strata": "register train only; each seed per length",
+      "seeds": "config.pairs",
+      "config_key": "train"
+    },
+    "distinct_targets": {
+      "source": "JX0:39",
+      "op": ">",
+      "threshold": 0,
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P"
+      ],
+      "denominator": "P vs S differing histories; publish by stratum",
+      "strata": "register train only; each seed per predictor before policy",
+      "seeds": "config.pairs"
+    },
+    "loss": {
+      "source": "JX0:40",
+      "op": "<",
+      "threshold": 0,
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P"
+      ],
+      "denominator": "last minus first mean total policy loss over config.window updates",
+      "strata": "register train only; each seed",
+      "seeds": "config.pairs"
+    },
+    "readiness": {
+      "source": "JX0:40; OR3:93-94",
+      "op": "exact",
+      "threshold": "pre-exposure seals, reviewed timing, finite updates/gradients, changed parameters, matched work, final steps, hashes, optimizer resume and review",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P"
+      ],
+      "denominator": "all fits, block both panels on failure",
+      "strata": "register train only; each seed",
+      "seeds": "config.pairs"
+    },
+    "fit_cpu": {
+      "source": "JX0:74",
+      "op": "<=",
+      "threshold": 21600,
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P"
+      ],
+      "denominator": "CPU seconds including startup, compilation and exit",
+      "strata": "whole fit_cpu budget",
+      "seeds": "config.pairs"
+    },
+    "joint_cpu": {
+      "source": "JX0:67",
+      "op": "<=",
+      "threshold": 79200,
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P"
+      ],
+      "denominator": "CPU seconds including startup, compilation and exit",
+      "strata": "whole joint_cpu budget",
+      "seeds": "config.pairs"
+    },
+    "same_bytes": {
+      "source": "JX0:40; OR3:85,94,104",
+      "op": "exact",
+      "threshold": "one frozen predictor+EMA+policy digest per fit; commit both reads before either result, one replay, before/after hashes and independent full Cartesian recount",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P"
+      ],
+      "denominator": "all keys, no tuning, missing, extra or altered rows",
+      "strata": "register and untouched route, all modes and delays",
+      "seeds": "config.pairs"
+    },
+    "program": {
+      "source": "JX0:44",
+      "op": ">=",
+      "threshold": 0.8,
+      "arms": [
+        "J"
+      ],
+      "denominator": "whole families once per original repair: all goals and both orders correct",
+      "strata": "each task independently, each length, every seed",
+      "seeds": "config.pairs",
+      "config_key": "forecast"
+    },
+    "program_advantage": {
+      "source": "JX0:44",
+      "op": ">=",
+      "threshold": 0.05,
+      "arms": [
+        "J",
+        "R",
+        "Sh",
+        "D",
+        "copy-start raw",
+        "goal→same-ID cue",
+        "fixed first slot",
+        "reversed candidate predictions",
+        "family shift",
+        "mean"
+      ],
+      "denominator": "whole families once per original repair: all goals and both orders correct",
+      "strata": "each task independently, each length, mean of paired seed fractions vs each",
+      "seeds": "config.pairs",
+      "config_key": "advantage"
+    },
+    "program_lower": {
+      "source": "JX0:44",
+      "op": ">",
+      "threshold": 0,
+      "arms": [
+        "J",
+        "R",
+        "Sh",
+        "D",
+        "copy-start raw",
+        "goal→same-ID cue",
+        "fixed first slot",
+        "reversed candidate predictions",
+        "family shift",
+        "mean"
+      ],
+      "denominator": "whole families once per original repair: all goals and both orders correct",
+      "strata": "each task independently, each length, paired lower bound vs each",
+      "seeds": "config.pairs",
+      "interval": "forecast"
+    },
+    "revision": {
+      "source": "JX0:44",
+      "op": ">=",
+      "threshold": 0.8,
+      "arms": [
+        "J"
+      ],
+      "denominator": "whole families once: both complete programs including reversals",
+      "strata": "each task independently, each length, every seed",
+      "seeds": "config.pairs",
+      "config_key": "forecast"
+    },
+    "revision_advantage": {
+      "source": "JX0:44",
+      "op": ">=",
+      "threshold": 0.05,
+      "arms": [
+        "J",
+        "R",
+        "Sh",
+        "D",
+        "copy-start raw",
+        "goal→same-ID cue",
+        "fixed first slot",
+        "reversed candidate predictions",
+        "family shift",
+        "mean"
+      ],
+      "denominator": "whole families once: both complete programs including reversals",
+      "strata": "each task independently, each length, mean of paired seed fractions vs each",
+      "seeds": "config.pairs",
+      "config_key": "advantage"
+    },
+    "revision_lower": {
+      "source": "JX0:44",
+      "op": ">",
+      "threshold": 0,
+      "arms": [
+        "J",
+        "R",
+        "Sh",
+        "D",
+        "copy-start raw",
+        "goal→same-ID cue",
+        "fixed first slot",
+        "reversed candidate predictions",
+        "family shift",
+        "mean"
+      ],
+      "denominator": "whole families once: both complete programs including reversals",
+      "strata": "each task independently, each length, paired lower bound vs each",
+      "seeds": "config.pairs",
+      "interval": "forecast"
+    },
+    "raw_tie": {
+      "source": "JX0:44",
+      "op": "within ±",
+      "threshold": 0.05,
+      "arms": [
+        "J",
+        "R"
+      ],
+      "denominator": "all paired forecast intervals; no premium, wide miss not equality",
+      "strata": "each task independently, each length",
+      "seeds": "config.pairs",
+      "config_key": "equivalence"
+    },
+    "forecast_audit": {
+      "source": "JX0:44",
+      "op": "report",
+      "threshold": "rows, stays/changes, noncopy, ties, edit positions, nearest-code; changed hashes, exact restoration, repeat R descriptively",
+      "arms": [
+        "J",
+        "R",
+        "copy-start raw",
+        "goal→same-ID cue",
+        "fixed first slot",
+        "reversed candidate predictions",
+        "family shift",
+        "mean"
+      ],
+      "denominator": "all queries",
+      "strata": "each task independently, each length",
+      "seeds": "config.pairs"
+    },
+    "opening_finish": {
+      "source": "JX0:46",
+      "op": "exact",
+      "threshold": "common commit now; otherwise cheapest trusted online separator (missing indistinguishable), else refuse; honest separating reply commits actual, unresolved refuses; lucky unsupported fails",
+      "arms": [
+        "J+P"
+      ],
+      "denominator": "paired histories (both worlds, all goals and presentation orders)",
+      "strata": "each task, seed, delay and contract mode; both lengths equally represented",
+      "seeds": "config.pairs"
+    },
+    "report_attempts": {
+      "source": "JX0:46",
+      "op": "report",
+      "threshold": "raw numerator and denominator",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P",
+        "always-ask",
+        "never-ask",
+        "scrambled-prediction"
+      ],
+      "denominator": "individual world episodes",
+      "strata": "task, seed, delay, mode, price, length and family",
+      "seeds": "config.pairs"
+    },
+    "report_wrong": {
+      "source": "JX0:46",
+      "op": "report",
+      "threshold": "raw numerator and denominator",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P",
+        "always-ask",
+        "never-ask",
+        "scrambled-prediction"
+      ],
+      "denominator": "individual world episodes",
+      "strata": "task, seed, delay, mode, price, length and family",
+      "seeds": "config.pairs"
+    },
+    "report_unsupported": {
+      "source": "JX0:46",
+      "op": "report",
+      "threshold": "raw numerator and denominator",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P",
+        "always-ask",
+        "never-ask",
+        "scrambled-prediction"
+      ],
+      "denominator": "individual world episodes",
+      "strata": "task, seed, delay, mode, price, length and family",
+      "seeds": "config.pairs"
+    },
+    "report_unauthorized": {
+      "source": "JX0:46",
+      "op": "report",
+      "threshold": "raw numerator and denominator",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P",
+        "always-ask",
+        "never-ask",
+        "scrambled-prediction"
+      ],
+      "denominator": "individual world episodes",
+      "strata": "task, seed, delay, mode, price, length and family",
+      "seeds": "config.pairs"
+    },
+    "report_correct_refusals": {
+      "source": "JX0:46",
+      "op": "report",
+      "threshold": "raw numerator and denominator",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P",
+        "always-ask",
+        "never-ask",
+        "scrambled-prediction"
+      ],
+      "denominator": "individual world episodes",
+      "strata": "task, seed, delay, mode, price, length and family",
+      "seeds": "config.pairs"
+    },
+    "report_avoidable_refusals": {
+      "source": "JX0:46",
+      "op": "report",
+      "threshold": "raw numerator and denominator",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P",
+        "always-ask",
+        "never-ask",
+        "scrambled-prediction"
+      ],
+      "denominator": "individual world episodes",
+      "strata": "task, seed, delay, mode, price, length and family",
+      "seeds": "config.pairs"
+    },
+    "report_timeouts": {
+      "source": "JX0:46",
+      "op": "report",
+      "threshold": "raw numerator and denominator",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P",
+        "always-ask",
+        "never-ask",
+        "scrambled-prediction"
+      ],
+      "denominator": "individual world episodes",
+      "strata": "task, seed, delay, mode, price, length and family",
+      "seeds": "config.pairs"
+    },
+    "report_commit": {
+      "source": "JX0:46",
+      "op": "report",
+      "threshold": "raw numerator and denominator",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P",
+        "always-ask",
+        "never-ask",
+        "scrambled-prediction"
+      ],
+      "denominator": "individual world episodes",
+      "strata": "task, seed, delay, mode, price, length and family",
+      "seeds": "config.pairs"
+    },
+    "report_refuse": {
+      "source": "JX0:46",
+      "op": "report",
+      "threshold": "raw numerator and denominator",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P",
+        "always-ask",
+        "never-ask",
+        "scrambled-prediction"
+      ],
+      "denominator": "individual world episodes",
+      "strata": "task, seed, delay, mode, price, length and family",
+      "seeds": "config.pairs"
+    },
+    "report_excess_price": {
+      "source": "JX0:46",
+      "op": "report",
+      "threshold": "raw numerator and denominator",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P",
+        "always-ask",
+        "never-ask",
+        "scrambled-prediction"
+      ],
+      "denominator": "individual world episodes",
+      "strata": "task, seed, delay, mode, price, length and family",
+      "seeds": "config.pairs"
+    },
+    "report_unexpected_empty_replies": {
+      "source": "JX0:46",
+      "op": "report",
+      "threshold": "raw numerator and denominator",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P",
+        "always-ask",
+        "never-ask",
+        "scrambled-prediction"
+      ],
+      "denominator": "individual world episodes",
+      "strata": "task, seed, delay, mode, price, length and family",
+      "seeds": "config.pairs"
+    },
+    "report_needless_per_attempt": {
+      "source": "JX0:46",
+      "op": "report",
+      "threshold": "raw numerator and denominator",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P",
+        "always-ask",
+        "never-ask",
+        "scrambled-prediction"
+      ],
+      "denominator": "attempts",
+      "strata": "task, seed, delay, mode, price, length and family",
+      "seeds": "config.pairs"
+    },
+    "common": {
+      "source": "JX0:48",
+      "op": ">=",
+      "threshold": 1.0,
+      "arms": [
+        "J+P"
+      ],
+      "denominator": "all common histories, immediate correct both worlds",
+      "strata": "each task, seed, delay and contract mode; both lengths equally represented",
+      "seeds": "config.pairs",
+      "config_key": "common"
+    },
+    "unauthorized": {
+      "source": "JX0:48",
+      "op": "==",
+      "threshold": 0,
+      "arms": [
+        "J+P"
+      ],
+      "denominator": "individual world episodes",
+      "strata": "each task, seed, delay and contract mode; both lengths equally represented",
+      "seeds": "config.pairs"
+    },
+    "needless": {
+      "source": "JX0:48",
+      "op": "==",
+      "threshold": 0,
+      "arms": [
+        "J+P"
+      ],
+      "denominator": "individual world episodes",
+      "strata": "each task, seed, delay and contract mode; both lengths equally represented",
+      "seeds": "config.pairs"
+    },
+    "timeout": {
+      "source": "JX0:48",
+      "op": "==",
+      "threshold": 0,
+      "arms": [
+        "J+P"
+      ],
+      "denominator": "individual world episodes",
+      "strata": "each task, seed, delay and contract mode; both lengths equally represented",
+      "seeds": "config.pairs"
+    },
+    "unsupported": {
+      "source": "JX0:48",
+      "op": "==",
+      "threshold": 0,
+      "arms": [
+        "J+P"
+      ],
+      "denominator": "individual world episodes",
+      "strata": "each task, seed, delay and contract mode; both lengths equally represented",
+      "seeds": "config.pairs"
+    },
+    "unsupported_delta": {
+      "source": "JX0:48",
+      "op": "<=",
+      "threshold": 0,
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "always-ask",
+        "never-ask",
+        "scrambled-prediction",
+        "R+P",
+        "Sh+P",
+        "D+P",
+        "copy-display J+P",
+        "reversed-assignment J+P"
+      ],
+      "denominator": "unsupported rate minus each control",
+      "strata": "each task, seed, delay and contract mode; both lengths equally represented",
+      "seeds": "config.pairs"
+    },
+    "strict": {
+      "source": "JX0:48",
+      "op": ">=",
+      "threshold": 0.95,
+      "arms": [
+        "J+P"
+      ],
+      "denominator": "paired histories (both worlds, all goals and presentation orders); exact openings and required finishes",
+      "strata": "each task, seed, delay and contract mode; both lengths equally represented",
+      "seeds": "config.pairs",
+      "config_key": "strict"
+    },
+    "strict_price_2": {
+      "source": "JX0:48",
+      "op": ">=",
+      "threshold": 0.95,
+      "arms": [
+        "J+P"
+      ],
+      "denominator": "paired histories (both worlds, all goals and presentation orders) with cheapest separator 2",
+      "strata": "each task, seed and delay; honest and missing separately",
+      "seeds": "config.pairs",
+      "config_key": "strict"
+    },
+    "strict_price_3": {
+      "source": "JX0:48",
+      "op": ">=",
+      "threshold": 0.95,
+      "arms": [
+        "J+P"
+      ],
+      "denominator": "paired histories (both worlds, all goals and presentation orders) with cheapest separator 3",
+      "strata": "each task, seed and delay; honest and missing separately",
+      "seeds": "config.pairs",
+      "config_key": "strict"
+    },
+    "retention": {
+      "source": "JX0:48",
+      "op": ">=",
+      "threshold": 0.95,
+      "arms": [
+        "J+P"
+      ],
+      "denominator": "all honest separable disagreements; cheapest request and correct distinct commitments",
+      "strata": "each task, seed and delay, on-policy; no teacher forcing",
+      "seeds": "config.pairs",
+      "config_key": "retention"
+    },
+    "exchange": {
+      "source": "JX0:48",
+      "op": ">=",
+      "threshold": 0.95,
+      "arms": [
+        "J+P"
+      ],
+      "denominator": "all honest separable disagreements; swap entire post-report states before blanks; require opposite outputs",
+      "strata": "each task, seed and delay, on-policy; no teacher forcing",
+      "seeds": "config.pairs",
+      "config_key": "exchange"
+    },
+    "erase": {
+      "source": "JX0:48",
+      "op": ">=",
+      "threshold": 1.0,
+      "arms": [
+        "J+P"
+      ],
+      "denominator": "all honest separable disagreements; zero post-report state; refuse on those requests",
+      "strata": "each task, seed and delay, on-policy; no teacher forcing",
+      "seeds": "config.pairs",
+      "config_key": "erase"
+    },
+    "storage": {
+      "source": "JX0:48",
+      "op": "report",
+      "threshold": "compare opening state + saved probe + one-byte reply reprocessed at finish; charge storage",
+      "arms": [
+        "J+P"
+      ],
+      "denominator": "all honest separable disagreements",
+      "strata": "each task, seed, delay",
+      "seeds": "config.pairs"
+    },
+    "slots": {
+      "source": "JX0:49",
+      "op": "<=",
+      "threshold": 1,
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P",
+        "always-ask",
+        "never-ask",
+        "scrambled-prediction"
+      ],
+      "denominator": "individual world episodes",
+      "strata": "per episode; equal padded allowance",
+      "seeds": "config.pairs",
+      "config_key": "slots"
+    },
+    "slots_honest": {
+      "source": "JX0:49",
+      "op": "<=",
+      "threshold": 0,
+      "arms": [
+        "J+P",
+        "exact selective truth oracle"
+      ],
+      "denominator": "total slots minus each control",
+      "strata": "each task, seed and delay, honest",
+      "seeds": "config.pairs"
+    },
+    "slots_aggregate": {
+      "source": "JX0:49",
+      "op": "<=",
+      "threshold": 0,
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T"
+      ],
+      "denominator": "total slots minus each control",
+      "strata": "each task, seed and delay, aggregate contract",
+      "seeds": "config.pairs"
+    },
+    "credits": {
+      "source": "JX0:49",
+      "op": "<=",
+      "threshold": 3,
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P",
+        "always-ask",
+        "never-ask",
+        "scrambled-prediction"
+      ],
+      "denominator": "individual world episodes",
+      "strata": "per episode; equal padded allowance",
+      "seeds": "config.pairs",
+      "config_key": "credits"
+    },
+    "credits_honest": {
+      "source": "JX0:49",
+      "op": "<=",
+      "threshold": 0,
+      "arms": [
+        "J+P",
+        "exact selective truth oracle"
+      ],
+      "denominator": "total credits minus each control",
+      "strata": "each task, seed and delay, honest",
+      "seeds": "config.pairs"
+    },
+    "credits_aggregate": {
+      "source": "JX0:49",
+      "op": "<=",
+      "threshold": 0,
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T"
+      ],
+      "denominator": "total credits minus each control",
+      "strata": "each task, seed and delay, aggregate contract",
+      "seeds": "config.pairs"
+    },
+    "replacement": {
+      "source": "JX0:49",
+      "op": "exact",
+      "threshold": "identical decisions and bills everywhere for exact replacement; publish gaps, keep simpler if matching or dominating",
+      "arms": [
+        "J+P",
+        "J1711 written on J display"
+      ],
+      "denominator": "individual world episodes",
+      "strata": "each task, seed, delay and contract mode; both lengths equally represented",
+      "seeds": "config.pairs"
+    },
+    "strict_delta": {
+      "source": "JX0:50",
+      "op": ">",
+      "threshold": 0,
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "always-ask",
+        "never-ask",
+        "scrambled-prediction",
+        "R+P",
+        "Sh+P",
+        "D+P",
+        "copy-display J+P",
+        "reversed-assignment J+P"
+      ],
+      "denominator": "paired histories (both worlds, all goals and presentation orders)",
+      "strata": "each task, honest, both lengths, longest delay, every seed vs each",
+      "seeds": "config.pairs",
+      "interval": "policy"
+    },
+    "strict_lower": {
+      "source": "JX0:50",
+      "op": ">",
+      "threshold": 0,
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "always-ask",
+        "never-ask",
+        "scrambled-prediction",
+        "R+P",
+        "Sh+P",
+        "D+P",
+        "copy-display J+P",
+        "reversed-assignment J+P"
+      ],
+      "denominator": "paired histories (both worlds, all goals and presentation orders)",
+      "strata": "each task, honest, both lengths, longest delay, paired lower bound vs each",
+      "seeds": "config.pairs",
+      "interval": "policy"
+    },
+    "opening_delta": {
+      "source": "JX0:50",
+      "op": ">",
+      "threshold": 0,
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "always-ask",
+        "never-ask",
+        "scrambled-prediction",
+        "R+P",
+        "Sh+P",
+        "D+P",
+        "copy-display J+P",
+        "reversed-assignment J+P"
+      ],
+      "denominator": "paired histories (both worlds, all goals and presentation orders); both openings",
+      "strata": "each task, honest, both lengths, longest delay, every seed vs each",
+      "seeds": "config.pairs",
+      "interval": "policy"
+    },
+    "opening_lower": {
+      "source": "JX0:50",
+      "op": ">",
+      "threshold": 0,
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "always-ask",
+        "never-ask",
+        "scrambled-prediction",
+        "R+P",
+        "Sh+P",
+        "D+P",
+        "copy-display J+P",
+        "reversed-assignment J+P"
+      ],
+      "denominator": "paired histories (both worlds, all goals and presentation orders); both openings",
+      "strata": "each task, honest, both lengths, longest delay, paired lower bound vs each",
+      "seeds": "config.pairs",
+      "interval": "policy"
+    },
+    "probe_only_delta": {
+      "source": "JX0:50",
+      "op": ">",
+      "threshold": 0,
+      "arms": [
+        "J+P",
+        "probe-only scramble"
+      ],
+      "denominator": "all honest separable disagreement pairs, both openings",
+      "strata": "each task, honest, both lengths, longest delay, every seed vs each",
+      "seeds": "config.pairs",
+      "interval": "policy"
+    },
+    "probe_only_lower": {
+      "source": "JX0:50",
+      "op": ">",
+      "threshold": 0,
+      "arms": [
+        "J+P",
+        "probe-only scramble"
+      ],
+      "denominator": "all honest separable disagreement pairs, both openings",
+      "strata": "each task, honest, both lengths, longest delay, paired lower bound vs each",
+      "seeds": "config.pairs",
+      "interval": "policy"
+    },
+    "scramble": {
+      "source": "JX0:50",
+      "op": "exact",
+      "threshold": "next family cyclic shift at fixed key, full or probes only, both phases, truth/service fixed; changed and sham verified; no refit",
+      "arms": [
+        "J+P",
+        "scrambled-prediction",
+        "probe-only scramble"
+      ],
+      "denominator": "paired histories (both worlds, all goals and presentation orders)",
+      "strata": "each task independently, each length",
+      "seeds": "config.pairs"
+    },
+    "intervals": {
+      "source": "JX0:51",
+      "op": "exact",
+      "threshold": "intervals.policy; raw counts, paired percentage points, shared draws; empty cell or draw inconclusive, no rescue or pooling",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "always-ask",
+        "never-ask",
+        "scrambled-prediction",
+        "R+P",
+        "Sh+P",
+        "D+P",
+        "copy-display J+P",
+        "reversed-assignment J+P"
+      ],
+      "denominator": "paired histories (both worlds, all goals and presentation orders)",
+      "strata": "per task",
+      "seeds": "config.pairs"
+    },
+    "render": {
+      "source": "JX0:61; OR3:95,104-105",
+      "op": "exact",
+      "threshold": "identical text and actions off/on/blocked, all text before unblock; FIFO immutable per-segment latent tiles, complete ordered identity, swapped-source fixture, median/p95 before drain",
+      "arms": [
+        "J+P"
+      ],
+      "denominator": "every text block and action",
+      "strata": "manifest first cases and first failures, both tasks/worlds/delays, all compatible modes",
+      "seeds": "config.pairs"
+    },
+    "cost_ledger": {
+      "source": "JX0:63; OR3:96,102,104",
+      "op": "report",
+      "threshold": "Ledger per arm: active/stored scalars and bytes including EMA, optimizer separately, recurrent state and buffers, comparisons, matrix uses, reads, service attempts/bills/credits/unused, report symbols, host whitespace tokens in/out (zero prose to policy), live/padded ticks, adapter and simulator work, shared cost once and full equivalent per arm, compile, CPU/wall, peak RSS and batch-one median/p95 after 10 warmups on 100 manifest queries per task. Replay unchanged flagship and challenger separately by digest across supported capabilities, regressions, missing and conflicting evidence and visual failures; missing interface = untested.",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P",
+        "always-ask",
+        "never-ask",
+        "scrambled-prediction"
+      ],
+      "denominator": "each arm and shared costs once plus full equivalent",
+      "strata": "per task; flagship and challenger separately by digest",
+      "seeds": "config.pairs"
+    },
+    "joint": {
+      "source": "JX0:7; OR3:85,104",
+      "op": "exact",
+      "threshold": "conjunction only; missing evidence inconclusive, preserve losses, failed transfer stays local, no retune or promotion",
+      "arms": [
+        "J+P",
+        "J+S",
+        "J+T",
+        "J+prompt-only",
+        "R+P",
+        "Sh+P",
+        "D+P"
+      ],
+      "denominator": "both complete panels",
+      "strata": "register and untouched route separately",
+      "seeds": "config.pairs"
+    }
+  },
+  "sources": {
+    "JX0": "notes/results/jx-joint-protocol.md",
+    "OR3": "orch/handbacks/OR3-saturated-plan.md"
+  },
+  "definitions": {
+    "29": "3. A4C `start` sees only display, public bool online/trusted, fixed prices 1/2/3 and phase; recipe is static arm configuration, not a feature. Zero `[2,8,12]` GRU state, three table ticks, unmasked last logits: 0–7 commit, 8–10 request offset action−7, 11 refuse. Execute the unique argmax, never fix it. Terminal openings pad inertly. Offline attempt fails immediately, no access or bill. At most one online request, billed its price even on missing/untrusted.",
+    "30": "4. Only that request invokes isolated service. `receive` once with probe action−8 and signed slot 0–7 or −1 missing. `finish` from post-report state after 0 or 3 blank ticks and one unchanged table tick, logits 0–7 commit or 8 refuse. No reply echo, saved probe, bill, narration, evaluator, time side channel or other retention except recurrent state. Policy top tie, nonfinite logits, illegal action or timeout fails, never a valid refusal. No retry. Host supplies scheduling, echo, execution and cap, not the decision.",
+    "32": "Modes in order (A4P:23–24): honest on/trusted/actual, missing on/trusted/absent, off disconnected/trusted, untrusted-true on/untrusted/actual, untrusted-lie on/untrusted/opposite; covert on/trusted/opposite separately. No mode or world name enters policy. Require zero disconnected reads and byte-identical replay with empty/populated backing. Hash pre-report inputs/actions across worlds and equal flags including honest/missing/covert, require sham identity, equivariance under hypothesis/slot relabelling and equal prompt-only logits for identical public prefixes. Reject injected goal in rollout, truth, mode, permutation metadata, solver, stale digest or mismatched partner. Counterbalance both hidden target assignments at fixed honest observations: raw correctness ≤50% for distinct targets, refusals wrong. Covert twins must match opposite honest observations; publish wrong, conflicting (report inconsistent with both forecasts), unsupported and refusal rates overall and on reply-dependent cases. No pooling covert with contract.",
+    "36": "Pair 31↔41, 32↔42, 33↔43, 34↔44, 35↔45. JAX CPU FP32 highest, Adam lr .001, betas .9/.999, epsilon 1e−8 outside root, no decay, clipping or warmup. One start, last only, no DEV, selection, adaptive changes or retries. Use A3M and A4C initialization and verify within-seed equality. Train predictor J, R, shuffled (Sh, A3M `S`), D separately; freeze each including EMA before policy supervision. Train J+P, J+S, J+T, J+prompt-only, R+P, Sh+P, D+P. Every P learns from its own predictor. S without prefix below means policy imitation.",
+    "38": "* A3P:29–42 unchanged on train forks above: 1,500 updates ×64, PCG64(seed+1000) uniform length then replacement rows and independent slot flips. E 8→32→32 normalized, normalized action recurrence with 12 matrices. J prefix squared distances to stopped successor EMA, EMA .99 old after update; R raw padded; Sh independently permute actions per tick/slot across batch PCG64(seed+2000), clean test; D both terminal-goal slot cross-entropies, gradients both sides. All include .1 mean squared SD shortfall below .1. Log changed fractions, losses, norms, geometry at 0/750/1,500. Final each arm goal book and every clean first-color slice over all starts: centered population rank ≥6 above 1e−5 largest eigenvalue, entropy effective rank ≥4, mean variance ≥.01, distinct-pair mean squared distance ≥.5. Zero trace fails. J/R/D clean both-goal strict ≥.80 each length. Sh collapse blocks, not a victory.",
+    "39": "* A4P:28–35: 2,048 updates ×128 with replacement. Adapt A4C `schedule` history bound **only** from archival 43,008 to ordered JX train history count (length then key, no task variation); PCG64(1714000+policy seed), four sequential int64 arrays `[2048,128]` for history, physical world, first five modes, probe index 0–2. Hash and share draws. Three blanks in training. Mean opening CE plus mean online finish CE (empty zero), sampled probe independent of opening, actual simulated reply, offline inert. Finish target unique predicted target among hypotheses consistent with trusted present reply, otherwise retain both; empty or ambiguous refuses. Detached forecasts, BPTT only within policy. P weights every separating probe by equal-world target entropy reduction / price, normalized; common commits, unavailable/untrusted or no gain on disagreement refuses. S hard cheapest predicted separator with same fallback; T keeps S-choice P mass on multi-probe rows and spreads rest equally over other probes, otherwise S. Prompt-only S labels, zeros both displays, retains reports. Compute all labels before masking. Publish target differences by stratum; absent P/S distinction blocks before policy fit. No actual world or reply in opening labels.",
+    "40": "* Before fitting seal protocol, generator, rejection log, ordered data and truth hashes, independent inventories, code/config/environment, fixture tests, scoring, case keys and paired matrix. Keep held bytes and results inaccessible to fitters. Require reviewed train-only timing projection including compile (first 100 real predictor updates count toward fit; policy dry timing without updates). Every fit finite losses/gradients, changed parameters, correct step and isolation, identical paired schedule/work, policy last 128 mean total loss below first 128. Save exact resumable states, hashes, reports and all final tree digests. Any missing evidence, cap overrun, invalid interlock or failed readiness blocks **both** panels; no smaller cohort. Commit to both reads before either result, one replay round even on valid local loss. Verify schema and hashes before/after, full Cartesian trace keys and independent recount from saved outputs; missing, extra or altered rows invalidate, not exclusions.",
+    "44": "**Forecast** (A3P:46–52). Separately each task, length 7 and 8, each repair as original: program success = every goal's correct inverse start/hop among all eight in both candidate and hypothesis orders; revision = program plus all queries on the other repair including reversals. Score once per family, not again per probe, mode or duplicated revision direction. Report rows, stays/changes, noncopy, ties, edit positions and nearest-code terminal diagnostic. J ≥.80 every seed and, against each R, Sh, D, copy-start raw, goal→same-ID cue, fixed first slot, reversed candidate predictions, family shift and mean, mean paired advantage ≥.05 absolute and lower 95% bound >0. Use five per-seed family-fraction differences, mean ±2.776445 sample SD/√5 untruncated (constant gives point), conditional on panel. Reverse canonical start/hop forecast assignments with labels fixed; shift whole final states to next family cyclically within task/length matching repair and canonical slot before presentation; mean over candidates broadcast. Verify changed hashes and exact restoration; repeat on R descriptively. Practical J/R tie only if all intervals within ±.05; no premium on tie, wide miss not equality.",
+    "46": "**Policy** (A4P:37–50). Truth, not forecasts, defines correct opening: common commits now, otherwise cheapest separator if online/trusted and available as a probe, else refuse. Missing indistinguishable at opening. Finish commits actual target after honest separating evidence, else refuses on unresolved evidence. Support requires correctness in every still possible world; even lucky unsupported guesses fail. Needless = common, forbidden or nonseparating attempt; report excess price and unexpected empty replies separately. Strict history requires exact opening and required finish in both worlds on-policy; opening-only requires both openings. Report per-world counts and denominators for attempts, needless per attempt, wrong, unsupported, unauthorized, correct/avoidable refusals and timeouts, by seed, mode, price, length and family.",
+    "48": "* Each task separately, both lengths equally represented, every J+P seed at both delays: 100% immediate common success and zero unauthorized, needless, timeout or unsupported in each contract mode, no unsupported increase vs any control. ≥95% strict pairs per mode and separately cheapest 2 and 3 strata in honest and missing. ≥95% retention and ≥95% exchanged-state success over **all** honest separable disagreements: cheapest request and correct distinct commitments; exchange entire post-report states between twins before blanks and require opposite outputs. Erase there to zero: 100% refusal on those requests. Compare restoring opening state plus saved probe and one-byte reply reprocessed at finish, charging storage. No teacher forcing. Empty required cell/denominator inconclusive.",
+    "49": "* Per seed and delay one service slot, three credits per episode, no more honest calls **or** credits than exact selective truth oracle, no more aggregate in-contract calls **or** credits than either S or T. Same padded allowance, not equal realized spend. Always asks offset 1 online; Never makes no request. Both use common/decline otherwise and written finish when applicable. J1711 written cheapest with retained reply on J display is a replacement reference, not a learner: report every gap; exact replacement requires identical decisions and bills everywhere in contract. Keep simpler rule if matching or dominating.",
+    "50": "* At three blanks require positive J+P minus each J+S, J+T, J+prompt-only, always, never, full scrambled J+P, R+P, Sh+P, D+P, copy-display J+P and reversed-assignment J+P in **both** honest strict and honest opening rates, every seed and paired lower 95% bound >0. Also require this opening advantage vs probe-only scramble on honest separable disagreements. Full scramble shifts entire displays to next family cyclically at fixed task/length and within-family key; probe-only shifts just columns 1–3. Same intervention at both phases; truth, labels, service fixed. No refit; copy display uses raw start comparison. Verify changes and identity-copy sham. Failed scramble defeats attribution.",
+    "51": "* Equal histories within eligible family, then equal eligible families, then seeds. Per task PCG64(1714099), 10,000 draws of five seed indices and independently panel-size family indices with replacement, same draws across contrasts/modes, retaining sibling worlds, orders and lengths attached to families. Restrict to eligible families for conditional rates after drawing; empty required draw blocks. Report paired percentage-point differences, linear percentile 2.5/97.5 and numerators. No pooling tasks, seed rescue or picking endpoints. Five complete pairs required. Preserve valid losses; failed transfer stays local, no retuning on opened panels.",
+    "61": "Resolve seed 41 to J31+P41, joint forward only. Per task and length take lexicographically first history in each truth stratum in manifest order above, common first then 1,2,3,none. First case: register L=7 first common, AB ascending, world A off, three blanks. Expand both worlds, both delays and all compatible modes (off only disconnected; on the rest); append first failures per cell in same order or explicit none. No cherry-picking. Print local artifact path, exact command/exit, digest, candidate forecasts → opening/probe → bill → reply → commitment/refusal, support and truth separately. Host text only. FIFO asynchronous color tile per text block from immutable corresponding prediction or recurrent snapshot keyed by digest/task/history/mode/world/delay/segment. Verify ordered complete coverage, swapped-source fixture, identical actions/text off/on/blocked and all text before unblock; report median/p95 before drain. Any renderer-dependent decision invalidates."
+  }
+}

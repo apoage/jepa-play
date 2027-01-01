@@ -45,6 +45,37 @@ python check.py
 
 The first run answers **green**. The second declines. The model learns when to ask. Python supplies the lookup and comparisons. A bad earlier link can redirect both the check and the answer. In synthetic trials where both sources repeated the same wrong answer, the released fit gave an unsupported answer in 3,066 of 3,072 cases. See the [scorecard and controls](https://huggingface.co/apoage/Knot-Witness-5.7K#evaluation-of-the-shipped-weights).
 
+## Replay a joint register and route decision (provisional)
+
+This checks wiring, not learning or transfer. The host generates small train-only
+panels with a separate fixture seed, initializes J31 and plants a probe bias in
+P41. No fit, sealed worlds, teacher or downloaded weights are needed. From the
+checkout with the project environment installed:
+
+```bash
+export JAX_PLATFORMS=cpu
+work=$(mktemp -d)
+JOINT=$(.venv/bin/python -m demos.a4b joint-fixture --output "$work/plant")
+.venv/bin/python -m demos.a4b replay --bundle "$JOINT" --seed 41 --task register,route --retrieval off,on --modes all --worlds both --cases first-per-stratum --output "$work/replay"
+```
+
+The first case is a failure: the planted policy tries probe 1 while disconnected.
+It pays zero and gets no report. The host supplies the alternatives, prices,
+clock, lookup, scoring, written controls and narration. `text.jsonl` gives each
+case's forecasts, action, bill, reply, outcome and truth. `-2` in the trace means
+no action/report at that stage; a missing reply is `-1`. Row `response_id` in
+`tiles.npy` is the corresponding RGB tile. `failures.json` names the first strict
+failure per cell or null. `receipt.json` compares text and actions with rendering
+off, on and blocked until text completes, and reports pre-drain case latency.
+This is not the [joint acceptance test](notes/results/jx-joint-protocol.md).
+
+For an independently sealed cohort the same command takes a JXV-1 JSON bundle
+with `version` set to `JXV-1`, `kind` set to `held`, `fits` and `worlds` directories
+relative to the bundle, `cohort_id`, `manifest_sha256` (worlds), `checkpoint_sha256`
+(31-41-J+P) and `gate_sha256`. Use the retained `--bundle-sha256` or adjacent
+`.json.sha256` pin and the reviewed `JX_ADMISSION_SHA256`. The full JXE cohort
+must pass admission before either held panel can open; otherwise replay exits 2.
+
 ## Watch the controller change its mind
 
 [Open the interactive correction replay](demos/knot-dual-memory.html). Try a brief correction with **dual**, then **cold**. Both use the same weights. Dual keeps a second recurrent state ready before the correction arrives. Cold starts that state from the original plan at the moment of change. The switch is hand-written.
