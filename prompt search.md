@@ -17,7 +17,7 @@ on ONE RTX 3090 (24 GB). Framework is JAX with Equinox or Flax NNX, recent versi
 grain 0.2.19 are what is installed in ~/jepa-play/.venv). Find what from the Trader repo's JAX training code transfers.
 
 WHERE
-/run/media/lukas/gg/Trader  (NTFS on a spinning disk, so list directory by directory, depth <= 4, never du/find the whole tree).
+The local Trader checkout (list directory by directory, depth <= 4, never du/find the whole tree).
 It is JAX/Flax (jax 0.6.2 in trader_env, python 3.10, optax==0.2.6, mctx, chex). Do NOT open: model weights or data
 (*.pt *.ckpt *.safetensors *.npz *.npy *.pkl *.db *.parquet), runs/ logs beyond file names, .env, config/real_trade_config.py
 (secrets: report key NAMES only, never values). Do not read ~/.hermes/kb or ~/hermes/kb.
@@ -98,6 +98,6 @@ RULES
 ---
 
 ## Notes for whoever runs these
-- A needs read access to `/run/media/lukas/gg/Trader` (read-only). It does not need the network.
+- A needs read access to the local Trader checkout (read-only). It does not need the network.
 - B needs web search. It does not need the Trader drive.
 - Neither prompt needs the GPU. Use the `orch-res run gpu` lease only if a later step trains something.
