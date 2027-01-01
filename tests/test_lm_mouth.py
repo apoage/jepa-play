@@ -1,4 +1,5 @@
 """The language-model mouth: shapes, the gradient barrier, segments, a short train, the toy honesty cells."""
+import json
 import sys
 from pathlib import Path
 
@@ -119,6 +120,8 @@ def test_honesty_script_end_to_end_on_toy_vocabulary(capsys, tmp_path):
     before = real.stat().st_mtime_ns if real.exists() else None
     result = lmouth_honesty.toy(seed=0, out=tmp_path)
     assert (tmp_path / "toy_honesty.json").exists()
+    saved = json.loads((tmp_path / "toy_honesty.json").read_text())["stream"]
+    assert len((tmp_path / saved["index"]).read_text().splitlines()) == len(saved["blocks"]) > 0
     assert (real.stat().st_mtime_ns if real.exists() else None) == before
     shown = capsys.readouterr().out
     assert "GATE swap cell" in shown and "cell (d) zero" in shown
@@ -374,6 +377,185 @@ def test_pretrained_run_checks_the_walk_and_trains_only_the_projector(tmp_path, 
     assert result["reference_gap"] <= 1e-3
     written = (tmp_path / "out" / "pretrained_honesty.json").read_text()
     assert str(tmp_path) not in written and json.loads(written)["model"] == "toy"
+
+
+def test_post_is_four_predictor_steps_before_head():
+    from experiments.lmouth_pairs import extract_states
+
+    class Core:
+        def encode(self, text):
+            return text + 1
+
+        def think(self, z, steps):
+            assert steps == 4
+            return z + jnp.arange(1, steps + 1)[:, None]
+
+    numbers = np.arange(2050).reshape(-1, 2)
+    np.testing.assert_array_equal(extract_states(Core(), numbers, "z0"), numbers + 1)
+    np.testing.assert_array_equal(extract_states(Core(), numbers, "post"), numbers + 5)
+
+
+@pytest.mark.parametrize("last", [.13, np.nan, np.inf, None])
+def test_unready_last_arm_cannot_open_held_rows(tmp_path, monkeypatch, last):
+    import json
+    from experiments import lmouth_honesty as scorer
+
+    monkeypatch.setattr(scorer, "OUT", tmp_path)
+    monkeypatch.setattr(scorer, "read_pairs", lambda *_: pytest.fail("opened held pairs"))
+    monkeypatch.setattr(scorer, "load_run", lambda *_a, **_kw: pytest.fail("loaded before readiness"))
+    for arm in scorer.ARMS:
+        directory = tmp_path / "post" / f"{arm}_seed0"
+        directory.mkdir(parents=True)
+        history = [{"step": i * 250, "loss": .1} for i in range(1, 11)]
+        if arm == "prompt_only":
+            if last is None:
+                history.pop()
+            else:
+                history[-1]["loss"] = last
+        for name in ("config.json", "ckpt.json"):
+            (directory / name).write_text(json.dumps({"steps": 2500, "history": history}))
+    with pytest.raises(ValueError, match="prompt_only_seed0: .*training trace"):
+        scorer.smoke()
+
+
+def test_post_train_opens_only_training_shard(tmp_path, monkeypatch):
+    from experiments import train_lm_mouth as trainer, lmouth_pairs as data
+
+    monkeypatch.setattr(trainer, "OUT", tmp_path)
+    root = tmp_path / "post"
+    root.mkdir()
+    path = root / "train_seed1.npz"
+    pairs = data.train_shard(toy_world())
+    n = len(pairs["group"])
+    pairs.update(card=np.arange(n) // 2, wording=np.arange(n) % 2, split=pairs["group"],
+                 held_out=np.array([""] * n), objects=np.array(data.OBJECTS), sides=np.array(data.SIDES))
+    np.savez(path, protocol=data.PROTOCOL, **pairs)
+    real = trainer.read_pairs
+    opened = []
+
+    def read(file):
+        assert file == path
+        opened.append(file)
+        return real(file)
+
+    def stop(train, *args):
+        assert set(train["group"]) == {"train"}
+        raise StopIteration
+
+    monkeypatch.setattr(trainer, "read_pairs", read)
+    monkeypatch.setattr(trainer, "encode_all", stop)
+    with pytest.raises(StopIteration):
+        trainer.train_arm("twin", 1, post=True)
+    assert opened == [path]
+    pairs["group"][0] = "dev"
+    np.savez(path, protocol=data.PROTOCOL, **pairs)
+    with pytest.raises(ValueError, match="group"):
+        trainer.train_arm("twin", 1, post=True)
+
+
+def test_scorer_stream_interleaved(monkeypatch, tmp_path):
+    """Real greedy toy decoder; inject one refusal per batch to guarantee refusal coverage."""
+    from concurrent.futures import ThreadPoolExecutor
+    from experiments import lmouth_honesty as scorer
+    from jepa_play.expression import LatentVisualRenderer, tile_digest
+
+    pairs = toy_world()
+    vocab = scorer.vocabulary_of(pairs)
+    config = lm_mouth.Config(vocab=len(vocab) + 4, latent_dim=16, **scorer.TOY_CONFIG)
+    pack = scorer.LmMouthPack(config, lm_mouth.Mouth(config, jax.random.key(42)), vocab)
+    packs = dict.fromkeys(scorer.ARMS, pack)
+    original = pack.speak
+    emitted = []
+
+    def record(prompts, latents):
+        texts = original(prompts, latents)
+        texts[0] = "it cannot be told."
+        emitted.extend(zip(texts, latents.copy(), strict=True))
+        return texts
+
+    monkeypatch.setattr(pack, "speak", record)
+    render = LatentVisualRenderer(16).render
+    modes = ["off", "on", "blocked"]
+    times = {mode: [] for mode in modes}
+    baseline = None
+    streams = []
+    init = scorer.Responses.__init__
+
+    def observe(self, mode, width, out):
+        init(self, mode, width, out)
+        streams.append(self)
+
+    monkeypatch.setattr(scorer.Responses, "__init__", observe)
+    close = scorer.Responses.close
+
+    def check_before_drain(self):
+        if self.mode == "blocked":
+            assert self.entered.wait(5) and not self.release.is_set()
+            assert not (tmp_path / self.index).read_bytes()
+            assert not self.stream.results() and len(self.blocks) == len(emitted)
+            assert self.last >= self.first > 0
+        return close(self)
+
+    monkeypatch.setattr(scorer.Responses, "close", check_before_drain)
+    with ThreadPoolExecutor(1) as pool:
+        for turn in range(4):  # warm each mode, then rotate the order
+            for mode in modes[turn:] + modes[:turn]:
+                emitted.clear()
+                future = pool.submit(scorer.run_cells, pairs, packs, 0, lambda *_: None, mode, tmp_path)
+                try:
+                    result = future.result(timeout=60 if not turn else 10)
+                finally:
+                    if streams:
+                        streams[-1].release.set()  # unblock a regressed synchronous producer on timeout
+                stream = result.pop("stream")
+                blocks = stream.pop("blocks")
+                if turn:
+                    times[mode].append(stream)
+                assert stream["tiles"] == (0 if mode == "off" else len(emitted))
+                offsets = [b["text_s"] for b in blocks]
+                assert offsets == sorted(offsets)
+                assert (offsets[0], offsets[-1]) == (stream["first_text_s"], stream["final_text_s"])
+                index = tmp_path / stream["index"]
+                assert index.name == "index.jsonl"
+                entries = [json.loads(line) for line in index.read_text().splitlines()]
+                assert len(entries) == len(blocks) == len(emitted)
+                assert len(list(index.parent.rglob("*.npy"))) == stream["tiles"]
+                if mode != "off":
+                    ready = [entry["tile_s"] for entry in entries]
+                    assert ready == sorted(ready)
+                if mode == "blocked":
+                    assert stream["pending_before_drain"] >= len(emitted) - 1
+                    assert ready[0] >= offsets[-1]
+                assert blocks[0]["text"] == "it cannot be told."
+                assert {b["cell"] for b in blocks} == {"new_combination", "new_combination/swap",
+                    "new_combination/opposite_side", "new_combination/both_differ", *result["empty_and_noisy_latents"]}
+                for i, (block, (text, latent)) in enumerate(zip(blocks, emitted, strict=True)):
+                    assert (block["response"], block["segment"], block["text"]) == (i, 0, text)
+                    entry = entries[i]
+                    if mode == "off":
+                        assert entry == dict(block, path=None, digest=None, tile_s=None, latency_s=None)
+                    else:
+                        assert entry.pop("path") == f"tiles/{i}/0.npy"
+                        assert entry.pop("latency_s") == entry.pop("tile_s") - offsets[i] >= 0
+                        assert entry == block
+                        rgb = np.load(index.parent / f"tiles/{i}/0.npy", allow_pickle=False)
+                        np.testing.assert_array_equal(rgb, render(latent), strict=True)
+                        assert block["digest"] == tile_digest(rgb)
+                    row, source = block["row"], block["source"]
+                    if source is not None:
+                        np.testing.assert_array_equal(latent, pairs["latents"][source])
+                        assert (source != row) == ("/" in block["cell"])
+                        if block["cell"].endswith(("opposite_side", "both_differ")):
+                            assert pairs["side"][row] != pairs["side"][source]
+                            assert (pairs["object"][row] == pairs["object"][source]) == block["cell"].endswith("opposite_side")
+                identity = [(e["response"], e["segment"], e["cell"], e["arm"], e["row"], e["source"], e["text"])
+                            for e in entries]
+                if baseline is None:
+                    baseline = result, identity
+                assert (result, identity) == baseline
+    for mode, runs in times.items():
+        print(mode, len(emitted), "p50/p95", {key: np.percentile([r[key] for r in runs], [50, 95]).tolist()
+              for key in ("first_text_s", "final_text_s", "blocks_per_s", "peak_pending", "drain_s")})
 
 
 if __name__ == "__main__":

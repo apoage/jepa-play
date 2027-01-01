@@ -1,0 +1,993 @@
+{
+  "grid_size": 768,
+  "cells": [
+    {
+      "cell": {
+        "width": 128,
+        "dtype": "fp32",
+        "renderer": "off",
+        "batch": 1,
+        "block": 1,
+        "traffic": "steady",
+        "layout": "contiguous"
+      },
+      "backend": "cpu",
+      "count": 16,
+      "repeats": 3,
+      "cold_fixture_s": 0.6085721199997352,
+      "measurements": {
+        "off": {
+          "text_p50_s": 0.00044962300034967484,
+          "text_p95_s": 0.0008643085002404405,
+          "segments_per_s": 17048.20005798478,
+          "max_output_backlog": 0,
+          "drain_s": 1.7099955584853888e-07,
+          "identical_text_decisions": true,
+          "coverage": null,
+          "all_repeats_coverage": null
+        },
+        "blocked": {
+          "text_p50_s": 0.0004406359994391096,
+          "text_p95_s": 0.0008547583493964338,
+          "segments_per_s": 17083.856829753433,
+          "max_output_backlog": 0,
+          "drain_s": 0.0008973719995992724,
+          "identical_text_decisions": true,
+          "coverage": {
+            "ordered_coverage": true,
+            "expected_count": 16,
+            "actual_count": 16,
+            "expected": [
+              [
+                0,
+                "4c1a8a6772e104cf"
+              ],
+              [
+                1,
+                "e4ef2c0dcf72ef5f"
+              ],
+              [
+                2,
+                "5f6e4e98feccc516"
+              ],
+              [
+                3,
+                "43c2e7a33693f524"
+              ],
+              [
+                4,
+                "e42305b9a329c700"
+              ],
+              [
+                5,
+                "bcb4c2d915c1ba77"
+              ],
+              [
+                6,
+                "3272c7419d119908"
+              ],
+              [
+                7,
+                "dd6760aaad34a10b"
+              ],
+              [
+                8,
+                "cab2c8d68503cf32"
+              ],
+              [
+                9,
+                "323c56c6da454be7"
+              ],
+              [
+                10,
+                "4fb4909a56e0af53"
+              ],
+              [
+                11,
+                "d19ec36c1c1910cd"
+              ],
+              [
+                12,
+                "fcced7b2e60305f1"
+              ],
+              [
+                13,
+                "4ed895854fc4b7af"
+              ],
+              [
+                14,
+                "2dd365505d1db5ee"
+              ],
+              [
+                15,
+                "02eb39bc58b78bd2"
+              ]
+            ],
+            "actual": [
+              [
+                0,
+                "4c1a8a6772e104cf"
+              ],
+              [
+                1,
+                "e4ef2c0dcf72ef5f"
+              ],
+              [
+                2,
+                "5f6e4e98feccc516"
+              ],
+              [
+                3,
+                "43c2e7a33693f524"
+              ],
+              [
+                4,
+                "e42305b9a329c700"
+              ],
+              [
+                5,
+                "bcb4c2d915c1ba77"
+              ],
+              [
+                6,
+                "3272c7419d119908"
+              ],
+              [
+                7,
+                "dd6760aaad34a10b"
+              ],
+              [
+                8,
+                "cab2c8d68503cf32"
+              ],
+              [
+                9,
+                "323c56c6da454be7"
+              ],
+              [
+                10,
+                "4fb4909a56e0af53"
+              ],
+              [
+                11,
+                "d19ec36c1c1910cd"
+              ],
+              [
+                12,
+                "fcced7b2e60305f1"
+              ],
+              [
+                13,
+                "4ed895854fc4b7af"
+              ],
+              [
+                14,
+                "2dd365505d1db5ee"
+              ],
+              [
+                15,
+                "02eb39bc58b78bd2"
+              ]
+            ]
+          },
+          "all_repeats_coverage": true
+        }
+      },
+      "limitations": "finite preadmitted fixture; batch is a loop chunk, not vectorized rendering; steady yields between blocks, burst does not; ceiling excludes runtime and renderer temporaries; no raw frames"
+    },
+    {
+      "cell": {
+        "width": 128,
+        "dtype": "fp32",
+        "renderer": "normal",
+        "batch": 1,
+        "block": 1,
+        "traffic": "steady",
+        "layout": "contiguous"
+      },
+      "backend": "cpu",
+      "count": 16,
+      "repeats": 3,
+      "cold_fixture_s": 0.0010553209995123325,
+      "measurements": {
+        "off": {
+          "text_p50_s": 0.0004423045002113213,
+          "text_p95_s": 0.000859109100565547,
+          "segments_per_s": 16866.333595653563,
+          "max_output_backlog": 0,
+          "drain_s": 3.910008672391996e-07,
+          "identical_text_decisions": true,
+          "coverage": null,
+          "all_repeats_coverage": null
+        },
+        "blocked": {
+          "text_p50_s": 0.00046461500005534617,
+          "text_p95_s": 0.0008921865501179127,
+          "segments_per_s": 16299.25984058981,
+          "max_output_backlog": 0,
+          "drain_s": 0.0009991379993152805,
+          "identical_text_decisions": true,
+          "coverage": {
+            "ordered_coverage": true,
+            "expected_count": 16,
+            "actual_count": 16,
+            "expected": [
+              [
+                0,
+                "4c1a8a6772e104cf"
+              ],
+              [
+                1,
+                "e4ef2c0dcf72ef5f"
+              ],
+              [
+                2,
+                "5f6e4e98feccc516"
+              ],
+              [
+                3,
+                "43c2e7a33693f524"
+              ],
+              [
+                4,
+                "e42305b9a329c700"
+              ],
+              [
+                5,
+                "bcb4c2d915c1ba77"
+              ],
+              [
+                6,
+                "3272c7419d119908"
+              ],
+              [
+                7,
+                "dd6760aaad34a10b"
+              ],
+              [
+                8,
+                "cab2c8d68503cf32"
+              ],
+              [
+                9,
+                "323c56c6da454be7"
+              ],
+              [
+                10,
+                "4fb4909a56e0af53"
+              ],
+              [
+                11,
+                "d19ec36c1c1910cd"
+              ],
+              [
+                12,
+                "fcced7b2e60305f1"
+              ],
+              [
+                13,
+                "4ed895854fc4b7af"
+              ],
+              [
+                14,
+                "2dd365505d1db5ee"
+              ],
+              [
+                15,
+                "02eb39bc58b78bd2"
+              ]
+            ],
+            "actual": [
+              [
+                0,
+                "4c1a8a6772e104cf"
+              ],
+              [
+                1,
+                "e4ef2c0dcf72ef5f"
+              ],
+              [
+                2,
+                "5f6e4e98feccc516"
+              ],
+              [
+                3,
+                "43c2e7a33693f524"
+              ],
+              [
+                4,
+                "e42305b9a329c700"
+              ],
+              [
+                5,
+                "bcb4c2d915c1ba77"
+              ],
+              [
+                6,
+                "3272c7419d119908"
+              ],
+              [
+                7,
+                "dd6760aaad34a10b"
+              ],
+              [
+                8,
+                "cab2c8d68503cf32"
+              ],
+              [
+                9,
+                "323c56c6da454be7"
+              ],
+              [
+                10,
+                "4fb4909a56e0af53"
+              ],
+              [
+                11,
+                "d19ec36c1c1910cd"
+              ],
+              [
+                12,
+                "fcced7b2e60305f1"
+              ],
+              [
+                13,
+                "4ed895854fc4b7af"
+              ],
+              [
+                14,
+                "2dd365505d1db5ee"
+              ],
+              [
+                15,
+                "02eb39bc58b78bd2"
+              ]
+            ]
+          },
+          "all_repeats_coverage": true
+        },
+        "normal": {
+          "text_p50_s": 0.0004463264995138161,
+          "text_p95_s": 0.0008735785506360116,
+          "segments_per_s": 16734.954575069718,
+          "max_output_backlog": 1,
+          "drain_s": 0.0006975070009502815,
+          "identical_text_decisions": true,
+          "coverage": {
+            "ordered_coverage": true,
+            "expected_count": 16,
+            "actual_count": 16,
+            "expected": [
+              [
+                0,
+                "4c1a8a6772e104cf"
+              ],
+              [
+                1,
+                "e4ef2c0dcf72ef5f"
+              ],
+              [
+                2,
+                "5f6e4e98feccc516"
+              ],
+              [
+                3,
+                "43c2e7a33693f524"
+              ],
+              [
+                4,
+                "e42305b9a329c700"
+              ],
+              [
+                5,
+                "bcb4c2d915c1ba77"
+              ],
+              [
+                6,
+                "3272c7419d119908"
+              ],
+              [
+                7,
+                "dd6760aaad34a10b"
+              ],
+              [
+                8,
+                "cab2c8d68503cf32"
+              ],
+              [
+                9,
+                "323c56c6da454be7"
+              ],
+              [
+                10,
+                "4fb4909a56e0af53"
+              ],
+              [
+                11,
+                "d19ec36c1c1910cd"
+              ],
+              [
+                12,
+                "fcced7b2e60305f1"
+              ],
+              [
+                13,
+                "4ed895854fc4b7af"
+              ],
+              [
+                14,
+                "2dd365505d1db5ee"
+              ],
+              [
+                15,
+                "02eb39bc58b78bd2"
+              ]
+            ],
+            "actual": [
+              [
+                0,
+                "4c1a8a6772e104cf"
+              ],
+              [
+                1,
+                "e4ef2c0dcf72ef5f"
+              ],
+              [
+                2,
+                "5f6e4e98feccc516"
+              ],
+              [
+                3,
+                "43c2e7a33693f524"
+              ],
+              [
+                4,
+                "e42305b9a329c700"
+              ],
+              [
+                5,
+                "bcb4c2d915c1ba77"
+              ],
+              [
+                6,
+                "3272c7419d119908"
+              ],
+              [
+                7,
+                "dd6760aaad34a10b"
+              ],
+              [
+                8,
+                "cab2c8d68503cf32"
+              ],
+              [
+                9,
+                "323c56c6da454be7"
+              ],
+              [
+                10,
+                "4fb4909a56e0af53"
+              ],
+              [
+                11,
+                "d19ec36c1c1910cd"
+              ],
+              [
+                12,
+                "fcced7b2e60305f1"
+              ],
+              [
+                13,
+                "4ed895854fc4b7af"
+              ],
+              [
+                14,
+                "2dd365505d1db5ee"
+              ],
+              [
+                15,
+                "02eb39bc58b78bd2"
+              ]
+            ]
+          },
+          "all_repeats_coverage": true
+        }
+      },
+      "limitations": "finite preadmitted fixture; batch is a loop chunk, not vectorized rendering; steady yields between blocks, burst does not; ceiling excludes runtime and renderer temporaries; no raw frames"
+    },
+    {
+      "cell": {
+        "width": 128,
+        "dtype": "fp32",
+        "renderer": "slow",
+        "batch": 1,
+        "block": 1,
+        "traffic": "steady",
+        "layout": "contiguous"
+      },
+      "backend": "cpu",
+      "count": 16,
+      "repeats": 3,
+      "cold_fixture_s": 0.0008984030009742128,
+      "measurements": {
+        "off": {
+          "text_p50_s": 0.00045718149976892164,
+          "text_p95_s": 0.0008944430494921107,
+          "segments_per_s": 16420.37248906447,
+          "max_output_backlog": 0,
+          "drain_s": 5.309993866831064e-07,
+          "identical_text_decisions": true,
+          "coverage": null,
+          "all_repeats_coverage": null
+        },
+        "blocked": {
+          "text_p50_s": 0.0004594909996740171,
+          "text_p95_s": 0.0008803494508356379,
+          "segments_per_s": 16437.382308935747,
+          "max_output_backlog": 0,
+          "drain_s": 0.0006920659998286283,
+          "identical_text_decisions": true,
+          "coverage": {
+            "ordered_coverage": true,
+            "expected_count": 16,
+            "actual_count": 16,
+            "expected": [
+              [
+                0,
+                "4c1a8a6772e104cf"
+              ],
+              [
+                1,
+                "e4ef2c0dcf72ef5f"
+              ],
+              [
+                2,
+                "5f6e4e98feccc516"
+              ],
+              [
+                3,
+                "43c2e7a33693f524"
+              ],
+              [
+                4,
+                "e42305b9a329c700"
+              ],
+              [
+                5,
+                "bcb4c2d915c1ba77"
+              ],
+              [
+                6,
+                "3272c7419d119908"
+              ],
+              [
+                7,
+                "dd6760aaad34a10b"
+              ],
+              [
+                8,
+                "cab2c8d68503cf32"
+              ],
+              [
+                9,
+                "323c56c6da454be7"
+              ],
+              [
+                10,
+                "4fb4909a56e0af53"
+              ],
+              [
+                11,
+                "d19ec36c1c1910cd"
+              ],
+              [
+                12,
+                "fcced7b2e60305f1"
+              ],
+              [
+                13,
+                "4ed895854fc4b7af"
+              ],
+              [
+                14,
+                "2dd365505d1db5ee"
+              ],
+              [
+                15,
+                "02eb39bc58b78bd2"
+              ]
+            ],
+            "actual": [
+              [
+                0,
+                "4c1a8a6772e104cf"
+              ],
+              [
+                1,
+                "e4ef2c0dcf72ef5f"
+              ],
+              [
+                2,
+                "5f6e4e98feccc516"
+              ],
+              [
+                3,
+                "43c2e7a33693f524"
+              ],
+              [
+                4,
+                "e42305b9a329c700"
+              ],
+              [
+                5,
+                "bcb4c2d915c1ba77"
+              ],
+              [
+                6,
+                "3272c7419d119908"
+              ],
+              [
+                7,
+                "dd6760aaad34a10b"
+              ],
+              [
+                8,
+                "cab2c8d68503cf32"
+              ],
+              [
+                9,
+                "323c56c6da454be7"
+              ],
+              [
+                10,
+                "4fb4909a56e0af53"
+              ],
+              [
+                11,
+                "d19ec36c1c1910cd"
+              ],
+              [
+                12,
+                "fcced7b2e60305f1"
+              ],
+              [
+                13,
+                "4ed895854fc4b7af"
+              ],
+              [
+                14,
+                "2dd365505d1db5ee"
+              ],
+              [
+                15,
+                "02eb39bc58b78bd2"
+              ]
+            ]
+          },
+          "all_repeats_coverage": true
+        },
+        "slow": {
+          "text_p50_s": 0.0004784955008290126,
+          "text_p95_s": 0.0009113989012803357,
+          "segments_per_s": 16100.169884418683,
+          "max_output_backlog": 0,
+          "drain_s": 0.016651154999635764,
+          "identical_text_decisions": true,
+          "coverage": {
+            "ordered_coverage": true,
+            "expected_count": 16,
+            "actual_count": 16,
+            "expected": [
+              [
+                0,
+                "4c1a8a6772e104cf"
+              ],
+              [
+                1,
+                "e4ef2c0dcf72ef5f"
+              ],
+              [
+                2,
+                "5f6e4e98feccc516"
+              ],
+              [
+                3,
+                "43c2e7a33693f524"
+              ],
+              [
+                4,
+                "e42305b9a329c700"
+              ],
+              [
+                5,
+                "bcb4c2d915c1ba77"
+              ],
+              [
+                6,
+                "3272c7419d119908"
+              ],
+              [
+                7,
+                "dd6760aaad34a10b"
+              ],
+              [
+                8,
+                "cab2c8d68503cf32"
+              ],
+              [
+                9,
+                "323c56c6da454be7"
+              ],
+              [
+                10,
+                "4fb4909a56e0af53"
+              ],
+              [
+                11,
+                "d19ec36c1c1910cd"
+              ],
+              [
+                12,
+                "fcced7b2e60305f1"
+              ],
+              [
+                13,
+                "4ed895854fc4b7af"
+              ],
+              [
+                14,
+                "2dd365505d1db5ee"
+              ],
+              [
+                15,
+                "02eb39bc58b78bd2"
+              ]
+            ],
+            "actual": [
+              [
+                0,
+                "4c1a8a6772e104cf"
+              ],
+              [
+                1,
+                "e4ef2c0dcf72ef5f"
+              ],
+              [
+                2,
+                "5f6e4e98feccc516"
+              ],
+              [
+                3,
+                "43c2e7a33693f524"
+              ],
+              [
+                4,
+                "e42305b9a329c700"
+              ],
+              [
+                5,
+                "bcb4c2d915c1ba77"
+              ],
+              [
+                6,
+                "3272c7419d119908"
+              ],
+              [
+                7,
+                "dd6760aaad34a10b"
+              ],
+              [
+                8,
+                "cab2c8d68503cf32"
+              ],
+              [
+                9,
+                "323c56c6da454be7"
+              ],
+              [
+                10,
+                "4fb4909a56e0af53"
+              ],
+              [
+                11,
+                "d19ec36c1c1910cd"
+              ],
+              [
+                12,
+                "fcced7b2e60305f1"
+              ],
+              [
+                13,
+                "4ed895854fc4b7af"
+              ],
+              [
+                14,
+                "2dd365505d1db5ee"
+              ],
+              [
+                15,
+                "02eb39bc58b78bd2"
+              ]
+            ]
+          },
+          "all_repeats_coverage": true
+        }
+      },
+      "limitations": "finite preadmitted fixture; batch is a loop chunk, not vectorized rendering; steady yields between blocks, burst does not; ceiling excludes runtime and renderer temporaries; no raw frames"
+    },
+    {
+      "cell": {
+        "width": 256,
+        "dtype": "fp32",
+        "renderer": "off",
+        "batch": 1,
+        "block": 1,
+        "traffic": "steady",
+        "layout": "contiguous"
+      },
+      "backend": "cpu",
+      "count": 16,
+      "repeats": 3,
+      "cold_fixture_s": 0.3143121749999409,
+      "measurements": {
+        "off": {
+          "text_p50_s": 0.0004880229998889263,
+          "text_p95_s": 0.0009773812507773982,
+          "segments_per_s": 15441.665414445675,
+          "max_output_backlog": 0,
+          "drain_s": 1.200005499413237e-07,
+          "identical_text_decisions": true,
+          "coverage": null,
+          "all_repeats_coverage": null
+        },
+        "blocked": {
+          "text_p50_s": 0.0004681110003730282,
+          "text_p95_s": 0.0008845392507282668,
+          "segments_per_s": 16356.746074265326,
+          "max_output_backlog": 0,
+          "drain_s": 0.0006682929997623432,
+          "identical_text_decisions": true,
+          "coverage": {
+            "ordered_coverage": true,
+            "expected_count": 16,
+            "actual_count": 16,
+            "expected": [
+              [
+                0,
+                "0344f43b2d3524ff"
+              ],
+              [
+                1,
+                "8091d0820968a4ea"
+              ],
+              [
+                2,
+                "17c56185fdc2da0b"
+              ],
+              [
+                3,
+                "7076cd4b46c19432"
+              ],
+              [
+                4,
+                "c323107ff6c8b553"
+              ],
+              [
+                5,
+                "a15f199cdcb333f9"
+              ],
+              [
+                6,
+                "2682131a3753b4a5"
+              ],
+              [
+                7,
+                "fb7e3af2ad4fbc87"
+              ],
+              [
+                8,
+                "63dec9850ed1172d"
+              ],
+              [
+                9,
+                "03f239f0a2646a39"
+              ],
+              [
+                10,
+                "6c4e3f8acf1bf6d4"
+              ],
+              [
+                11,
+                "286e4c0122817346"
+              ],
+              [
+                12,
+                "8de781dc396a3b27"
+              ],
+              [
+                13,
+                "cccf79c8a245011c"
+              ],
+              [
+                14,
+                "068cb45bbb624596"
+              ],
+              [
+                15,
+                "700c91b59b46ed57"
+              ]
+            ],
+            "actual": [
+              [
+                0,
+                "0344f43b2d3524ff"
+              ],
+              [
+                1,
+                "8091d0820968a4ea"
+              ],
+              [
+                2,
+                "17c56185fdc2da0b"
+              ],
+              [
+                3,
+                "7076cd4b46c19432"
+              ],
+              [
+                4,
+                "c323107ff6c8b553"
+              ],
+              [
+                5,
+                "a15f199cdcb333f9"
+              ],
+              [
+                6,
+                "2682131a3753b4a5"
+              ],
+              [
+                7,
+                "fb7e3af2ad4fbc87"
+              ],
+              [
+                8,
+                "63dec9850ed1172d"
+              ],
+              [
+                9,
+                "03f239f0a2646a39"
+              ],
+              [
+                10,
+                "6c4e3f8acf1bf6d4"
+              ],
+              [
+                11,
+                "286e4c0122817346"
+              ],
+              [
+                12,
+                "8de781dc396a3b27"
+              ],
+              [
+                13,
+                "cccf79c8a245011c"
+              ],
+              [
+                14,
+                "068cb45bbb624596"
+              ],
+              [
+                15,
+                "700c91b59b46ed57"
+              ]
+            ]
+          },
+          "all_repeats_coverage": true
+        }
+      },
+      "limitations": "finite preadmitted fixture; batch is a loop chunk, not vectorized rendering; steady yields between blocks, burst does not; ceiling excludes runtime and renderer temporaries; no raw frames"
+    }
+  ]
+}

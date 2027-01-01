@@ -41,6 +41,7 @@ from experiments import sign_agreement as sa
 from experiments import state_probes as sp
 from experiments import triangle_check as tc
 from jepa_play import expression as expr
+from jepa_play.response import DecisionStream
 from jepa_play import navigator as nav
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -372,13 +373,13 @@ def _run_queries(
 
 def run_demo_from_bundle(path: Path, source: str, exemplar: str, output_dir: Path | None) -> int:
     bundle = load_bundle(path)
-    stream = expr.ExpressionStream(bundle.system.renderer.render, keep_tiles=output_dir is not None)
+    stream = DecisionStream(bundle.system.renderer.render, keep_tiles=output_dir is not None)
     try:
         answer, segments = le.query_live(
             bundle.system,
             source,
             exemplar,
-            query_id=0,
+            query_id=stream.query_id,
             external_lookup=None,
             centered_vectors=None,
             centroids=None,
@@ -386,8 +387,7 @@ def run_demo_from_bundle(path: Path, source: str, exemplar: str, output_dir: Pat
             stream=stream,
             emit_text=lambda seg: print(f"[{seg.query_id}:{seg.segment_index}] {seg.text}", flush=True),
         )
-        print(f"answer={answer}", flush=True)
-        tiles = stream.drain()
+        stream.say(f"answer={answer}", lambda line: print(line, flush=True))
     finally:
         tiles = stream.close()
 
@@ -399,7 +399,7 @@ def run_demo_from_bundle(path: Path, source: str, exemplar: str, output_dir: Pat
                     tile.rgb,
                     output_dir / f"q{tile.query_id}_s{tile.segment_index}_{tile.digest}.ppm",
                 )
-    print(f"visuals={len(tiles)} segments={len(segments)}", flush=True)
+    print(f"visuals={len(tiles)} segments={len(segments) + 1}", flush=True)
     return 0
 
 

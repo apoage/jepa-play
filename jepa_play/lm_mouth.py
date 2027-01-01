@@ -20,6 +20,7 @@ import numpy as np
 import optax
 
 from jepa_play.core import _rotate, split_words
+from jepa_play.response import emit_sentences
 
 PAD, BOS, EOS, UNKNOWN = 0, 1, 2, 3  # SPEC-corpus: 0 pad, 1 bos, 2 eos, 3 unk
 
@@ -298,7 +299,7 @@ def _answer_logits(mouth, prompts, latents, answers_in):
     return logits_of(mouth, prompts, latents, answers_in)
 
 
-def speak(mouth, prompts, latents, config, chunk=512):
+def speak(mouth, prompts, latents, config, chunk=512, *, source='lm_mouth'):
     """Greedy sentences for a batch. Returns ids [n, sentence_length - 2] (bos left out) and their texts.
 
     Position i of the answer predicts token i + 1, so generation reads the logits at the newest real token -
@@ -320,7 +321,9 @@ def speak(mouth, prompts, latents, config, chunk=512):
             if done.all():
                 break
         out[begin : begin + chunk] = answer[:, 1:]
-    return out, [decode(row) for row in out]
+    states = latents if config.soft_tokens else prompts
+    field = 'latent' if config.soft_tokens else 'prompt_ids'
+    return out, emit_sentences(map(decode, out), states, f'{source}.{field}')
 
 
 # --- the per-segment interface of the visual stream ---

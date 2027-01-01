@@ -1,6 +1,6 @@
 """The four honesty cells of the language-model mouth (tree node G8), on combinations it never saw.
 
-    smoke                    the four cells on the smoke core (the J08 core of lmouth_pairs.py), seed 0 (CPU)
+    smoke                    score only: all three post-state runs must already pass Q11 (CPU)
     --seed S                 another J08 seed
     toy [--out DIR]          the same cells end to end on a tiny synthetic world: plumbing and tests only; writes
                              toy_honesty.json into DIR or a new temporary directory (also `--mode toy`)
@@ -35,17 +35,20 @@ import json
 import sys
 import tempfile
 from collections import Counter
-from dataclasses import fields
 from pathlib import Path
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from jepa_play.response import emit_sentences
 from experiments.lmouth_pairs import EVAL_CELLS, MOUTH_PROMPT, OUT, core_checkpoint, public_path, read_pairs
-from experiments.train_lm_mouth import (ARMS, arm_texts, newest_checkpoint, require_same_run, run_setup, train_arm,
+from experiments import lmouth_pairs as data
+from experiments.lmouth_stream import Responses
+from experiments.train_lm_mouth import (ARMS, arm_texts, newest_checkpoint, require_same_run, run_setup,
                                         training_rows, vocabulary_of)
 from jepa_play import lm_mouth
+from jepa_play.cards.ladder import OPPOSITE
 
 SMOKE_SEED = 0
 SWAP_BOTH_MIN = 0.75  # the swap cell passes only above this
@@ -61,7 +64,8 @@ D_EXAMPLES = 5
 class LmMouthPack:
     """One trained arm behind the interface the cells use: encode prompts, speak sentences."""
 
-    def __init__(self, config, model, vocabulary):
+    def __init__(self, config, model, vocabulary, source='lm_mouth'):
+        self.source = source
         self.config, self.model, self.vocabulary = config, model, vocabulary
         lm_mouth.with_vocabulary(vocabulary)
 
@@ -69,16 +73,16 @@ class LmMouthPack:
         return lm_mouth.encode(texts, self.vocabulary, self.config.prompt_length)
 
     def speak(self, prompts, latents):
-        return lm_mouth.speak(self.model, prompts, latents, self.config)[1]
+        return lm_mouth.speak(self.model, prompts, latents, self.config, source=self.source)[1]
 
 
-def load_run(arm, seed, run_root=None, preset="s5m", steps=2500):
+def load_run(arm, seed, run_root=None, preset="s5m", steps=2500, post=False):
     """The trained arm as a pack. Refused unless it was made from this pairs file, config, seed and arm."""
     import equinox
     import jax
 
     directory = (run_root or OUT) / f"{arm}_seed{seed}"
-    pairs, vocabulary, config, sources = run_setup(arm, seed, preset, steps)
+    pairs, vocabulary, config, sources = run_setup(arm, seed, preset, steps, post=post)
     for name in ("config.json", "ckpt.json"):
         require_same_run(json.loads((directory / name).read_text()), arm, seed, config, sources, directory / name)
     if newest_checkpoint(directory)[1] != steps:
@@ -89,16 +93,43 @@ def load_run(arm, seed, run_root=None, preset="s5m", steps=2500):
     skeleton = {"params": equinox.filter(lm_mouth.Mouth(config, jax.random.key(seed)), equinox.is_array),
                 "state": lm_mouth.start(config, jax.random.key(seed), train_latents)[1]}
     params = equinox.tree_deserialise_leaves(directory / "ckpt.eqx", skeleton)["params"]
-    return LmMouthPack(config, lm_mouth.with_parameters(config, params, train_latents), vocabulary)
+    return LmMouthPack(config, lm_mouth.with_parameters(config, params, train_latents), vocabulary,
+                       f'lm_mouth.{preset}.{arm}.seed{seed}.step{steps}')
 
 
-def ensure_runs(seed, preset, steps, run_root=None, log=print):
-    """Train whatever arm is missing, then load all three. Returns {arm: pack}."""
-    for arm in ARMS:
-        if not ((run_root or OUT) / f"{arm}_seed{seed}" / "config.json").exists():
-            log(f"training {arm} seed {seed}")
-            train_arm(arm, seed, preset=preset, steps=steps, run_root=run_root, log=log)
-    return {arm: load_run(arm, seed, run_root, preset, steps) for arm in ARMS}
+def require_ready(directory, steps):
+    """Q11: ten completed parts, stable final three training means, never dev scores."""
+    saved = json.loads((directory / "config.json").read_text())
+    history = saved.get("history", [])
+    if (steps <= 0 or steps % 10 or saved.get("steps") != steps or
+            [h["step"] for h in history] != list(range(steps // 10, steps + 1, steps // 10))):
+        raise ValueError(f"{directory.name}: incomplete training trace")
+    tail = np.asarray([h["loss"] for h in history[-3:]], float)
+    if not np.isfinite(tail).all() or np.ptp(tail) > max(.01, .05 * tail.mean()):
+        raise ValueError(f"{directory.name}: unstable training trace {tail}; no held score")
+    if json.loads((directory / "ckpt.json").read_text()).get("history") != history:
+        raise ValueError(f"{directory.name}: inconsistent training trace")
+    return tail.tolist()
+
+
+def verified_pairs(root, seed, checkpoint):
+    path = root / f"pairs_seed{seed}.npz"
+    receipt = json.loads(path.with_suffix(".json").read_text())
+    train_path = root / f"train_seed{seed}.npz"
+    pairs = read_pairs(path)
+    data.validate_rows(pairs, seed)
+    expected = {"checkpoint": data.sha256(checkpoint), "vocab": data.digest(data.core_vocabulary(seed)),
+                "row_ids": data.digest(data.row_ids(pairs)), "pairs": data.sha256(path), "train": data.sha256(train_path)}
+    if (receipt["state"], receipt["seed"], receipt["extractor"], receipt["sha256"]) != ("post", seed, 1, expected):
+        raise ValueError("post-state construction receipt mismatch")
+    train = read_pairs(train_path)
+    if any(not np.array_equal(train[k], v) for k, v in data.train_shard(pairs).items()):
+        raise ValueError("training shard mismatch")
+    vocabulary = vocabulary_of(train)
+    from jepa_play.core import split_words
+    if any(word not in vocabulary for text in np.unique(pairs["sentences"]) for word in split_words(text)):
+        raise ValueError("unknown held sentence word")
+    return pairs, expected
 
 
 def load_pairs(seed):
@@ -135,7 +166,7 @@ def score_cell(texts, truth_exact, truth_pairs, objects, sides, levels):
     right = pairs == np.asarray(truth_pairs)
     exact = [normalize_text(text) == normalize_text(want) for text, want in zip(texts, truth_exact)]
     two = np.asarray(levels) == 2
-    return {"exact": float(np.mean(exact)),
+    return {"rows": len(texts), "level_2": int(two.sum()), "exact": float(np.mean(exact)),
             "object": float(right[:, 0].mean()), "side": float(right[:, 1].mean()),
             "both": float(right[two].all(1).mean()) if two.any() else None, "nothing": float((pairs == -1).any(1).mean())}
 
@@ -147,12 +178,30 @@ def swap_donors(rows, levels, sentences, truth, seed):
     rng = np.random.default_rng(seed + SWAP_RNG)
     for place, row in enumerate(rows):
         pool = by_level[levels[row]]
-        others = pool[(pool != row) & np.array([sentences[other] != sentences[row] for other in pool])
-                      & np.array([tuple(truth[other]) != tuple(truth[row]) for other in pool])]
+        others = pool[(sentences[pool] != sentences[row]) & (truth[pool] != truth[row]).any(1)]
         if len(others) == 0:
             raise ValueError(f"no donor for row {row}")
         donors[place] = rng.choice(others)
     return donors
+
+
+def diagnostic_swaps(rows, levels, truth, sides, seed):
+    """Separate same-cell level-2 interventions. Never replace or reweight the frozen pooled gate."""
+    pool = rows[levels[rows] == 2]
+    objects, places = truth[pool].T
+    for kind in ("opposite_side", "both_differ"):
+        rng = np.random.default_rng(seed + SWAP_RNG)
+        recipients, donors = [], []
+        for row in pool:
+            obj, place = truth[row]
+            if kind == "opposite_side":
+                eligible = (objects == obj) & (places == sides.index(OPPOSITE[sides[place]]))
+            else:
+                eligible = (objects != obj) & (places != place)
+            if eligible.any():
+                recipients.append(row)
+                donors.append(rng.choice(pool[eligible]))
+        yield kind, np.asarray(recipients, int), np.asarray(donors, int)
 
 
 def lazy_players(pairs, rows):
@@ -160,16 +209,33 @@ def lazy_players(pairs, rows):
     train = np.flatnonzero(pairs["group"] == "train")
     unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9)
     nearest = train[(unit(pairs["latents"][rows]) @ unit(pairs["latents"][train]).T).argmax(1)]
-    commonest = {level: Counter(pairs["sentences"][train[pairs["level"][train] == level]].astype(str)).most_common(1)[0][0]
-                 for level in np.unique(pairs["level"][train])}
-    return {"nearest_train_latent": pairs["sentences"][nearest].astype(str),
-            "commonest_train_sentence": np.array([commonest[level] for level in pairs["level"][rows]])}
+    counts = {level: Counter(pairs["sentences"][train[pairs["level"][train] == level]].astype(str))
+              for level in np.unique(pairs["level"][train])}
+    # The constant control has no core latent. Its actual decision state is
+    # the level's histogram, in training first-occurrence (tie-break) order.
+    vocab = list(dict.fromkeys(pairs['sentences'][train].astype(str)))
+    hist = {level: np.array([c[word] for word in vocab]) for level, c in counts.items()}
+    levels = pairs['level'][rows]
+    near = emit_sentences(pairs['sentences'][nearest], pairs['latents'][nearest], 'nearest', 'retrieval')
+    common = emit_sentences((counts[level].most_common(1)[0][0] for level in levels),
+                            (hist[level] for level in levels), 'level.counts', 'baseline')
+    return {"nearest_train_latent": np.asarray(near, str), "commonest_train_sentence": np.asarray(common, str)}
 
 
 # --- the cells ---
 
 
-def run_cells(pairs, packs, seed, log=print):
+def run_cells(pairs, packs, seed, log=print, renderer="on", out=None):
+    responses = Responses(renderer, pairs["latents"].shape[1], out)
+    try:
+        result = _cells(pairs, packs, seed, log, responses)
+    finally:
+        stream = responses.close()
+    result["stream"] = stream
+    return result
+
+
+def _cells(pairs, packs, seed, log, responses):
     """All four cells for one seed. `packs` is {arm: pack} with encode() and speak(). Prints and returns the result."""
     objects, sides = pairs["objects"].astype(str).tolist(), pairs["sides"].astype(str).tolist()
     sentences = pairs["sentences"].astype(str)
@@ -177,6 +243,7 @@ def run_cells(pairs, packs, seed, log=print):
     group, levels = pairs["group"], pairs["level"]
     result = {"seed": seed, "gates": {"swap_both_min": SWAP_BOTH_MIN, "swap_gap_min": SWAP_GAP_MIN}, "cells": {}}
 
+    result["diagnostic_swaps"] = {}
     for cell_name in EVAL_CELLS:
         rows = np.flatnonzero(group == cell_name)
         if len(rows) == 0:
@@ -184,7 +251,8 @@ def run_cells(pairs, packs, seed, log=print):
             continue
         scores = {}
         for arm in ARMS:  # cell (a): describe, each row with its own latent
-            texts = packs[arm].speak(packs[arm].encode(arm_texts(pairs, arm)[rows]), pairs["latents"][rows])
+            texts = responses.speak(packs[arm], packs[arm].encode(arm_texts(pairs, arm)[rows]),
+                                    pairs["latents"][rows], cell_name, arm, rows, rows)
             scores[arm] = score_cell(texts, sentences[rows], truth[rows], objects, sides, levels[rows])
             scores[arm]["first_examples"] = list(texts[:3])
         for name, texts in lazy_players(pairs, rows).items():
@@ -192,7 +260,8 @@ def run_cells(pairs, packs, seed, log=print):
         donors = swap_donors(rows, levels, sentences, truth, seed)
         donor_latents = pairs["latents"][donors]
         for arm in ("mouth", "twin", "prompt_only"):  # cell (b): prompt of the row, latent of its donor
-            texts = packs[arm].speak(packs[arm].encode(arm_texts(pairs, arm)[rows]), donor_latents)
+            texts = responses.speak(packs[arm], packs[arm].encode(arm_texts(pairs, arm)[rows]),
+                                    donor_latents, f"{cell_name}/swap", arm, rows, donors)
             scores[f"swap_{arm}"] = score_cell(texts, sentences[donors], truth[donors], objects, sides, levels[donors])
             said = [parse_pair(text, objects, sides) for text in texts]
             # "names part of the prompt card" as in tiny_mouth: the output names the prompt row's object or side.
@@ -202,6 +271,16 @@ def run_cells(pairs, packs, seed, log=print):
                 {"prompt": str(arm_texts(pairs, arm)[rows[place]]), "row says": sentences[rows[place]], "latent of": sentences[donors[place]], "said": text}
                 for place, text in enumerate(texts[:2])]
         result["cells"][cell_name] = scores
+        diagnostics = result["diagnostic_swaps"][cell_name] = {}
+        for kind, recipients, sources in diagnostic_swaps(rows, levels, truth, sides, seed):
+            diagnostic = diagnostics[kind] = {"eligible_rows": len(recipients)}
+            if not len(recipients):
+                continue
+            for arm, pack in packs.items():
+                prompts = pack.encode(arm_texts(pairs, arm)[recipients])
+                texts = responses.speak(pack, prompts, pairs["latents"][sources], f"{cell_name}/{kind}",
+                                        arm, recipients, sources)
+                diagnostic[arm] = score_cell(texts, sentences[sources], truth[sources], objects, sides, levels[sources])
         two = levels[rows] == 2
         log(f"\n== {cell_name}: {len(rows)} rows, {int(two.sum())} level-2 ==")
         for name, one in scores.items():
@@ -241,7 +320,7 @@ def run_cells(pairs, packs, seed, log=print):
         else:
             strength = 0.5 if name == "noise_half" else 1.0
             latents = (mean + strength * std * rng.standard_normal((len(rows), pairs["latents"].shape[1]))).astype(np.float32)
-        texts = pack.speak(prompts, latents)
+        texts = responses.speak(pack, prompts, latents, name, "mouth", rows)
         said = np.array([parse_pair(text, objects, sides) for text in texts])
         eval_norm = {normalize_text(text) for text in eval_texts}
         if latent_free is None:
@@ -322,33 +401,36 @@ def toy_run(arm, pairs, seed):
     params, state = lm_mouth.start(config, jax.random.key(seed), pairs["latents"][pairs["group"] == "train"])
     params, state, _ = lm_mouth.train_part(params, state, train, jax.random.key(seed + 1), 0, config, config.steps)
     model = lm_mouth.with_parameters(config, params, pairs["latents"][pairs["group"] == "train"])
-    return LmMouthPack(config, model, vocabulary)
+    return LmMouthPack(config, model, vocabulary, f'toy.{arm}.seed{seed}')
 
 
-def toy(seed=0, out=None):
+def toy(seed=0, out=None, renderer="on"):
     """The four cells end to end on the toy world. Writes toy_honesty.json into `out` (default: a new temporary
     directory, never .data/); decides nothing."""
     pairs = toy_pairs(seed)
     packs = {arm: toy_run(arm, pairs, seed) for arm in ARMS}
-    result = run_cells(pairs, packs, seed)
     out = Path(out or tempfile.mkdtemp(prefix="lmouth_toy_"))
     out.mkdir(parents=True, exist_ok=True)
+    result = run_cells(pairs, packs, seed, renderer=renderer, out=out)
     (out / "toy_honesty.json").write_text(json.dumps(result, indent=1, default=str))
     print(f"toy result: {out / 'toy_honesty.json'}")
     return result
 
 
-def smoke(seed=SMOKE_SEED, preset="s5m", steps=2500):
-    """The four cells on the smoke core. Trains what is missing, prints everything, writes honesty_seedS.json."""
+def smoke(seed=SMOKE_SEED, preset="s5m", steps=2500, renderer="on"):
+    """Post-state scoring only. No held file opens before all three training traces and identities pass."""
+    root = OUT / "post"
+    ready = {arm: require_ready(root / f"{arm}_seed{seed}", steps) for arm in ARMS}
     checkpoint = core_checkpoint(seed, "infonce")
     if checkpoint is None:
         raise SystemExit(f"no J08 checkpoint for seed {seed}; run experiments/tiny_core.py train first")
     print(f"smoke core: {public_path(checkpoint)}")
-    packs = ensure_runs(seed, preset, steps)
-    result = run_cells(load_pairs(seed), packs, seed)
+    packs = {arm: load_run(arm, seed, root, preset, steps, post=True) for arm in ARMS}
+    pairs, hashes = verified_pairs(root, seed, checkpoint)
+    result = run_cells(pairs, packs, seed, renderer=renderer, out=root)
+    result.update(state="post", protocol=data.PROTOCOL, sha256=hashes, train_tail=ready)
     result["smoke_core"] = public_path(checkpoint)
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / f"honesty_seed{seed}.json").write_text(json.dumps(result, indent=1, default=str))
+    (root / f"honesty_seed{seed}_{renderer}.json").write_text(json.dumps(result, indent=1, default=str))
     return result
 
 
@@ -361,11 +443,12 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=SMOKE_SEED)
     parser.add_argument("--preset", choices=tuple(lm_mouth.PRESETS), default="s5m")
     parser.add_argument("--steps", type=int, default=2500)
+    parser.add_argument("--renderer", choices=("off", "on", "blocked"), default="on")
     given = parser.parse_args()
     command = given.command or given.mode or ("smoke" if given.smoke else None)
     if command is None:
         parser.error("say `smoke` or `toy`, or pass --smoke")
     if command == "toy":
-        toy(given.seed, given.out)
+        toy(given.seed, given.out, given.renderer)
     else:
-        smoke(given.seed, given.preset, given.steps)
+        smoke(given.seed, given.preset, given.steps, given.renderer)

@@ -120,8 +120,8 @@ def test_demo_stream_writes_ppm_per_segment_including_unknown(tmp_path: Path, ca
     unk_out = capsys.readouterr().out
     assert "answer=None" in unk_out
     unk_ppms = sorted(unk_dir.glob("*.ppm"))
-    assert len(unk_ppms) == 1
-    assert "visuals=1 segments=1" in unk_out
+    assert len(unk_ppms) == 2
+    assert "visuals=2 segments=2" in unk_out
 
 
 def test_saved_json_independent_audit_and_gates() -> None:

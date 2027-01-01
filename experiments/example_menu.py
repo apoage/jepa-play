@@ -20,7 +20,7 @@ Policy (per request):
     familiar estimated-state group, sorted by spelling.
   - Never guess if fewer or more than 2 distinct local words are available.
   - Never show store values in the question text.
-  - Emit the forced-choice question text and matching missing tile BEFORE
+  - Emit the question and enqueue its missing tile (do not wait for pixels) before
     calling ``clarify(menu)``.
   - Receive only the selected index (``int`` in ``range(len(menu))``) or
     ``None``, validate it strictly, and retry once using ``menu[idx]`` as
@@ -74,6 +74,7 @@ from experiments import triangle_check as tc
 from experiments import verified_retry as vr
 from experiments import veto_status as v130
 from jepa_play import expression as expr
+from jepa_play.response import ResponseSegment, emit_step
 from jepa_play import navigator as nav
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -166,7 +167,7 @@ def run_example_menu_exchange(
     ans_guard: Any,
     missing_code: np.ndarray,
     stream: Any,
-    on_question: Callable[[expr.TextSegment, expr.RenderedTile], None] | None = None,
+    on_question: Callable[[expr.TextSegment, ResponseSegment], None] | None = None,
     on_text: Callable[[expr.TextSegment], None] | None = None,
     depth: int = DEPTH,
 ) -> dict[str, Any]:
@@ -269,13 +270,9 @@ def run_example_menu_exchange(
         else:
             q_text = format_menu_question(menu)
             seg = expr.TextSegment(stream_id, 0, q_text, None, None, None, True)
-            emit_text(seg)
-            stream.submit(stream_id, 0, missing_code)
-            tile = stream.drain()[-1]
-            if (tile.query_id, tile.segment_index) != (stream_id, 0):
-                raise RuntimeError("Question tile out of order")
+            receipt = emit_step(stream, seg, missing_code, emit_text)
             if on_question is not None:
-                on_question(seg, tile)
+                on_question(seg, receipt)
 
             callback_asked = True
             raw_choice = clarify(tuple(menu))
@@ -398,7 +395,7 @@ def run_example_menu_request(
     ans_guard: Any,
     missing_code: np.ndarray,
     stream: Any,
-    on_question: Callable[[expr.TextSegment, expr.RenderedTile], None] | None = None,
+    on_question: Callable[[expr.TextSegment, ResponseSegment], None] | None = None,
     perm_inv: dict[int, int],
     true_edges: set[tuple[int, str, str]],
     depth: int = DEPTH,

@@ -95,6 +95,35 @@ def tile_digest(rgb: np.ndarray) -> str:
 _SENTINEL = object()
 
 
+class ResponseIds:
+    """Stream-lifetime response reservations and next expected segment indices."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._next = 0
+        self._batch = -1
+        self._indices = {}
+
+    def allocate(self, *, batch=False, minimum=0):
+        with self._lock:
+            key = self._batch if batch else max(minimum, self._next)
+            while key in self._indices:
+                key += -1 if batch else 1
+            if batch:
+                self._batch = key - 1
+            else:
+                self._next = key + 1
+            self._indices[key] = 0
+            return key
+
+    def accept(self, key, index):
+        with self._lock:
+            expected = self._indices.get(key, 0)
+            if index != expected:
+                raise ValueError(f'response {key}: expected segment {expected}, got {index}')
+            self._indices[key] = index + 1
+
+
 class ExpressionStream:
     """Dedicated single-worker FIFO stream for asynchronous latent tile rendering."""
 
@@ -103,8 +132,11 @@ class ExpressionStream:
         render_fn: Callable[[np.ndarray], np.ndarray],
         *,
         keep_tiles: bool = True,
+        sink: Callable[[RenderedTile], None] | None = None,
     ):
         self._render_fn = render_fn
+        self.response_ids = ResponseIds()
+        self._sink = sink
         self._keep_tiles = bool(keep_tiles)
         self._queue: queue.Queue = queue.Queue()
         self._lock = threading.Lock()
@@ -138,6 +170,9 @@ class ExpressionStream:
             try:
                 rgb = np.asarray(self._render_fn(snapshot), dtype=np.uint8)
                 digest = tile_digest(rgb)
+                # Deliver on the FIFO worker, outside the results lock, before optional eviction.
+                if self._sink is not None:
+                    self._sink(RenderedTile(query_id, segment_index, digest, rgb))
                 tile = RenderedTile(
                     query_id=query_id,
                     segment_index=segment_index,

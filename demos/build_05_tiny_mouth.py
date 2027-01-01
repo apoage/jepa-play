@@ -236,7 +236,7 @@ def build_data(result):
 
 def main():
     note = plain(NOTE.read_text())
-    page = PAGE
+    page = PAGE.replace('__RESPONSE__', (ROOT / 'demos/response.js').read_text())
     for name, quote in QUOTES.items():
         if quote not in note:
             raise ValueError(f"the result note no longer says: {quote}")
@@ -472,6 +472,7 @@ blockquote { margin: 0 0 12px; padding: 2px 0 2px 14px; border-left: 3px solid v
 <script id="data" type="application/json">__DATA__</script>
 <script>
 "use strict";
+__RESPONSE__
 const data = JSON.parse(document.getElementById("data").textContent);
 const $ = id => document.getElementById(id);
 const SIDES = data.sides.length, PIXELS = data.size * data.size;
@@ -552,14 +553,38 @@ function frame(title, content, tag) {
   return figure;
 }
 
+// Replay only. The visual projection of the original conditioning vector
+// retained here is its drawing head, not the teacher vector or a target.
+const beginReplay = responseEmitter(function paint() {
+  self.onmessage = ({data: {target, z}}) => {
+    const ctx = target.getContext('2d'), n = target.width;
+    const image = ctx.createImageData(n, n);
+    for (let i = 0; i < n * n; i++) {
+      const v = 255 * ((z[i >> 3] >> (7 - i % 8)) & 1);
+      image.data.set([v, v, v, 255], 4 * i);
+    }
+    ctx.putImageData(image, 0, 0);
+  };
+});
+
+function replay(emit, node, id, deliver) {
+  const canvas = make('canvas'), row = run(), start = id * PIXELS / 8;
+  canvas.width = canvas.height = data.size;
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', `Drawing, read as: ${named(row.drawn[id])}`);
+  const projection = row.bits.slice(start, start + PIXELS / 8);
+  emit(node, canvas, projection, () => deliver(canvas, `"${data.sentences[row.words[id]]}"`));
+  return canvas;
+}
+
 function showCard() {
   const card = { object: state.object, side: state.side }, source = state.from || card, id = vectorId(source);
   $("frames").replaceChildren(
     frame("Card on the table", face(card), mark(card)),
     frame(state.from ? "Vector comes from" : "Vector: its own", face(source), mark(source)),
     frame("It should draw", drawing(targets, source.object * SIDES + source.side, `Target drawing: ${name(source)}`)),
-    frame("It draws", drawing(run().bits, id, `The mouth's drawing, read as: ${named(run().drawn[id])}`)));
-  $("says").replaceChildren("It says: ", make("strong", `"${data.sentences[run().words[id]]}"`));
+    frame("It draws", replay(beginReplay(), $("says"), id, (_, text) =>
+      $("says").replaceChildren("It says: ", make("strong", text)))));
   $("verdict").replaceChildren(verdict("Words", run().said[id], card, source), verdict("Drawing", run().drawn[id], card, source));
   if (isUnseen(source)) $("verdict").append(make("p", `This mouth never trained on "${name(source)}".`, "small soft"));
 
@@ -597,6 +622,7 @@ function showFailures() {
 
 /* ---------- all combinations ---------- */
 function showWall() {
+  const emit = beginReplay();
   let words = 0, drawings = 0;
   const cards = data.objects.flatMap((_, object) => data.sides.map((_, side) => ({ object, side }))).filter(card => isUnseen(card) !== Boolean(state.trained));
   $("wall").replaceChildren(...cards.map(card => {
@@ -604,8 +630,7 @@ function showWall() {
     words += said;
     drawings += drawn;
     const tile = make("button", undefined, said && drawn ? "" : "miss");
-    tile.append(drawing(run().bits, id, `Drawing, read as: ${named(run().drawn[id])}`), make("b", name(card)),
-      make("span", `"${data.sentences[run().words[id]]}"`));
+    replay(emit, tile, id, (canvas, text) => tile.append(canvas, make("b", name(card)), make("span", text)));
     if (!said) tile.append(make("span", "Words wrong", "wrong"));
     if (!drawn) tile.append(make("span", "Drawing wrong", "wrong"));
     tile.onclick = () => {

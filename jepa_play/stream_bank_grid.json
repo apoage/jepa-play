@@ -1,0 +1,9 @@
+{
+  "width": [128, 256],
+  "dtype": ["fp32", "bf16"],
+  "renderer": ["off", "normal", "slow"],
+  "batch": [1, 8, 32, 128],
+  "block": [1, 4, 16, 64],
+  "traffic": ["steady", "burst"],
+  "layout": ["contiguous", "strided"]
+}

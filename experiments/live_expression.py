@@ -26,6 +26,7 @@ import numpy as np
 
 from experiments import edge_check, multitoken, offline_core, own_reads
 from jepa_play import expression as expr
+from jepa_play.response import AUTO, DecisionStream, emit_step, next_response_id
 from jepa_play import navigator as nav
 from tools.ro02_probe.probe import PAIRS
 from tools.ro02_probe.rows import DEMONYMS
@@ -100,18 +101,20 @@ def query_live(
     source_name: str,
     exemplar_name: str,
     *,
-    query_id: int = 0,
+    query_id: int | None = None,
     external_lookup=None,
     centered_vectors=None,
     centroids=None,
     depth: int = 2,
-    stream: expr.ExpressionStream | None = None,
+    stream: expr.ExpressionStream | None = AUTO,
     emit_text: Callable[[expr.TextSegment], None] | None = None,
 ) -> tuple[str | None, list[expr.TextSegment]]:
     """Run one live query from untyped source/exemplar names.
 
     No expected labels or traces are passed to inference.
     """
+    if query_id is None:
+        query_id = next_response_id(stream)
     nav_model = system.navigator
     codes_np = np.asarray(nav_model.codes, dtype=np.float32)
     missing_code = codes_np[system.missing_state]
@@ -148,10 +151,7 @@ def query_live(
             is_unknown=True,
         )
         segments.append(seg)
-        if emit_text is not None:
-            emit_text(seg)
-        if stream is not None:
-            stream.submit(query_id, 0, missing_code)
+        emit_step(stream, seg, missing_code, emit_text)
         return None, segments
 
     latent = codes_np[s_hat] if s_hat is not None else missing_code
@@ -177,10 +177,7 @@ def query_live(
                 is_unknown=True,
             )
             segments.append(seg)
-            if emit_text is not None:
-                emit_text(seg)
-            if stream is not None:
-                stream.submit(query_id, seg_idx, missing_code)
+            emit_step(stream, seg, missing_code, emit_text)
             return None, segments
 
         seg = expr.TextSegment(
@@ -193,10 +190,7 @@ def query_live(
             is_unknown=False,
         )
         segments.append(seg)
-        if emit_text is not None:
-            emit_text(seg)
-        if stream is not None:
-            stream.submit(query_id, seg_idx, pred_latent)
+        emit_step(stream, seg, pred_latent, emit_text)
         current = returned
         latent = pred_latent
 
@@ -253,21 +247,20 @@ def run_demo(
         )
         external_lookup = clean_checked_lookup
 
-    stream = expr.ExpressionStream(system.renderer.render, keep_tiles=output_dir is not None)
+    stream = DecisionStream(system.renderer.render, keep_tiles=output_dir is not None)
     try:
         answer, segments = query_live(
             system,
             source_name,
             exemplar_name,
-            query_id=0,
+            query_id=stream.query_id,
             external_lookup=external_lookup,
             centered_vectors=centered_vectors,
             centroids=centroids,
             stream=stream,
             emit_text=lambda seg: print(f"[{seg.query_id}:{seg.segment_index}] {seg.text}", flush=True),
         )
-        print(f"answer={answer}", flush=True)
-        tiles = stream.drain()
+        stream.say(f"answer={answer}", lambda line: print(line, flush=True))
     finally:
         tiles = stream.close()
 
@@ -276,7 +269,7 @@ def run_demo(
         for tile in tiles:
             if tile.rgb is not None:
                 save_ppm(tile.rgb, output_dir / f"q{tile.query_id}_s{tile.segment_index}_{tile.digest}.ppm")
-    print(f"visuals={len(tiles)} segments={len(segments)}", flush=True)
+    print(f"visuals={len(tiles)} segments={len(segments) + 1}", flush=True)
     return 0
 
 

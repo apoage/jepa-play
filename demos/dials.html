@@ -28,16 +28,16 @@ strong{font-size:clamp(18px,4vw,27px);margin-left:auto}footer{margin-top:20px;fo
 </main>
 <p id="build">If the demo is empty, run <code>orch-res run gpu -- .venv/bin/python -m experiments.dials</code> from the project root and reload.</p>
 <script src="dials-weights.js"></script>
+<script src="response.js"></script>
 <script>
 if(typeof weights !== 'undefined') document.getElementById('build').remove()
 const $ = id => document.getElementById(id)
 function paint(){
-  self.onmessage = ({data:{canvas,z}}) => {
+  self.onmessage = ({data:{target:canvas,z}}) => {
     const c=canvas.getContext('2d')
     c.fillStyle='#0a0d19'
     c.fillRect(0,0,240,120)
     c.globalCompositeOperation='screen'
-    if(!z) z=Array(10).fill(.18)
     z.forEach((v,i)=>{
       const x=45+110*Math.floor(i/5)+30*Math.sin(i*3), y=60+30*Math.cos(i*5)
       const g=c.createRadialGradient(x,y,0,x,y,98)
@@ -48,29 +48,27 @@ function paint(){
     })
   }
 }
-const worker=new Worker(URL.createObjectURL(new Blob(['('+paint.toString()+')()'],{type:'text/javascript'})))
-let z,segment
+const begin=responseEmitter(paint)
+let z,emit
 function read(a){return a.indexOf(Math.max(...a))}
 function say(action){
   const row=document.createElement('article')
-  row.dataset.segment=segment++
   const canvas=document.createElement('canvas')
   canvas.width=240;canvas.height=120
   canvas.setAttribute('aria-hidden','true')
   const text=document.createElement('strong')
-  text.textContent=z ? read(z.slice(0,5))+' · '+read(z.slice(5)) : 'Unknown'
+  text.textContent=z.slice(5).some(Boolean) ? read(z.slice(0,5))+' · '+read(z.slice(5)) : 'Unknown'
   row.append(canvas,action,text)
-  $('log').prepend(row)
-  const target=canvas.transferControlToOffscreen()
-  worker.postMessage({canvas:target,z},[target])
+  emit(row,canvas,z,()=>$('log').prepend(row))
 }
 function reset(){
   const mode=$('source').selectedIndex
   const second=mode===0?2:[{}, {fox:2}, {}, {fox:3}][mode].fox
-  z=second===undefined?null:Array.from({length:10},(_,i)=>Number(i===2||i===5+second))
-  $('tick').disabled=$('swap').disabled=!z
+  // A missing second slot has no active unit; the first slot is still known.
+  z=Array.from({length:10},(_,i)=>Number(i===2||i===5+second))
+  $('tick').disabled=$('swap').disabled=!z.slice(5).some(Boolean)
   $('log').replaceChildren()
-  segment=0
+  emit=begin()
   say('Start')
 }
 for(const a of ['tick','swap']) $(a).onclick=()=>{

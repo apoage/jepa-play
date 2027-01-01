@@ -8,6 +8,7 @@ import numpy as np
 from experiments.register_questions import MODES, load_replay
 from experiments.register_v0 import LABELS, Memory, load_fit
 from jepa_play.expression import ExpressionStream, LatentVisualRenderer
+from jepa_play.response import emit_response_segment
 
 
 def revise(memory, goal, new_goal, swap, *, terminal=False):
@@ -38,8 +39,9 @@ def emit(query, segments, stream, write):
     """Emit every segment immediately, leaving the renderer to drain later."""
     count = 0
     for index, (text, latent) in enumerate(segments):
-        stream.submit(query, index, latent)
-        write(f"[{query}.{index}] {text}")
+        emit_response_segment(stream, response_id=int(query), segment_index=index, text=text,
+                              latent=latent, source='register', authorship='host',
+                              deliver=lambda seg: write(f"[{query}.{seg.segment_index}] {seg.text}"))
         count += 1
     return count
 

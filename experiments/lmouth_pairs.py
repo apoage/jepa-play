@@ -6,7 +6,8 @@
 A worktree has no checkpoints: set JEPA_PLAY_MAIN to the checkout that holds `.checkpoints/tiny_core` (J08),
 `.data/core` (J08's records) and `.data/solved` (J07's answer vectors).
 
-THE LATENTS are J08's `z`: the encoded state of the frozen core, read BEFORE the predictor (thinking) steps, from
+With --state post, write post/pairs_seedS.npz and a train-only shard, reading think(z,4)[-1] before the head.
+The descriptive default z0 reads the encoded state of the frozen core BEFORE the predictor (thinking) steps, from
 the full scene and question of the row (harness choice). No mouth ever changes the core. The core is read with
 J08's own word table, `core.make_vocabulary` over J08's train rows (`tiny_core.split_masks`, 135 words at seed 0);
 `build` fails unless the core, read this way, is right on every J08 train row it was right on in J08.
@@ -239,6 +240,8 @@ def check_core(seed, checkpoint, config, params, vocabulary):
         if saved["texts"].tolist() != texts or not np.array_equal(saved["train"], train):
             raise ValueError("J08's record has other rows than these cards")
         answer_id, answers = saved["answer_id"][rows], saved["answers"].tolist()
+        if sorted(answers) != sorted([*OBJECTS, CANNOT_TELL, "left", "right", "pong"]):
+            raise ValueError("unexpected J08 answer vocabulary")
         right_in_j08 = saved[f"trained, K={config.thinking}"][rows] == answer_id
     with np.load(teacher) as saved:
         if saved["answers"].tolist() != answers:
@@ -251,13 +254,28 @@ def check_core(seed, checkpoint, config, params, vocabulary):
     return {"train_rows": len(rows), "right_in_j08": int(right_in_j08.sum()), "right_now": int(right_now.sum())}
 
 
-def core_latents(seed, checkpoint, train_core_steps, texts):
-    """The frozen core's state z for every text (before thinking), its word table and the reproduction record."""
+def extract_states(model, numbers, state):
+    import jax
+
+    def one(text):
+        z = model.encode(text)
+        return model.think(z, 4)[-1] if state == "post" else z
+
+    batch = jax.jit(jax.vmap(one))
+    return np.concatenate([np.asarray(batch(numbers[i:i + 1024])) for i in range(0, len(numbers), 1024)])
+
+
+def core_latents(seed, checkpoint, train_core_steps, texts, state="z0"):
+    """Frozen states, word table and reproduction receipt. Never use answer logits as states."""
     from jepa_play import core
 
     vocabulary = core_vocabulary(seed)
+    if state == "post" and checkpoint is None:
+        raise FileNotFoundError("post extraction requires J08")
     if checkpoint is not None:
         config, params, meta = read_core(checkpoint)
+        if state == "post" and (config.arm != "infonce" or config.thinking != 4 or meta["seed"] != seed):
+            raise ValueError("post requires the matching four-step InfoNCE checkpoint")
         record = check_core(seed, checkpoint, config, params, vocabulary)
     elif train_core_steps:
         config, params, meta = train_small_core(seed, train_core_steps)
@@ -268,7 +286,7 @@ def core_latents(seed, checkpoint, train_core_steps, texts):
             "or pass --train-core-steps N for a fallback core")
     numbers = core.encode_words(texts, vocabulary, CORE_LENGTH)
     model = core.with_parameters(config, params)
-    states, _ = core.run_core(model, numbers, (config.thinking,))
+    states = extract_states(model, numbers, state)
     return np.asarray(states, np.float32), config, vocabulary, meta, record
 
 
@@ -280,8 +298,49 @@ def fingerprint(paths):
     return digest.hexdigest()[:16]
 
 
-def build(seed, arm, train_core_steps=0):
-    """Pairs, latents, selection and the frozen rules -> pairs_seed{seed}.npz. Returns the selection."""
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def row_ids(pairs):
+    return list(zip(pairs["card"].tolist(), pairs["wording"].tolist()))
+
+
+def validate_rows(pairs, seed, train_only=False):
+    groups = {"train": ("train", "")}
+    if not train_only:
+        groups.update(dev=("tune", ""), **EVAL_CELLS)
+    group = pairs["group"]
+    if set(group) != set(groups) or len(set(row_ids(pairs))) != len(group):
+        raise ValueError("missing group or duplicate row ID")
+    if (pairs["objects"].tolist() != list(OBJECTS) or pairs["sides"].tolist() != list(SIDES)
+            or not np.all(pairs["prompts"] == MOUTH_PROMPT)):
+        raise ValueError("changed vocabulary or fixed prompt")
+    train = group == "train"
+    if (set(pairs["texts"][train]) & set(pairs["texts"][~train]) or
+            not np.all(np.unique(pairs["card"][train], return_counts=True)[1] == WORDINGS_PER_CARD)):
+        raise ValueError("training text overlap or wrong wording count")
+    for name, (split, held) in groups.items():
+        mask = group == name
+        if not (np.all(pairs["split"][mask] == split) and np.all(pairs["held_out"][mask] == held)):
+            raise ValueError(f"wrong split for {name}")
+        if name in ("new_combination", "new_pair") and not np.all(pairs["level"][mask] == 2):
+            raise ValueError("expected level 2")
+        if seed == 0 and mask.sum() != (4602 if name == "train" else 1500):
+            raise ValueError(f"unexpected seed-0 count for {name}")
+
+
+def train_shard(pairs):
+    return {k: v if k in ("objects", "sides", "protocol") else v[pairs["group"] == "train"]
+            for k, v in pairs.items()}
+
+
+def build(seed, arm, train_core_steps=0, state="z0"):
+    """Separate post and descriptive z0 artifacts; record construction hashes for each new build."""
     from dataclasses import asdict
 
     rows = build_rows(seed)
@@ -293,18 +352,36 @@ def build(seed, arm, train_core_steps=0):
             texts.append(row["text"])
             sentences.append(row["sentence"])
     checkpoint = core_checkpoint(seed, arm)
-    latents, core_config, core_vocab, meta, record = core_latents(seed, checkpoint, train_core_steps, texts)
+    checkpoint_hash = sha256(checkpoint) if checkpoint else None
+    latents, core_config, core_vocab, meta, record = core_latents(seed, checkpoint, train_core_steps, texts, state)
+    if checkpoint and sha256(checkpoint) != checkpoint_hash:
+        raise ValueError("checkpoint changed during extraction")
+    if state == "post" and seed == 0 and (len(core_vocab) != 135 or set(record.values()) != {32151}):
+        raise ValueError("expected J08 seed-0 vocabulary and full reproduction")
     flat = {key: np.array([row[key] for row in sum((groups[n] for n in ("train", "dev", *EVAL_CELLS)), [])])
             for key in ("card", "wording", "level", "split", "held_out", "object", "side")}
     group = np.array(order)
-    OUT.mkdir(parents=True, exist_ok=True)
-    np.savez(OUT / f"pairs_seed{seed}.npz", **flat, group=group, texts=np.array(texts),
+    directory = OUT / "post" if state == "post" else OUT
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / f"pairs_seed{seed}.npz"
+    pairs = dict(**flat, group=group, texts=np.array(texts),
              prompts=np.array([MOUTH_PROMPT] * len(texts)), protocol=np.array(PROTOCOL),
              sentences=np.array(sentences), objects=np.array(OBJECTS), sides=np.array(SIDES), latents=latents)
-    (OUT / f"pairs_seed{seed}.json").write_text(json.dumps({
+    validate_rows(pairs, seed)
+    np.savez(path, **pairs)
+    hashes = {"checkpoint": checkpoint_hash, "vocab": digest(core_vocab), "row_ids": digest(row_ids(pairs)),
+              "pairs": sha256(path)}
+    if state == "post":
+        train_path = directory / f"train_seed{seed}.npz"
+        np.savez(train_path, **train_shard(pairs))
+        hashes["train"] = sha256(train_path)
+    print(state, "sha256", hashes, "J08", record, "vocab", len(core_vocab), "pairs", latents.shape,
+          {name: len(rows) for name, rows in groups.items()})
+    path.with_suffix(".json").write_text(json.dumps({
+        "state": state, "extractor": 1, "sha256": hashes,
         "seed": seed, "protocol": PROTOCOL, "mouth_prompt": MOUTH_PROMPT, "core_arm": arm,
         "core_checkpoint": None if checkpoint is None else public_path(checkpoint), "core_config": asdict(core_config),
-        "core_reproduces_j08": record, "latents": "J08 z: the encoded state before thinking",
+        "core_reproduces_j08": record, "latents": "think(z0,4)[-1]" if state == "post" else "z0 before thinking",
         "core_meta_fallback": {k: v for k, v in meta.items() if k != "log"}, "core_vocab": len(core_vocab),
         "groups": {name: int(np.sum(group == name)) for name in np.unique(group)},
         "rules": {"wordings_per_card": WORDINGS_PER_CARD, "dev_cap": DEV_CAP, "eval_cap": EVAL_CAP,
@@ -321,9 +398,10 @@ def read_pairs(path):
     return pairs
 
 
-def show(seed):
-    with np.load(OUT / f"pairs_seed{seed}.npz", allow_pickle=False) as saved:
-        print("protocol:", int(saved["protocol"]), "| fingerprint:", fingerprint([OUT / f"pairs_seed{seed}.npz"]))
+def show(seed, state="z0"):
+    path = (OUT / "post" if state == "post" else OUT) / f"pairs_seed{seed}.npz"
+    with np.load(path, allow_pickle=False) as saved:
+        print("protocol:", int(saved["protocol"]), "| fingerprint:", fingerprint([path]))
         group = saved["group"]
         print("groups:", {name: int(np.sum(group == name)) for name in np.unique(group)})
         for name in np.unique(group):
@@ -340,10 +418,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("job", choices=["build", "show"])
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--state", choices=("z0", "post"), default="z0")
     parser.add_argument("--arm", default=DEFAULT_ARM)
     parser.add_argument("--train-core-steps", type=int, default=0, help="train a fallback core when no checkpoint exists")
     given = parser.parse_args()
     if given.job == "build":
-        build(given.seed, given.arm, given.train_core_steps)
+        build(given.seed, given.arm, given.train_core_steps, given.state)
     else:
-        show(given.seed)
+        show(given.seed, given.state)

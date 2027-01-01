@@ -125,7 +125,7 @@ def test_gated_renderer_text_first_and_plain_output():
     )
     text = out.getvalue()
     assert res["answer"] == "Paris"
-    assert res["n_tiles"] == 1
+    assert res["n_tiles"] == 2
     assert "\x1b[" not in text
     assert "digest=" in text
     assert "step 0:" in text
@@ -154,11 +154,11 @@ def test_offline_unsupported_abstains_with_tile_and_no_prompt():
     assert res["answer"] is None
     assert not prompted
     assert not res["callback_asked"]
-    assert res["n_tiles"] == 1
+    assert res["n_tiles"] == 2
     assert "result: unknown" in out.getvalue()
 
 
-def test_connected_retry_shows_first_tile_before_prompt_and_three_tiles_total():
+def test_connected_retry_flushes_question_before_input_and_tiles_after_result():
     system = _make_fake_system()
     ctx = _make_connected_ctx()
     out = io.StringIO()
@@ -178,13 +178,13 @@ def test_connected_retry_shows_first_tile_before_prompt_and_three_tiles_total():
         plain=True,
     )
     assert len(seen_before_prompt) == 1
-    assert "[tile q=0 s=0" in seen_before_prompt[0]
+    assert "source exists" in seen_before_prompt[0] and "[tile" not in seen_before_prompt[0]
     assert res["callback_asked"] is True
     assert res["callback_exemplar"] == "Luanda"
     assert res["declined"] is False
     assert res["answer"] == "Tirana"
-    assert res["n_tiles"] == 3
-    assert len(set(res["tile_keys"])) == 3
+    assert res["n_tiles"] == 6
+    assert len(set(res["tile_keys"])) == 6
 
 
 def test_connected_eof_and_blank_decline_no_retry():
@@ -208,7 +208,7 @@ def test_connected_eof_and_blank_decline_no_retry():
     assert res_eof["callback_asked"] is True
     assert res_eof["declined"] is True
     assert res_eof["answer"] is None
-    assert res_eof["n_tiles"] == 1
+    assert res_eof["n_tiles"] == 5
 
     out_blank = io.StringIO()
     res_blank = ae.run_ask_example(
@@ -223,7 +223,7 @@ def test_connected_eof_and_blank_decline_no_retry():
     assert res_blank["callback_asked"] is True
     assert res_blank["declined"] is True
     assert res_blank["answer"] is None
-    assert res_blank["n_tiles"] == 1
+    assert res_blank["n_tiles"] == 5
 
 
 def test_ansi_color_and_sanitize_control_codes():
@@ -257,4 +257,4 @@ def test_mixed_pairs_use_only_lookup_for_external_name():
             input_fn=no_prompt, plain=True, out=io.StringIO(),
         )
         assert result["answer"] == expected
-        assert result["n_tiles"] == tiles
+        assert result["n_tiles"] == tiles + 1  # terminal result

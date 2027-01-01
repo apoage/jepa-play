@@ -45,7 +45,7 @@ class _RecordingStream:
 
 
 def test_callback_ordering_and_local_goal_only_no_leak(monkeypatch: Any, request: Any) -> None:
-    """Menu question and matching tile must be emitted BEFORE clarify() is called, and retry uses local goal lookup only."""
+    """Menu question and submission receipt precede clarify; retry uses local goal lookup only."""
     events: list[Any] = []
     calls = {"dual": 0, "clarify": 0, "local_goal": 0}
     orig_emit = r131.emit_decision
@@ -116,7 +116,7 @@ def test_callback_ordering_and_local_goal_only_no_leak(monkeypatch: Any, request
         ans_guard=None,
         missing_code=np.zeros(3, dtype=np.float32),
         stream=stream,
-        on_question=lambda seg, tile: events.append((seg.text, tile.query_id)),
+        on_question=lambda seg, receipt: events.append((seg.text, receipt.response_id)),
         perm_inv={},
         true_edges=set(),
     )

@@ -65,6 +65,7 @@ from jepa_play.expression import (
     TextSegment,
     tile_digest,
 )
+from jepa_play.response import emit_response_segment, render_state
 
 SEED = 62
 N_DEMO_QUERIES = 12
@@ -183,13 +184,17 @@ def _emit_segment(
         returned=returned,
         is_unknown=is_unknown,
     )
-    segments.append(seg)
-    if on_text is not None:
-        on_text(seg)
     state_copy = np.array(latent, dtype=np.float64, copy=True)
-    states.append(state_copy)
-    if stream is not None:
-        stream.submit(query_id, segment_index, state_copy)
+
+    def deliver(_):
+        segments.append(seg)
+        states.append(state_copy)
+        if on_text is not None:
+            on_text(seg)
+
+    emit_response_segment(stream, response_id=query_id, segment_index=segment_index,
+                          text=text, latent=state_copy, source="J42 plan state",
+                          authorship="host template", deliver=deliver)
 
 
 def run_batch(
@@ -199,7 +204,7 @@ def run_batch(
     key_pair: tuple[np.ndarray, np.ndarray],
     store: JaxActionStore | None,
     *,
-    render_fn: Callable[[np.ndarray], np.ndarray] | None = None,
+    render_fn: Callable[[np.ndarray], np.ndarray] | None = render_state,
     keep_tiles: bool = True,
     on_text: Callable[[TextSegment], None] | None = None,
     tie_atol: float = TIE_ATOL,

@@ -32,6 +32,7 @@ from experiments import live_expression as le
 from experiments import offline_bundle as ob
 from experiments import own_reads
 from jepa_play import expression as expr
+from jepa_play.response import DecisionStream
 from jepa_play import navigator as nav
 from tools.ro02_probe.probe import PAIRS
 from tools.ro02_probe.rows import DEMONYMS
@@ -195,13 +196,13 @@ def run_demo(
         external_lookup = own_reads.make_opaque_env(mem, system.perm)
         centered_vectors, centroids = ce.make_state_adapters(evidence)
 
-    stream = expr.ExpressionStream(system.renderer.render, keep_tiles=output_dir is not None)
+    stream = DecisionStream(system.renderer.render, keep_tiles=output_dir is not None)
     try:
         answer, segments = le.query_live(
             system,
             source,
             exemplar,
-            query_id=0,
+            query_id=stream.query_id,
             external_lookup=external_lookup,
             centered_vectors=centered_vectors,
             centroids=centroids,
@@ -209,8 +210,7 @@ def run_demo(
             stream=stream,
             emit_text=lambda seg: print(f"[{seg.query_id}:{seg.segment_index}] {seg.text}", flush=True),
         )
-        print(f"answer={answer}", flush=True)
-        tiles = stream.drain()
+        stream.say(f"answer={answer}", lambda line: print(line, flush=True))
     finally:
         tiles = stream.close()
 
@@ -222,7 +222,7 @@ def run_demo(
                     tile.rgb,
                     output_dir / f"q{tile.query_id}_s{tile.segment_index}_{tile.digest}.ppm",
                 )
-    print(f"visuals={len(tiles)} segments={len(segments)}", flush=True)
+    print(f"visuals={len(tiles)} segments={len(segments) + 1}", flush=True)
     return 0
 
 

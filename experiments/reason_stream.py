@@ -55,6 +55,7 @@ from experiments import static_agreement as s97
 from experiments import triangle_check as tc
 from experiments import veto_status as v130
 from jepa_play import expression as expr
+from jepa_play.response import emit_step
 from jepa_play import navigator as nav
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -156,15 +157,14 @@ def emit_decision(
 ) -> None:
     """Release only the final decision, pairing each text event with its latent."""
     if reason != "answered":
-        emit_text(expr.TextSegment(stream_id, 0, ABSTENTION_TEXTS[reason], None, "", None, True))
-        stream.submit(stream_id, 0, missing_code)
+        seg = expr.TextSegment(stream_id, 0, ABSTENTION_TEXTS[reason], None, "", None, True)
+        emit_step(stream, seg, missing_code, emit_text)
         return
     ids = [(seg.query_id, seg.segment_index) for seg in segments]
     if not ids or ids != [(q, i) for q, i, _ in buf.items]:
         raise ValueError("Text and visual events must align before release")
-    for seg, (qid, idx, latent) in zip(segments, buf.items, strict=True):
-        emit_text(seg)
-        stream.submit(qid, idx, latent)
+    for seg, (_, _, latent) in zip(segments, buf.items, strict=True):
+        emit_step(stream, seg, latent, emit_text)
 
 
 def _run_reason_stream_suite(

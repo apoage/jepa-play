@@ -38,10 +38,11 @@ footer{padding-top:15px;border-top:1px solid var(--line);color:var(--dim);font-s
 <div class="line"><small id="count"></small><label><input id="memory" type="checkbox" checked> Use saved facts</label></div>
 <section id="trace"></section>
 <p id="reply" aria-live="polite"></p>
-<footer>Glimmer supplied the facts offline. Its answers may be wrong. Turning off memory keeps the route predictor and the list of starting names. This view omits the separate familiar-name model. Color combines the predicted state and a fixed code for each name. The text is a template.</footer>
+<footer>Glimmer supplied the facts offline. Its answers may be wrong. Turning off memory keeps the route predictor and the list of starting names. This view omits the separate familiar-name model. Color shows the navigator state, including its missing code. The text is a template.</footer>
 </main>
 <p id="build">If the demo is empty, run <code>orch-res run gpu -- .venv/bin/python -m experiments.harvest --saved</code> from the project root and reload.</p>
 <script src="atlas-data.js"></script>
+<script src="response.js"></script>
 <script>
 if(typeof atlas !== 'undefined') document.getElementById('build').remove()
 const $=id=>document.getElementById(id)
@@ -74,27 +75,30 @@ function paint(){
     })
   }
 }
-const worker=new Worker(URL.createObjectURL(new Blob(['('+paint.toString()+')()'],{type:'text/javascript'})))
-function segment(i,role,value,z){
+const begin=responseEmitter(paint)
+function segment(emit,i,role,value,z){
   const node=document.createElement('article')
-  node.dataset.segment=i
   const canvas=document.createElement('canvas')
   canvas.width=640;canvas.height=360;canvas.setAttribute('aria-hidden','true')
   const box=document.createElement('div'), tag=document.createElement('small'), name=document.createElement('strong')
   tag.textContent=(i?'Read '+i:'Input')+' / '+labels[role]
   name.textContent=value||'Unknown'
-  box.append(tag,name);node.append(canvas,box);$('trace').append(node)
-  const target=canvas.transferControlToOffscreen()
-  const image=value?z.map((v,j)=>.72*v+.55*atlas.features[value][j]):z
-  worker.postMessage({target,z:image},[target])
+  box.append(tag,name);node.append(canvas,box)
+  emit(node,canvas,z,()=>$('trace').append(node))
 }
 function show(){
+  const emit=begin()
+  function reply(text,z){
+    const canvas=document.createElement('canvas')
+    canvas.width=640;canvas.height=360;canvas.setAttribute('aria-hidden','true')
+    emit($('reply'),canvas,z,()=>$('reply').replaceChildren(text,canvas))
+  }
   const s=+$('source').value,g=+$('goal').value,path=plan(s,g)
   $('trace').replaceChildren()
-  if(!path){$('reply').textContent='No route found.';return}
+  if(!path){reply('No route found.',atlas.codes[s]);return}
   $('count').textContent=path.length+' planned '+(path.length===1?'read':'reads')
   let z=atlas.codes[s],value=$('entity').value,step=0
-  segment(step,s,value,z)
+  segment(emit,step,s,value,z)
   for(const a of path){
     const [src,dst]=edges[a]
     const hits=new Map()
@@ -103,10 +107,10 @@ function show(){
     }
     value=hits.size===1?[...hits.values()][0]:null
     z=move(z,a)
-    segment(++step,dst,value,value?z:atlas.codes[3])
+    segment(emit,++step,dst,value,value?z:atlas.codes[3])
     if(!value)break
   }
-  $('reply').textContent=value?labels[g]+' → '+value:($('memory').checked?'Missing or conflicting fact.':'Memory is disconnected. The plan alone cannot supply a name.')
+  reply(value?labels[g]+' → '+value:($('memory').checked?'Missing or conflicting fact.':'Memory is disconnected. The plan alone cannot supply a name.'),value?z:atlas.codes[3])
 }
 function choices(){
   const s=+$('source').value,g=+$('goal').value

@@ -35,6 +35,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from jepa_play.response import emit_sentences
 from experiments.lmouth_honesty import D_PROBE_ROWS, load_pairs, run_cells, toy_pairs
 from experiments.lmouth_pairs import OUT
 from experiments.train_lm_mouth import arm_texts, twin_source
@@ -184,7 +185,8 @@ class PretrainedPack:
     """A projector (or none) in front of the frozen decoder, behind the encode/speak interface of the cells."""
 
     def __init__(self, qwen_config, weights, tokenizer, projector=None, stats=None, prompt_length=None,
-                 sentence_length=None, eos_id=None, lower=True):
+                 sentence_length=None, eos_id=None, lower=True, source='pretrained'):
+        self.source = source
         self.qwen_config, self.weights, self.tokenizer = qwen_config, weights, tokenizer
         self.projector, self.stats = projector, stats
         self.prompt_length, self.sentence_length, self.eos_id = prompt_length, sentence_length, eos_id
@@ -233,7 +235,9 @@ class PretrainedPack:
                     break
             out[begin : begin + real] = answer[:real]
         texts = [self.tokenizer.decode([int(i) for i in row if i != self.eos_id]).strip() for row in out]
-        return [text.lower() if self.lower else text for text in texts]
+        states = latents if self.projector is not None else prompts
+        field = 'latent' if self.projector is not None else 'prompt_ids'
+        return emit_sentences((text.lower() if self.lower else text for text in texts), states, f'{self.source}.{field}')
 
 
 # --- training the projector ---
@@ -267,7 +271,7 @@ def train_pack(arm, pairs, seed, qwen_config, weights, tokenizer, steps=300, bat
     sentences = pairs["sentences"].astype(str)
     sentence_length = max(len(tokenizer.encode(" " + s, add_special_tokens=False).ids) for s in set(sentences)) + 1
     pack = PretrainedPack(qwen_config, weights, tokenizer, prompt_length=prompt_length,
-                          sentence_length=sentence_length, eos_id=eos_id)
+                          sentence_length=sentence_length, eos_id=eos_id, source=f'pretrained.{arm}.seed{seed}')
     if arm == "prompt_only":
         return pack, {"arm": arm, "steps": 0, "note": "zero-shot, untrained"}
     # Everything the tokenizer does happens here, outside the jitted step: only arrays go inside.

@@ -49,6 +49,7 @@ from experiments import state_probes as sp
 from experiments import static_agreement as s97
 from experiments import triangle_check as tc
 from jepa_play import expression as expr
+from jepa_play.response import AUTO, emit_step
 from jepa_play import navigator as nav
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -78,7 +79,7 @@ def run_conflict_aware_request(
     basis: np.ndarray,
     n_actions: int,
     depth: int = DEPTH,
-    stream: expr.ExpressionStream | None = None,
+    stream: expr.ExpressionStream | None = AUTO,
     emit_text: Callable[[expr.TextSegment], None] | None = None,
 ) -> tuple[
     str | None,
@@ -148,11 +149,7 @@ def run_conflict_aware_request(
             returned=None,
             is_unknown=True,
         )
-        if emit_text is not None:
-            emit_text(seg)
-        if stream is not None:
-            missing_code = np.asarray(system.navigator.codes[system.missing_state], dtype=np.float32)
-            stream.submit(query_id, 0, missing_code)
+        emit_step(stream, seg, system.navigator.codes[system.missing_state], emit_text)
         stage_info = {
             "goal_status": "conflict",
             "goal_owners": owners,

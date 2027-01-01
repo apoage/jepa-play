@@ -120,7 +120,7 @@ def test_offline_supported_and_external_refusal() -> None:
     out_ok = io.StringIO()
     res_ok = md.run_menu_demo(system, "France", "Paris", connected_ctx=None, out=out_ok, plain=True)
     assert res_ok["answer"] == "Paris"
-    assert res_ok["n_tiles"] == 1
+    assert res_ok["n_tiles"] == 2
     assert "\x1b[" not in out_ok.getvalue()
 
     out_ref = io.StringIO()
@@ -133,7 +133,7 @@ def test_offline_supported_and_external_refusal() -> None:
     )
     assert res_ref["answer"] is None
     assert res_ref["callback_asked"] is False
-    assert res_ref["n_tiles"] == 1
+    assert res_ref["n_tiles"] == 2
     assert "result: unknown" in out_ref.getvalue()
 
 
@@ -152,7 +152,7 @@ def test_connected_question_flushed_before_input_and_no_leak(monkeypatch: Any) -
     )
     assert len(seen_before_input) == 1
     assert "Which example matches what you want? 0: Amsterdam 1: Australian" in seen_before_input[0]
-    assert "[tile q=0 s=0" in seen_before_input[0]
+    assert "[tile" not in seen_before_input[0]
     assert "secret_witness_val" not in seen_before_input[0]
     assert res["callback_asked"] is True
     assert res["selected_idx"] == 1
@@ -160,7 +160,7 @@ def test_connected_question_flushed_before_input_and_no_leak(monkeypatch: Any) -
     assert res["retried"] is True
     assert res["input_status"] == "selected"
     assert res["answer"] == "Albanian"
-    assert res["tile_keys"] == [(0, 0), (md.RETRY_STREAM_OFFSET, 0)]
+    assert res["tile_keys"] == [(0, 0), (0, 1), (md.RETRY_STREAM_OFFSET, 0), (md.RETRY_STREAM_OFFSET, 1)]
     text = out.getvalue()
     assert text.count("Which example matches what you want?") == 1
     assert text.count("[tile q=0 s=0") == 1
@@ -195,7 +195,7 @@ def test_connected_blank_and_invalid_abstain_without_retry(
     assert res["selected_idx"] is None
     assert res["answer"] is None
     assert res["input_status"] == expected_status
-    assert res["tile_keys"] == [(0, 0)]
+    assert res["tile_keys"] == [(0, 0), (0, 1), (0, 2), (0, 3)]
     assert "step 0:" not in out.getvalue()
 
 
@@ -215,7 +215,7 @@ def test_connected_eof_abstains_without_retry(monkeypatch: Any) -> None:
     assert res["selected_idx"] is None
     assert res["answer"] is None
     assert res["input_status"] == "eof"
-    assert res["tile_keys"] == [(0, 0)]
+    assert res["tile_keys"] == [(0, 0), (0, 1), (0, 2), (0, 3)]
     assert "step 0:" not in out.getvalue()
 
 
@@ -228,7 +228,8 @@ def test_connected_text_flush_does_not_wait_for_render(monkeypatch, refuse):
     if refuse:
         ctx["tombstone_table"] = {}
     markers = ([em.r131.ABSTENTION_TEXTS["ordinary_missing"]] if refuse
-               else ["Which example matches", "step 0:"])
+               else ["Which example matches", "Which example matches", "step 0:"])
+    markers.append('result:')
     flushed = [Event() for _ in markers]
 
     class Output(io.StringIO):

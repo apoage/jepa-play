@@ -22,6 +22,7 @@ from typing import Any, Callable, TextIO
 import numpy as np
 
 from jepa_play import expression as expr
+from jepa_play.response import DecisionStream
 
 _ANSI_RE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 _LUM_RAMP = " .:-=+*#%@"
@@ -84,29 +85,6 @@ def format_tile_plain(tile: expr.RenderedTile, *, rows: int = 2, cols: int = 8) 
 
 def format_tile(tile: expr.RenderedTile, *, plain: bool) -> str:
     return format_tile_plain(tile) if plain else format_tile_ansi(tile)
-
-
-class _TilePrinter:
-    def __init__(self, out: TextIO, *, plain: bool) -> None:
-        self._out = out
-        self._plain = plain
-        self._seen: set[tuple[int, int]] = set()
-        self.printed: list[expr.RenderedTile] = []
-
-    def drain_and_print(self, stream: expr.ExpressionStream) -> list[expr.RenderedTile]:
-        tiles = stream.drain()
-        newly_printed: list[expr.RenderedTile] = []
-        for tile in tiles:
-            key = (tile.query_id, tile.segment_index)
-            if key in self._seen:
-                continue
-            self._seen.add(key)
-            self.printed.append(tile)
-            newly_printed.append(tile)
-            self._out.write(format_tile(tile, plain=self._plain) + "\n")
-        if newly_printed:
-            self._out.flush()
-        return newly_printed
 
 
 def load_offline_system(data_root: Path):
@@ -213,8 +191,7 @@ def run_ask_example(
         out.flush()
 
     actual_render = render_fn if render_fn is not None else system.renderer.render
-    stream = expr.ExpressionStream(actual_render, keep_tiles=True)
-    printer = _TilePrinter(out, plain=plain)
+    stream = DecisionStream(actual_render)
 
     answer: str | None = None
     callback_asked = False
@@ -230,30 +207,28 @@ def run_ask_example(
                 system,
                 source_name,
                 exemplar_name,
-                query_id=0,
+                query_id=stream.query_id,
                 depth=depth,
                 stream=stream,
                 emit_text=emit_text,
             )
-            printer.drain_and_print(stream)
         elif (not src_local) and (not ex_local):
             def _clarify() -> str | None:
                 nonlocal callback_asked, callback_exemplar, declined
                 callback_asked = True
-                printer.drain_and_print(stream)
-                out.write("source exists in external store, exemplar goal was not found.\n")
+                stream.say("source exists in external store, exemplar goal was not found.\n", out.write)
                 out.flush()
                 try:
-                    raw = input_fn("Enter another external example (blank to decline): ")
+                    raw = stream.say("Enter another external example (blank to decline): ", input_fn)
                 except EOFError:
                     declined = True
-                    out.write("clarification declined (EOF).\n")
+                    stream.say("clarification declined (EOF).\n", out.write)
                     out.flush()
                     return None
                 cleaned = sanitize_text(raw).strip()
                 if not cleaned:
                     declined = True
-                    out.write("clarification declined.\n")
+                    stream.say("clarification declined.\n", out.write)
                     out.flush()
                     return None
                 callback_exemplar = cleaned
@@ -263,8 +238,8 @@ def run_ask_example(
                 system,
                 source_name,
                 exemplar_name,
-                query_id=0,
-                retry_query_id=RETRY_STREAM_OFFSET,
+                query_id=stream.query_id,
+                retry_query_id=stream.response_ids.allocate(minimum=RETRY_STREAM_OFFSET),
                 base_lookup=connected_ctx["base_lookup"],
                 clarify=_clarify,
                 plans_by_goal=connected_ctx["plans_by_goal"],
@@ -276,7 +251,6 @@ def run_ask_example(
                 emit_text=emit_text,
             )
             answer = res["answer"]
-            printer.drain_and_print(stream)
         else:
             # Only the unfamiliar name needs a state. For a known goal,
             # probe the first actions of J106's shortest candidate plans.
@@ -299,25 +273,17 @@ def run_ask_example(
                         vectors[name] = basis[next(iter(candidates))]
                     break
             answer, _ = le.query_live(
-                system, source_name, exemplar_name, query_id=0,
+                system, source_name, exemplar_name, query_id=stream.query_id,
                 external_lookup=lookup, centered_vectors=vectors, centroids=basis,
                 depth=depth, stream=stream, emit_text=emit_text,
             )
-            printer.drain_and_print(stream)
+        result = sanitize_text(answer) if answer is not None else 'unknown'
+        stream.say(f"result: {result}\n", out.write)
+        out.flush()
     finally:
         final_tiles = stream.close()
-        for tile in final_tiles:
-            key = (tile.query_id, tile.segment_index)
-            if key not in printer._seen:
-                printer._seen.add(key)
-                printer.printed.append(tile)
-                out.write(format_tile(tile, plain=plain) + "\n")
-                out.flush()
-
-    if answer is not None:
-        out.write(f"result: {sanitize_text(answer)}\n")
-    else:
-        out.write("result: unknown\n")
+    for tile in final_tiles:
+        out.write(format_tile(tile, plain=plain) + "\n")
     out.flush()
 
     return {
@@ -328,8 +294,10 @@ def run_ask_example(
         "callback_asked": callback_asked,
         "callback_exemplar": callback_exemplar,
         "declined": declined,
-        "n_tiles": len(printer.printed),
-        "tile_keys": [(t.query_id, t.segment_index) for t in printer.printed],
+        "seg_ids": [(b.response_id, b.segment_index) for b in stream.blocks],
+        "seg_texts": [b.text.rstrip('\n') for b in stream.blocks],
+        "n_tiles": len(final_tiles),
+        "tile_keys": [(t.query_id, t.segment_index) for t in final_tiles],
     }
 
 

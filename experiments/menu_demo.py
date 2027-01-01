@@ -24,6 +24,7 @@ import numpy as np
 
 from experiments import ask_example as ae
 from jepa_play import expression as expr
+from jepa_play.response import DecisionStream, ResponseSegment
 
 RETRY_STREAM_OFFSET = 1000
 
@@ -173,28 +174,16 @@ def run_menu_demo(
     out.flush()
 
     actual_render = render_fn if render_fn is not None else system.renderer.render
-    stream = expr.ExpressionStream(actual_render, keep_tiles=True)
-    printed_keys: set[tuple[int, int]] = set()
-    printed_tiles: list[expr.RenderedTile] = []
+    stream = DecisionStream(actual_render)
     question_shown = False
-
-    def _emit_tile(tile: expr.RenderedTile) -> None:
-        key = (tile.query_id, tile.segment_index)
-        if key in printed_keys:
-            return
-        printed_keys.add(key)
-        printed_tiles.append(tile)
-        out.write(ae.format_tile(tile, plain=plain) + "\n")
-        out.flush()
 
     def _on_text(seg: expr.TextSegment) -> None:
         out.write(ae.sanitize_text(seg.text) + "\n")
         out.flush()
 
-    def _on_question(seg: expr.TextSegment, tile: expr.RenderedTile) -> None:
+    def _on_question(seg: expr.TextSegment, receipt: ResponseSegment) -> None:
         nonlocal question_shown
         question_shown = True
-        _emit_tile(tile)
         out.flush()
 
     input_status: str | None = None
@@ -202,22 +191,22 @@ def run_menu_demo(
     def _clarify(menu: tuple[str, ...]) -> int | None:
         nonlocal input_status
         try:
-            raw = input_fn("Choose 0 or 1 (blank/other to abstain): ")
+            raw = stream.say("Choose 0 or 1 (blank/other to abstain): ", input_fn)
         except EOFError:
             input_status = "eof"
-            out.write("choice abstained (EOF).\n")
+            stream.say("choice abstained (EOF).\n", out.write)
             out.flush()
             return None
         cleaned = raw.strip()
         if not cleaned:
             input_status = "blank"
-            out.write("choice abstained (blank).\n")
+            stream.say("choice abstained (blank).\n", out.write)
             out.flush()
             return None
         idx = _parse_menu_choice(raw)
         if idx is None or idx >= len(menu):
             input_status = "invalid"
-            out.write("choice abstained (invalid).\n")
+            stream.say("choice abstained (invalid).\n", out.write)
             out.flush()
             return None
         input_status = "selected"
@@ -228,8 +217,8 @@ def run_menu_demo(
             system,
             source_name,
             exemplar_name,
-            stream_id=0,
-            retry_stream_id=RETRY_STREAM_OFFSET,
+            stream_id=stream.query_id,
+            retry_stream_id=stream.response_ids.allocate(minimum=RETRY_STREAM_OFFSET),
             tombstone_table=connected_ctx["tombstone_table"],
             goal_lookup_raw=connected_ctx["goal_lookup_raw"],
             local_goal_lookup_raw=connected_ctx["local_goal_lookup_raw"],
@@ -249,18 +238,14 @@ def run_menu_demo(
             on_text=_on_text,
             depth=connected_ctx.get("depth", depth),
         )
+        result = ae.sanitize_text(rec['answer']) if rec['answer'] is not None else f"unknown ({rec['final_reason']})"
+        stream.say(f"result: {result}\n", out.write)
+        out.flush()
+    finally:
         final_tiles = stream.close()
-    except Exception:
-        stream.close()
-        raise
 
     for tile in final_tiles:
-        _emit_tile(tile)
-
-    if rec["answer"] is not None:
-        out.write(f"result: {ae.sanitize_text(rec['answer'])}\n")
-    else:
-        out.write(f"result: unknown ({rec['final_reason']})\n")
+        out.write(ae.format_tile(tile, plain=plain) + "\n")
     out.flush()
 
     return {
@@ -277,10 +262,10 @@ def run_menu_demo(
         "retried": rec["retried"],
         "input_status": input_status,
         "question_shown": question_shown,
-        "seg_ids": rec["seg_ids"],
-        "seg_texts": rec["seg_texts"],
-        "n_tiles": len(printed_tiles),
-        "tile_keys": [(t.query_id, t.segment_index) for t in printed_tiles],
+        "seg_ids": [(b.response_id, b.segment_index) for b in stream.blocks],
+        "seg_texts": [b.text.rstrip('\n') for b in stream.blocks],
+        "n_tiles": len(final_tiles),
+        "tile_keys": [(t.query_id, t.segment_index) for t in final_tiles],
     }
 
 

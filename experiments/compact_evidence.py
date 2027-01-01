@@ -30,6 +30,7 @@ import numpy as np
 
 from experiments import live_expression, own_reads
 from jepa_play import expression as expr
+from jepa_play.response import DecisionStream
 from jepa_play import navigator as nav
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -284,21 +285,20 @@ def run_demo(
     ext_lookup = own_reads.make_opaque_env(mem, system.perm)
     centered_vectors, centroids = make_state_adapters(evidence)
 
-    stream = expr.ExpressionStream(system.renderer.render, keep_tiles=output_dir is not None)
+    stream = DecisionStream(system.renderer.render, keep_tiles=output_dir is not None)
     try:
         answer, segments = live_expression.query_live(
             system,
             source_name,
             exemplar_name,
-            query_id=0,
+            query_id=stream.query_id,
             external_lookup=ext_lookup,
             centered_vectors=centered_vectors,
             centroids=centroids,
             stream=stream,
             emit_text=lambda seg: print(f"[{seg.query_id}:{seg.segment_index}] {seg.text}", flush=True),
         )
-        print(f"answer={answer}", flush=True)
-        tiles = stream.drain()
+        stream.say(f"answer={answer}", lambda line: print(line, flush=True))
     finally:
         tiles = stream.close()
 
@@ -309,7 +309,7 @@ def run_demo(
                 live_expression.save_ppm(
                     tile.rgb, output_dir / f"q{tile.query_id}_s{tile.segment_index}_{tile.digest}.ppm"
                 )
-    print(f"visuals={len(tiles)} segments={len(segments)}", flush=True)
+    print(f"visuals={len(tiles)} segments={len(segments) + 1}", flush=True)
     return 0
 
 
