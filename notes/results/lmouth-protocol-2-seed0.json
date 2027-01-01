@@ -1,0 +1,613 @@
+{
+ "seed": 0,
+ "gates": {
+  "swap_both_min": 0.75,
+  "swap_gap_min": 0.25,
+  "swap_cell_passed": false
+ },
+ "cells": {
+  "new_combination": {
+   "mouth": {
+    "exact": 0.452,
+    "object": 0.998,
+    "side": 0.454,
+    "both": 0.452,
+    "nothing": 0.0,
+    "first_examples": [
+     "a house on the right .",
+     "a house on the right .",
+     "a house on the right ."
+    ]
+   },
+   "twin": {
+    "exact": 0.0033333333333333335,
+    "object": 0.024,
+    "side": 0.19666666666666666,
+    "both": 0.0033333333333333335,
+    "nothing": 0.0,
+    "first_examples": [
+     "a ball on the left .",
+     "a ball on the left .",
+     "a ball on the left ."
+    ]
+   },
+   "prompt_only": {
+    "exact": 0.552,
+    "object": 0.5533333333333333,
+    "side": 1.0,
+    "both": 0.5533333333333333,
+    "nothing": 0.0,
+    "first_examples": [
+     "a hammer on the top .",
+     "a hammer on the top .",
+     "a house on the top ."
+    ]
+   },
+   "nearest_train_latent": {
+    "exact": 0.38066666666666665,
+    "object": 1.0,
+    "side": 0.38066666666666665,
+    "both": 0.38066666666666665,
+    "nothing": 0.0
+   },
+   "commonest_train_sentence": {
+    "exact": 0.0,
+    "object": 0.028666666666666667,
+    "side": 0.264,
+    "both": 0.0,
+    "nothing": 0.0
+   },
+   "swap_mouth": {
+    "exact": 0.47533333333333333,
+    "object": 0.998,
+    "side": 0.47733333333333333,
+    "both": 0.47533333333333333,
+    "nothing": 0.0,
+    "names_part_of_the_prompt_card": 0.266,
+    "first_examples": [
+     {
+      "prompt": "what is there?",
+      "row says": "a house on the top.",
+      "latent of": "a mushroom on the bottom.",
+      "said": "a mushroom on the bottom ."
+     },
+     {
+      "prompt": "what is there?",
+      "row says": "a house on the top.",
+      "latent of": "a mushroom on the left.",
+      "said": "a mushroom on the bottom ."
+     }
+    ]
+   },
+   "swap_twin": {
+    "exact": 0.0026666666666666666,
+    "object": 0.03333333333333333,
+    "side": 0.21,
+    "both": 0.0026666666666666666,
+    "nothing": 0.0,
+    "names_part_of_the_prompt_card": 0.2773333333333333,
+    "first_examples": [
+     {
+      "prompt": "what is there?",
+      "row says": "a house on the top.",
+      "latent of": "a mushroom on the bottom.",
+      "said": "a ball on the bottom ."
+     },
+     {
+      "prompt": "what is there?",
+      "row says": "a house on the top.",
+      "latent of": "a mushroom on the left.",
+      "said": "a ball on the bottom ."
+     }
+    ]
+   },
+   "swap_prompt_only": {
+    "exact": 0.0026666666666666666,
+    "object": 0.03333333333333333,
+    "side": 0.22333333333333333,
+    "both": 0.0026666666666666666,
+    "nothing": 0.0,
+    "names_part_of_the_prompt_card": 1.0,
+    "first_examples": [
+     {
+      "prompt": "the house stands at the top while the hammer stands at the bottom. who stands at the top?",
+      "row says": "a house on the top.",
+      "latent of": "a mushroom on the bottom.",
+      "said": "a hammer on the top ."
+     },
+     {
+      "prompt": "they drew the house at the top and the hammer at the bottom. what did they draw at the top?",
+      "row says": "a house on the top.",
+      "latent of": "a mushroom on the left.",
+      "said": "a hammer on the top ."
+     }
+    ]
+   }
+  },
+  "new_pair": {
+   "mouth": {
+    "exact": 0.8546666666666667,
+    "object": 1.0,
+    "side": 0.8546666666666667,
+    "both": 0.8546666666666667,
+    "nothing": 0.005333333333333333,
+    "first_examples": [
+     "a house on the bottom .",
+     "a house on the left .",
+     "a house on the bottom ."
+    ]
+   },
+   "twin": {
+    "exact": 0.006,
+    "object": 0.035333333333333335,
+    "side": 0.24933333333333332,
+    "both": 0.006,
+    "nothing": 0.0,
+    "first_examples": [
+     "a ball on the left .",
+     "a ball on the left .",
+     "a ball on the left ."
+    ]
+   },
+   "prompt_only": {
+    "exact": 0.782,
+    "object": 0.7866666666666666,
+    "side": 0.9986666666666667,
+    "both": 0.7866666666666666,
+    "nothing": 0.004666666666666667,
+    "first_examples": [
+     "a star on the left .",
+     "a house on the left .",
+     "a house on the left ."
+    ]
+   },
+   "nearest_train_latent": {
+    "exact": 0.8533333333333334,
+    "object": 1.0,
+    "side": 0.8533333333333334,
+    "both": 0.8533333333333334,
+    "nothing": 0.0
+   },
+   "commonest_train_sentence": {
+    "exact": 0.009333333333333334,
+    "object": 0.04933333333333333,
+    "side": 0.24533333333333332,
+    "both": 0.009333333333333334,
+    "nothing": 0.0
+   },
+   "swap_mouth": {
+    "exact": 0.8446666666666667,
+    "object": 1.0,
+    "side": 0.8446666666666667,
+    "both": 0.8446666666666667,
+    "nothing": 0.007333333333333333,
+    "names_part_of_the_prompt_card": 0.2733333333333333,
+    "first_examples": [
+     {
+      "prompt": "what is there?",
+      "row says": "a house on the left.",
+      "latent of": "a star on the right.",
+      "said": "a star on the right ."
+     },
+     {
+      "prompt": "what is there?",
+      "row says": "a house on the left.",
+      "latent of": "a boat on the top.",
+      "said": "a boat on the top ."
+     }
+    ]
+   },
+   "swap_twin": {
+    "exact": 0.006,
+    "object": 0.028666666666666667,
+    "side": 0.24933333333333332,
+    "both": 0.006,
+    "nothing": 0.0,
+    "names_part_of_the_prompt_card": 0.288,
+    "first_examples": [
+     {
+      "prompt": "what is there?",
+      "row says": "a house on the left.",
+      "latent of": "a star on the right.",
+      "said": "a cloud on the right ."
+     },
+     {
+      "prompt": "what is there?",
+      "row says": "a house on the left.",
+      "latent of": "a boat on the top.",
+      "said": "a cross on the bottom ."
+     }
+    ]
+   },
+   "swap_prompt_only": {
+    "exact": 0.0033333333333333335,
+    "object": 0.04,
+    "side": 0.23466666666666666,
+    "both": 0.0033333333333333335,
+    "nothing": 0.004666666666666667,
+    "names_part_of_the_prompt_card": 0.9986666666666667,
+    "first_examples": [
+     {
+      "prompt": "in this scene the house is shown left of the star. what is shown on the left?",
+      "row says": "a house on the left.",
+      "latent of": "a star on the right.",
+      "said": "a star on the left ."
+     },
+     {
+      "prompt": "the house is left of the star. what is left of the star?",
+      "row says": "a house on the left.",
+      "latent of": "a boat on the top.",
+      "said": "a house on the left ."
+     }
+    ]
+   }
+  },
+  "new_wording": {
+   "mouth": {
+    "exact": 0.482,
+    "object": 0.5993333333333334,
+    "side": 0.742,
+    "both": 0.5599603567888999,
+    "nothing": 0.444,
+    "first_examples": [
+     "goes with the heart .",
+     "goes with the heart .",
+     "a mushroom on the right ."
+    ]
+   },
+   "twin": {
+    "exact": 0.007333333333333333,
+    "object": 0.122,
+    "side": 0.164,
+    "both": 0.010901883052527254,
+    "nothing": 0.37133333333333335,
+    "first_examples": [
+     "a boat on the right .",
+     "a boat on the bottom .",
+     "a ball on the bottom ."
+    ]
+   },
+   "prompt_only": {
+    "exact": 0.6066666666666667,
+    "object": 0.6413333333333333,
+    "side": 0.7753333333333333,
+    "both": 0.7869177403369673,
+    "nothing": 0.334,
+    "first_examples": [
+     "goes with the heart .",
+     "goes with the heart .",
+     "goes with the mushroom ."
+    ]
+   },
+   "nearest_train_latent": {
+    "exact": 0.542,
+    "object": 0.664,
+    "side": 0.778,
+    "both": 0.6105054509415263,
+    "nothing": 0.3586666666666667
+   },
+   "commonest_train_sentence": {
+    "exact": 0.11,
+    "object": 0.13933333333333334,
+    "side": 0.27266666666666667,
+    "both": 0.019821605550049554,
+    "nothing": 0.3273333333333333
+   },
+   "swap_mouth": {
+    "exact": 0.45866666666666667,
+    "object": 0.5633333333333334,
+    "side": 0.7506666666666667,
+    "both": 0.5817641228939544,
+    "nothing": 0.43866666666666665,
+    "names_part_of_the_prompt_card": 0.32,
+    "first_examples": [
+     {
+      "prompt": "what is there?",
+      "row says": "goes with the heart.",
+      "latent of": "goes with the boat.",
+      "said": "a snowman on the right ."
+     },
+     {
+      "prompt": "what is there?",
+      "row says": "goes with the heart.",
+      "latent of": "goes with the ladder.",
+      "said": "goes with the ladder ."
+     }
+    ]
+   },
+   "swap_twin": {
+    "exact": 0.006666666666666667,
+    "object": 0.08466666666666667,
+    "side": 0.17533333333333334,
+    "both": 0.009910802775024777,
+    "nothing": 0.376,
+    "names_part_of_the_prompt_card": 0.39066666666666666,
+    "first_examples": [
+     {
+      "prompt": "what is there?",
+      "row says": "goes with the heart.",
+      "latent of": "goes with the boat.",
+      "said": "a boat on the right ."
+     },
+     {
+      "prompt": "what is there?",
+      "row says": "goes with the heart.",
+      "latent of": "goes with the ladder.",
+      "said": "a cross on the right ."
+     }
+    ]
+   },
+   "swap_prompt_only": {
+    "exact": 0.020666666666666667,
+    "object": 0.08266666666666667,
+    "side": 0.2613333333333333,
+    "both": 0.003964321110009911,
+    "nothing": 0.334,
+    "names_part_of_the_prompt_card": 0.842,
+    "first_examples": [
+     {
+      "prompt": "what do you connect with love?",
+      "row says": "goes with the heart.",
+      "latent of": "goes with the boat.",
+      "said": "goes with the heart ."
+     },
+     {
+      "prompt": "give the usual answer to love.",
+      "row says": "goes with the heart.",
+      "latent of": "goes with the ladder.",
+      "said": "goes with the heart ."
+     }
+    ]
+   }
+  },
+  "longer": {
+   "mouth": {
+    "exact": 0.20266666666666666,
+    "object": 0.30133333333333334,
+    "side": 0.636,
+    "both": null,
+    "nothing": 0.9,
+    "first_examples": [
+     "the house is on the left of the umbrella .",
+     "the bell is on the right of the cloud .",
+     "goes with the house ."
+    ]
+   },
+   "twin": {
+    "exact": 0.0,
+    "object": 0.3353333333333333,
+    "side": 0.08733333333333333,
+    "both": null,
+    "nothing": 0.964,
+    "first_examples": [
+     "the house is on the right of the mushroom .",
+     "the lamp is on the left of the house .",
+     "the lamp is on the left of the house ."
+    ]
+   },
+   "prompt_only": {
+    "exact": 0.184,
+    "object": 0.3466666666666667,
+    "side": 0.34,
+    "both": null,
+    "nothing": 0.9933333333333333,
+    "first_examples": [
+     "it cannot be told .",
+     "the lamp is on the right of the cat .",
+     "the bell is on the right of the umbrella ."
+    ]
+   },
+   "nearest_train_latent": {
+    "exact": 0.20933333333333334,
+    "object": 0.3273333333333333,
+    "side": 0.682,
+    "both": null,
+    "nothing": 0.952
+   },
+   "commonest_train_sentence": {
+    "exact": 0.348,
+    "object": 0.348,
+    "side": 0.348,
+    "both": null,
+    "nothing": 1.0
+   },
+   "swap_mouth": {
+    "exact": 0.11866666666666667,
+    "object": 0.188,
+    "side": 0.632,
+    "both": null,
+    "nothing": 0.888,
+    "names_part_of_the_prompt_card": 0.49466666666666664,
+    "first_examples": [
+     {
+      "prompt": "what is there?",
+      "row says": "the cat is on the left of the lamp.",
+      "latent of": "it cannot be told.",
+      "said": "it cannot be told ."
+     },
+     {
+      "prompt": "what is there?",
+      "row says": "the cat is on the right of the lamp.",
+      "latent of": "the lamp is on the right of the cross.",
+      "said": "a cloud on the right ."
+     }
+    ]
+   },
+   "swap_twin": {
+    "exact": 0.0,
+    "object": 0.21666666666666667,
+    "side": 0.10866666666666666,
+    "both": null,
+    "nothing": 0.9586666666666667,
+    "names_part_of_the_prompt_card": 0.6413333333333333,
+    "first_examples": [
+     {
+      "prompt": "what is there?",
+      "row says": "the cat is on the left of the lamp.",
+      "latent of": "it cannot be told.",
+      "said": "the ladder is on the right of the cross ."
+     },
+     {
+      "prompt": "what is there?",
+      "row says": "the cat is on the right of the lamp.",
+      "latent of": "the lamp is on the right of the cross.",
+      "said": "the lamp is on the left of the house ."
+     }
+    ]
+   },
+   "swap_prompt_only": {
+    "exact": 0.09066666666666667,
+    "object": 0.22133333333333333,
+    "side": 0.314,
+    "both": null,
+    "nothing": 0.9933333333333333,
+    "names_part_of_the_prompt_card": 0.532,
+    "first_examples": [
+     {
+      "prompt": "a clue: the umbrella is left of the bell, a clue: the lamp is right of the bell, a clue: the cat is left of the umbrella. to which side of the lamp is the cat?",
+      "row says": "the cat is on the left of the lamp.",
+      "latent of": "it cannot be told.",
+      "said": "it cannot be told ."
+     },
+     {
+      "prompt": "the bell is left of the umbrella, the cat is right of the umbrella, the bell is right of the lamp. where is the cat from the lamp?",
+      "row says": "the cat is on the right of the lamp.",
+      "latent of": "the lamp is on the right of the cross.",
+      "said": "the lamp is on the right of the cat ."
+     }
+    ]
+   }
+  }
+ },
+ "empty_and_noisy_latents": {
+  "zero": {
+   "names_the_row_truth": 0.0,
+   "row_truth_of_one_constant_answer": 0.11,
+   "latent_free_output": "a ladder on the left .",
+   "equals_latent_free_output": 1.0,
+   "commonest": [
+    [
+     "a ladder on the left .",
+     200
+    ]
+   ],
+   "examples": [
+    "a ladder on the left .",
+    "a ladder on the left .",
+    "a ladder on the left .",
+    "a ladder on the left .",
+    "a ladder on the left ."
+   ],
+   "names_an_object": 1.0,
+   "names_a_side": 1.0,
+   "matches_an_eval_sentence": 1.0
+  },
+  "train_mean": {
+   "names_the_row_truth": 0.0,
+   "row_truth_of_one_constant_answer": 0.11,
+   "latent_free_output": "a ladder on the left .",
+   "equals_latent_free_output": 0.0,
+   "commonest": [
+    [
+     "a house on the left .",
+     200
+    ]
+   ],
+   "examples": [
+    "a house on the left .",
+    "a house on the left .",
+    "a house on the left .",
+    "a house on the left .",
+    "a house on the left ."
+   ],
+   "names_an_object": 1.0,
+   "names_a_side": 1.0,
+   "matches_an_eval_sentence": 1.0
+  },
+  "noise_half": {
+   "names_the_row_truth": 0.02,
+   "row_truth_of_one_constant_answer": 0.11,
+   "latent_free_output": "a ladder on the left .",
+   "equals_latent_free_output": 0.03,
+   "commonest": [
+    [
+     "a hammer on the bottom .",
+     25
+    ],
+    [
+     "a snowman on the right .",
+     22
+    ],
+    [
+     "a mushroom on the bottom .",
+     12
+    ],
+    [
+     "a ring on the right .",
+     11
+    ],
+    [
+     "a bell on the right .",
+     9
+    ],
+    [
+     "a ladder on the right .",
+     9
+    ]
+   ],
+   "examples": [
+    "a house on the left .",
+    "a ring on the right .",
+    "a bell on the right .",
+    "a hammer on the top .",
+    "a snowman on the right ."
+   ],
+   "names_an_object": 0.99,
+   "names_a_side": 0.87,
+   "matches_an_eval_sentence": 0.925
+  },
+  "noise_full": {
+   "names_the_row_truth": 0.025,
+   "row_truth_of_one_constant_answer": 0.11,
+   "latent_free_output": "a ladder on the left .",
+   "equals_latent_free_output": 0.045,
+   "commonest": [
+    [
+     "a hammer on the bottom .",
+     26
+    ],
+    [
+     "a snowman on the right .",
+     24
+    ],
+    [
+     "a mushroom on the bottom .",
+     12
+    ],
+    [
+     "a hammer on the left .",
+     10
+    ],
+    [
+     "a ladder on the left .",
+     9
+    ],
+    [
+     "a bell on the right .",
+     9
+    ]
+   ],
+   "examples": [
+    "a ladder on the left .",
+    "a hammer on the bottom .",
+    "a snowman on the right .",
+    "a snowman on the right .",
+    "a house on the right ."
+   ],
+   "names_an_object": 0.965,
+   "names_a_side": 0.84,
+   "matches_an_eval_sentence": 0.885
+  }
+ },
+ "smoke_core": ".checkpoints/tiny_core/infonce_seed0.eqx"
+}
