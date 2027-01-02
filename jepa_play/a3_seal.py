@@ -8,6 +8,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import time
 
 import jax
 import numpy as np
@@ -21,7 +22,7 @@ TRAINER = 'experiments/a3_fit.py'  # A3F must land before the real freeze
 
 SOURCES = (PLAN, 'uv.lock', 'jepa_play/a3_models.py', 'jepa_play/a3_scorer.py',
            'jepa_play/a3_seal.py', 'jepa_play/expression.py', 'jepa_play/expression_live.py',
-           'experiments/a3_replay.py',
+           'experiments/a3_replay.py', 'experiments/a3_score.py', 'tests/test_a3_score.py',
            'tests/test_a3_models.py', 'tests/test_a3_scorer.py', 'jepa_play/readiness.py',
            'tests/test_readiness.py', 'experiments/a3_audit.py', 'experiments/a3_cohort.py',
            'tools/a3_fits.sh', 'tests/test_a3_fit.py', 'pyproject.toml',
@@ -44,6 +45,8 @@ def freeze(worlds):
         if sha256((ROOT / path).read_bytes()).hexdigest() != digest:
             raise ValueError('world source mismatch')
     sources = {p: readiness.digest(ROOT / p) for p in (*SOURCES, TRAINER)}
+    pin = 'jepa_play/a3_admission.py'
+    sources[pin] = sha256(_prefit_admission((ROOT / pin).read_bytes())).hexdigest()
     return dict(worlds=worlds, sources=sources, seeds=list(models.SEEDS), arms=list(models.ARMS),
                 steps=models.STEPS, batch=models.BATCH)
 
@@ -265,7 +268,13 @@ def fit_facts(directory, manifest, panel, arm, seed, state, *, monitor=True):
                 final_step=step, online=previous, monitor=monitor_facts(directory) if monitor else {})
 
 
-def verify_cohort(directory, manifest):
+def _prefit_admission(data):
+    # The trainer's open inventory must include the exact unpinned module.
+    # Only the lead's post-fit literal may differ when rechecking that inventory.
+    return re.sub(rb'''(?m)^COHORT_ID = (['"])[0-9a-f]{64}\1$''', b'COHORT_ID = None', data)
+
+
+def verify_cohort(directory, manifest, *, states=None):
     require(identity(manifest) == identity(freeze(manifest['worlds'])), 'stale freeze')
     cohort = readiness.read(directory / 'cohort.json')
     require(identity(cohort) == a3_admission.COHORT_ID, 'untrusted cohort')
@@ -286,28 +295,83 @@ def verify_cohort(directory, manifest):
         facts = fit_facts(fit, manifest, panel, arm, seed, state)
         receipt = readiness.verified_a3_receipt(fit, manifest, cohort['fits'][key], facts)
         require(receipt['checkpoint_sha256'] == hashes[key], 'changed checkpoint')
+        if states is not None:
+            states[key] = state
     require(len(set(hashes.values())) == len(keys), 'reused checkpoint')
     return hashes
 
 
+def _commitment(manifest, hashes, created_ns):
+    body = dict(manifest=identity(manifest), cohort=a3_admission.COHORT_ID,
+                gate=PLAN, gate_sha256=manifest['sources'][PLAN], created_ns=created_ns,
+                checkpoints=hashes, worlds=list(LENGTHS), lengths=LENGTHS)
+    return dict(body, digest=identity(body))
+
+
+def _commit(directory, manifest, hashes):
+    """Reserve both panels once after scorer admission."""
+    output = directory / 'held'
+    try:
+        output.mkdir(mode=0o700)
+    except FileExistsError:
+        raise ValueError('held already opened') from None
+    commitment = _commitment(manifest, hashes, time.time_ns())
+    with (output / 'commitment.json').open('x') as file:
+        json.dump(commitment, file, sort_keys=True)
+    return commitment
+
+
+def _reveal(directory, manifest, hashes, *, issued=None, progress=None):
+    """Consume the joint commitment before the first byte, even on failure."""
+    output = directory / 'held'
+    path = output / 'commitment.json'
+    require(path.is_file(), 'missing held commitment')
+    commitment = readiness.read(path)
+    created = commitment['created_ns']
+    expected = _commitment(manifest, hashes, created)
+    require(type(created) is int and created > 0 and identity(commitment) == identity(expected)
+            and (issued is None or issued == expected), 'changed held commitment')
+    try:
+        with (output / 'reveal.json').open('x') as file:
+            json.dump(dict(commitment=commitment['digest']), file)
+    except FileExistsError:
+        raise ValueError('held already opened') from None
+    panels = {}
+    for w in LENGTHS:
+        if progress:
+            progress(w)
+        panels[w] = _read_world(directory, manifest['worlds'], w)
+    return panels
+
+
+def authorize_score(directory):
+    """Consume one joint opening per staged cohort, even on a later failure."""
+    manifest = readiness.read(directory / 'freeze.json')
+    states = {}
+    hashes = verify_cohort(directory, manifest, states=states)
+    commitment = _commit(directory, manifest, hashes)
+    output = directory / 'held'
+    panels = _reveal(directory, manifest, hashes, issued=commitment)
+    return output, commitment, states, panels, manifest['worlds']['report']['cues']['majority']
+
+
 def authorize(path, checkpoint, arm, seed, requested, progress=None):
-    """The only held reader: validate every sibling before opening any panel."""
+    """Replay may consume an outstanding joint commitment, never issue one."""
     path = Path(path)
+    require(path.name == 'freeze.json', 'wrong manifest')
     manifest = readiness.read(path)
     require(requested and set(requested) <= LENGTHS.keys(), 'unknown panel')
     if progress:
         progress('cohort')
-    digest = verify_cohort(path.parent, manifest)[f'{arm}{seed}']
+    states = {}
+    hashes = verify_cohort(path.parent, manifest, states=states)
     if progress:
         progress('checkpoint')
     require(Path(checkpoint) == path.parent / f'{arm}{seed}' / 'final.npz', 'wrong checkpoint')
-    state = models.load_checkpoint(checkpoint, arm, seed, identity(manifest), digest)
-    panels = {}
-    for w in requested:
-        if progress:
-            progress(w)
-        panels[w] = _read_world(path.parent, manifest['worlds'], w)
-    return state, digest, panels
+    key = f'{arm}{seed}'
+    state, digest = states[key], hashes[key]
+    panels = _reveal(path.parent, manifest, hashes, progress=progress)
+    return state, digest, {w: panels[w] for w in requested}
 
 
 def _read_world(directory, worlds, world):

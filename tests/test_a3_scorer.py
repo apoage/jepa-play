@@ -157,13 +157,14 @@ def sealed(tmp_path, monkeypatch):
                  prefixes=[[0]*n, [1]*n]) for n in models.LENGTHS for i in range(96)]
     splits = {'train': rows}
     for w, make in [('graph', graph), ('register', register)]:
-        splits[w] = [dict(make()[0], length=n, id=i) for n in s.LENGTHS[w] for i in range(128)]
+        splits[w] = [dict(make()[i % 2], length=n, id=i) for n in s.LENGTHS[w] for i in range(128)]
     for w, data in splits.items():
         (tmp_path / f'{w}.json').write_text(json.dumps(data))
     worlds = dict(schema='a3-worlds-v1', config=a3_panels.CONFIG,
                   sources={p: readiness.digest(s.ROOT / p) for p in a3_panels.SOURCES},
                   worlds={w: dict(sha256=readiness.digest(tmp_path / f'{w}.json')) for w in splits},
-                  report=dict(counts=dict(train={str(n): dict(accepted=96) for n in models.LENGTHS})))
+                  report=dict(cues=dict(majority=[0]*8),
+                              counts=dict(train={str(n): dict(accepted=96) for n in models.LENGTHS})))
     manifest = seal.freeze(worlds)
     mid = s.identity(manifest)
     (tmp_path / 'freeze.json').write_text(json.dumps(manifest))
@@ -271,7 +272,25 @@ def test_stream():
         print(mode, 'p50/p95 us first,last,drain', stats.round(2).tolist())
 
 
+def commit_synthetic(sealed):
+    directory = sealed.manifest.parent
+    manifest = readiness.read(sealed.manifest)
+    return seal._commit(directory, manifest, seal.verify_cohort(directory, manifest))
+
+
 def test_cli_both_synthetic(sealed, monkeypatch, capsys):
+    commitment = commit_synthetic(sealed)
+    body = dict(commitment)
+    assert body.pop('digest') == s.identity(body)
+    assert body['cohort'] == seal.a3_admission.COHORT_ID
+    assert body['gate'] == s.PLAN and body['gate_sha256'] == readiness.digest(s.ROOT / s.PLAN)
+    assert body['worlds'] == list(cli.WORLDS) and body['created_ns'] > 0
+    path = sealed.manifest.parent / 'held/commitment.json'
+    foreign = dict(body, cohort='0'*64)
+    path.write_text(json.dumps(dict(foreign, digest=s.identity(foreign))))
+    with pytest.raises(ValueError, match='changed held commitment'):
+        seal.authorize(sealed.manifest, sealed.checkpoint, 'J', 31, ['graph'])
+    path.write_text(json.dumps(commitment))
     digest = readiness.digest(sealed.checkpoint)
     monkeypatch.setattr('sys.argv', ['a3_replay', '--manifest', str(sealed.manifest), '--checkpoint',
                                      str(sealed.checkpoint), '--world', 'both', '--family', '0', '--edit'])
@@ -282,9 +301,14 @@ def test_cli_both_synthetic(sealed, monkeypatch, capsys):
     for line, tile in zip(out.splitlines(), tiles, strict=True):
         assert line.startswith(f"[{tile['response']}:{tile['segment']}]") and digest in line
         assert tile_digest(np.asarray(tile['rgb'], dtype=np.uint8)) == tile['digest']
+    assert readiness.read(path.with_name('reveal.json')) == {'commitment': commitment['digest']}
+    assert cli.main() == 1
+    out, _ = capsys.readouterr()
+    assert out.count('refused') == 2 and 'truth=' not in out
 
 
-def test_refusals(sealed, tmp_path, monkeypatch):
+@pytest.mark.parametrize('stage_case', ['missing', 'stale', 'admission'])
+def test_refusals(sealed, tmp_path, monkeypatch, stage_case):
     render = LatentVisualRenderer(64).render
     reads = []
     original = seal._read_world
@@ -333,6 +357,12 @@ def test_refusals(sealed, tmp_path, monkeypatch):
         finally:
             path.write_bytes(old)
 
+    if stage_case != 'admission':
+        commit_synthetic(sealed)
+        plant('register.json', None if stage_case == 'missing' else b'stale', 'register')
+        refuse('checkpoint')  # failure still consumed the opening
+        return
+
     plant('cohort.json', b'{"isolation_passed":true,"fits":{}}')
     stale = readiness.read(sealed.manifest)
     stale['sources'][seal.TRAINER] = '0'*64
@@ -368,8 +398,9 @@ def test_refusals(sealed, tmp_path, monkeypatch):
     report = readiness.read(tmp_path / 'J31/report.json')
     report['history']['32']['update_norm'] = 0
     plant('J31/report.json', json.dumps(report).encode())
-    plant('register.json', None, 'register')
-    plant('register.json', b'stale', 'register')
+    refuse('checkpoint')  # otherwise valid, but no commitment
+    assert not (tmp_path / 'held').exists()
+    commit_synthetic(sealed)
     sealed.checkpoint = tmp_path / 'R31/final.npz'
     refuse('checkpoint')
     sealed.family = -1
