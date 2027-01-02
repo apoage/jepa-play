@@ -22,6 +22,9 @@ def stage_call_a(stage_runner, request):
 
 
 def pytest_runtest_setup(item):
+    if (item.path.name == 'test_p1_score.py' and
+            item.originalname == 'test_director_constants' and 'JEPA_PLAY_MAIN' in os.environ):
+        require_private(os.environ['JEPA_PLAY_MAIN'], 'orch/handbacks/OR1-director-plan.md')
     # test_jx_gate.py is itself a hash-bound input. Do not edit or reseal it.
     if item.path.name != 'test_jx_gate.py' or 'locked' not in item.fixturenames:
         return
