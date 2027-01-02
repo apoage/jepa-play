@@ -9,7 +9,7 @@ def load(p):
     return json.load(open(ROOT / p, encoding="utf-8"))
 
 by_id = {}
-for f in ["research/papers/mamba_sources.json", "research/papers/control_sources.json", "research/papers/video_sources.json", "research/papers/roots_and_related.json", "research/search/arxiv_candidates_2026-12-21.json"]:
+for f in ["research/papers/mamba_sources.json", "research/papers/control_sources.json", "research/papers/video_sources.json", "research/papers/roots_and_related.json", "research/papers/lori_sources.json", "research/search/arxiv_candidates_2026-12-21.json"]:
     for d in load(f):
         by_id.setdefault(d["id"].split("v")[0], d)
 

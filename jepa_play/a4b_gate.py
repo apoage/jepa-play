@@ -19,7 +19,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 GATE = 'notes/results/a4b-gates-v1.json'
 ADMISSION = 'notes/results/a4b-admission-v1.json'
-REVIEWS = {name + '.md' for name in 'A4CR A4DR A4ER A4ER2 A4GR A4VR A4R'.split()}
+REVIEWS = {name + '.md' for name in 'A4CR A4DR A4ER A4ER2 A4GR A4VR A4R A4FTR3 A4BINDR'.split()}
 OPS = {'==': operator.eq, '>': operator.gt, '>=': operator.ge, '<': operator.lt, '<=': operator.le}
 
 
@@ -48,13 +48,13 @@ def check_archive(root, main, head, manifest):
                 checked(main / member, expected)
 
 
-def load_gate(*, pin, root=ROOT, main=None, granite=None):
+def load_gate(*, pin, root=ROOT, main=None, granite=None, dry=False):
     """Verify all bytes (including sealed non-train bytes, never scored here)."""
     main = Path(main or os.environ.get('JEPA_PLAY_MAIN', root))
     granite = Path(granite or os.environ.get('A4B_GRANITE', '.data'))
     admission = json.loads(checked(root / ADMISSION, pin))
     if set(admission.get('reviews', {})) != REVIEWS:
-        raise ValueError('unbound reviews: require exactly seven A4R handbacks')
+        raise ValueError('unbound reviews: require the seven A4R handbacks plus A4FTR3 and A4BINDR')
     gate = json.loads(checked(root / GATE, admission.get('gate_sha256')))
     if (gate.get('version') != admission['gate_version'] or not gate.get('inputs')
             or set(gate['groups']) != {f'G{i}' for i in range(8)}
@@ -70,6 +70,8 @@ def load_gate(*, pin, root=ROOT, main=None, granite=None):
         if not hashes:
             raise ValueError(f'unbound {scope}')
         for name, digest in hashes.items():
+            if dry and scope == 'reviews' and name == 'A4BINDR.md' and digest is None:
+                continue  # The reviewer needs a zero-update receipt; fit and score require the review.
             data = checked(base / name, digest)
             if scope == 'register' and name == 'manifest.json':
                 check_archive(root, main, admission['audited_head'], json.loads(data))
@@ -136,7 +138,7 @@ def readiness(gate, fit, records, *, pin, receipt_pin):
 
 
 def admit(stage, *, pin, receipt=None, receipt_pin=None, records=None, **locations):
-    gate, admission = load_gate(pin=pin, **locations)
+    gate, admission = load_gate(pin=pin, dry=stage == 'dry', **locations)
     if stage == 'dry':
         return gate, admission
     if stage not in ('fit', 'score') or not receipt or not receipt_pin:

@@ -1,10 +1,10 @@
 {
   "version": "a4b-admission-v1",
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "gate_version": "a4b-gates-v1",
-  "gate_sha256": "61fa853cf51bbfaddd964e18184806b40d9bd70e0591044f9406ef8c2b0ffa72",
-  "expression_provenance": "Public base has the same two A4D archive blobs. Verify both and separately bind the restored and live sources.",
-  "audited_head": "fecfa35aef8ac38554f5c71c8af284362fe44d81",
+  "gate_sha256": "11457173cd50741581e514a0d6004fbea68bfdeb78a7228d5cf23297a0139588",
+  "expression_provenance": "A4P:86 and sealed A4D archive bind the original expression.py and demos/register_v0.py at audited_head. Verify both Git blobs AND separately pin current sources including expression_live.py and demos/register_v0_live.py. A4D regeneration requires its original revision.",
+  "audited_head": "f4f35ed9914a9810058f6cf4780f29cf38990f65",
   "reviews": {
     "A4CR.md": "399873ce947e6d9eb9f6cb45fe0642e84d6be9f3231f5bedca65d2d8ef47f9d9",
     "A4DR.md": "5e50311731ed883728caf2cb3ef2278f9a33722992ca5ef1bbe92f66d0817f20",
@@ -12,9 +12,11 @@
     "A4ER2.md": "9ca32301ba1f3f3fbf4dfd2bd07fc0f673e836ab7732fffedd6b7508752d5d92",
     "A4GR.md": "441cbb1a3ecc3be44f6599d7d3705132155467afc2e5dba5dcf3255bbef82285",
     "A4VR.md": "1dc5f9ea989b475a629746fa26ee26ba1cd8d4d1a2961647af20b5f6f3251620",
-    "A4R.md": "76c9f9024530dfebd8add577be93a18f1a98e787324a8d1ac321275350e9d064"
+    "A4R.md": "76c9f9024530dfebd8add577be93a18f1a98e787324a8d1ac321275350e9d064",
+    "A4FTR3.md": "ba0b1990149ea81f5829498be71a893bd00fe9a4648f2f52ae79e4ba54af1bcc",
+    "A4BINDR.md": null
   },
-  "review_status": "Publication rebind pending independent review and fresh dry receipt; historical reviews only; not fit authorization",
+  "review_status": "provisional; A4FTR3 provisional; A4BINDR pending; second family owed ZC-R-PLANS and ZC-R-A4; not fit authorization",
   "fit": {
     "arms": ["P", "S", "T", "prompt-only"],
     "seeds": [41, 42, 43, 44, 45],
