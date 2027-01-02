@@ -1,0 +1,39 @@
+{
+  "budget": {"0": 2, "1": 1, "2": 0, "cpu": 2},
+  "tasks": [
+    {
+      "name": "d2t-4b", "device": "0", "depends_on": [], "deadline_s": 21600, "on_miss": "fail",
+      "inputs": {
+        "smoke.sh": "4b864d35d8e4d14fc90ad73116e89803441182473b399cee56e191290f19bc1e",
+        "D1C-Qwen3-4B-Instruct-2507": "a96ab531f2b55dff414144347cb84d2f674ec70cb9eb6c4cd0924efc5425e006",
+        "Qwen3-4B-Instruct-2507.sha256": "a6289ad1b9af68f5cf357d4a0efd94cb8e16e62d9100e698e18e2aa8763f756e"
+      },
+      "command": "bash extras/smoke.sh Qwen3-4B-Instruct-2507 generate"
+    },
+    {
+      "name": "format-4b", "device": "cpu", "depends_on": ["d2t-4b"], "deadline_s": 21600, "on_miss": "fail",
+      "inputs": {
+        "smoke.sh": "4b864d35d8e4d14fc90ad73116e89803441182473b399cee56e191290f19bc1e",
+        "D1C-Qwen3-4B-Instruct-2507": "a96ab531f2b55dff414144347cb84d2f674ec70cb9eb6c4cd0924efc5425e006"
+      },
+      "command": "bash extras/smoke.sh Qwen3-4B-Instruct-2507 smoke-report"
+    },
+    {
+      "name": "d2t-8b", "device": "0", "depends_on": ["format-4b"], "deadline_s": 21600, "on_miss": "cancel",
+      "inputs": {
+        "smoke.sh": "4b864d35d8e4d14fc90ad73116e89803441182473b399cee56e191290f19bc1e",
+        "D1C-Qwen3-8B": "afe30429e9a1dc6ae094fe31e9625214a81cdc20c48f8a451978ccc972beaf79",
+        "Qwen3-8B.sha256": "e305271ed294691ef29cf6b31dcc33fb0873167a2f921df94a5eac35b2b0b415"
+      },
+      "command": "until [ -f out/.go-0-1 ]; do sleep 1; done && bash extras/smoke.sh Qwen3-8B generate"
+    },
+    {
+      "name": "format-8b", "device": "cpu", "depends_on": ["d2t-8b"], "deadline_s": 21600, "on_miss": "cancel",
+      "inputs": {
+        "smoke.sh": "4b864d35d8e4d14fc90ad73116e89803441182473b399cee56e191290f19bc1e",
+        "D1C-Qwen3-8B": "afe30429e9a1dc6ae094fe31e9625214a81cdc20c48f8a451978ccc972beaf79"
+      },
+      "command": "bash extras/smoke.sh Qwen3-8B smoke-report"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+L0 — instantiate after P1L (not scheduled)
+"$PY" -B tools/production_stage.py L0 --decision "$CHOICE" --traces "$TRACES" --evidence "$EVIDENCE" --device "$GPU" --deadline-s "$SECONDS_LIMIT" --corpus "$P_LADDER_CORPUS" --out "$L_BUNDLE"
+W0 — instantiate after P1W (not scheduled)
+"$PY" -B tools/production_stage.py W0 --decision "$CHOICE" --traces "$TRACES" --evidence "$EVIDENCE" --device "$GPU" --deadline-s "$SECONDS_LIMIT" --out "$W_BUNDLE"

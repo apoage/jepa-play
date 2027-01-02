@@ -1,0 +1,15 @@
+{
+  "job": "B-STAGE | RO02 operations (D3, G9) | build | Can Call B admit only frozen smoke and outstanding P diagnostics?",
+  "run": "p-20270101",
+  "stop_at": "2027-01-04T07:05:00+01:00",
+  "par": 2, "gated": 1, "gate_wait_minutes": 240,
+  "cards": {"L": "0", "W64": "1", "W16": "2"},
+  "after P1": ["L0", "W0"],
+  "extras_sha256": "14096b688e8cfa999084236cce76e64e585e230efb8b5b5f8a9c9b5d8197e9a5",
+  "sources": {
+    "orch/ro02-job.sh": "f93800f917e06d615f2244d34a10c12efd482902d7b02640b810086bf104f63c",
+    "jepa_play/core.py": "5d2aaa893c9487ff2f8ba590fadc81d67977881b591df5f3025a5fad1c3d1f13",
+    "jepa_play/sigreg.py": "bb09835e4d20e4d344392ff189be9c6defd8a862638b8b4227d3200cd00a9d2e",
+    "jepa_play/__init__.py": "2facfbd5f267c5778cae6aaaeba7879615175f5d3dc83d26728ddf4f09b915e6"
+  }
+}
