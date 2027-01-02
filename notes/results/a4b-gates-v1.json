@@ -27,7 +27,7 @@
       "tests/test_a4g_routes.py": "c0e836f62b7592d38aaf93a51895dc9522bd4a78f1f606388522e9fb2559225e",
       "jepa_play/expression.py": "82cb52463fd3218d6345a3554d6dd62a45ddf98d6084e38adb8caac37fd618a1",
       "demos/register_v0.py": "8bbaf09e05296903a272755caebfc2f8bc5f79c36404fd552e73caed4de5f083",
-      "jepa_play/a4b_gate.py": "711a710163c7897021971dccb513549ab0da739c2a3edd55d6828838044f2e2f",
+      "jepa_play/a4b_gate.py": "617c8f0bde380d30d84e7c91148a34423c5997e5da3c5704fa5a480ed9869638",
       "jepa_play/a4b_artifacts.py": "22cac5c3474b93fa92562173477b8e3bc881f183679bde3ee0fa14f273613a5e",
       "experiments/a4b_fit.py": "8d7d3260764b7c4b44c3f21932d804f0c0b3bee5f85aa0bb72c9e3464ed577fa",
       "experiments/a4b_launch.py": "25c376bb8badeef8f2a764011383b6bc1ff91b9077533ad8d2a4754aeb68eca9",

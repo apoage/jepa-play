@@ -1,5 +1,5 @@
 {
-  "admission_sha256": "9e3185ebafe19f0837df3a536aea29d52400796d56d2e0e7040fe994ec50d33f",
+  "admission_sha256": "33fa8d3e51603583520281a68a02a24e19b9c4464af82df0034c5ef2ff71fa5b",
   "split": "register/train",
   "updates": 0,
   "finite": true,
@@ -56,15 +56,15 @@
     }
   },
   "different_targets": 21504,
-  "setup_cpu_seconds": 4.194883629,
+  "setup_cpu_seconds": 4.452962051,
   "seconds_per_batch": {
-    "P": 0.008976747124999962,
-    "S": 0.008919021249999992,
-    "T": 0.008904951125000005,
-    "prompt-only": 0.008889717625000015
+    "P": 0.009025697750000061,
+    "S": 0.008941174125000062,
+    "T": 0.008868145999999966,
+    "prompt-only": 0.00951378674999992
   },
   "timing_seed": 45,
   "batches_per_arm": 8,
-  "projected_cpu_hours": 0.20543611336361023,
-  "per_fit_cpu_seconds": 36.97850040544984
+  "projected_cpu_hours": 0.21772843683638707,
+  "per_fit_cpu_seconds": 39.19111863054967
 }

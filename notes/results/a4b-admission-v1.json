@@ -2,9 +2,9 @@
   "version": "a4b-admission-v1",
   "date": "2027-01-02",
   "gate_version": "a4b-gates-v1",
-  "gate_sha256": "11457173cd50741581e514a0d6004fbea68bfdeb78a7228d5cf23297a0139588",
+  "gate_sha256": "7142d3b80dcbf6557eab9774e41ec5f394d0456684fd3182787abbdea55520c5",
   "expression_provenance": "A4P:86 and sealed A4D archive bind the original expression.py and demos/register_v0.py at audited_head. Verify both Git blobs AND separately pin current sources including expression_live.py and demos/register_v0_live.py. A4D regeneration requires its original revision.",
-  "audited_head": "f4f35ed9914a9810058f6cf4780f29cf38990f65",
+  "audited_head": "fecfa35aef8ac38554f5c71c8af284362fe44d81",
   "reviews": {
     "A4CR.md": "399873ce947e6d9eb9f6cb45fe0642e84d6be9f3231f5bedca65d2d8ef47f9d9",
     "A4DR.md": "5e50311731ed883728caf2cb3ef2278f9a33722992ca5ef1bbe92f66d0817f20",
