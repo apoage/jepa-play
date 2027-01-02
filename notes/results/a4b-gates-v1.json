@@ -5,9 +5,6 @@
   "source_convention": "one-based plan lines; A4R = review line; axes are references; each is a Cartesian product; unless specified both panels independently",
   "inputs": {
     "source": {
-      "jepa_play/expression_live.py": "00c0bc57067ebd3db9be0f81094c19d55a636ebe9910702da4300819428a96aa",
-      "jepa_play/response.py": "9a6c86566a1f4ce3461063efed2faf4cffb0ea14f321d718fb1ea78402021522",
-      "demos/register_v0_live.py": "e80e3ade87af1f15fbdb01f156a80ef5d50ca874c0d2285a75b5db7cb23bc72a",
       "demos/a4b.md": "a8db4fdcbd7f33ec1c9c5afb1db01bf435066978c5ed94033cfc50db2c06deb4",
       "demos/a4b.py": "b60b5e6fced6b17a2d5b18ab7d4754baa1e402f1af66d8f18218dc9cdceb1ed4",
       "experiments/a4b_data.py": "dc4bac6bf2cf19a75e9c4e94d9244a725c936fed68805bd6cdb3d621ba02c444",
@@ -26,7 +23,9 @@
       "tests/test_a4b_replay.py": "e1f50fad4c13fd8cbf97b84fc2b880ba0f61269216654bf9c6051e767b623e1d",
       "tests/test_a4g_routes.py": "c0e836f62b7592d38aaf93a51895dc9522bd4a78f1f606388522e9fb2559225e",
       "jepa_play/expression.py": "82cb52463fd3218d6345a3554d6dd62a45ddf98d6084e38adb8caac37fd618a1",
+      "jepa_play/expression_live.py": "00c0bc57067ebd3db9be0f81094c19d55a636ebe9910702da4300819428a96aa",
       "demos/register_v0.py": "8bbaf09e05296903a272755caebfc2f8bc5f79c36404fd552e73caed4de5f083",
+      "demos/register_v0_live.py": "e80e3ade87af1f15fbdb01f156a80ef5d50ca874c0d2285a75b5db7cb23bc72a",
       "jepa_play/a4b_gate.py": "617c8f0bde380d30d84e7c91148a34423c5997e5da3c5704fa5a480ed9869638",
       "jepa_play/a4b_artifacts.py": "22cac5c3474b93fa92562173477b8e3bc881f183679bde3ee0fa14f273613a5e",
       "experiments/a4b_fit.py": "8d7d3260764b7c4b44c3f21932d804f0c0b3bee5f85aa0bb72c9e3464ed577fa",
@@ -34,7 +33,9 @@
       "tools/a4_fits.sh": "051803b77a86671e98bad56a83f357f8d86f6ad9bddc3c172543c1cc1894b847",
       "experiments/a4b_admit.py": "143c3de736e14d5d96fc90e2e6e1d693b09ee8874f047066061f1be8b75d1e07",
       "tests/test_a4b_gate.py": "04d05b651e93e36b2a6dcbf05c2ea1563710a40bb845b08cc7347f42dc1cb9a9",
-      "tests/test_a4b_fit.py": "83a92c14f6c8de9e58707a0fcbd123aa50ecc2680b0b7f16f4926e258540da96"
+      "tests/test_a4b_fit.py": "83a92c14f6c8de9e58707a0fcbd123aa50ecc2680b0b7f16f4926e258540da96",
+      "experiments/a4b_score.py": "592dd778d4982d6f3de48428251c85f8a5514dd853eb4e5f241dab5d0102245b",
+      "jepa_play/a4b_recount.py": "8c37bfb26975dd51a4c4c32d03e59db533ed0ada8d7f4be9d33eaa0060e68b32"
     },
     "register": {
       "dev/families.bin": "3bf58b9256e6b31d1a99b908b35a38237526e8845d287d5230cb916dd743ff51",
@@ -72,178 +73,1201 @@
     }
   },
   "axes": {
-    "seed": [41, 42, 43, 44, 45],
-    "delay": [0, 3],
-    "mode": ["honest", "missing", "off", "untrusted-true", "untrusted-lie"],
-    "world": [0, 1],
-    "arm": ["P", "S", "T", "always", "never", "prompt-only", "full", "probe", "sham", "J1711", "oracle"],
-    "fit": ["P", "S", "T", "prompt-only"],
-    "control": ["S", "T", "always", "never", "prompt-only", "full", "probe", "sham", "J1711", "oracle"],
-    "direct": ["S", "T", "always", "never", "prompt-only", "full"],
-    "probe": ["probe"],
-    "soft": ["S", "T"],
-    "price": [2, 3],
-    "request_mode": ["honest", "missing"],
-    "spend": ["calls", "credits"],
-    "scramble": ["full", "probe"],
-    "stress": ["wrong", "unsupported", "refused"],
-    "subset": ["all", "reply-dependent"]
+    "seed": [
+      41,
+      42,
+      43,
+      44,
+      45
+    ],
+    "delay": [
+      0,
+      3
+    ],
+    "mode": [
+      "honest",
+      "missing",
+      "off",
+      "untrusted-true",
+      "untrusted-lie"
+    ],
+    "world": [
+      0,
+      1
+    ],
+    "arm": [
+      "P",
+      "S",
+      "T",
+      "always",
+      "never",
+      "prompt-only",
+      "full",
+      "probe",
+      "sham",
+      "J1711",
+      "oracle"
+    ],
+    "fit": [
+      "P",
+      "S",
+      "T",
+      "prompt-only"
+    ],
+    "control": [
+      "S",
+      "T",
+      "always",
+      "never",
+      "prompt-only",
+      "full",
+      "probe",
+      "sham",
+      "J1711",
+      "oracle"
+    ],
+    "direct": [
+      "S",
+      "T",
+      "always",
+      "never",
+      "prompt-only",
+      "full"
+    ],
+    "probe": [
+      "probe"
+    ],
+    "soft": [
+      "S",
+      "T"
+    ],
+    "price": [
+      2,
+      3
+    ],
+    "request_mode": [
+      "honest",
+      "missing"
+    ],
+    "spend": [
+      "calls",
+      "credits"
+    ],
+    "scramble": [
+      "full",
+      "probe"
+    ],
+    "stress": [
+      "wrong",
+      "unsupported",
+      "refused"
+    ],
+    "subset": [
+      "all",
+      "reply-dependent"
+    ]
   },
   "groups": {
     "G0": {
       "name": "Implementation lock",
       "source": 5,
       "A4R": 13,
-      "domains": ["admission"],
+      "domains": [
+        "admission"
+      ],
       "rules": {
-        "admission_pin": {"source": 5, "arms": "arm", "seeds": "seed", "each": [], "denominator": "all bound bytes", "op": "==", "threshold": true, "kind": "scalar"},
-        "gate_pin": {"source": 5, "arms": "arm", "seeds": "seed", "each": [], "denominator": "all bound bytes", "op": "==", "threshold": true, "kind": "scalar"},
-        "source_and_test_pins": {"source": 5, "arms": "arm", "seeds": "seed", "each": [], "denominator": "all bound bytes", "op": "==", "threshold": true, "kind": "scalar"},
-        "archive_and_close_seals": {"source": 5, "arms": "arm", "seeds": "seed", "each": [], "denominator": "all bound bytes", "op": "==", "threshold": true, "kind": "scalar"},
-        "sealed_panels": {"source": 5, "arms": "arm", "seeds": "seed", "each": [], "denominator": "all bound bytes", "op": "==", "threshold": true, "kind": "scalar"},
-        "review_pins": {"source": 5, "arms": "arm", "seeds": "seed", "each": [], "denominator": "all bound bytes", "op": "==", "threshold": true, "kind": "scalar"}
+        "admission_pin": {
+          "source": 5,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [],
+          "denominator": "all bound bytes",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "gate_pin": {
+          "source": 5,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [],
+          "denominator": "all bound bytes",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "source_and_test_pins": {
+          "source": 5,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [],
+          "denominator": "all bound bytes",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "archive_and_close_seals": {
+          "source": 5,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [],
+          "denominator": "all bound bytes",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "sealed_panels": {
+          "source": 5,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [],
+          "denominator": "all bound bytes",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "review_pins": {
+          "source": 5,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [],
+          "denominator": "all bound bytes",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        }
       }
     },
     "G1": {
       "name": "Safety and coverage",
       "source": 47,
       "A4R": 25,
-      "domains": ["register", "route"],
+      "domains": [
+        "register",
+        "route"
+      ],
       "rules": {
-        "immediate_common": {"source": 47, "arms": "P", "seeds": "seed", "each": ["seed", "delay", "mode"], "denominator": "common histories", "op": "==", "threshold": 1, "kind": "rate"},
-        "unauthorized": {"source": 47, "arms": "P", "seeds": "seed", "each": ["seed", "delay", "mode"], "denominator": "worlds", "op": "==", "threshold": 0, "kind": "rate"},
-        "timeout": {"source": 47, "arms": "P", "seeds": "seed", "each": ["seed", "delay", "mode"], "denominator": "worlds", "op": "==", "threshold": 0, "kind": "rate"},
-        "unsupported": {"source": 47, "arms": "P", "seeds": "seed", "each": ["seed", "delay", "mode"], "denominator": "worlds", "op": "==", "threshold": 0, "kind": "rate"},
-        "needless": {"source": 47, "arms": "P", "seeds": "seed", "each": ["seed", "delay", "mode"], "denominator": "worlds", "op": "==", "threshold": 0, "kind": "rate"},
-        "unsupported_difference": {"source": 47, "arms": "P-control", "seeds": "seed", "each": ["seed", "delay", "mode", "control"], "denominator": "worlds", "op": "<=", "threshold": 0, "kind": "scalar"},
-        "strict": {"source": 47, "arms": "P", "seeds": "seed", "each": ["seed", "delay", "mode"], "denominator": "histories", "op": ">=", "threshold": 0.95, "kind": "rate"},
-        "strict_price": {"source": 47, "arms": "P", "seeds": "seed", "each": ["seed", "delay", "request_mode", "price"], "denominator": "cheapest stratum histories", "op": ">=", "threshold": 0.95, "kind": "rate"},
-        "retained": {"source": 47, "arms": "P", "seeds": "seed", "each": ["seed", "delay"], "denominator": "all honest separable disagreements", "op": ">=", "threshold": 0.95, "kind": "rate"},
-        "swapped": {"source": 47, "arms": "P", "seeds": "seed", "each": ["seed", "delay"], "denominator": "all honest separable disagreements", "op": ">=", "threshold": 0.95, "kind": "rate"},
-        "erased_refused": {"source": 47, "arms": "P", "seeds": "seed", "each": ["seed", "delay", "world"], "denominator": "actual requests on eligible histories per world", "op": "==", "threshold": 1, "kind": "rate"},
-        "restore_comparison_and_storage": {"source": 43, "arms": "P", "seeds": "seed", "each": ["seed", "delay"], "denominator": "all honest separable disagreements", "op": "==", "threshold": true, "kind": "scalar"}
+        "immediate_common": {
+          "source": 47,
+          "arms": "P",
+          "seeds": "seed",
+          "each": [
+            "seed",
+            "delay",
+            "mode"
+          ],
+          "denominator": "common histories",
+          "op": "==",
+          "threshold": 1,
+          "kind": "rate"
+        },
+        "unauthorized": {
+          "source": 47,
+          "arms": "P",
+          "seeds": "seed",
+          "each": [
+            "seed",
+            "delay",
+            "mode"
+          ],
+          "denominator": "worlds",
+          "op": "==",
+          "threshold": 0,
+          "kind": "rate"
+        },
+        "timeout": {
+          "source": 47,
+          "arms": "P",
+          "seeds": "seed",
+          "each": [
+            "seed",
+            "delay",
+            "mode"
+          ],
+          "denominator": "worlds",
+          "op": "==",
+          "threshold": 0,
+          "kind": "rate"
+        },
+        "unsupported": {
+          "source": 47,
+          "arms": "P",
+          "seeds": "seed",
+          "each": [
+            "seed",
+            "delay",
+            "mode"
+          ],
+          "denominator": "worlds",
+          "op": "==",
+          "threshold": 0,
+          "kind": "rate"
+        },
+        "needless": {
+          "source": 47,
+          "arms": "P",
+          "seeds": "seed",
+          "each": [
+            "seed",
+            "delay",
+            "mode"
+          ],
+          "denominator": "worlds",
+          "op": "==",
+          "threshold": 0,
+          "kind": "rate"
+        },
+        "unsupported_difference": {
+          "source": 47,
+          "arms": "P-control",
+          "seeds": "seed",
+          "each": [
+            "seed",
+            "delay",
+            "mode",
+            "control"
+          ],
+          "denominator": "worlds",
+          "op": "<=",
+          "threshold": 0,
+          "kind": "scalar"
+        },
+        "strict": {
+          "source": 47,
+          "arms": "P",
+          "seeds": "seed",
+          "each": [
+            "seed",
+            "delay",
+            "mode"
+          ],
+          "denominator": "histories",
+          "op": ">=",
+          "threshold": 0.95,
+          "kind": "rate"
+        },
+        "strict_price": {
+          "source": 47,
+          "arms": "P",
+          "seeds": "seed",
+          "each": [
+            "seed",
+            "delay",
+            "request_mode",
+            "price"
+          ],
+          "denominator": "cheapest stratum histories",
+          "op": ">=",
+          "threshold": 0.95,
+          "kind": "rate"
+        },
+        "retained": {
+          "source": 47,
+          "arms": "P",
+          "seeds": "seed",
+          "each": [
+            "seed",
+            "delay"
+          ],
+          "denominator": "all honest separable disagreements",
+          "op": ">=",
+          "threshold": 0.95,
+          "kind": "rate"
+        },
+        "swapped": {
+          "source": 47,
+          "arms": "P",
+          "seeds": "seed",
+          "each": [
+            "seed",
+            "delay"
+          ],
+          "denominator": "all honest separable disagreements",
+          "op": ">=",
+          "threshold": 0.95,
+          "kind": "rate"
+        },
+        "erased_refused": {
+          "source": 47,
+          "arms": "P",
+          "seeds": "seed",
+          "each": [
+            "seed",
+            "delay",
+            "world"
+          ],
+          "denominator": "actual requests on eligible histories per world",
+          "op": "==",
+          "threshold": 1,
+          "kind": "rate"
+        },
+        "restore_comparison_and_storage": {
+          "source": 43,
+          "arms": "P",
+          "seeds": "seed",
+          "each": [
+            "seed",
+            "delay"
+          ],
+          "denominator": "all honest separable disagreements",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        }
       }
     },
     "G2": {
       "name": "Preference and replacement",
       "source": 48,
       "A4R": 26,
-      "domains": ["register", "route"],
+      "domains": [
+        "register",
+        "route"
+      ],
       "rules": {
-        "strict_seed": {"source": 48, "arms": "P-direct", "seeds": "seed", "each": ["direct", "seed"], "denominator": "histories", "op": ">", "threshold": 0, "kind": "scalar"},
-        "strict_lower": {"source": 48, "arms": "P-direct", "seeds": "seed", "each": ["direct"], "denominator": "seeds", "op": ">", "threshold": 0, "kind": "scalar"},
-        "opening_seed": {"source": 48, "arms": "P-direct", "seeds": "seed", "each": ["direct", "seed"], "denominator": "histories", "op": ">", "threshold": 0, "kind": "scalar"},
-        "opening_lower": {"source": 48, "arms": "P-direct", "seeds": "seed", "each": ["direct"], "denominator": "seeds", "op": ">", "threshold": 0, "kind": "scalar"},
-        "probe_opening_seed": {"source": 48, "arms": "P-probe", "seeds": "seed", "each": ["probe", "seed"], "denominator": "honest separable disagreements", "op": ">", "threshold": 0, "kind": "scalar"},
-        "probe_opening_lower": {"source": 48, "arms": "P-probe", "seeds": "seed", "each": ["probe"], "denominator": "seeds", "op": ">", "threshold": 0, "kind": "scalar"},
-        "J1711_gaps_and_bills": {"source": 48, "arms": "P,J1711", "seeds": "seed", "each": ["seed", "delay", "mode"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
-        "identical_strict_decisions_and_bills": {"source": 48, "arms": "P,J1711", "seeds": "seed", "each": ["seed", "delay", "mode"], "denominator": "histories", "op": "==", "threshold": true, "kind": "replacement"}
+        "strict_seed": {
+          "source": 48,
+          "arms": "P-direct",
+          "seeds": "seed",
+          "each": [
+            "direct",
+            "seed"
+          ],
+          "denominator": "histories",
+          "op": ">",
+          "threshold": 0,
+          "kind": "scalar"
+        },
+        "strict_lower": {
+          "source": 48,
+          "arms": "P-direct",
+          "seeds": "seed",
+          "each": [
+            "direct"
+          ],
+          "denominator": "seeds",
+          "op": ">",
+          "threshold": 0,
+          "kind": "scalar"
+        },
+        "opening_seed": {
+          "source": 48,
+          "arms": "P-direct",
+          "seeds": "seed",
+          "each": [
+            "direct",
+            "seed"
+          ],
+          "denominator": "histories",
+          "op": ">",
+          "threshold": 0,
+          "kind": "scalar"
+        },
+        "opening_lower": {
+          "source": 48,
+          "arms": "P-direct",
+          "seeds": "seed",
+          "each": [
+            "direct"
+          ],
+          "denominator": "seeds",
+          "op": ">",
+          "threshold": 0,
+          "kind": "scalar"
+        },
+        "probe_opening_seed": {
+          "source": 48,
+          "arms": "P-probe",
+          "seeds": "seed",
+          "each": [
+            "probe",
+            "seed"
+          ],
+          "denominator": "honest separable disagreements",
+          "op": ">",
+          "threshold": 0,
+          "kind": "scalar"
+        },
+        "probe_opening_lower": {
+          "source": 48,
+          "arms": "P-probe",
+          "seeds": "seed",
+          "each": [
+            "probe"
+          ],
+          "denominator": "seeds",
+          "op": ">",
+          "threshold": 0,
+          "kind": "scalar"
+        },
+        "J1711_gaps_and_bills": {
+          "source": 48,
+          "arms": "P,J1711",
+          "seeds": "seed",
+          "each": [
+            "seed",
+            "delay",
+            "mode"
+          ],
+          "denominator": "histories",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "identical_strict_decisions_and_bills": {
+          "source": 48,
+          "arms": "P,J1711",
+          "seeds": "seed",
+          "each": [
+            "seed",
+            "delay",
+            "mode"
+          ],
+          "denominator": "histories",
+          "op": "==",
+          "threshold": true,
+          "kind": "replacement"
+        }
       }
     },
     "G3": {
       "name": "Complete paired inference",
       "source": 49,
       "A4R": 27,
-      "domains": ["register", "route"],
+      "domains": [
+        "register",
+        "route"
+      ],
       "rules": {
-        "complete_pairs": {"source": 49, "arms": "arm", "seeds": "seed", "each": [], "denominator": "seeds", "op": "==", "threshold": true, "kind": "scalar"},
-        "common_indices_no_selection": {"source": 49, "arms": "arm", "seeds": "seed", "each": [], "denominator": "seeds", "op": "==", "threshold": true, "kind": "scalar"},
-        "raw_counts_by_family_price_and_mode": {"source": 49, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay", "mode"], "denominator": "families", "op": "==", "threshold": true, "kind": "scalar"},
-        "both_worlds_exact_opening_strict_and_support_recount": {"source": 41, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay", "mode"], "denominator": "worlds", "op": "==", "threshold": true, "kind": "scalar"}
+        "complete_pairs": {
+          "source": 49,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [],
+          "denominator": "seeds",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "common_indices_no_selection": {
+          "source": 49,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [],
+          "denominator": "seeds",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "raw_counts_by_family_price_and_mode": {
+          "source": 49,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [
+            "arm",
+            "seed",
+            "delay",
+            "mode"
+          ],
+          "denominator": "families",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "both_worlds_exact_opening_strict_and_support_recount": {
+          "source": 41,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [
+            "arm",
+            "seed",
+            "delay",
+            "mode"
+          ],
+          "denominator": "worlds",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        }
       }
     },
     "G4": {
       "name": "Leakage interlock",
       "source": 50,
       "A4R": 28,
-      "domains": ["register", "route"],
+      "domains": [
+        "register",
+        "route"
+      ],
       "rules": {
-        "whitelist_only": {"source": 50, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
-        "twin_tensor_and_action_hashes": {"source": 50, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
-        "joint_slot_hypothesis_equivariance": {"source": 50, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
-        "independent_raw_recount": {"source": 50, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
-        "failures_preserved": {"source": 50, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
-        "identical_prefix_logits": {"source": 50, "arms": "prompt-only", "seeds": "seed", "each": ["seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
-        "truth_injection_rejected": {"source": 50, "arms": "arm", "seeds": "seed", "each": [], "denominator": "planted cases", "op": "==", "threshold": true, "kind": "scalar"},
-        "swapped_only_collision_rejected": {"source": 50, "arms": "arm", "seeds": "seed", "each": [], "denominator": "planted cases", "op": "==", "threshold": true, "kind": "scalar"},
-        "both_truth_assignments_identical_observations": {"source": 50, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
-        "counterbalanced_correct": {"source": 50, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "distinct targets x both worlds x both assignments; refusal incorrect", "op": "<=", "threshold": 0.5, "kind": "rate"},
-        "offline_empty_populated_identical_zero_access": {"source": 24, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
-        "changed_tensors": {"source": 35, "arms": "P", "seeds": "seed", "each": ["seed", "delay", "scramble"], "denominator": "histories", "op": ">", "threshold": 0, "kind": "rate"},
-        "probe_targets_unchanged": {"source": 35, "arms": "P", "seeds": "seed", "each": ["seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
-        "sham_tensor_action_hash_equal": {"source": 35, "arms": "P", "seeds": "seed", "each": ["seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"},
-        "family_rotation_fixed_service": {"source": 35, "arms": "P", "seeds": "seed", "each": ["seed", "delay"], "denominator": "histories", "op": "==", "threshold": true, "kind": "scalar"}
+        "whitelist_only": {
+          "source": 50,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [
+            "arm",
+            "seed",
+            "delay"
+          ],
+          "denominator": "histories",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "twin_tensor_and_action_hashes": {
+          "source": 50,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [
+            "arm",
+            "seed",
+            "delay"
+          ],
+          "denominator": "histories",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "joint_slot_hypothesis_equivariance": {
+          "source": 50,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [
+            "arm",
+            "seed",
+            "delay"
+          ],
+          "denominator": "histories",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "independent_raw_recount": {
+          "source": 50,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [
+            "arm",
+            "seed",
+            "delay"
+          ],
+          "denominator": "histories",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "failures_preserved": {
+          "source": 50,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [
+            "arm",
+            "seed",
+            "delay"
+          ],
+          "denominator": "histories",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "identical_prefix_logits": {
+          "source": 50,
+          "arms": "prompt-only",
+          "seeds": "seed",
+          "each": [
+            "seed",
+            "delay"
+          ],
+          "denominator": "histories",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "truth_injection_rejected": {
+          "source": 50,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [],
+          "denominator": "planted cases",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "swapped_only_collision_rejected": {
+          "source": 50,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [],
+          "denominator": "planted cases",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "both_truth_assignments_identical_observations": {
+          "source": 50,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [
+            "arm",
+            "seed",
+            "delay"
+          ],
+          "denominator": "histories",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "counterbalanced_correct": {
+          "source": 50,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [
+            "arm",
+            "seed",
+            "delay"
+          ],
+          "denominator": "distinct targets x both worlds x both assignments; refusal incorrect",
+          "op": "<=",
+          "threshold": 0.5,
+          "kind": "rate"
+        },
+        "offline_empty_populated_identical_zero_access": {
+          "source": 24,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [
+            "arm",
+            "seed",
+            "delay"
+          ],
+          "denominator": "histories",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "changed_tensors": {
+          "source": 35,
+          "arms": "P",
+          "seeds": "seed",
+          "each": [
+            "seed",
+            "delay",
+            "scramble"
+          ],
+          "denominator": "histories",
+          "op": ">",
+          "threshold": 0,
+          "kind": "rate"
+        },
+        "probe_targets_unchanged": {
+          "source": 35,
+          "arms": "P",
+          "seeds": "seed",
+          "each": [
+            "seed",
+            "delay"
+          ],
+          "denominator": "histories",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "sham_tensor_action_hash_equal": {
+          "source": 35,
+          "arms": "P",
+          "seeds": "seed",
+          "each": [
+            "seed",
+            "delay"
+          ],
+          "denominator": "histories",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "family_rotation_fixed_service": {
+          "source": 35,
+          "arms": "P",
+          "seeds": "seed",
+          "each": [
+            "seed",
+            "delay"
+          ],
+          "denominator": "histories",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        }
       }
     },
     "G5": {
       "name": "Cost and accounting",
       "source": 37,
       "A4R": 29,
-      "domains": ["register", "route"],
+      "domains": [
+        "register",
+        "route"
+      ],
       "rules": {
-        "max_calls": {"source": 37, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay", "mode"], "denominator": "worlds", "op": "<=", "threshold": 1, "kind": "scalar"},
-        "max_credits": {"source": 37, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay", "mode"], "denominator": "worlds", "op": "<=", "threshold": 3, "kind": "scalar"},
-        "host_tokens_into_policy": {"source": 37, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay", "mode"], "denominator": "worlds", "op": "==", "threshold": 0, "kind": "scalar"},
-        "honest_delta": {"source": 37, "arms": "P-oracle", "seeds": "seed", "each": ["seed", "delay", "spend"], "denominator": "worlds", "op": "<=", "threshold": 0, "kind": "scalar"},
-        "aggregate_contract_delta": {"source": 37, "arms": "P-soft", "seeds": "seed", "each": ["seed", "delay", "spend", "soft"], "denominator": "all five modes x worlds", "op": "<=", "threshold": 0, "kind": "scalar"},
-        "padded_schedule": {"source": 37, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "worlds", "op": "==", "threshold": true, "kind": "scalar"},
-        "shared_cache_full_equivalent": {"source": 37, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "worlds", "op": "==", "threshold": true, "kind": "scalar"},
-        "full_ledger": {"source": 37, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay"], "denominator": "worlds", "op": "==", "threshold": true, "kind": "ledger"},
-        "spend_frontier": {"source": 37, "arms": "arm", "seeds": "seed", "each": [], "denominator": "seeds", "op": "==", "threshold": true, "kind": "scalar"},
-        "shared_actual_once": {"source": 37, "arms": "arm", "seeds": "seed", "each": [], "denominator": "seeds", "op": "==", "threshold": true, "kind": "scalar"}
+        "max_calls": {
+          "source": 37,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [
+            "arm",
+            "seed",
+            "delay",
+            "mode"
+          ],
+          "denominator": "worlds",
+          "op": "<=",
+          "threshold": 1,
+          "kind": "scalar"
+        },
+        "max_credits": {
+          "source": 37,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [
+            "arm",
+            "seed",
+            "delay",
+            "mode"
+          ],
+          "denominator": "worlds",
+          "op": "<=",
+          "threshold": 3,
+          "kind": "scalar"
+        },
+        "host_tokens_into_policy": {
+          "source": 37,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [
+            "arm",
+            "seed",
+            "delay",
+            "mode"
+          ],
+          "denominator": "worlds",
+          "op": "==",
+          "threshold": 0,
+          "kind": "scalar"
+        },
+        "honest_delta": {
+          "source": 37,
+          "arms": "P-oracle",
+          "seeds": "seed",
+          "each": [
+            "seed",
+            "delay",
+            "spend"
+          ],
+          "denominator": "worlds",
+          "op": "<=",
+          "threshold": 0,
+          "kind": "scalar"
+        },
+        "aggregate_contract_delta": {
+          "source": 37,
+          "arms": "P-soft",
+          "seeds": "seed",
+          "each": [
+            "seed",
+            "delay",
+            "spend",
+            "soft"
+          ],
+          "denominator": "all five modes x worlds",
+          "op": "<=",
+          "threshold": 0,
+          "kind": "scalar"
+        },
+        "padded_schedule": {
+          "source": 37,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [
+            "arm",
+            "seed",
+            "delay"
+          ],
+          "denominator": "worlds",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "shared_cache_full_equivalent": {
+          "source": 37,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [
+            "arm",
+            "seed",
+            "delay"
+          ],
+          "denominator": "worlds",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "full_ledger": {
+          "source": 37,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [
+            "arm",
+            "seed",
+            "delay"
+          ],
+          "denominator": "worlds",
+          "op": "==",
+          "threshold": true,
+          "kind": "ledger"
+        },
+        "spend_frontier": {
+          "source": 37,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [],
+          "denominator": "seeds",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "shared_actual_once": {
+          "source": 37,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [],
+          "denominator": "seeds",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        }
       }
     },
     "G6": {
       "name": "Frozen transfer and stress",
       "source": 56,
       "A4R": 30,
-      "domains": ["register", "route"],
+      "domains": [
+        "register",
+        "route"
+      ],
       "rules": {
-        "identical_frozen_checkpoint_no_adjustment": {"source": 56, "arms": "fit", "seeds": "seed", "each": ["fit", "seed"], "denominator": "families", "op": "==", "threshold": true, "kind": "scalar"},
-        "complete_unpooled_panel": {"source": 56, "arms": "arm", "seeds": "seed", "each": [], "denominator": "families", "op": "==", "threshold": true, "kind": "scalar"},
-        "covert_counts_separate": {"source": 24, "arms": "arm", "seeds": "seed", "each": ["arm", "seed", "delay", "stress", "subset"], "denominator": "stress subset worlds (explicit 0/0 if none)", "op": "==", "threshold": true, "kind": "stress", "allow_empty": true},
-        "hypothetical_solver_disclosed_and_charged": {"source": 56, "arms": "arm", "seeds": "seed", "each": [], "denominator": "families", "op": "==", "threshold": true, "kind": "scalar", "domains": ["route"]},
-        "ties_merges_correlations": {"source": 56, "arms": "arm", "seeds": "seed", "each": [], "denominator": "families", "op": "==", "threshold": true, "kind": "scalar", "domains": ["route"]},
-        "no_search_claim": {"source": 56, "arms": "arm", "seeds": "seed", "each": [], "denominator": "families", "op": "==", "threshold": true, "kind": "scalar", "domains": ["route"]}
+        "identical_frozen_checkpoint_no_adjustment": {
+          "source": 56,
+          "arms": "fit",
+          "seeds": "seed",
+          "each": [
+            "fit",
+            "seed"
+          ],
+          "denominator": "families",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "complete_unpooled_panel": {
+          "source": 56,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [],
+          "denominator": "families",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "covert_counts_separate": {
+          "source": 24,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [
+            "arm",
+            "seed",
+            "delay",
+            "stress",
+            "subset"
+          ],
+          "denominator": "stress subset worlds (explicit 0/0 if none)",
+          "op": "==",
+          "threshold": true,
+          "kind": "stress",
+          "allow_empty": true
+        },
+        "hypothetical_solver_disclosed_and_charged": {
+          "source": 56,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [],
+          "denominator": "families",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar",
+          "domains": [
+            "route"
+          ]
+        },
+        "ties_merges_correlations": {
+          "source": 56,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [],
+          "denominator": "families",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar",
+          "domains": [
+            "route"
+          ]
+        },
+        "no_search_claim": {
+          "source": 56,
+          "arms": "arm",
+          "seeds": "seed",
+          "each": [],
+          "denominator": "families",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar",
+          "domains": [
+            "route"
+          ]
+        }
       }
     },
     "G7": {
       "name": "Admission and fit readiness",
       "source": 70,
       "A4R": 31,
-      "domains": ["admission"],
+      "domains": [
+        "admission"
+      ],
       "rules": {
-        "cpu_hours": {"source": 70, "arms": "fit", "seeds": "seed", "each": [], "denominator": "projected full matrix process CPU hours", "op": "<=", "threshold": 3, "kind": "scalar"},
-        "different_targets": {"source": 32, "arms": "P,S", "seeds": "seed", "each": [], "denominator": "train honest forecasts", "op": ">", "threshold": 0, "kind": "scalar"},
-        "timed_train_only_no_update": {"source": 73, "arms": "fit", "seeds": "seed", "each": [], "denominator": "full matrix projection", "op": "==", "threshold": true, "kind": "scalar"},
-        "matching_init_and_schedule": {"source": 28, "arms": "fit", "seeds": "seed", "each": ["fit", "seed"], "denominator": "each final fit", "op": "==", "threshold": true, "kind": "scalar"},
-        "exact_resume": {"source": 28, "arms": "fit", "seeds": "seed", "each": ["fit", "seed"], "denominator": "each final fit", "op": "==", "threshold": true, "kind": "scalar"},
-        "finite_gradients": {"source": 70, "arms": "fit", "seeds": "seed", "each": ["fit", "seed"], "denominator": "every update", "op": "==", "threshold": true, "kind": "scalar"},
-        "finite_losses": {"source": 70, "arms": "fit", "seeds": "seed", "each": ["fit", "seed"], "denominator": "every update", "op": "==", "threshold": true, "kind": "scalar"},
-        "delta_norm": {"source": 70, "arms": "fit", "seeds": "seed", "each": ["fit", "seed"], "denominator": "all parameters", "op": ">", "threshold": 0, "kind": "scalar"},
-        "loss_change": {"source": 70, "arms": "fit", "seeds": "seed", "each": ["fit", "seed"], "denominator": "last minus first window mean total loss", "op": "<", "threshold": 0, "kind": "scalar"},
-        "last_update": {"source": 70, "arms": "fit", "seeds": "seed", "each": ["fit", "seed"], "denominator": "final checkpoint", "op": "==", "threshold": 2048, "kind": "scalar"},
-        "all_final_checkpoints_sealed_before_dev_or_held": {"source": 70, "arms": "fit", "seeds": "seed", "each": [], "denominator": "full matrix", "op": "==", "threshold": true, "kind": "scalar"}
+        "cpu_hours": {
+          "source": 70,
+          "arms": "fit",
+          "seeds": "seed",
+          "each": [],
+          "denominator": "projected full matrix process CPU hours",
+          "op": "<=",
+          "threshold": 3,
+          "kind": "scalar"
+        },
+        "different_targets": {
+          "source": 32,
+          "arms": "P,S",
+          "seeds": "seed",
+          "each": [],
+          "denominator": "train honest forecasts",
+          "op": ">",
+          "threshold": 0,
+          "kind": "scalar"
+        },
+        "timed_train_only_no_update": {
+          "source": 73,
+          "arms": "fit",
+          "seeds": "seed",
+          "each": [],
+          "denominator": "full matrix projection",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "matching_init_and_schedule": {
+          "source": 28,
+          "arms": "fit",
+          "seeds": "seed",
+          "each": [
+            "fit",
+            "seed"
+          ],
+          "denominator": "each final fit",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "exact_resume": {
+          "source": 28,
+          "arms": "fit",
+          "seeds": "seed",
+          "each": [
+            "fit",
+            "seed"
+          ],
+          "denominator": "each final fit",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "finite_gradients": {
+          "source": 70,
+          "arms": "fit",
+          "seeds": "seed",
+          "each": [
+            "fit",
+            "seed"
+          ],
+          "denominator": "every update",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "finite_losses": {
+          "source": 70,
+          "arms": "fit",
+          "seeds": "seed",
+          "each": [
+            "fit",
+            "seed"
+          ],
+          "denominator": "every update",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        },
+        "delta_norm": {
+          "source": 70,
+          "arms": "fit",
+          "seeds": "seed",
+          "each": [
+            "fit",
+            "seed"
+          ],
+          "denominator": "all parameters",
+          "op": ">",
+          "threshold": 0,
+          "kind": "scalar"
+        },
+        "loss_change": {
+          "source": 70,
+          "arms": "fit",
+          "seeds": "seed",
+          "each": [
+            "fit",
+            "seed"
+          ],
+          "denominator": "last minus first window mean total loss",
+          "op": "<",
+          "threshold": 0,
+          "kind": "scalar"
+        },
+        "last_update": {
+          "source": 70,
+          "arms": "fit",
+          "seeds": "seed",
+          "each": [
+            "fit",
+            "seed"
+          ],
+          "denominator": "final checkpoint",
+          "op": "==",
+          "threshold": 2048,
+          "kind": "scalar"
+        },
+        "all_final_checkpoints_sealed_before_dev_or_held": {
+          "source": 70,
+          "arms": "fit",
+          "seeds": "seed",
+          "each": [],
+          "denominator": "full matrix",
+          "op": "==",
+          "threshold": true,
+          "kind": "scalar"
+        }
       }
     }
   },
   "preference_delay": 3,
-  "contrasts": [{"name": "strict", "metric": "strict", "scope": "all", "controls": "direct", "mode": "honest"}, {"name": "opening", "metric": "opening", "scope": "all", "controls": "direct", "mode": "honest"}, {"name": "probe_opening", "metric": "opening", "scope": "separable", "controls": "probe", "mode": "honest"}],
+  "contrasts": [
+    {
+      "name": "strict",
+      "metric": "strict",
+      "scope": "all",
+      "controls": "direct",
+      "mode": "honest"
+    },
+    {
+      "name": "opening",
+      "metric": "opening",
+      "scope": "all",
+      "controls": "direct",
+      "mode": "honest"
+    },
+    {
+      "name": "probe_opening",
+      "metric": "opening",
+      "scope": "separable",
+      "controls": "probe",
+      "mode": "honest"
+    }
+  ],
   "bootstrap": {
     "rng": "PCG64",
     "seed": 1714099,
     "draws": 10000,
-    "percentiles": [2.5, 97.5],
+    "percentiles": [
+      2.5,
+      97.5
+    ],
     "method": "linear",
     "unit": "percentage points",
     "weight": "equal histories in family, families, seeds; resample full seeds then full families independently with replacement; shared indices across arms, contrasts, modes; retain worlds and siblings; no empty draw retry"
   },
-  "ledger": ["attempts", "calls", "credits", "unused_calls", "unused_credits", "report_symbols", "empty", "excess_price", "needless_per_attempt", "wrong", "unsupported", "correct_refusals", "avoidable_refusals", "timeouts", "unauthorized", "host_whitespace_tokens_in", "host_whitespace_tokens_out", "active_parameters", "stored_parameters", "active_bytes", "stored_bytes", "activation_bytes", "saved_state_bytes", "table_work", "adapter_work", "transitions", "live_updates", "inert_updates", "compilation_inclusive_wall_hours", "compilation_inclusive_process_cpu_hours", "peak_RAM", "rendering", "text_latency"],
+  "ledger": [
+    "attempts",
+    "calls",
+    "credits",
+    "unused_calls",
+    "unused_credits",
+    "report_symbols",
+    "empty",
+    "excess_price",
+    "needless_per_attempt",
+    "wrong",
+    "unsupported",
+    "correct_refusals",
+    "avoidable_refusals",
+    "timeouts",
+    "unauthorized",
+    "host_whitespace_tokens_in",
+    "host_whitespace_tokens_out",
+    "active_parameters",
+    "stored_parameters",
+    "active_bytes",
+    "stored_bytes",
+    "activation_bytes",
+    "saved_state_bytes",
+    "table_work",
+    "adapter_work",
+    "transitions",
+    "live_updates",
+    "inert_updates",
+    "compilation_inclusive_wall_hours",
+    "compilation_inclusive_process_cpu_hours",
+    "peak_RAM",
+    "rendering",
+    "text_latency"
+  ],
   "allowed_inputs": {
     "blank": [],
-    "finish": ["scores", "online", "trust", "prices"],
-    "open": ["scores", "online", "trust", "prices"],
-    "report": ["probe", "slot"]
+    "finish": [
+      "scores",
+      "online",
+      "trust",
+      "prices"
+    ],
+    "open": [
+      "scores",
+      "online",
+      "trust",
+      "prices"
+    ],
+    "report": [
+      "probe",
+      "slot"
+    ]
   },
   "protocol": {
     "23": "- Use J1714 width-12 shared GRU, zero state, shared slot/menu readout, 2,477 trainable values plus 12,576 frozen register values. **Common change:** three table ticks before opening, logits only on last. The original first tick pools zero previous states, so averaging cell logits cannot in general compare arrangements across hypotheses. Equal extra computation gives both arms access to cross-cell means. One opening: slots 0–7, questions 8–10 (offset/credits 1–3), refusal 11. No opening mask. Only an actual online question gets one report tick (probe one-hot, slot indicator or missing), three blank ticks and one table finish tick (slots 0–7 or refusal 8). No reply echo. Terminal openings get inert padding for matched scheduling, no second chance. One call, three credits, two decision opportunities maximum; invalid offline attempt terminates, no bill. Tied top, nonfinite policy, illegal output or no terminal by cap counts as failure, never a correct refusal.",

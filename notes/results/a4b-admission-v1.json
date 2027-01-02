@@ -2,7 +2,7 @@
   "version": "a4b-admission-v1",
   "date": "2027-01-02",
   "gate_version": "a4b-gates-v1",
-  "gate_sha256": "7142d3b80dcbf6557eab9774e41ec5f394d0456684fd3182787abbdea55520c5",
+  "gate_sha256": "223bf191af028769760080e0ec94352173d29f217339b60803500827a5d7accc",
   "expression_provenance": "A4P:86 and sealed A4D archive bind the original expression.py and demos/register_v0.py at audited_head. Verify both Git blobs AND separately pin current sources including expression_live.py and demos/register_v0_live.py. A4D regeneration requires its original revision.",
   "audited_head": "fecfa35aef8ac38554f5c71c8af284362fe44d81",
   "reviews": {
@@ -14,17 +14,37 @@
     "A4VR.md": "1dc5f9ea989b475a629746fa26ee26ba1cd8d4d1a2961647af20b5f6f3251620",
     "A4R.md": "76c9f9024530dfebd8add577be93a18f1a98e787324a8d1ac321275350e9d064",
     "A4FTR3.md": "ba0b1990149ea81f5829498be71a893bd00fe9a4648f2f52ae79e4ba54af1bcc",
-    "A4BINDR.md": null
+    "A4BINDR.md": "63381de55d5549f400a4d23077b82662287d9d75e52428832adeef385e3b0287"
   },
   "review_status": "provisional; A4FTR3 provisional; A4BINDR pending; second family owed ZC-R-PLANS and ZC-R-A4; not fit authorization",
   "fit": {
-    "arms": ["P", "S", "T", "prompt-only"],
-    "seeds": [41, 42, 43, 44, 45],
+    "arms": [
+      "P",
+      "S",
+      "T",
+      "prompt-only"
+    ],
+    "seeds": [
+      41,
+      42,
+      43,
+      44,
+      45
+    ],
     "split": "register/train",
     "histories": 43008,
     "worlds": 2,
-    "modes": ["honest", "missing", "off", "untrusted-true", "untrusted-lie"],
-    "eval_delays": [0, 3],
+    "modes": [
+      "honest",
+      "missing",
+      "off",
+      "untrusted-true",
+      "untrusted-lie"
+    ],
+    "eval_delays": [
+      0,
+      3
+    ],
     "width": 12,
     "trainable": 2477,
     "frozen": 12576,
@@ -37,7 +57,12 @@
     "prior_basis": "No previous A4F matrix fits declared. A4P:70 covers the fit matrix; the pre-F zero-update dry pass is separate.",
     "pilot_projection": "At update 100 require both A4FC (CPU 0-50 once + 2 x CPU 50-100 x 30) and A3FD (same with remaining updates / 50 for the full 2048 schedule) within cap across the cohort plus prior and prior attempts.",
     "concurrency": 4,
-    "cpu_list": [0, 1, 2, 3],
+    "cpu_list": [
+      0,
+      1,
+      2,
+      3
+    ],
     "serial_equivalence": "per-fit single-thread pinned; see test",
     "dry_per_fit_cpu_seconds": 37.52384274285,
     "dry_basis": "A4F pinned dry ba703a91a95dd8ee371b7042d19b34042c6ac0323ed9ee83f8ceabc8795e55d5 projected hours x 3600 / 20; fresh paired dry records its own estimate.",
@@ -45,7 +70,11 @@
     "updates": 2048,
     "loss_window": 128,
     "checkpoint": "last only; no retries, tuning, best DEV or arm/seed selection",
-    "artifacts": ["checkpoint", "optimizer", "rng"],
+    "artifacts": [
+      "checkpoint",
+      "optimizer",
+      "rng"
+    ],
     "sampler": "p.schedule(seed) PCG64(1714000+seed), sequential int64 [2048,128] bounds 43008,2,5,3 replacement",
     "initialization": "J1714 p.initialize(seed), SHA256 concatenated leaf bytes; sampler per array C order",
     "identities": {
@@ -104,7 +133,7 @@
       "lr": 0.001,
       "b1": 0.9,
       "b2": 0.999,
-      "epsilon_outside": 1e-08,
+      "epsilon_outside": 1E-8,
       "epsilon_inside": 0,
       "clip": false,
       "weight_decay": 0,

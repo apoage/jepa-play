@@ -17,7 +17,7 @@ def result(kind, parsed, reason=None):
 def chain_path(reply, start):
     # Keep unknown names: an invented step is not ignorable prose. Collapse
     # only a shared endpoint of explicit edges, not repeated list elements.
-    text = re.sub(r'^(?:answer|the chain is):\s*', '', reply.lower().strip())
+    text = re.sub(r'^(?:answer|the chain is|the path is):\s*', '', reply.lower().strip().removesuffix('.'))
     text = re.sub(r'(?m)^[ \t]*(?:- |\d+\. )(?=[a-z])', '', text)
     text = re.sub(r',?\s*\b(?:which )?leads to\b|->|→', ' → ', text)
     text = re.sub(r',?\s+then\s+', ' ', text)
@@ -105,6 +105,10 @@ def arithmetic(line, totals, word, values):
     return int(value)
 
 
+class ExtraRecap(ValueError):
+    """A repeated section is extra even if the second copy disagrees."""
+
+
 def sum_totals(reply, word, values):
     """Read a bare list or arithmetic, optionally after ordered lookup lines.
 
@@ -129,11 +133,19 @@ def sum_totals(reply, word, values):
         return []
     totals = []
     pending = False
+    seen = set()
     for index, line in enumerate(lines):
         header = HEADER.fullmatch(line)
         labelled = pending or bool(header)
         if header:
             check(not pending, 'empty section')
+            # A running-totals summary can precede one final answer.
+            answer = header[1] in ('answer', 'final answer', 'result')
+            if answer or totals:
+                section = 'answer' if answer else 'summary'
+                if section in seen:
+                    raise ExtraRecap(totals)
+                seen.add(section)
             line = header[2]
         pending = not line
         if pending:
@@ -176,6 +188,8 @@ def grade(reply, job, stop='eos'):
             values = {k: int(v) for k, v in re.findall(r'^([a-z])=(\d+)$', job.prompt, re.M)}
             parsed = sum_totals(reply, word, values)
             expected = list(map(int, job.expected))
+    except ExtraRecap as exc:
+        return result('extra', exc.args[0], 'repeated recap')
     except ValueError as exc:
         return result('wrong', [], str(exc))
     if parsed == expected:

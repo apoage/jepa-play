@@ -94,6 +94,23 @@ ORDINAL = ('- First letter: l = 2 → running total = 2\n- Second letter: h = 6 
            '- Third letter: f = 4 → running total = 8 + 4 = 12')
 
 
+@pytest.mark.parametrize('second', ['Answer: 2 8 12', 'Answer: 2 8 13', 'Final answer:\n2 8 12', 'Result: 12'])
+def test_duplicate_answer(second):
+    base = '2 8 12\nAnswer: 2 8 12'
+    assert rule.grade(base, SUM)['kind'] == 'exact'
+    assert rule.grade(base + '\n' + second, SUM)['kind'] == 'extra'
+
+
+@pytest.mark.parametrize('reply,kind', [
+    ('a → b → c → d.', 'exact'), ('The path is: a → b → c → d', 'exact'),
+    ('The path is:\na → b → c → d.', 'exact'), ('My path is: a → b → c → d', 'wrong'),
+    ('a → b → c → d..', 'wrong'), ('Answer: The path is: a → b → c → d', 'wrong'),
+])
+def test_chain_format(reply, kind):
+    chain = replace(SUM, domain='chains', prefix='a', expected=('b', 'c', 'd'))
+    assert rule.grade(reply, chain)['kind'] == kind
+
+
 def test_lookup_criterion():
     # Planted analogues in D3R1H report order, not a rescore.
     intro = 'Now add them one at a time:\n'
