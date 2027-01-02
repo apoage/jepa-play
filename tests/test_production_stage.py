@@ -24,13 +24,16 @@ def test_frozen_sources(node, tmp_path):
         with pytest.raises(ValueError, match='drift'):
             stage.gate(node, bad)
     # The private hand-back isn't distributed with public checkouts.
-    if 'JEPA_PLAY_MAIN' in os.environ:
-        director = Path(os.environ['JEPA_PLAY_MAIN']) / 'orch/handbacks/OR1-director-plan.md'
-        lines = director.read_text().splitlines()
-        assert flat in lines
-        assert next(row for row in lines if row.startswith('All production seeds')) in text
-        if node == 'L0':
-            assert '--preset none --width 128 --depth 4 --heads 4' in lines[15]
+    main = Path(os.environ.get('JEPA_PLAY_MAIN', Path(__file__).resolve().parents[1]))
+    relative = 'orch/handbacks/OR1-director-plan.md'
+    director = main / relative
+    if not director.exists():
+        pytest.skip(f'private operational file not in this checkout: {relative}')
+    lines = director.read_text().splitlines()
+    assert flat in lines
+    assert next(row for row in lines if row.startswith('All production seeds')) in text
+    if node == 'L0':
+        assert '--preset none --width 128 --depth 4 --heads 4' in lines[15]
 
 
 @pytest.mark.parametrize('node,seed,count', [('L0', 0, 20), ('W0', 101, 12)])

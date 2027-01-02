@@ -45,7 +45,7 @@ def stage(tmp, jobs, budget=None, *options):
     ([task(str(i)) for i in range(5)], 'budget exceeded'),
     ([task(deadline_s=-1)], 'invalid deadline'), ([task(on_miss='run')], 'invalid on_miss'),
 ])
-def test_refuse(tmp_path, jobs, reason):
+def test_refuse(tmp_path, jobs, reason, stage_runner):
     (tmp_path / 'data').write_text('input')
     (tmp_path / 'link').symlink_to('data')
     result = stage(tmp_path, jobs)
@@ -53,7 +53,7 @@ def test_refuse(tmp_path, jobs, reason):
     assert not (tmp_path / 'dry/stage-B').exists()
 
 
-def test_bundle(tmp_path):
+def test_bundle(tmp_path, stage_runner):
     data = tmp_path / 'data'
     data.mkdir()
     (data / 'a').write_bytes(b'a')
@@ -85,7 +85,7 @@ def test_bundle(tmp_path):
     assert (root / 'out/.go-1-1').exists()
 
 
-def test_gate_wait(tmp_path):
+def test_gate_wait(tmp_path, stage_runner):
     parent = 'p-w64-b-g1'
     jobs = [task('child', depends_on=[parent], command='touch bad'),
             task('extra', command='until [ -f out/.go-2-1 ]; do sleep 30; done && touch ran')]
@@ -173,7 +173,7 @@ def test_filler(tmp_path):
     assert (tmp_path / 'out/.cancel-stopped').exists()
 
 
-def test_default_stage_bytes(tmp_path):
+def test_default_stage_bytes(tmp_path, stage_runner):
     old = tmp_path / 'old.sh'
     old.write_bytes((ROOT / 'tests/fixtures/p-stage-2fda563.sh.txt').read_bytes())
     env = dict(os.environ, JEPA_PLAY_MAIN=MAIN, P_STAGE_ROOT=str(tmp_path))

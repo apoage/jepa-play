@@ -30,7 +30,7 @@ def test_matrix_and_tasks():
         assert " && " in cmd and "424000000000" in cmd
 
 
-def test_stage(tmp_path):
+def test_stage(tmp_path, stage_call_a):
     env = dict(os.environ, JEPA_PLAY_MAIN=str(MAIN), P_STAGE_ROOT=str(tmp_path), P_LADDER_CORPUS=str(CORPUS))
     for call in "AB":
         subprocess.run(["bash", str(ROOT / "tools/ro02_stage_p.sh"), "p-dry", call], cwd=ROOT, env=env, check=True)
@@ -122,7 +122,7 @@ def test_parallel_layouts():
     assert len(p.task_lines('B', 2, 1)) == 2
 
 
-def test_gate_inventory(tmp_path):
+def test_gate_inventory(tmp_path, stage_call_a):
     env = dict(os.environ, JEPA_PLAY_MAIN=str(MAIN), P_STAGE_ROOT=str(tmp_path), P_LADDER_CORPUS=str(CORPUS))
     for call, share in [('A', False), ('A', True), ('B', False)]:
         run = f'gate-{call}-{share}'
@@ -145,7 +145,7 @@ def test_gate_inventory(tmp_path):
         subprocess.run(['sha256sum', '-c', 'SHA256SUMS'], cwd=stage, check=True, stdout=subprocess.DEVNULL)
 
 
-def test_legacy_gate_wait(tmp_path):
+def test_legacy_gate_wait(tmp_path, stage_runner):
     extra = tmp_path / 'gate.tsv'
     extra.write_text('other\tcpu\t.\tuntil [ -f out/.go-3-1 ]; do sleep 30; done && touch ran\n')
     env = dict(os.environ, JEPA_PLAY_MAIN=str(MAIN), P_STAGE_ROOT=str(tmp_path))
@@ -161,7 +161,7 @@ def test_legacy_gate_wait(tmp_path):
     assert not (stage / 'ran').exists()
 
 
-def test_extra_tasks_and_rejections(tmp_path):
+def test_extra_tasks_and_rejections(tmp_path, stage_runner):
     env = dict(os.environ, JEPA_PLAY_MAIN=str(MAIN), P_STAGE_ROOT=str(tmp_path), P_LADDER_CORPUS=str(CORPUS))
     extra = tmp_path / 'extra.tsv'
     def stage(run, text):
@@ -178,7 +178,7 @@ def test_extra_tasks_and_rejections(tmp_path):
         assert result.returncode != 0, (run, result.stdout, result.stderr)
 
 
-def test_mixed_stage_drain_matches_emitted_gates(tmp_path):
+def test_mixed_stage_drain_matches_emitted_gates(tmp_path, stage_call_a):
     extra = tmp_path / 'extra.tsv'
     extra.write_text('other\tcpu\t.\ttrue\n')
     env = dict(os.environ, JEPA_PLAY_MAIN=str(MAIN), P_STAGE_ROOT=str(tmp_path), P_LADDER_CORPUS=str(CORPUS))
